@@ -2,72 +2,121 @@
 <html lang="am">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>SORA LINK — Find. Request. Receive.</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      /* Light Theme: Warm Cream + Deep Green + Metallic Gold */
+      /* Apple Liquid Glass — Light (Warm Alabaster + Deep Emerald + Metallic Gold) */
+      --bg-base: #F4F1EA;
+      --mesh-1: rgba(6, 78, 59, 0.16);
+      --mesh-2: rgba(200, 155, 60, 0.22);
+      --mesh-3: rgba(16, 185, 129, 0.12);
+      --glass: rgba(255, 253, 249, 0.70);
+      --glass-strong: rgba(255, 253, 249, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.80);
+      --border: rgba(15, 23, 42, 0.08);
+      --surface: rgba(241, 236, 226, 0.72);
       --primary: #064E3B;
-      --primary-light: #059669;
-      --gold: #C89B3C;
-      --gold-soft: rgba(200, 155, 60, 0.14);
-      --bg: #F6F1E7;
-      --card: #FFFDF9;
-      --surface: #EFE8DA;
-      --text: #111315;
-      --text-soft: #4B5563;
-      --border: rgba(17, 19, 21, 0.10);
+      --primary-grad: linear-gradient(135deg, #064E3B 0%, #059669 100%);
+      --gold: #B8862D;
+      --gold-grad: linear-gradient(135deg, #E2B857 0%, #B8862D 100%);
+      --gold-soft: rgba(200, 155, 60, 0.16);
+      --text: #0F172A;
+      --text-soft: #475569;
       --danger: #DC2626;
       --success: #059669;
-      --warning: #D97706;
-      --nav-glass: rgba(255, 253, 249, 0.88);
-      --shadow: 0 8px 24px rgba(17, 19, 21, 0.06);
-      --radius: 16px;
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.16);
+      --radius-sm: 14px;
+      --radius-md: 20px;
+      --radius-lg: 26px;
     }
+
     body[data-theme="dark"] {
-      /* Dark Theme: Matte Black + Deep Emerald + Metallic Gold */
-      --primary: #10B981;
-      --primary-light: #34D399;
-      --gold: #E2B857;
-      --gold-soft: rgba(226, 184, 87, 0.15);
-      --bg: #0D0F10;
-      --card: #16191B;
-      --surface: #1E2225;
-      --text: #F8FAFC;
-      --text-soft: #9CA3AF;
+      /* Apple Liquid Glass — Dark (Obsidian + Emerald + Champagne Gold) */
+      --bg-base: #080A0D;
+      --mesh-1: rgba(16, 185, 129, 0.20);
+      --mesh-2: rgba(226, 184, 87, 0.16);
+      --mesh-3: rgba(6, 78, 59, 0.28);
+      --glass: rgba(22, 26, 32, 0.66);
+      --glass-strong: rgba(18, 22, 28, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.12);
       --border: rgba(255, 255, 255, 0.09);
-      --nav-glass: rgba(22, 25, 27, 0.88);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      --surface: rgba(34, 40, 49, 0.72);
+      --primary: #10B981;
+      --primary-grad: linear-gradient(135deg, #059669 0%, #10B981 100%);
+      --gold: #E2B857;
+      --gold-grad: linear-gradient(135deg, #F3D17C 0%, #C89B3C 100%);
+      --gold-soft: rgba(226, 184, 87, 0.16);
+      --text: #F8FAFC;
+      --text-soft: #94A3B8;
+      --danger: #F87171;
+      --success: #34D399;
+      --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.34);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48);
+      --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.68);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 92px;
-      line-height: 1.45;
-      transition: background 0.2s, color 0.2s;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Header */
+    body {
+      background-color: var(--bg-base);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(106px + env(safe-area-inset-bottom, 0px));
+      line-height: 1.48;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Ambient Mesh Gradient Layer */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 8%, var(--mesh-1) 0%, transparent 45%),
+        radial-gradient(circle at 88% 16%, var(--mesh-2) 0%, transparent 42%),
+        radial-gradient(circle at 50% 88%, var(--mesh-3) 0%, transparent 50%);
+      filter: blur(24px);
+    }
+
+    /* Crisp SVG Icon System */
+    .ico {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .ico-sm { width: 15px; height: 15px; }
+    .ico-lg { width: 22px; height: 22px; }
+
+    /* Apple Frosted Glass Header */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: linear-gradient(135deg, #064E3B 0%, #0B3B2E 100%);
-      color: #FFFDF9;
-      padding: 14px 16px;
-      border-bottom: 2px solid var(--gold);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+      background: var(--glass-strong);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
     }
-    .header-row {
+    .header-inner {
       max-width: 680px;
       margin: 0 auto;
       display: flex;
@@ -78,190 +127,320 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold), #9A7221);
-      color: #111315;
-      font-weight: 900;
-      font-size: 1rem;
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary-grad);
+      color: #FFFDF9;
       display: flex;
       align-items: center;
       justify-content: center;
-      letter-spacing: -0.5px;
+      box-shadow: 0 6px 16px rgba(6, 78, 59, 0.28), inset 0 1px 1px rgba(255,255,255,0.35);
+      border: 1px solid rgba(226, 184, 87, 0.45);
     }
     .brand h1 {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
       letter-spacing: 0.04em;
+      line-height: 1.15;
     }
     .brand p {
-      font-size: 0.7rem;
-      color: #E2B857;
+      font-size: 0.69rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      color: var(--gold);
+      letter-spacing: 0.02em;
     }
     .header-actions {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 7px;
     }
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.13);
-      color: #FFFDF9;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 6px 10px;
+    .glass-pill-btn {
+      height: 34px;
+      padding: 0 12px;
       border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
       font-size: 0.74rem;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
+    }
+    .glass-pill-btn:active { transform: scale(0.93); }
+    .glass-pill-btn.icon-only { width: 34px; padding: 0; }
+    .admin-dot {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 0 10px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(200, 155, 60, 0.45);
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    /* Container & Views */
+    /* Main Container */
     .container {
       max-width: 680px;
       margin: 0 auto;
       padding: 16px 14px;
     }
-    .view { display: none; animation: fadeIn 0.2s ease; }
-    .view.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .view { display: none; }
+    .view.active { display: block; animation: iosFade 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes iosFade {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Cards & Controls */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    /* Liquid Glass Cards */
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
     }
-    .hero-card {
-      background: linear-gradient(135deg, #064E3B 0%, #111315 100%);
-      color: #FFFDF9;
-      border: 1px solid var(--gold);
-    }
-    .hero-card h2 { font-size: 1.15rem; margin-bottom: 4px; }
-    .hero-card p { font-size: 0.8rem; opacity: 0.88; margin-bottom: 12px; }
 
-    .search-row {
+    /* Hero Gradient Card */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      color: #FFFDF9;
+      background: linear-gradient(135deg, #04382A 0%, #064E3B 45%, #111827 100%);
+      border: 1px solid rgba(226, 184, 87, 0.42);
+      box-shadow: var(--shadow-md);
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -60px;
+      top: -70px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(226, 184, 87, 0.36) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #F3D17C;
+      margin-bottom: 10px;
+    }
+    .hero-card h2 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .hero-card p {
+      font-size: 0.81rem;
+      color: rgba(255, 253, 249, 0.84);
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    /* Search & Inputs */
+    .search-bar {
       display: flex;
       gap: 8px;
       margin-bottom: 12px;
     }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .search-wrap .ico {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+    .search-wrap input { padding-left: 39px; }
+
     input, select, textarea {
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--glass-strong);
       color: var(--text);
       font-size: 0.88rem;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
     input:focus, select:focus, textarea:focus {
       border-color: var(--gold);
-      background: var(--card);
+      box-shadow: 0 0 0 3px var(--gold-soft);
     }
-    .form-group { margin-bottom: 12px; }
+    .form-group { margin-bottom: 13px; }
     .form-group label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-soft);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     /* Buttons */
     .btn {
       border: none;
-      padding: 11px 14px;
-      border-radius: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
       font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       width: 100%;
-      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       text-decoration: none;
-      display: inline-block;
-      transition: transform 0.12s, opacity 0.12s;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s;
     }
-    .btn:active { transform: scale(0.97); opacity: 0.9; }
-    .btn-primary { background: #064E3B; color: #FFFDF9; }
-    .btn-gold { background: linear-gradient(135deg, #C89B3C, #A67C24); color: #111315; }
-    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger); color: #FFF; }
-    .btn-sm { padding: 7px 11px; font-size: 0.75rem; width: auto; }
+    .btn:active { transform: scale(0.96); opacity: 0.9; }
+    .btn-primary {
+      background: var(--primary-grad);
+      color: #FFFDF9;
+      box-shadow: 0 8px 20px rgba(6, 78, 59, 0.25);
+    }
+    .btn-gold {
+      background: var(--gold-grad);
+      color: #0F172A;
+      box-shadow: 0 8px 20px rgba(200, 155, 60, 0.28);
+    }
+    .btn-glass {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+    }
+    .btn-sm { padding: 8px 12px; font-size: 0.76rem; width: auto; border-radius: 11px; }
 
     /* Category Pills */
     .pills {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
+      padding: 2px 0 10px;
+      margin-bottom: 8px;
       scrollbar-width: none;
     }
     .pills::-webkit-scrollbar { display: none; }
     .pill {
-      padding: 7px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
-      background: var(--card);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       color: var(--text-soft);
       font-size: 0.78rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
     .pill.active {
-      background: #064E3B;
+      background: var(--primary-grad);
       color: #FFFDF9;
-      border-color: var(--gold);
+      border-color: transparent;
+      box-shadow: 0 6px 14px rgba(6, 78, 59, 0.24);
     }
 
-    /* Product Grid */
+    /* Product Cards Grid */
     .product-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
     .product-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
       overflow: hidden;
       cursor: pointer;
       position: relative;
       display: flex;
       flex-direction: column;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .product-card.featured { border: 1.5px solid var(--gold); }
+    .product-card:active { transform: scale(0.97); }
+    .product-card.featured {
+      border: 1.5px solid rgba(200, 155, 60, 0.65);
+      box-shadow: 0 10px 24px rgba(200, 155, 60, 0.16);
+    }
+    .prod-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 148px;
+      background: var(--surface);
+      overflow: hidden;
+    }
     .prod-img {
       width: 100%;
-      height: 145px;
+      height: 100%;
       object-fit: cover;
-      background: var(--surface);
+      display: block;
     }
-    .prod-badge {
+    .prod-chip {
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(17, 19, 21, 0.82);
-      color: #E2B857;
-      padding: 3px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
       border-radius: 999px;
-      font-size: 0.65rem;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(10px);
+      color: #F3D17C;
+      font-size: 0.64rem;
       font-weight: 800;
     }
-    .prod-body { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .prod-body {
+      padding: 11px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
     .prod-title {
       font-size: 0.86rem;
       font-weight: 700;
@@ -269,13 +448,27 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .prod-meta { font-size: 0.72rem; color: var(--text-soft); }
-    .prod-price { font-size: 0.95rem; font-weight: 800; color: var(--primary); margin-top: auto; }
+    .prod-meta {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prod-price {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+      letter-spacing: -0.01em;
+    }
 
-    /* Status Badges */
+    /* Badges & Apple Segmented Controls */
     .badge {
-      display: inline-block;
-      padding: 3px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.68rem;
       font-weight: 800;
@@ -283,41 +476,23 @@
       color: var(--text);
     }
     .badge-gold { background: var(--gold-soft); color: var(--gold); }
-    .badge-green { background: rgba(5, 150, 105, 0.15); color: var(--success); }
-    .badge-red { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
+    .badge-green { background: rgba(16, 185, 129, 0.16); color: var(--success); }
 
-    /* Stats */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-    .stat-num { font-size: 1.25rem; font-weight: 900; color: var(--primary); }
-    .stat-lbl { font-size: 0.68rem; font-weight: 700; color: var(--text-soft); text-transform: uppercase; }
-
-    /* Tabs */
-    .sub-tabs {
+    .segmented {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       overflow-x: auto;
       background: var(--surface);
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 14px;
       margin-bottom: 14px;
       scrollbar-width: none;
     }
-    .sub-tab {
+    .segmented::-webkit-scrollbar { display: none; }
+    .seg-btn {
       flex: 1;
-      padding: 8px 10px;
-      border-radius: 9px;
+      padding: 8px 11px;
+      border-radius: 10px;
       border: none;
       background: transparent;
       color: var(--text-soft);
@@ -325,146 +500,213 @@
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s;
     }
-    .sub-tab.active {
-      background: var(--card);
+    .seg-btn.active {
+      background: var(--glass-strong);
       color: var(--primary);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
     }
 
-    /* Bottom Navigation */
-    .nav-bar {
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-tile {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-num { font-size: 1.24rem; font-weight: 900; color: var(--primary); letter-spacing: -0.02em; }
+    .stat-lbl { font-size: 0.67rem; font-weight: 700; color: var(--text-soft); text-transform: uppercase; margin-top: 2px; }
+
+    /* Apple Floating Glass Tab Bar */
+    .tab-bar {
       position: fixed;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-      left: 12px;
-      right: 12px;
-      max-width: 656px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: 14px;
+      right: 14px;
+      max-width: 652px;
       margin: 0 auto;
-      height: 62px;
-      background: var(--nav-glass);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      height: 66px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
       display: flex;
       justify-content: space-around;
       align-items: center;
+      padding: 5px 8px;
       z-index: 999;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+      box-shadow: var(--shadow-lg);
     }
-    .nav-btn {
-      background: transparent;
+    .tab-btn {
+      flex: 1;
+      height: 54px;
+      border-radius: 18px;
       border: none;
+      background: transparent;
       color: var(--text-soft);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      font-size: 0.68rem;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.66rem;
       font-weight: 700;
       cursor: pointer;
-      padding: 6px 10px;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .nav-btn.active { color: var(--primary); }
-    .nav-btn span.ico { font-size: 1.2rem; }
+    .tab-btn:active { transform: scale(0.92); }
+    .tab-btn.active {
+      color: var(--primary);
+      background: rgba(16, 185, 129, 0.13);
+    }
 
-    /* Modal */
+    /* Apple Sheet Modals */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 10000;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(4px);
+      background: rgba(9, 11, 14, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       overflow-y: auto;
-      padding: 18px 12px;
+      padding: 20px 12px;
     }
-    .modal-content {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+    .modal-sheet {
+      background: var(--glass-strong);
+      backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
       max-width: 480px;
-      margin: 16px auto;
-      padding: 20px 16px;
+      margin: 12px auto;
+      padding: 22px 18px;
       position: relative;
+      box-shadow: var(--shadow-lg);
+      animation: sheetPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sheetPop {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .close-btn {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 30px;
-      height: 30px;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      border: none;
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
     .gallery-strip {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       scroll-snap-type: x mandatory;
+      scrollbar-width: none;
     }
+    .gallery-strip::-webkit-scrollbar { display: none; }
     .gallery-strip img {
       width: 100%;
       min-width: 100%;
-      height: 230px;
+      height: 240px;
       object-fit: cover;
-      border-radius: 14px;
+      border-radius: 18px;
       scroll-snap-align: start;
     }
+
+    /* Dynamic Island Style Toast */
     .toast {
       position: fixed;
-      top: 72px;
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background: #111315;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(18px);
       color: #FFFDF9;
-      border: 1px solid var(--gold);
+      border: 1px solid rgba(226, 184, 87, 0.5);
       padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
       z-index: 99999;
       display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
+  <div class="ambient-bg"></div>
   <div id="toast" class="toast"></div>
 
+  <!-- ==================== HEADER ==================== -->
   <header>
-    <div class="header-row">
+    <div class="header-inner">
       <div class="brand">
-        <div class="brand-logo">SL</div>
+        <div class="brand-mark">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
         <div>
           <h1>SORA LINK</h1>
           <p data-i18n="tagline">Find. Request. Receive.</p>
         </div>
       </div>
+
       <div class="header-actions">
-        <button class="icon-btn" id="langBtn" onclick="toggleLang()">EN</button>
-        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
-        <button class="icon-btn" id="adminLockBtn" onclick="openAdminAuth()" title="Admin">🔐</button>
+        <button class="admin-dot" id="headerAdminBadge" onclick="switchView('admin')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Admin</span>
+        </button>
+        <button class="glass-pill-btn" id="langBtn" onclick="toggleLang()">EN</button>
+        <button class="glass-pill-btn icon-only" id="themeBtn" onclick="toggleTheme()" aria-label="Theme"></button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- ==================== VIEW 1: HOME / CATALOG ==================== -->
+    <!-- ==================== VIEW 1: CATALOG ==================== -->
     <section id="view-home" class="view active">
-      <div class="card hero-card">
+      <div class="hero-card">
+        <div class="hero-tag">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Hybrid Curated & Custom Sourcing</span>
+        </div>
         <h2 data-i18n="heroTitle">የተረጋገጡ እቃዎች እና ልዩ የእቃ ፍለጋ</h2>
         <p data-i18n="heroSub">ከዝርዝራችን ይዘዙ ወይም የሚፈልጉት እቃ ከሌለ በCustom Request ይጠይቁን — ፈልገን በታመነ ዋጋ እናቀርብልዎታለን።</p>
-        <button class="btn btn-gold" onclick="switchView('request')" data-i18n="heroCta">✨ የሌለ እቃ ይጠይቁ (Custom Request)</button>
+        <button class="btn btn-gold" onclick="switchView('request')">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          <span data-i18n="heroCta">የሌለ እቃ ይጠይቁ (Custom Request)</span>
+        </button>
       </div>
 
-      <div class="search-row">
-        <input type="text" id="searchInput" placeholder="እቃ፣ ብራንድ ወይም ሞዴል ይፈልጉ..." oninput="renderCatalog()" />
-        <select id="sortSelect" style="width:130px; flex-shrink:0;" onchange="renderCatalog()">
+      <div class="search-bar">
+        <div class="search-wrap">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="እቃ፣ ብራንድ ወይም ሞዴል ይፈልጉ..." oninput="renderCatalog()" />
+        </div>
+        <select id="sortSelect" style="width:122px; flex-shrink:0;" onchange="renderCatalog()">
           <option value="featured">Featured</option>
           <option value="latest">Latest</option>
           <option value="price_asc">Price ↑</option>
@@ -473,248 +715,231 @@
       </div>
 
       <div class="pills" id="categoryPills"></div>
-
-      <div id="catalogLoading" style="text-align:center; padding:20px; color:var(--text-soft); font-size:0.85rem;">Loading catalog...</div>
+      <div id="catalogLoading" style="text-align:center; padding:24px; color:var(--text-soft); font-size:0.84rem;">Loading catalog...</div>
       <div id="productGrid" class="product-grid"></div>
 
-      <!-- Search Not Found -> Custom Sourcing CTA -->
-      <div id="notFoundBox" class="card" style="display:none; text-align:center;">
-        <h3 style="margin-bottom:6px;" data-i18n="notFoundTitle">የፈለጉት እቃ በዝርዝሩ ውስጥ አልተገኘም</h3>
-        <p style="font-size:0.82rem; color:var(--text-soft); margin-bottom:12px;" data-i18n="notFoundSub">አይጨነቁ! እቃውን በCustom Sourcing Request ይጠይቁን፤ አቅራቢ ፈልገን ዋጋ እንልክልዎታለን።</p>
-        <button class="btn btn-gold" onclick="openCustomFromSearch()" data-i18n="notFoundBtn">🔎 ይህን እቃ እንድንፈልግልዎ ይጠይቁ</button>
+      <div id="notFoundBox" class="glass-card" style="display:none; text-align:center; padding:26px 18px;">
+        <div style="width:48px; height:48px; border-radius:16px; background:var(--gold-soft); color:var(--gold); display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h3 style="margin-bottom:6px; font-size:1rem;" data-i18n="notFoundTitle">የፈለጉት እቃ በዝርዝሩ ውስጥ አልተገኘም</h3>
+        <p style="font-size:0.82rem; color:var(--text-soft); margin-bottom:14px;" data-i18n="notFoundSub">አይጨነቁ! እቃውን በCustom Sourcing Request ይጠይቁን፤ አቅራቢ ፈልገን ዋጋ እንልክልዎታለን።</p>
+        <button class="btn btn-gold" onclick="openCustomFromSearch()" data-i18n="notFoundBtn">ይህን እቃ እንድንፈልግልዎ ይጠይቁ</button>
       </div>
     </section>
 
     <!-- ==================== VIEW 2: CUSTOM SOURCING REQUEST ==================== -->
     <section id="view-request" class="view">
-      <div class="card">
-        <h2 style="font-size:1.05rem; margin-bottom:4px; color:var(--primary);" data-i18n="reqTitle">🔎 ልዩ የእቃ ጥያቄ (Custom Sourcing)</h2>
-        <p style="font-size:0.8rem; color:var(--text-soft); margin-bottom:14px;" data-i18n="reqSub">የሚፈልጉትን እቃ ዝርዝር ይላኩልን — አቅራቢዎችን አወዳድረን የተረጋገጠ ዋጋ (Quote) እንሰጥዎታለን።</p>
+      <div class="glass-card">
+        <div style="display:flex; align-items:center; gap:9px; margin-bottom:6px;">
+          <svg class="ico ico-lg" style="color:var(--primary);" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <h2 style="font-size:1.06rem;" data-i18n="reqTitle">ልዩ የእቃ ጥያቄ (Custom Sourcing)</h2>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-soft); margin-bottom:16px;" data-i18n="reqSub">የሚፈልጉትን እቃ ዝርዝር ይላኩልን — አቅራቢዎችን አወዳድረን የተረጋገጠ ዋጋ (Quote) እንሰጥዎታለን።</p>
 
         <form id="customRequestForm" onsubmit="submitCustomRequest(event)">
           <div class="form-group">
-            <label>የእቃው ስም (Product Name) *</label>
-            <input type="text" id="reqName" placeholder="ምሳሌ: Samsung Galaxy A55, Nike Air Force..." required />
+            <label>Product Name (የእቃው ስም) *</label>
+            <input type="text" id="reqName" placeholder="e.g. Samsung Galaxy A55, Nike Air Force..." required />
           </div>
           <div class="grid-2">
-            <div class="form-group">
-              <label>ብራንድ / ሞዴል (Brand / Model)</label>
-              <input type="text" id="reqBrand" placeholder="Optional" />
-            </div>
-            <div class="form-group">
-              <label>ብዛት (Quantity) *</label>
-              <input type="number" id="reqQty" value="1" min="1" required />
-            </div>
+            <div class="form-group"><label>Brand / Model</label><input type="text" id="reqBrand" placeholder="Optional" /></div>
+            <div class="form-group"><label>Quantity *</label><input type="number" id="reqQty" value="1" min="1" required /></div>
           </div>
           <div class="form-group">
-            <label>ዝርዝር መግለጫ / Size / Color / Specs *</label>
+            <label>Specifications (Size, Color, Details) *</label>
             <textarea id="reqDesc" rows="3" placeholder="መጠን፣ ቀለም፣ ራም/ስቶሬጅ ወይም ሌላ መስፈርት..." required></textarea>
           </div>
           <div class="grid-2">
             <div class="form-group">
-              <label>ሁኔታ (Condition)</label>
+              <label>Condition</label>
               <select id="reqCondition">
-                <option value="New">አዲስ (New)</option>
-                <option value="Used">ያገለገለ (Used)</option>
-                <option value="Either">ማንኛውም (Either)</option>
+                <option value="New">New (አዲስ)</option>
+                <option value="Used">Used (ያገለገለ)</option>
+                <option value="Either">Either (ማንኛውም)</option>
               </select>
             </div>
-            <div class="form-group">
-              <label>በጀት (Budget ETB - Optional)</label>
-              <input type="number" id="reqBudget" placeholder="ምሳሌ: 5000" />
-            </div>
+            <div class="form-group"><label>Budget (ETB - Optional)</label><input type="number" id="reqBudget" placeholder="e.g. 5000" /></div>
           </div>
           <div class="grid-2">
-            <div class="form-group">
-              <label>መድረሻ ቦታ (Location) *</label>
-              <input type="text" id="reqLocation" placeholder="አዲስ አበባ / ወልቂጤ..." required />
-            </div>
-            <div class="form-group">
-              <label>የሚፈለግበት ቀን (Optional)</label>
-              <input type="date" id="reqDate" />
-            </div>
+            <div class="form-group"><label>Delivery Location *</label><input type="text" id="reqLocation" placeholder="Addis Ababa / Wolkite..." required /></div>
+            <div class="form-group"><label>Required Date</label><input type="date" id="reqDate" /></div>
           </div>
+          <div class="form-group"><label>Reference URL (Optional)</label><input type="url" id="reqUrl" placeholder="https://..." /></div>
           <div class="form-group">
-            <label>የማጣቀሻ ሊንክ (Reference URL - Optional)</label>
-            <input type="url" id="reqUrl" placeholder="https://..." />
-          </div>
-          <div class="form-group">
-            <label>የእቃው ፎቶ (Image Upload - Optional)</label>
+            <label>Reference Image (Optional)</label>
             <input type="file" id="reqImage" accept="image/*" onchange="handleReqImage(event)" />
-            <img id="reqImgPreview" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-top:8px;" />
+            <img id="reqImgPreview" style="display:none; width:100%; max-height:170px; object-fit:cover; border-radius:14px; margin-top:8px;" />
           </div>
           <div class="grid-2">
-            <div class="form-group">
-              <label>ስልክ ቁጥር (Phone) *</label>
-              <input type="tel" id="reqPhone" placeholder="09XXXXXXXX" required />
-            </div>
-            <div class="form-group">
-              <label>Telegram Username</label>
-              <input type="text" id="reqTg" placeholder="@username" />
-            </div>
+            <div class="form-group"><label>Phone Number *</label><input type="tel" id="reqPhone" placeholder="09XXXXXXXX" required /></div>
+            <div class="form-group"><label>Telegram Username</label><input type="text" id="reqTg" placeholder="@username" /></div>
           </div>
-          <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <div class="form-group" style="display:flex; align-items:center; gap:9px;">
             <input type="checkbox" id="reqAlt" style="width:auto;" checked />
             <label for="reqAlt" style="margin:0;">ተመሳሳይ አማራጭ እቃ (Alternative) ቢቀርብልኝ እቀበላለሁ</label>
           </div>
-          <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <div class="form-group" style="display:flex; align-items:center; gap:9px;">
             <input type="checkbox" id="reqConsent" style="width:auto;" required />
             <label for="reqConsent" style="margin:0;">በSORA LINK Privacy & Service Terms እስማማለሁ *</label>
           </div>
-
-          <button type="submit" id="reqSubmitBtn" class="btn btn-primary">🚀 ጥያቄውን ላክ (Submit Request)</button>
+          <button type="submit" id="reqSubmitBtn" class="btn btn-primary">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span>Submit Request</span>
+          </button>
         </form>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: MY ORDERS & REQUESTS ==================== -->
+    <!-- ==================== VIEW 3: MY ORDERS ==================== -->
     <section id="view-orders" class="view">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <h2 style="font-size:1rem;">📦 የእኔ ትዕዛዞች እና ጥያቄዎች</h2>
-          <p style="font-size:0.74rem; color:var(--text-soft);">የትዕዛዝዎን ሁኔታ በቀጥታ ይከታተሉ</p>
+          <h2 style="font-size:1.02rem;">My Orders & Requests</h2>
+          <p style="font-size:0.74rem; color:var(--text-soft);">Track live status & admin quotes</p>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="loadMyOrdersAndRequests()">🔄 Refresh</button>
+        <button class="btn btn-glass btn-sm" onclick="loadAllData()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Refresh</span>
+        </button>
       </div>
 
-      <div class="sub-tabs">
-        <button class="sub-tab active" onclick="switchMyOrdersTab('my-ord', this)">🛒 Orders</button>
-        <button class="sub-tab" onclick="switchMyOrdersTab('my-req', this)">🔎 Custom Requests</button>
+      <div class="segmented">
+        <button class="seg-btn active" onclick="switchMyOrdersTab('my-ord', this)">Catalog Orders</button>
+        <button class="seg-btn" onclick="switchMyOrdersTab('my-req', this)">Custom Requests</button>
       </div>
 
       <div id="my-ord-list"></div>
       <div id="my-req-list" style="display:none;"></div>
     </section>
 
-    <!-- ==================== VIEW 4: INFO / SUPPORT ==================== -->
+    <!-- ==================== VIEW 4: SUPPORT & INFO ==================== -->
     <section id="view-info" class="view">
-      <div class="card">
-        <h2 style="font-size:1rem; color:var(--primary); margin-bottom:8px;">⚙️ እንዴት ይሰራል? (How It Works)</h2>
-        <ol style="padding-left:18px; font-size:0.84rem; line-height:1.8; color:var(--text-soft);">
-          <li><b>Find:</b> ከተመረጡ እቃዎች ይምረጡ ወይም በCustom Request የሚፈልጉትን ይላኩ።</li>
-          <li><b>Quote & Verify:</b> አቅራቢዎችን አረጋግጠን ትክክለኛ ዋጋና የመድረሻ ጊዜ እንልክልዎታለን።</li>
-          <li><b>Receive:</b> ክፍያው በአድሚን ሲረጋገጥ እቃዎ ተዘጋጅቶ በታመነ መንገድ ይደርስዎታል።</li>
-        </ol>
-      </div>
-
-      <div class="card">
-        <h3 style="font-size:0.95rem; margin-bottom:8px;">💳 የክፍያ አማራጮች (Payment Instructions)</h3>
-        <div style="font-size:0.82rem; line-height:1.7; background:var(--surface); padding:12px; border-radius:12px;">
-          📱 <b>Telebirr:</b> <code>0948944979</code> (Sora Taju)<br />
-          🏦 <b>CBE:</b> <code>1000649943188</code> (Sora Taju)<br />
-          <small style="color:var(--text-soft);">⚠️ ማሳሰቢያ: ክፍያ ከፈጸሙ በኋላ Reference Number/Receipt ለአድሚን ይላኩ፤ Admin በባንክ/ቴሌብር ሲያረጋግጥ ትዕዛዝዎ ይቀጥላል።</small>
+      <div class="glass-card">
+        <h2 style="font-size:1rem; color:var(--primary); margin-bottom:10px;">How SORA LINK Works</h2>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:0.83rem; color:var(--text-soft);">
+          <div><b style="color:var(--text);">1. Find or Request</b> — Browse verified catalog items or submit a custom sourcing request.</div>
+          <div><b style="color:var(--text);">2. Quote & Verify</b> — We confirm supplier availability and send a transparent ETB quote.</div>
+          <div><b style="color:var(--text);">3. Receive Safely</b> — Once payment is verified by Admin, your item is dispatched and delivered.</div>
         </div>
       </div>
 
-      <div class="card">
-        <h3 style="font-size:0.95rem; margin-bottom:8px;">📞 Customer Support & Policies</h3>
-        <p style="font-size:0.8rem; color:var(--text-soft); margin-bottom:12px;">
-          SORA LINK — Curated Products + Custom Sourcing + Order Coordination. ማንኛውም ጥያቄ ወይም ቅሬታ ካለዎት በቀጥታ ያግኙን።
-        </p>
-        <a class="btn btn-primary" href="https://t.me/sorataju1" target="_blank">💬 Contact Support (@sorataju1)</a>
+      <div class="glass-card">
+        <h3 style="font-size:0.95rem; margin-bottom:8px;">Payment Instructions</h3>
+        <div style="font-size:0.82rem; line-height:1.8; background:var(--surface); padding:13px; border-radius:14px;">
+          <b>Telebirr:</b> <code>0948944979</code> (Sora Taju)<br/>
+          <b>CBE Bank:</b> <code>1000649943188</code> (Sora Taju)<br/>
+          <small style="color:var(--text-soft);">Note: Screenshot alone does not confirm payment; Admin verifies every transfer directly before dispatch.</small>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="font-size:0.95rem; margin-bottom:6px;">Customer Support</h3>
+        <p style="font-size:0.8rem; color:var(--text-soft); margin-bottom:12px;">Need help with an order, custom sourcing, or refund policy? Reach our team directly on Telegram.</p>
+        <a class="btn btn-primary" href="https://t.me/sorataju1" target="_blank">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>Chat Support (@sorataju1)</span>
+        </a>
       </div>
     </section>
 
-    <!-- ==================== VIEW 5: ADMIN DASHBOARD ==================== -->
+    <!-- ==================== VIEW 5: ADMIN DASHBOARD (TG ID: 8356035160) ==================== -->
     <section id="view-admin" class="view">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:var(--gold);">
+      <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center; border-color:rgba(200,155,60,0.45);">
         <div>
-          <h2 style="font-size:1rem; color:var(--gold);">👑 SORA LINK Admin Control</h2>
-          <small id="adminEmailLabel" style="color:var(--text-soft);"></small>
+          <h2 style="font-size:1.02rem; color:var(--gold);">SORA LINK Admin Control</h2>
+          <small style="color:var(--text-soft);">Direct Telegram ID Access • 8356035160</small>
         </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-outline btn-sm" onclick="loadAdminData()">🔄 Sync</button>
-          <button class="btn btn-danger btn-sm" onclick="adminLogout()">Logout</button>
-        </div>
+        <button class="btn btn-glass btn-sm" onclick="loadAllData()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Sync</span>
+        </button>
       </div>
 
-      <div class="sub-tabs" id="adminTabs">
-        <button class="sub-tab active" onclick="switchAdminPanel('adm-overview', this)">📊 Overview</button>
-        <button class="sub-tab" onclick="switchAdminPanel('adm-products', this)">📦 Products</button>
-        <button class="sub-tab" onclick="switchAdminPanel('adm-orders', this)">🛒 Orders</button>
-        <button class="sub-tab" onclick="switchAdminPanel('adm-requests', this)">🔎 Sourcing</button>
-        <button class="sub-tab" onclick="switchAdminPanel('adm-suppliers', this)">🏭 Suppliers</button>
-        <button class="sub-tab" onclick="switchAdminPanel('adm-finance', this)">💰 Finance</button>
+      <div class="segmented" id="adminTabs">
+        <button class="seg-btn active" onclick="switchAdminPanel('adm-overview', this)">Overview</button>
+        <button class="seg-btn" onclick="switchAdminPanel('adm-products', this)">Products</button>
+        <button class="seg-btn" onclick="switchAdminPanel('adm-orders', this)">Orders</button>
+        <button class="seg-btn" onclick="switchAdminPanel('adm-requests', this)">Sourcing</button>
+        <button class="seg-btn" onclick="switchAdminPanel('adm-suppliers', this)">Suppliers</button>
+        <button class="seg-btn" onclick="switchAdminPanel('adm-finance', this)">Finance</button>
       </div>
 
-      <!-- Admin: Overview -->
       <div id="adm-overview" class="adm-panel">
         <div class="stats-grid" id="adminOverviewStats"></div>
       </div>
 
-      <!-- Admin: Products -->
       <div id="adm-products" class="adm-panel" style="display:none;">
-        <button class="btn btn-gold" style="margin-bottom:12px;" onclick="openProductEditor()">➕ Add New Product</button>
+        <button class="btn btn-gold" style="margin-bottom:12px;" onclick="openProductEditor()">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add New Product</span>
+        </button>
         <div id="adminProductsList"></div>
       </div>
 
-      <!-- Admin: Orders -->
       <div id="adm-orders" class="adm-panel" style="display:none;">
         <div id="adminOrdersList"></div>
       </div>
 
-      <!-- Admin: Sourcing Requests -->
       <div id="adm-requests" class="adm-panel" style="display:none;">
         <div id="adminRequestsList"></div>
       </div>
 
-      <!-- Admin: Internal Suppliers -->
       <div id="adm-suppliers" class="adm-panel" style="display:none;">
-        <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openSupplierModal()">➕ Add Internal Supplier</button>
+        <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openSupplierModal()">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add Internal Supplier</span>
+        </button>
         <div id="adminSuppliersList"></div>
       </div>
 
-      <!-- Admin: Finance -->
       <div id="adm-finance" class="adm-panel" style="display:none;">
         <div class="stats-grid" id="adminFinanceStats"></div>
-        <button class="btn btn-gold" style="margin-bottom:12px;" onclick="exportFinanceCSV()">📥 Export Financial Report (CSV)</button>
+        <button class="btn btn-gold" style="margin-bottom:12px;" onclick="exportFinanceCSV()">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export Financial Report (CSV)</span>
+        </button>
         <div id="adminFinanceList"></div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== BOTTOM NAVIGATION ==================== -->
-  <nav class="nav-bar">
-    <button class="nav-btn active" id="nav-home" onclick="switchView('home')"><span class="ico">🛍️</span><span>Catalog</span></button>
-    <button class="nav-btn" id="nav-request" onclick="switchView('request')"><span class="ico">🔎</span><span>Request</span></button>
-    <button class="nav-btn" id="nav-orders" onclick="switchView('orders')"><span class="ico">📦</span><span>Orders</span></button>
-    <button class="nav-btn" id="nav-info" onclick="switchView('info')"><span class="ico">ℹ️</span><span>Support</span></button>
-    <button class="nav-btn" id="nav-admin" style="display:none;" onclick="switchView('admin')"><span class="ico">👑</span><span>Admin</span></button>
+  <!-- ==================== APPLE FLOATING GLASS TAB BAR ==================== -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" id="nav-home" onclick="switchView('home')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Catalog</span>
+    </button>
+    <button class="tab-btn" id="nav-request" onclick="switchView('request')">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      <span>Request</span>
+    </button>
+    <button class="tab-btn" id="nav-orders" onclick="switchView('orders')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      <span>Orders</span>
+    </button>
+    <button class="tab-btn" id="nav-info" onclick="switchView('info')">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>Support</span>
+    </button>
+    <button class="tab-btn" id="nav-admin" style="display:none;" onclick="switchView('admin')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>Admin</span>
+    </button>
   </nav>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- Product Details & Order Modal -->
   <div id="productModal" class="modal">
-    <div class="modal-content">
-      <button class="close-btn" onclick="closeModal('productModal')">&times;</button>
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('productModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div id="modalProductBody"></div>
     </div>
   </div>
 
-  <!-- Admin Login Modal -->
-  <div id="adminLoginModal" class="modal">
-    <div class="modal-content" style="max-width:360px;">
-      <button class="close-btn" onclick="closeModal('adminLoginModal')">&times;</button>
-      <h3 style="margin-bottom:12px; color:var(--primary);">🔐 Admin Login</h3>
-      <form onsubmit="handleAdminLogin(event)">
-        <div class="form-group">
-          <label>Admin Email</label>
-          <input type="email" id="admEmail" value="sorasani951@gmail.com" required />
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="admPass" placeholder="••••••••" required />
-        </div>
-        <button type="submit" id="admLoginBtn" class="btn btn-primary">Sign In</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Admin Product Editor Modal -->
   <div id="productEditorModal" class="modal">
-    <div class="modal-content">
-      <button class="close-btn" onclick="closeModal('productEditorModal')">&times;</button>
-      <h3 id="prodEditorTitle" style="margin-bottom:12px;">➕ Add Product</h3>
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('productEditorModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 id="prodEditorTitle" style="margin-bottom:14px;">Add Product</h3>
       <form id="prodEditorForm" onsubmit="saveAdminProduct(event)">
         <input type="hidden" id="epId" />
         <div class="form-group"><label>Product Name *</label><input type="text" id="epName" required /></div>
@@ -743,30 +968,29 @@
           <div class="form-group"><label>Customer Price (ETB) *</label><input type="number" id="epPrice" required /></div>
           <div class="form-group"><label>Supplier Cost (Internal ETB)</label><input type="number" id="epSupplierCost" value="0" /></div>
         </div>
-        <div class="form-group"><label>Description & Specifications *</label><textarea id="epDesc" rows="3" required></textarea></div>
+        <div class="form-group"><label>Description & Specs *</label><textarea id="epDesc" rows="3" required></textarea></div>
         <div class="grid-2">
-          <div class="form-group"><label>Delivery Info</label><input type="text" id="epDelivery" placeholder="1-2 Days / Campus Delivery" /></div>
-          <div class="form-group"><label>Warranty / Return</label><input type="text" id="epWarranty" placeholder="No return / 7-day check" /></div>
+          <div class="form-group"><label>Delivery Info</label><input type="text" id="epDelivery" placeholder="1-2 Days / Campus" /></div>
+          <div class="form-group"><label>Warranty / Return</label><input type="text" id="epWarranty" placeholder="Verified before delivery" /></div>
         </div>
         <div class="form-group">
           <label>Product Images (up to 3)</label>
           <input type="file" id="epImages" accept="image/*" multiple onchange="handleAdminProdImages(event)" />
-          <div id="epImgPreviewRow" style="display:flex; gap:6px; margin-top:8px;"></div>
+          <div id="epImgPreviewRow" style="display:flex; gap:8px; margin-top:8px;"></div>
         </div>
-        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <div class="form-group" style="display:flex; align-items:center; gap:9px;">
           <input type="checkbox" id="epFeatured" style="width:auto;" />
-          <label for="epFeatured" style="margin:0;">⭐ Mark as Featured Product</label>
+          <label for="epFeatured" style="margin:0;">Mark as Featured Product</label>
         </div>
-        <button type="submit" id="epSaveBtn" class="btn btn-primary">💾 Save Product</button>
+        <button type="submit" id="epSaveBtn" class="btn btn-primary">Save Product</button>
       </form>
     </div>
   </div>
 
-  <!-- Admin Supplier Modal -->
   <div id="supplierModal" class="modal">
-    <div class="modal-content">
-      <button class="close-btn" onclick="closeModal('supplierModal')">&times;</button>
-      <h3 style="margin-bottom:12px;">🏭 Internal Supplier</h3>
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('supplierModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 style="margin-bottom:14px;">Internal Supplier</h3>
       <form id="supplierForm" onsubmit="saveSupplier(event)">
         <input type="hidden" id="supId" />
         <div class="form-group"><label>Supplier Name *</label><input type="text" id="supName" required /></div>
@@ -776,7 +1000,7 @@
         </div>
         <div class="grid-2">
           <div class="form-group"><label>Category</label><input type="text" id="supCategory" placeholder="Electronics, Fashion..." /></div>
-          <div class="form-group"><label>Verification</label><select id="supVerified"><option value="Verified">✅ Verified</option><option value="Pending">⏳ Pending</option><option value="Unreliable">⚠️ Caution</option></select></div>
+          <div class="form-group"><label>Verification</label><select id="supVerified"><option value="Verified">Verified</option><option value="Pending">Pending</option><option value="Caution">Caution</option></select></div>
         </div>
         <div class="form-group"><label>Payment / Delivery / Warranty Terms</label><textarea id="supNotes" rows="3"></textarea></div>
         <button type="submit" class="btn btn-primary">Save Supplier</button>
@@ -784,43 +1008,40 @@
     </div>
   </div>
 
-  <!-- Admin Order / Request Coordination Modal -->
   <div id="coordModal" class="modal">
-    <div class="modal-content">
-      <button class="close-btn" onclick="closeModal('coordModal')">&times;</button>
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('coordModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div id="coordModalBody"></div>
     </div>
   </div>
 
-  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAYd-r2vXBgHOgymi-1cd07ljewM-IZwr0",
-      authDomain: "sora-link-90ffc.firebaseapp.com",
-      databaseURL: "https://sora-link-90ffc-default-rtdb.firebaseio.com",
-      projectId: "sora-link-90ffc",
-      storageBucket: "sora-link-90ffc.firebasestorage.app",
-      messagingSenderId: "8680992261",
-      appId: "1:8680992261:web:0d8ada6d08ce7472bf366c",
-      measurementId: "G-Y3290WEXMN"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-
-    // TODO: Update with your new SORA LINK Telegram bot link once created
-    const BOT_APP_LINK = "https://t.me/soralink_bot/app";
-    const ADMIN_EMAIL = "sorasani951@gmail.com";
+  <script>
+    // =========================================================================
+    // SORA LINK CONFIG — DIRECT TELEGRAM ID ADMIN (NO EMAIL/PASSWORD REQUIRED)
+    // =========================================================================
+    const DB_BASE = "https://sora-link-90ffc-default-rtdb.firebaseio.com/sora_link";
+    const ADMIN_ID = 8356035160;
     const SUPPORT_TG = "sorataju1";
+    const BOT_APP_LINK = "https://t.me/soralink_bot/app";
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
+
+    let localClientId = localStorage.getItem("sl_client_id");
+    if (!localClientId) {
+      localClientId = "WEB-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("sl_client_id", localClientId);
+    }
+
+    const urlAdminParam = new URLSearchParams(location.search).get("admin");
     const tgUser = tg?.initDataUnsafe?.user || null;
+    const currentUser = tgUser || {
+      id: urlAdminParam === String(ADMIN_ID) ? ADMIN_ID : localClientId,
+      first_name: urlAdminParam === String(ADMIN_ID) ? "Sora Admin" : "Customer",
+      username: urlAdminParam === String(ADMIN_ID) ? SUPPORT_TG : ""
+    };
+
+    const isAdmin = Number(currentUser.id) === ADMIN_ID;
 
     const CATEGORIES = [
       "All", "Electronics & Accessories", "Fashion & Clothing",
@@ -835,30 +1056,26 @@
     ];
 
     let state = {
-      user: null,
-      isAdmin: false,
       lang: localStorage.getItem("sl_lang") || "am",
       theme: localStorage.getItem("sl_theme") || "light",
       category: "All",
       products: {},
-      myOrders: [],
-      myRequests: [],
-      adminOrders: {},
-      adminRequests: {},
-      adminSuppliers: {},
+      orders: {},
+      requests: {},
+      suppliers: {},
       reqImgBase64: "",
       epImagesBase64: []
     };
 
-    // ---------- Helpers ----------
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const fmtETB = (n) => `${Number(n || 0).toLocaleString()} ETB`;
-    const toast = (msg) => {
+    function toast(msg) {
       const el = document.getElementById("toast");
       el.innerText = msg;
       el.style.display = "block";
-      setTimeout(() => el.style.display = "none", 3000);
-    };
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.style.display = "none", 2800);
+    }
 
     function compressImage(file, maxDim = 540) {
       return new Promise((resolve, reject) => {
@@ -881,108 +1098,106 @@
       });
     }
 
-    // ---------- Theme & Language ----------
+    const SUN_SVG = `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+    const MOON_SVG = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
     const I18N = {
       am: {
         tagline: "Find. Request. Receive.",
         heroTitle: "የተረጋገጡ እቃዎች እና ልዩ የእቃ ፍለጋ",
         heroSub: "ከዝርዝራችን ይዘዙ ወይም የሚፈልጉት እቃ ከሌለ በCustom Request ይጠይቁን — ፈልገን በታመነ ዋጋ እናቀርብልዎታለን።",
-        heroCta: "✨ የሌለ እቃ ይጠይቁ (Custom Request)",
+        heroCta: "የሌለ እቃ ይጠይቁ (Custom Request)",
         notFoundTitle: "የፈለጉት እቃ በዝርዝሩ ውስጥ አልተገኘም",
         notFoundSub: "አይጨነቁ! እቃውን በCustom Sourcing Request ይጠይቁን፤ አቅራቢ ፈልገን ዋጋ እንልክልዎታለን።",
-        notFoundBtn: "🔎 ይህን እቃ እንድንፈልግልዎ ይጠይቁ",
-        reqTitle: "🔎 ልዩ የእቃ ጥያቄ (Custom Sourcing)",
+        notFoundBtn: "ይህን እቃ እንድንፈልግልዎ ይጠይቁ",
+        reqTitle: "ልዩ የእቃ ጥያቄ (Custom Sourcing)",
         reqSub: "የሚፈልጉትን እቃ ዝርዝር ይላኩልን — አቅራቢዎችን አወዳድረን የተረጋገጠ ዋጋ (Quote) እንሰጥዎታለን።"
       },
       en: {
         tagline: "Find. Request. Receive.",
         heroTitle: "Curated Catalog & Custom Sourcing",
         heroSub: "Order verified products directly or submit a custom request — we source, verify, and deliver.",
-        heroCta: "✨ Request Any Product (Custom Sourcing)",
+        heroCta: "Request Any Product (Custom Sourcing)",
         notFoundTitle: "Product Not Found in Catalog",
-        notFoundSub: "Submit a custom sourcing request and our team will find verified suppliers and send you a quote.",
-        notFoundBtn: "🔎 Request This Product",
-        reqTitle: "🔎 Custom Sourcing Request",
+        notFoundSub: "Submit a custom sourcing request and our team will find verified suppliers and send a quote.",
+        notFoundBtn: "Request This Product",
+        reqTitle: "Custom Sourcing Request",
         reqSub: "Tell us what you need. We compare verified suppliers and return a transparent quote."
       }
     };
 
     function applyThemeAndLang() {
       document.body.setAttribute("data-theme", state.theme);
-      document.getElementById("themeBtn").innerText = state.theme === "dark" ? "☀️" : "🌙";
+      document.getElementById("themeBtn").innerHTML = state.theme === "dark" ? SUN_SVG : MOON_SVG;
       document.getElementById("langBtn").innerText = state.lang === "am" ? "EN" : "አማ";
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const k = el.getAttribute("data-i18n");
         if (I18N[state.lang][k]) el.innerText = I18N[state.lang][k];
       });
     }
-    window.toggleTheme = () => {
+    function toggleTheme() {
       state.theme = state.theme === "dark" ? "light" : "dark";
       localStorage.setItem("sl_theme", state.theme);
       applyThemeAndLang();
-    };
-    window.toggleLang = () => {
+    }
+    function toggleLang() {
       state.lang = state.lang === "am" ? "en" : "am";
       localStorage.setItem("sl_lang", state.lang);
       applyThemeAndLang();
-    };
+    }
 
-    // ---------- Navigation ----------
-    window.switchView = (name) => {
+    function switchView(name) {
+      if (name === "admin" && !isAdmin) return;
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${name}`)?.classList.add("active");
       document.getElementById(`nav-${name}`)?.classList.add("active");
-      if (name === "orders") loadMyOrdersAndRequests();
-      if (name === "admin" && state.isAdmin) loadAdminData();
-      window.scrollTo(0, 0);
-    };
-    window.closeModal = (id) => { document.getElementById(id).style.display = "none"; };
+      if (name === "orders") renderMyOrders();
+      if (name === "admin" && isAdmin) renderAdminAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
-    // ---------- Auth Bootstrap ----------
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        try { await signInAnonymously(auth); } catch (e) { console.error("Auth error:", e); }
-        return;
-      }
-      state.user = user;
-      state.isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
-      document.getElementById("nav-admin").style.display = state.isAdmin ? "flex" : "none";
-      document.getElementById("adminLockBtn").innerText = state.isAdmin ? "👑" : "🔐";
-      if (state.isAdmin) {
-        document.getElementById("adminEmailLabel").innerText = user.email;
-      }
-      if (tgUser?.username && !document.getElementById("reqTg").value) {
-        document.getElementById("reqTg").value = `@${tgUser.username}`;
-      }
-      await loadCatalog();
-      handleDeepLinks();
-    });
+    async function loadAllData() {
+      try {
+        const reqs = [
+          fetch(`${DB_BASE}/products.json`).then(r => r.json()),
+          fetch(`${DB_BASE}/orders.json`).then(r => r.json()),
+          fetch(`${DB_BASE}/requests.json`).then(r => r.json())
+        ];
+        if (isAdmin) reqs.push(fetch(`${DB_BASE}/suppliers.json`).then(r => r.json()));
 
-    // ---------- Catalog ----------
+        const [p, o, r, s] = await Promise.all(reqs);
+        state.products = (p && !p.error) ? p : {};
+        state.orders = (o && !o.error) ? o : {};
+        state.requests = (r && !r.error) ? r : {};
+        if (isAdmin) state.suppliers = (s && !s.error) ? s : {};
+
+        if ((p && p.error) || (o && o.error)) {
+          toast("Firebase Rules blocked read. Update RTDB Rules.");
+        }
+      } catch (e) {
+        console.error(e);
+        toast("Connection error. Tap Refresh.");
+      }
+      document.getElementById("catalogLoading").style.display = "none";
+      renderCategoryPills();
+      renderCatalog();
+      renderMyOrders();
+      if (isAdmin) renderAdminAll();
+    }
+
     function renderCategoryPills() {
       document.getElementById("categoryPills").innerHTML = CATEGORIES.map(c =>
         `<button class="pill ${state.category === c ? 'active' : ''}" onclick="setCategory('${esc(c)}')">${esc(c)}</button>`
       ).join("");
     }
-    window.setCategory = (c) => { state.category = c; renderCategoryPills(); renderCatalog(); };
+    function setCategory(c) { state.category = c; renderCategoryPills(); renderCatalog(); }
 
-    async function loadCatalog() {
-      try {
-        const snap = await get(ref(db, "sora_link/products"));
-        state.products = snap.exists() ? snap.val() : {};
-      } catch (e) {
-        console.error(e);
-      }
-      document.getElementById("catalogLoading").style.display = "none";
-      renderCategoryPills();
-      renderCatalog();
-    }
-
-    window.renderCatalog = () => {
+    function renderCatalog() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const sort = document.getElementById("sortSelect").value;
-      let list = Object.values(state.products).filter(p => !p.archived);
+      let list = Object.values(state.products).filter(p => p && !p.archived);
 
       if (state.category !== "All") list = list.filter(p => p.category === state.category);
       if (q) {
@@ -1009,11 +1224,13 @@
       notFound.style.display = "none";
 
       grid.innerHTML = list.map(p => {
-        const img = (p.images && p.images[0]) || "https://via.placeholder.com/300x200?text=SORA+LINK";
+        const img = (p.images && p.images[0]) || "https://via.placeholder.com/400x300?text=SORA+LINK";
         return `
           <div class="product-card ${p.featured ? 'featured' : ''}" onclick="openProductModal('${esc(p.id)}')">
-            ${p.featured ? `<span class="prod-badge">⭐ Featured</span>` : `<span class="prod-badge">${esc(p.condition || 'New')}</span>`}
-            <img class="prod-img" src="${img}" loading="lazy" />
+            <div class="prod-img-wrap">
+              <span class="prod-chip">${p.featured ? 'Featured' : esc(p.condition || 'New')}</span>
+              <img class="prod-img" src="${img}" loading="lazy" />
+            </div>
             <div class="prod-body">
               <div class="prod-title">${esc(p.name)}</div>
               <div class="prod-meta">${esc(p.brand || p.category)} • ${esc(p.status || 'Available')}</div>
@@ -1021,35 +1238,35 @@
             </div>
           </div>`;
       }).join("");
-    };
+    }
 
-    window.openCustomFromSearch = () => {
+    function openCustomFromSearch() {
       const q = document.getElementById("searchInput").value.trim();
       if (q) document.getElementById("reqName").value = q;
       switchView("request");
-    };
+    }
 
-    window.openProductModal = (id) => {
+    function openProductModal(id) {
       const p = state.products[id];
       if (!p) return;
-      const imgs = (p.images && p.images.length) ? p.images : ["https://via.placeholder.com/400x250?text=SORA+LINK"];
+      const imgs = (p.images && p.images.length) ? p.images : ["https://via.placeholder.com/400x260?text=SORA+LINK"];
       document.getElementById("modalProductBody").innerHTML = `
         <div class="gallery-strip">${imgs.map(src => `<img src="${src}" />`).join("")}</div>
-        <div style="display:flex; justify-content:space-between; align-items:start; gap:8px; margin-bottom:6px;">
-          <h2 style="font-size:1.1rem;">${esc(p.name)}</h2>
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:8px; margin-bottom:4px;">
+          <h2 style="font-size:1.12rem;">${esc(p.name)}</h2>
           <span class="badge badge-gold">${esc(p.status || 'Available')}</span>
         </div>
-        <div style="font-size:1.15rem; font-weight:900; color:var(--primary); margin-bottom:8px;">${fmtETB(p.price)}</div>
+        <div style="font-size:1.2rem; font-weight:900; color:var(--primary); margin-bottom:8px;">${fmtETB(p.price)}</div>
         <div style="font-size:0.76rem; color:var(--text-soft); margin-bottom:10px;">
-          🏷 ${esc(p.brand || '-')} • ✨ ${esc(p.condition || 'New')} • ✅ Verified: ${esc(p.verifiedAt ? p.verifiedAt.slice(0,10) : 'Recent')}
+          ${esc(p.brand || p.category)} • ${esc(p.condition || 'New')} • Verified: ${esc(p.verifiedAt ? p.verifiedAt.slice(0,10) : 'Recent')}
         </div>
-        <div style="background:var(--surface); padding:10px; border-radius:12px; font-size:0.83rem; white-space:pre-wrap; margin-bottom:10px;">${esc(p.description)}</div>
-        <div style="font-size:0.76rem; color:var(--text-soft); margin-bottom:14px;">
-          🚚 <b>Delivery:</b> ${esc(p.deliveryInfo || 'Coordinated upon confirmation')}<br/>
-          🛡️ <b>Warranty:</b> ${esc(p.warrantyInfo || 'Verified before dispatch')}
+        <div style="background:var(--surface); padding:12px; border-radius:14px; font-size:0.83rem; white-space:pre-wrap; margin-bottom:10px;">${esc(p.description)}</div>
+        <div style="font-size:0.76rem; color:var(--text-soft); margin-bottom:14px; line-height:1.6;">
+          <b>Delivery:</b> ${esc(p.deliveryInfo || 'Coordinated upon confirmation')}<br/>
+          <b>Warranty:</b> ${esc(p.warrantyInfo || 'Verified before dispatch')}
         </div>
         <form onsubmit="submitCatalogOrder(event, '${esc(p.id)}')" style="border-top:1px solid var(--border); padding-top:12px;">
-          <h4 style="font-size:0.9rem; margin-bottom:8px;">🛒 Order Now</h4>
+          <h4 style="font-size:0.9rem; margin-bottom:10px;">Order Now</h4>
           <div class="grid-2">
             <div class="form-group"><label>Quantity</label><input type="number" id="ordQty" value="1" min="1" required /></div>
             <div class="form-group"><label>Phone *</label><input type="tel" id="ordPhone" placeholder="09XXXXXXXX" required /></div>
@@ -1061,29 +1278,28 @@
             </div>
           </div>
           <div style="display:flex; gap:8px;">
-            <button type="submit" id="ordSubmitBtn" class="btn btn-primary" style="flex:2;">✅ Confirm Order</button>
-            <button type="button" class="btn btn-outline" style="flex:1;" onclick="shareProduct('${esc(p.id)}', '${esc(p.name)}')">🔗 Share</button>
+            <button type="submit" id="ordSubmitBtn" class="btn btn-primary" style="flex:2;">Confirm Order</button>
+            <button type="button" class="btn btn-glass" style="flex:1;" onclick="shareProduct('${esc(p.id)}', '${esc(p.name)}')">Share</button>
           </div>
         </form>
       `;
       document.getElementById("productModal").style.display = "block";
-    };
+    }
 
-    window.shareProduct = (id, name) => {
+    function shareProduct(id, name) {
       const link = `${BOT_APP_LINK}?startapp=p_${id}`;
-      const text = `🛍️ SORA LINK ላይ ይህን እቃ ይመልከቱ: ${name}`;
+      const text = `SORA LINK — ${name}`;
       const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
       if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else { navigator.clipboard?.writeText(link); toast("🔗 Product link copied!"); }
-    };
+      else { navigator.clipboard?.writeText(link); toast("Product link copied!"); }
+    }
 
-    window.submitCatalogOrder = async (e, prodId) => {
+    async function submitCatalogOrder(e, prodId) {
       e.preventDefault();
-      if (!state.user) return toast("Please wait a moment and try again.");
       const p = state.products[prodId];
       if (!p) return;
       const btn = document.getElementById("ordSubmitBtn");
-      btn.disabled = true; btn.innerText = "Placing order...";
+      btn.disabled = true; btn.innerText = "Submitting...";
 
       const qty = Number(document.getElementById("ordQty").value) || 1;
       const orderId = `ORD-${Date.now().toString().slice(-6)}`;
@@ -1101,41 +1317,40 @@
         paymentMethod: document.getElementById("ordPayMethod").value,
         phone: document.getElementById("ordPhone").value.trim(),
         location: document.getElementById("ordLoc").value.trim(),
-        telegramUsername: tgUser?.username || "",
-        telegramId: tgUser?.id || "",
-        customerName: tgUser?.first_name || "Customer",
-        customerUid: state.user.uid,
+        telegramUsername: currentUser.username || "",
+        customerId: String(currentUser.id),
+        customerName: currentUser.first_name || "Customer",
         status: "New Request",
         createdAt: new Date().toISOString()
       };
 
       try {
-        await set(ref(db, `sora_link/orders/${orderId}`), orderData);
-        await set(ref(db, `sora_link/customers/${state.user.uid}/orderIds/${orderId}`), true);
+        const res = await fetch(`${DB_BASE}/orders/${orderId}.json`, { method: "PUT", body: JSON.stringify(orderData) });
+        if (!res.ok) throw new Error("Save failed");
+        state.orders[orderId] = orderData;
         closeModal("productModal");
-        toast(`✅ Order ${orderId} submitted!`);
+        toast(`Order ${orderId} submitted!`);
+        renderMyOrders();
+        if (isAdmin) renderAdminAll();
         switchView("orders");
       } catch (err) {
-        console.error(err);
-        toast("❌ Error placing order.");
+        toast("Error saving order. Check Firebase Rules.");
       } finally {
-        btn.disabled = false; btn.innerText = "✅ Confirm Order";
+        btn.disabled = false; btn.innerText = "Confirm Order";
       }
-    };
+    }
 
-    // ---------- Custom Sourcing Request ----------
-    window.handleReqImage = async (e) => {
+    async function handleReqImage(e) {
       const file = e.target.files[0];
       if (!file) return;
       state.reqImgBase64 = await compressImage(file);
       const prev = document.getElementById("reqImgPreview");
       prev.src = state.reqImgBase64;
       prev.style.display = "block";
-    };
+    }
 
-    window.submitCustomRequest = async (e) => {
+    async function submitCustomRequest(e) {
       e.preventDefault();
-      if (!state.user) return toast("Connecting...");
       const btn = document.getElementById("reqSubmitBtn");
       btn.disabled = true; btn.innerText = "Submitting...";
 
@@ -1154,10 +1369,9 @@
         image: state.reqImgBase64 || "",
         phone: document.getElementById("reqPhone").value.trim(),
         telegramUsername: document.getElementById("reqTg").value.trim().replace(/^@/, ""),
-        telegramId: tgUser?.id || "",
-        customerName: tgUser?.first_name || "Customer",
+        customerId: String(currentUser.id),
+        customerName: currentUser.first_name || "Customer",
         acceptAlternative: document.getElementById("reqAlt").checked,
-        customerUid: state.user.uid,
         status: "New Request",
         customerPrice: 0,
         supplierCost: 0,
@@ -1167,154 +1381,91 @@
       };
 
       try {
-        await set(ref(db, `sora_link/requests/${reqId}`), reqData);
-        await set(ref(db, `sora_link/customers/${state.user.uid}/requestIds/${reqId}`), true);
+        const res = await fetch(`${DB_BASE}/requests/${reqId}.json`, { method: "PUT", body: JSON.stringify(reqData) });
+        if (!res.ok) throw new Error("Save failed");
+        state.requests[reqId] = reqData;
         document.getElementById("customRequestForm").reset();
         document.getElementById("reqImgPreview").style.display = "none";
         state.reqImgBase64 = "";
-        toast(`✅ Request ${reqId} sent!`);
+        toast(`Request ${reqId} submitted!`);
+        renderMyOrders();
+        if (isAdmin) renderAdminAll();
         switchView("orders");
       } catch (err) {
-        console.error(err);
-        toast("❌ Could not submit request.");
+        toast("Error saving request. Check Firebase Rules.");
       } finally {
-        btn.disabled = false; btn.innerText = "🚀 ጥያቄውን ላክ (Submit Request)";
+        btn.disabled = false; btn.innerText = "Submit Request";
       }
-    };
+    }
 
-    // ---------- My Orders & Requests (Strict Security Rule Compliant) ----------
-    window.switchMyOrdersTab = (tab, btn) => {
-      document.querySelectorAll("#view-orders .sub-tab").forEach(b => b.classList.remove("active"));
+    function switchMyOrdersTab(tab, btn) {
+      document.querySelectorAll("#view-orders .seg-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById("my-ord-list").style.display = tab === "my-ord" ? "block" : "none";
       document.getElementById("my-req-list").style.display = tab === "my-req" ? "block" : "none";
-    };
+    }
 
-    window.loadMyOrdersAndRequests = async () => {
-      if (!state.user) return;
-      const ordList = document.getElementById("my-ord-list");
-      const reqList = document.getElementById("my-req-list");
-      ordList.innerHTML = `<p style="text-align:center; color:var(--text-soft); font-size:0.82rem;">Loading...</p>`;
-      reqList.innerHTML = `<p style="text-align:center; color:var(--text-soft); font-size:0.82rem;">Loading...</p>`;
+    function renderMyOrders() {
+      const uid = String(currentUser.id);
+      const myOrds = Object.values(state.orders).filter(o => o && String(o.customerId) === uid)
+        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      const myReqs = Object.values(state.requests).filter(r => r && String(r.customerId) === uid)
+        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 
-      try {
-        const custSnap = await get(ref(db, `sora_link/customers/${state.user.uid}`));
-        const cust = custSnap.exists() ? custSnap.val() : {};
-        const oIds = Object.keys(cust.orderIds || {});
-        const rIds = Object.keys(cust.requestIds || {});
+      document.getElementById("my-ord-list").innerHTML = myOrds.length ? myOrds.map(o => `
+        <div class="glass-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong>${esc(o.productName)} (x${o.quantity})</strong>
+            <span class="badge badge-gold">${esc(o.status)}</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-soft); margin-bottom:10px;">
+            ${esc(o.id)} • <b>${fmtETB(o.customerPrice)}</b> • ${esc(o.location)}
+          </div>
+          <div style="display:flex; gap:8px;">
+            <a class="btn btn-glass btn-sm" href="https://t.me/${SUPPORT_TG}?text=${encodeURIComponent('Hi SORA LINK, Order ' + o.id)}" target="_blank">Support</a>
+            ${o.status === 'New Request' ? `<button class="btn btn-danger btn-sm" onclick="cancelMyOrder('${esc(o.id)}')">Cancel</button>` : ''}
+          </div>
+        </div>`).join("") : `<div class="glass-card" style="text-align:center; color:var(--text-soft); font-size:0.84rem;">እስካሁን ምንም ትዕዛዝ የለዎትም።</div>`;
 
-        const orders = (await Promise.all(oIds.map(id => get(ref(db, `sora_link/orders/${id}`)).then(s => s.val()).catch(() => null)))).filter(Boolean);
-        const reqs = (await Promise.all(rIds.map(id => get(ref(db, `sora_link/requests/${id}`)).then(s => s.val()).catch(() => null)))).filter(Boolean);
+      document.getElementById("my-req-list").innerHTML = myReqs.length ? myReqs.map(r => `
+        <div class="glass-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong>${esc(r.productName)} (x${r.quantity})</strong>
+            <span class="badge badge-gold">${esc(r.status)}</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-soft); margin-bottom:8px;">
+            ${esc(r.id)} • ${esc(r.location)} ${r.customerPrice > 0 ? `• Quote: <b>${fmtETB(r.customerPrice)}</b>` : ''}
+          </div>
+          ${r.quoteNote ? `<div style="background:var(--gold-soft); padding:10px; border-radius:12px; font-size:0.79rem; margin-bottom:10px;">${esc(r.quoteNote)}</div>` : ''}
+          <a class="btn btn-glass btn-sm" href="https://t.me/${SUPPORT_TG}?text=${encodeURIComponent('Hi SORA LINK, Custom Request ' + r.id)}" target="_blank">Chat Support</a>
+        </div>`).join("") : `<div class="glass-card" style="text-align:center; color:var(--text-soft); font-size:0.84rem;">እስካሁን ምንም Custom Request አልላኩም።</div>`;
+    }
 
-        orders.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-        reqs.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-
-        ordList.innerHTML = orders.length ? orders.map(o => `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-              <strong>${esc(o.productName)} (x${o.quantity})</strong>
-              <span class="badge badge-gold">${esc(o.status)}</span>
-            </div>
-            <div style="font-size:0.78rem; color:var(--text-soft); margin-bottom:8px;">
-              🆔 ${esc(o.id)} • 💵 <b>${fmtETB(o.customerPrice)}</b> • 📍 ${esc(o.location)}
-            </div>
-            <div style="display:flex; gap:6px;">
-              <a class="btn btn-outline btn-sm" href="https://t.me/${SUPPORT_TG}?text=${encodeURIComponent('Hi SORA LINK, regarding Order ' + o.id)}" target="_blank">💬 Support</a>
-              ${o.status === 'New Request' ? `<button class="btn btn-danger btn-sm" onclick="cancelMyOrder('${esc(o.id)}')">✖ Cancel</button>` : ''}
-            </div>
-          </div>`).join("") : `<div class="card" style="text-align:center; color:var(--text-soft); font-size:0.84rem;">እስካሁን ምንም ትዕዛዝ የለዎትም።</div>`;
-
-        reqList.innerHTML = reqs.length ? reqs.map(r => `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-              <strong>${esc(r.productName)} (x${r.quantity})</strong>
-              <span class="badge badge-gold">${esc(r.status)}</span>
-            </div>
-            <div style="font-size:0.78rem; color:var(--text-soft); margin-bottom:6px;">
-              🆔 ${esc(r.id)} • 📍 ${esc(r.location)} ${r.customerPrice > 0 ? `• 💰 Quote: <b>${fmtETB(r.customerPrice)}</b>` : ''}
-            </div>
-            ${r.quoteNote ? `<div style="background:var(--gold-soft); padding:8px; border-radius:10px; font-size:0.78rem; margin-bottom:8px;">💬 ${esc(r.quoteNote)}</div>` : ''}
-            <a class="btn btn-outline btn-sm" href="https://t.me/${SUPPORT_TG}?text=${encodeURIComponent('Hi SORA LINK, regarding Custom Request ' + r.id)}" target="_blank">💬 Confirm / Chat Support</a>
-          </div>`).join("") : `<div class="card" style="text-align:center; color:var(--text-soft); font-size:0.84rem;">እስካሁን ምንም Custom Request አልላኩም።</div>`;
-      } catch (e) {
-        console.error(e);
-      }
-    };
-
-    window.cancelMyOrder = async (orderId) => {
+    async function cancelMyOrder(orderId) {
       if (!confirm("Cancel this order?")) return;
-      try {
-        await update(ref(db, `sora_link/orders/${orderId}`), { status: "Cancelled" });
-        toast("Order cancelled.");
-        loadMyOrdersAndRequests();
-      } catch (e) { toast("Cannot cancel order at this stage."); }
-    };
+      await fetch(`${DB_BASE}/orders/${orderId}.json`, { method: "PATCH", body: JSON.stringify({ status: "Cancelled" }) });
+      if (state.orders[orderId]) state.orders[orderId].status = "Cancelled";
+      toast("Order cancelled.");
+      renderMyOrders();
+      if (isAdmin) renderAdminAll();
+    }
 
-    // ---------- Admin Auth ----------
-    window.openAdminAuth = () => {
-      if (state.isAdmin) return switchView("admin");
-      document.getElementById("adminLoginModal").style.display = "block";
-    };
-
-    window.handleAdminLogin = async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("admLoginBtn");
-      btn.disabled = true; btn.innerText = "Signing in...";
-      try {
-        await signInWithEmailAndPassword(auth, document.getElementById("admEmail").value.trim(), document.getElementById("admPass").value);
-        closeModal("adminLoginModal");
-        toast("👑 Welcome back, Admin!");
-        switchView("admin");
-      } catch (err) {
-        toast("❌ Invalid email or password.");
-      } finally {
-        btn.disabled = false; btn.innerText = "Sign In";
-      }
-    };
-
-    window.adminLogout = async () => {
-      await signOut(auth);
-      toast("Signed out.");
-      switchView("home");
-    };
-
-    // ---------- Admin Panel ----------
-    window.switchAdminPanel = (id, btn) => {
+    function switchAdminPanel(id, btn) {
       document.querySelectorAll(".adm-panel").forEach(p => p.style.display = "none");
-      document.querySelectorAll("#adminTabs .sub-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#adminTabs .seg-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(id).style.display = "block";
       btn.classList.add("active");
-    };
-
-    window.loadAdminData = async () => {
-      if (!state.isAdmin) return;
-      try {
-        const [pSnap, oSnap, rSnap, sSnap] = await Promise.all([
-          get(ref(db, "sora_link/products")),
-          get(ref(db, "sora_link/orders")),
-          get(ref(db, "sora_link/requests")),
-          get(ref(db, "sora_link/suppliers"))
-        ]);
-        state.products = pSnap.exists() ? pSnap.val() : {};
-        state.adminOrders = oSnap.exists() ? oSnap.val() : {};
-        state.adminRequests = rSnap.exists() ? rSnap.val() : {};
-        state.adminSuppliers = sSnap.exists() ? sSnap.val() : {};
-        renderAdminAll();
-        renderCatalog();
-      } catch (e) {
-        console.error(e);
-        toast("Error loading admin data.");
-      }
-    };
+    }
 
     function renderAdminAll() {
-      const prods = Object.values(state.products).filter(p => !p.archived);
-      const orders = Object.values(state.adminOrders).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
-      const reqs = Object.values(state.adminRequests).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
-      const sups = Object.values(state.adminSuppliers).filter(s => !s.archived);
+      if (!isAdmin) return;
+      const prods = Object.values(state.products).filter(p => p && !p.archived);
+      const orders = Object.values(state.orders).filter(Boolean).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+      const reqs = Object.values(state.requests).filter(Boolean).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+      const sups = Object.values(state.suppliers).filter(s => s && !s.archived);
 
-      // Finance Calculations (Completed / Delivered / Paid)
-      const allTx = [...orders, ...reqs].filter(t => ["Payment Verified","Supplier Confirmed","Processing","Dispatched","Delivered","Completed"].includes(t.status));
+      const paidStatuses = ["Payment Verified","Supplier Confirmed","Processing","Dispatched","Delivered","Completed"];
+      const allTx = [...orders, ...reqs].filter(t => paidStatuses.includes(t.status));
       let revenue = 0, supCost = 0, delCost = 0, otherExp = 0;
       allTx.forEach(t => {
         revenue += Number(t.customerPrice) || 0;
@@ -1324,105 +1475,107 @@
       });
       const net = revenue - supCost - delCost - otherExp;
 
-      // Overview
       document.getElementById("adminOverviewStats").innerHTML = `
-        <div class="stat-box"><div class="stat-num">${prods.length}</div><div class="stat-lbl">Active Products</div></div>
-        <div class="stat-box"><div class="stat-num">${orders.length}</div><div class="stat-lbl">Total Orders</div></div>
-        <div class="stat-box"><div class="stat-num">${reqs.length}</div><div class="stat-lbl">Custom Requests</div></div>
-        <div class="stat-box"><div class="stat-num">${sups.length}</div><div class="stat-lbl">Suppliers</div></div>
-        <div class="stat-box" style="grid-column:span 2;"><div class="stat-num" style="color:var(--gold);">${fmtETB(net)}</div><div class="stat-lbl">Net Contribution (Verified Deals)</div></div>
+        <div class="stat-tile"><div class="stat-num">${prods.length}</div><div class="stat-lbl">Active Products</div></div>
+        <div class="stat-tile"><div class="stat-num">${orders.length}</div><div class="stat-lbl">Total Orders</div></div>
+        <div class="stat-tile"><div class="stat-num">${reqs.length}</div><div class="stat-lbl">Custom Requests</div></div>
+        <div class="stat-tile"><div class="stat-num">${sups.length}</div><div class="stat-lbl">Suppliers</div></div>
+        <div class="stat-tile" style="grid-column:span 2;"><div class="stat-num" style="color:var(--gold);">${fmtETB(net)}</div><div class="stat-lbl">Net Contribution (Verified Deals)</div></div>
       `;
 
-      // Products List
       document.getElementById("adminProductsList").innerHTML = prods.map(p => `
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <strong>${esc(p.name)}</strong> ${p.featured ? '⭐' : ''}<br/>
-            <small style="color:var(--text-soft);">${fmtETB(p.price)} (Cost: ${fmtETB(p.supplierCost)}) • ${esc(p.status)}</small>
+        <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="min-width:0;">
+            <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</strong>
+            <small style="color:var(--text-soft);">${fmtETB(p.price)} • Cost: ${fmtETB(p.supplierCost)} • ${esc(p.status)}</small>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-outline btn-sm" onclick="openProductEditor('${esc(p.id)}')">✏️</button>
-            <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">🗑</button>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="btn btn-glass btn-sm" onclick="openProductEditor('${esc(p.id)}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Archive</button>
           </div>
-        </div>`).join("") || `<p style="text-align:center; color:var(--text-soft);">No products yet.</p>`;
+        </div>`).join("") || `<p style="text-align:center; color:var(--text-soft); font-size:0.84rem;">No products yet.</p>`;
 
-      // Orders List
-      document.getElementById("adminOrdersList").innerHTML = orders.map(o => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-            <strong>${esc(o.id)} — ${esc(o.productName)} (x${o.quantity})</strong>
-            <span class="badge badge-gold">${esc(o.status)}</span>
-          </div>
-          <div style="font-size:0.78rem; color:var(--text-soft); margin-bottom:8px;">
-            👤 ${esc(o.customerName)} • 📞 ${esc(o.phone)} • 📍 ${esc(o.location)}<br/>
-            💵 Price: <b>${fmtETB(o.customerPrice)}</b> | Cost: ${fmtETB(o.supplierCost)} | Net: <b>${fmtETB((o.customerPrice||0)-(o.supplierCost||0)-(o.deliveryCost||0)-(o.otherExpenses||0))}</b>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="openCoordModal('orders', '${esc(o.id)}')">⚙️ Manage / Update</button>
-        </div>`).join("") || `<p style="text-align:center; color:var(--text-soft);">No orders yet.</p>`;
+      document.getElementById("adminOrdersList").innerHTML = orders.map(o => {
+        const profit = (Number(o.customerPrice)||0)-(Number(o.supplierCost)||0)-(Number(o.deliveryCost)||0)-(Number(o.otherExpenses)||0);
+        return `
+          <div class="glass-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+              <strong>${esc(o.id)} — ${esc(o.productName)} (x${o.quantity})</strong>
+              <span class="badge badge-gold">${esc(o.status)}</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-soft); margin-bottom:10px;">
+              ${esc(o.customerName)} • ${esc(o.phone)} • ${esc(o.location)}<br/>
+              Price: <b>${fmtETB(o.customerPrice)}</b> | Cost: ${fmtETB(o.supplierCost)} | Net: <b>${fmtETB(profit)}</b>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-primary btn-sm" onclick="openCoordModal('orders', '${esc(o.id)}')">Manage</button>
+              ${o.telegramUsername ? `<a class="btn btn-glass btn-sm" href="https://t.me/${esc(o.telegramUsername)}" target="_blank">Chat</a>` : ''}
+            </div>
+          </div>`;
+      }).join("") || `<p style="text-align:center; color:var(--text-soft); font-size:0.84rem;">No orders yet.</p>`;
 
-      // Requests List
       document.getElementById("adminRequestsList").innerHTML = reqs.map(r => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+        <div class="glass-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
             <strong>${esc(r.id)} — ${esc(r.productName)} (x${r.quantity})</strong>
             <span class="badge badge-gold">${esc(r.status)}</span>
           </div>
           <div style="font-size:0.78rem; color:var(--text-soft); margin-bottom:8px;">
-            👤 ${esc(r.customerName)} • 📞 ${esc(r.phone)} • 📍 ${esc(r.location)}<br/>
-            📝 ${esc(r.description)}
+            ${esc(r.customerName)} • ${esc(r.phone)} • ${esc(r.location)}<br/>
+            ${esc(r.description)}
           </div>
-          ${r.image ? `<img src="${r.image}" style="width:100%; max-height:140px; object-fit:cover; border-radius:10px; margin-bottom:8px;" />` : ''}
-          <button class="btn btn-gold btn-sm" onclick="openCoordModal('requests', '${esc(r.id)}')">⚙️ Source & Quote</button>
-        </div>`).join("") || `<p style="text-align:center; color:var(--text-soft);">No custom requests yet.</p>`;
+          ${r.image ? `<img src="${r.image}" style="width:100%; max-height:150px; object-fit:cover; border-radius:12px; margin-bottom:10px;" />` : ''}
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-gold btn-sm" onclick="openCoordModal('requests', '${esc(r.id)}')">Source & Quote</button>
+            ${r.telegramUsername ? `<a class="btn btn-glass btn-sm" href="https://t.me/${esc(r.telegramUsername)}" target="_blank">Chat</a>` : ''}
+          </div>
+        </div>`).join("") || `<p style="text-align:center; color:var(--text-soft); font-size:0.84rem;">No custom requests yet.</p>`;
 
-      // Suppliers List
       document.getElementById("adminSuppliersList").innerHTML = sups.map(s => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between;">
+        <div class="glass-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <strong>${esc(s.name)}</strong>
             <span class="badge badge-green">${esc(s.verified)}</span>
           </div>
-          <div style="font-size:0.78rem; color:var(--text-soft); margin:4px 0 8px;">
-            📞 ${esc(s.contact)} • 📍 ${esc(s.location)} • 🏷 ${esc(s.category || '-')}
+          <div style="font-size:0.78rem; color:var(--text-soft); margin-bottom:10px;">
+            ${esc(s.contact)} • ${esc(s.location)} • ${esc(s.category || '-')}
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-outline btn-sm" onclick="openSupplierModal('${esc(s.id)}')">✏️ Edit</button>
-            <button class="btn btn-danger btn-sm" onclick="archiveSupplier('${esc(s.id)}')">🗑 Archive</button>
+            <button class="btn btn-glass btn-sm" onclick="openSupplierModal('${esc(s.id)}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="archiveSupplier('${esc(s.id)}')">Archive</button>
           </div>
-        </div>`).join("") || `<p style="text-align:center; color:var(--text-soft);">No internal suppliers added yet.</p>`;
+        </div>`).join("") || `<p style="text-align:center; color:var(--text-soft); font-size:0.84rem;">No internal suppliers yet.</p>`;
 
-      // Finance
       document.getElementById("adminFinanceStats").innerHTML = `
-        <div class="stat-box"><div class="stat-num">${fmtETB(revenue)}</div><div class="stat-lbl">Revenue</div></div>
-        <div class="stat-box"><div class="stat-num">${fmtETB(supCost)}</div><div class="stat-lbl">Supplier Cost</div></div>
-        <div class="stat-box"><div class="stat-num">${fmtETB(delCost + otherExp)}</div><div class="stat-lbl">Delivery & Exp</div></div>
-        <div class="stat-box"><div class="stat-num" style="color:var(--gold);">${fmtETB(net)}</div><div class="stat-lbl">Net Profit</div></div>
+        <div class="stat-tile"><div class="stat-num">${fmtETB(revenue)}</div><div class="stat-lbl">Revenue</div></div>
+        <div class="stat-tile"><div class="stat-num">${fmtETB(supCost)}</div><div class="stat-lbl">Supplier Cost</div></div>
+        <div class="stat-tile"><div class="stat-num">${fmtETB(delCost + otherExp)}</div><div class="stat-lbl">Delivery & Exp</div></div>
+        <div class="stat-tile"><div class="stat-num" style="color:var(--gold);">${fmtETB(net)}</div><div class="stat-lbl">Net Profit</div></div>
       `;
       document.getElementById("adminFinanceList").innerHTML = allTx.map(t => {
-        const profit = (Number(t.customerPrice)||0) - (Number(t.supplierCost)||0) - (Number(t.deliveryCost)||0) - (Number(t.otherExpenses)||0);
-        return `<div class="card" style="font-size:0.8rem;">
+        const profit = (Number(t.customerPrice)||0)-(Number(t.supplierCost)||0)-(Number(t.deliveryCost)||0)-(Number(t.otherExpenses)||0);
+        return `<div class="glass-card" style="font-size:0.8rem;">
           <b>${esc(t.id)}</b> — ${esc(t.productName)} (${esc(t.status)})<br/>
           Rev: ${fmtETB(t.customerPrice)} | Cost: ${fmtETB(t.supplierCost)} | Net: <b style="color:var(--success);">${fmtETB(profit)}</b>
         </div>`;
-      }).join("") || `<p style="text-align:center; color:var(--text-soft);">No verified financial transactions yet.</p>`;
+      }).join("") || `<p style="text-align:center; color:var(--text-soft); font-size:0.84rem;">No verified financial transactions yet.</p>`;
     }
 
-    // ---------- Admin Product CRUD ----------
-    window.handleAdminProdImages = async (e) => {
+    async function handleAdminProdImages(e) {
       const files = Array.from(e.target.files || []).slice(0, 3);
       state.epImagesBase64 = [];
       for (const f of files) state.epImagesBase64.push(await compressImage(f));
       document.getElementById("epImgPreviewRow").innerHTML = state.epImagesBase64.map(src =>
-        `<img src="${src}" style="width:64px; height:64px; object-fit:cover; border-radius:8px;" />`
+        `<img src="${src}" style="width:64px; height:64px; object-fit:cover; border-radius:10px;" />`
       ).join("");
-    };
+    }
 
-    window.openProductEditor = (id = null) => {
+    function openProductEditor(id = null) {
       document.getElementById("prodEditorForm").reset();
       state.epImagesBase64 = [];
       document.getElementById("epImgPreviewRow").innerHTML = "";
       document.getElementById("epId").value = id || "";
-      document.getElementById("prodEditorTitle").innerText = id ? "✏️ Edit Product" : "➕ Add Product";
+      document.getElementById("prodEditorTitle").innerText = id ? "Edit Product" : "Add Product";
 
       if (id && state.products[id]) {
         const p = state.products[id];
@@ -1439,14 +1592,15 @@
         document.getElementById("epFeatured").checked = !!p.featured;
         state.epImagesBase64 = p.images || [];
         document.getElementById("epImgPreviewRow").innerHTML = state.epImagesBase64.map(src =>
-          `<img src="${src}" style="width:64px; height:64px; object-fit:cover; border-radius:8px;" />`
+          `<img src="${src}" style="width:64px; height:64px; object-fit:cover; border-radius:10px;" />`
         ).join("");
       }
       document.getElementById("productEditorModal").style.display = "block";
-    };
+    }
 
-    window.saveAdminProduct = async (e) => {
+    async function saveAdminProduct(e) {
       e.preventDefault();
+      if (!isAdmin) return;
       const id = document.getElementById("epId").value || `PRD-${Date.now().toString().slice(-6)}`;
       const data = {
         id,
@@ -1466,28 +1620,32 @@
         verifiedAt: new Date().toISOString(),
         createdAt: state.products[id]?.createdAt || new Date().toISOString()
       };
-      await set(ref(db, `sora_link/products/${id}`), data);
+      const res = await fetch(`${DB_BASE}/products/${id}.json`, { method: "PUT", body: JSON.stringify(data) });
+      if (!res.ok) return toast("Failed to save. Check Firebase Rules.");
+      state.products[id] = data;
       closeModal("productEditorModal");
-      toast("✅ Product saved!");
-      loadAdminData();
-    };
+      toast("Product saved!");
+      renderCatalog();
+      renderAdminAll();
+    }
 
-    window.archiveProduct = async (id) => {
-      if (!confirm("Archive this product?")) return;
-      await update(ref(db, `sora_link/products/${id}`), { archived: true });
+    async function archiveProduct(id) {
+      if (!isAdmin || !confirm("Archive this product?")) return;
+      await fetch(`${DB_BASE}/products/${id}.json`, { method: "PATCH", body: JSON.stringify({ archived: true }) });
+      if (state.products[id]) state.products[id].archived = true;
       toast("Product archived.");
-      loadAdminData();
-    };
+      renderCatalog();
+      renderAdminAll();
+    }
 
-    // ---------- Admin Coordination (Orders & Sourcing) ----------
-    window.openCoordModal = (node, id) => {
-      const item = node === "orders" ? state.adminOrders[id] : state.adminRequests[id];
+    function openCoordModal(node, id) {
+      const item = node === "orders" ? state.orders[id] : state.requests[id];
       if (!item) return;
       document.getElementById("coordModalBody").innerHTML = `
-        <h3 style="margin-bottom:10px;">⚙️ Manage ${esc(id)}</h3>
-        <p style="font-size:0.8rem; color:var(--text-soft); margin-bottom:10px;">
+        <h3 style="margin-bottom:10px;">Manage ${esc(id)}</h3>
+        <p style="font-size:0.8rem; color:var(--text-soft); margin-bottom:12px;">
           <b>${esc(item.productName)}</b> (x${item.quantity})<br/>
-          👤 ${esc(item.customerName)} • 📞 ${esc(item.phone)} • 📍 ${esc(item.location)}
+          ${esc(item.customerName)} • ${esc(item.phone)} • ${esc(item.location)}
         </p>
         <form onsubmit="saveCoordination(event, '${node}', '${esc(id)}')">
           <div class="form-group">
@@ -1495,23 +1653,24 @@
             <select id="coStatus">${ORDER_STATUSES.map(s => `<option ${item.status === s ? 'selected' : ''}>${s}</option>`).join("")}</select>
           </div>
           <div class="grid-2">
-            <div class="form-group"><label>Customer Quote / Price (ETB)</label><input type="number" id="coPrice" value="${item.customerPrice || 0}" /></div>
+            <div class="form-group"><label>Customer Quote (ETB)</label><input type="number" id="coPrice" value="${item.customerPrice || 0}" /></div>
             <div class="form-group"><label>Supplier Cost (ETB)</label><input type="number" id="coSupCost" value="${item.supplierCost || 0}" /></div>
           </div>
           <div class="grid-2">
             <div class="form-group"><label>Delivery Cost (ETB)</label><input type="number" id="coDelCost" value="${item.deliveryCost || 0}" /></div>
             <div class="form-group"><label>Other Expenses (ETB)</label><input type="number" id="coOtherExp" value="${item.otherExpenses || 0}" /></div>
           </div>
-          <div class="form-group"><label>Message / Quote Note (Visible to Customer)</label><textarea id="coQuoteNote" rows="2">${esc(item.quoteNote || '')}</textarea></div>
+          <div class="form-group"><label>Quote Note (Visible to Customer)</label><textarea id="coQuoteNote" rows="2">${esc(item.quoteNote || '')}</textarea></div>
           <div class="form-group"><label>Internal Admin Note (Private)</label><textarea id="coInternal" rows="2">${esc(item.internalNote || '')}</textarea></div>
-          <button type="submit" class="btn btn-primary">💾 Update & Save</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
         </form>
       `;
       document.getElementById("coordModal").style.display = "block";
-    };
+    }
 
-    window.saveCoordination = async (e, node, id) => {
+    async function saveCoordination(e, node, id) {
       e.preventDefault();
+      if (!isAdmin) return;
       const patch = {
         status: document.getElementById("coStatus").value,
         customerPrice: Number(document.getElementById("coPrice").value) || 0,
@@ -1522,18 +1681,19 @@
         internalNote: document.getElementById("coInternal").value.trim(),
         updatedAt: new Date().toISOString()
       };
-      await update(ref(db, `sora_link/${node}/${id}`), patch);
+      await fetch(`${DB_BASE}/${node}/${id}.json`, { method: "PATCH", body: JSON.stringify(patch) });
+      Object.assign(state[node][id], patch);
       closeModal("coordModal");
-      toast(`✅ ${id} updated!`);
-      loadAdminData();
-    };
+      toast(`${id} updated!`);
+      renderAdminAll();
+      renderMyOrders();
+    }
 
-    // ---------- Admin Suppliers ----------
-    window.openSupplierModal = (id = null) => {
+    function openSupplierModal(id = null) {
       document.getElementById("supplierForm").reset();
       document.getElementById("supId").value = id || "";
-      if (id && state.adminSuppliers[id]) {
-        const s = state.adminSuppliers[id];
+      if (id && state.suppliers[id]) {
+        const s = state.suppliers[id];
         document.getElementById("supName").value = s.name || "";
         document.getElementById("supContact").value = s.contact || "";
         document.getElementById("supLocation").value = s.location || "";
@@ -1542,12 +1702,13 @@
         document.getElementById("supNotes").value = s.notes || "";
       }
       document.getElementById("supplierModal").style.display = "block";
-    };
+    }
 
-    window.saveSupplier = async (e) => {
+    async function saveSupplier(e) {
       e.preventDefault();
+      if (!isAdmin) return;
       const id = document.getElementById("supId").value || `SUP-${Date.now().toString().slice(-5)}`;
-      await set(ref(db, `sora_link/suppliers/${id}`), {
+      const sup = {
         id,
         name: document.getElementById("supName").value.trim(),
         contact: document.getElementById("supContact").value.trim(),
@@ -1556,23 +1717,25 @@
         verified: document.getElementById("supVerified").value,
         notes: document.getElementById("supNotes").value.trim(),
         archived: false
-      });
+      };
+      await fetch(`${DB_BASE}/suppliers/${id}.json`, { method: "PUT", body: JSON.stringify(sup) });
+      state.suppliers[id] = sup;
       closeModal("supplierModal");
-      toast("✅ Supplier saved!");
-      loadAdminData();
-    };
+      toast("Supplier saved!");
+      renderAdminAll();
+    }
 
-    window.archiveSupplier = async (id) => {
-      if (!confirm("Archive supplier?")) return;
-      await update(ref(db, `sora_link/suppliers/${id}`), { archived: true });
-      loadAdminData();
-    };
+    async function archiveSupplier(id) {
+      if (!isAdmin || !confirm("Archive supplier?")) return;
+      await fetch(`${DB_BASE}/suppliers/${id}.json`, { method: "PATCH", body: JSON.stringify({ archived: true }) });
+      if (state.suppliers[id]) state.suppliers[id].archived = true;
+      renderAdminAll();
+    }
 
-    // ---------- CSV Export ----------
-    window.exportFinanceCSV = () => {
+    function exportFinanceCSV() {
       const rows = [["ID", "Product", "Status", "Revenue_ETB", "SupplierCost_ETB", "Delivery_ETB", "OtherExp_ETB", "NetContribution_ETB", "Date"]];
-      [...Object.values(state.adminOrders), ...Object.values(state.adminRequests)].forEach(t => {
-        const net = (Number(t.customerPrice)||0) - (Number(t.supplierCost)||0) - (Number(t.deliveryCost)||0) - (Number(t.otherExpenses)||0);
+      [...Object.values(state.orders), ...Object.values(state.requests)].filter(Boolean).forEach(t => {
+        const net = (Number(t.customerPrice)||0)-(Number(t.supplierCost)||0)-(Number(t.deliveryCost)||0)-(Number(t.otherExpenses)||0);
         rows.push([t.id, `"${(t.productName||'').replace(/"/g,'""')}"`, t.status, t.customerPrice||0, t.supplierCost||0, t.deliveryCost||0, t.otherExpenses||0, net, (t.createdAt||'').slice(0,10)]);
       });
       const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
@@ -1580,9 +1743,8 @@
       a.href = URL.createObjectURL(blob);
       a.download = `sora-link-finance-${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
-    };
+    }
 
-    // ---------- Deep Links ----------
     function handleDeepLinks() {
       const startParam = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get("p");
       if (startParam) {
@@ -1591,7 +1753,24 @@
       }
     }
 
-    applyThemeAndLang();
+    window.addEventListener("click", (e) => {
+      ["productModal", "productEditorModal", "supplierModal", "coordModal"].forEach(id => {
+        if (e.target === document.getElementById(id)) closeModal(id);
+      });
+    });
+
+    (async function init() {
+      applyThemeAndLang();
+      if (isAdmin) {
+        document.getElementById("nav-admin").style.display = "flex";
+        document.getElementById("headerAdminBadge").style.display = "inline-flex";
+      }
+      if (currentUser.username) {
+        document.getElementById("reqTg").value = `@${currentUser.username}`;
+      }
+      await loadAllData();
+      handleDeepLinks();
+    })();
   </script>
 </body>
 </html>
