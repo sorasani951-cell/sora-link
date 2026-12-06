@@ -3,300 +3,346 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SORA ELEMENTAL STUDIO — 2.5D Stickman Anime Engine</title>
+<title>SORA ELEMENTAL 3D STUDIO — Avatar-Style Stickman Engine</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root {
-    --bg: #07090e;
-    --panel: #0e131d;
-    --panel-2: #141b29;
-    --border: rgba(255, 255, 255, 0.09);
+    --bg: #070a10;
+    --panel: #0f141e;
+    --panel-2: #161d2b;
+    --border: rgba(255,255,255,0.09);
     --text: #f1f5f9;
     --muted: #94a3b8;
     --gold: #f5b942;
-    --accent: #10b981;
-    --danger: #ef4444;
-    --blue: #3b82f6;
+    --emerald: #10b981;
+    --red: #ef4444;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  html, body { background: var(--bg); color: var(--text); height: 100%; overflow-x: hidden; }
-  body.fs-recording { overflow: hidden; background: #000; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--text); min-height: 100%; overflow-x: hidden; }
+  body.fs-mode { overflow: hidden; background: #000; }
 
-  /* Topbar */
+  /* Clean Mobile-First Header (Zero Overlap!) */
   .topbar {
-    height: 58px; background: rgba(10, 14, 22, 0.94); border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
-    position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
+    background: rgba(11, 16, 25, 0.96);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    backdrop-filter: blur(12px);
   }
-  .brand { display: flex; align-items: center; gap: 11px; }
-  .brand-logo {
-    width: 34px; height: 34px; border-radius: 10px;
-    background: linear-gradient(135deg, #f59e0b, #ef4444 55%, #7c3aed);
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, #f59e0b, #ef4444 55%, #3b82f6);
     display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px;
-    box-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
   }
-  .brand h1 { font-size: 0.96rem; font-weight: 800; letter-spacing: 0.05em; }
-  .brand small { display: block; font-size: 0.67rem; color: var(--gold); letter-spacing: 0.04em; }
+  .brand-txt h1 { font-size: 0.92rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1.15; }
+  .brand-txt small { font-size: 0.66rem; color: var(--gold); display: block; }
 
-  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .top-btns { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .btn {
     border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
-    padding: 8px 13px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.16s;
+    padding: 8px 12px; border-radius: 10px; font-size: 0.76rem; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform 0.14s, filter 0.14s; white-space: nowrap;
   }
-  .btn:hover { filter: brightness(1.14); }
-  .btn:active { transform: scale(0.96); }
-  .btn-primary { background: linear-gradient(135deg, #059669, #10b981); border-color: transparent; color: #04130d; }
-  .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #140d02; }
-  .btn-record {
-    background: linear-gradient(135deg, #ef4444, #b91c1c); border-color: rgba(255,255,255,0.2); color: #fff;
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.42); padding: 9px 15px;
+  .btn:active { transform: scale(0.95); }
+  .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #170e02; border-color: transparent; }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #04130d; border-color: transparent; }
+  .btn-rec {
+    background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; border-color: rgba(255,255,255,0.2);
+    box-shadow: 0 0 16px rgba(239,68,68,0.38);
   }
   .btn-sm { padding: 6px 10px; font-size: 0.72rem; border-radius: 8px; }
 
-  /* Workspace Grid */
-  .studio {
-    display: grid; grid-template-columns: 340px 1fr 330px; gap: 12px;
-    padding: 12px; max-width: 1720px; margin: 0 auto; min-height: calc(100vh - 58px);
+  /* Main Layout */
+  .app-shell {
+    max-width: 1520px; margin: 0 auto; padding: 12px;
+    display: grid; grid-template-columns: 1fr 390px; gap: 12px; align-items: start;
   }
-  @media (max-width: 1220px) { .studio { grid-template-columns: 1fr; } }
+  @media (max-width: 1040px) { .app-shell { grid-template-columns: 1fr; padding: 8px; gap: 10px; } }
 
-  .panel {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-    display: flex; flex-direction: column; overflow: hidden;
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
   }
-  .panel-head {
-    padding: 11px 14px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
-    display: flex; align-items: center; justify-content: space-between;
+  .card-head {
+    padding: 10px 13px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
-  .panel-head h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gold); }
-  .panel-body { padding: 12px; overflow-y: auto; flex: 1; }
+  .card-head h2 { font-size: 0.78rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em; }
 
-  /* Stage Panel */
-  .stage-wrap {
-    background: #020306; border-radius: 14px; border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center; position: relative;
-    overflow: hidden; width: 100%; min-height: 460px; flex: 1;
+  /* 3D Stage Container */
+  .stage-box {
+    position: relative; width: 100%; background: #03050a;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    min-height: 260px;
   }
-  #stageCanvas {
-    display: block; background: #05070c; max-width: 100%; max-height: 100%;
-    box-shadow: 0 18px 60px rgba(0,0,0,0.8);
+  #stageViewport {
+    position: relative; background: #000; overflow: hidden;
+    box-shadow: 0 14px 48px rgba(0,0,0,0.85);
   }
-  .stage-controls {
-    padding: 10px 12px; border-top: 1px solid var(--border); background: var(--panel-2);
+  #stageViewport canvas { display: block; width: 100% !important; height: 100% !important; }
+
+  /* Crisp 2D HUD Overlay on top of 3D WebGL */
+  #hudOverlay {
+    position: absolute; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 12px 14px; z-index: 5;
+  }
+  .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .hud-fighter { flex: 1; max-width: 42%; }
+  .hud-fighter.right { text-align: right; }
+  .hud-name {
+    font-size: clamp(10px, 2vw, 15px); font-weight: 900; letter-spacing: 0.04em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.95); margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .hud-fighter.right .hud-name { justify-content: flex-end; }
+  .hud-el-tag {
+    font-size: clamp(8px, 1.4vw, 10px); padding: 2px 6px; border-radius: 999px;
+    background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.25);
+  }
+  .hp-track {
+    height: clamp(10px, 1.8vw, 16px); background: rgba(6,9,15,0.82);
+    border: 1.5px solid rgba(255,255,255,0.26); border-radius: 4px; overflow: hidden; position: relative;
+  }
+  .hp-lag { position: absolute; top: 0; bottom: 0; background: rgba(255,255,255,0.55); transition: width 0.35s ease; }
+  .hp-fill { position: absolute; top: 0; bottom: 0; transition: width 0.12s linear; }
+  .hud-fighter.left .hp-lag, .hud-fighter.left .hp-fill { left: 0; }
+  .hud-fighter.right .hp-lag, .hud-fighter.right .hp-fill { right: 0; }
+  .chi-track {
+    height: 4px; background: rgba(0,0,0,0.65); border-radius: 3px; overflow: hidden; margin-top: 3px; position: relative;
+  }
+  .chi-fill { position: absolute; top: 0; bottom: 0; background: #fde047; transition: width 0.15s; }
+  .hud-fighter.left .chi-fill { left: 0; }
+  .hud-fighter.right .chi-fill { right: 0; }
+
+  .hud-timer {
+    width: clamp(34px, 5vw, 48px); height: clamp(34px, 5vw, 48px); border-radius: 50%;
+    background: rgba(8,12,20,0.86); border: 2px solid var(--gold); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(13px, 2.2vw, 19px); font-weight: 900; color: #fef08a;
+    text-shadow: 0 0 10px rgba(245,185,66,0.6);
+  }
+
+  /* Center Banner (Countdown / Move Callout / K.O. / Winner) */
+  #hudCenterBanner {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    pointer-events: none; padding: 16px;
+  }
+  .banner-big {
+    font-size: clamp(28px, 7vw, 74px); font-weight: 900; letter-spacing: 0.04em;
+    color: #fff; text-shadow: 0 4px 28px rgba(0,0,0,0.95), 0 0 26px var(--banner-glow, #f59e0b);
+    transform: scale(1); transition: transform 0.2s;
+  }
+  .banner-sub {
+    font-size: clamp(12px, 2.6vw, 24px); font-weight: 800; color: #fde047;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.95); margin-top: 4px;
+  }
+  #hudActionTicker {
+    align-self: center; background: rgba(7,10,16,0.72); border: 1px solid rgba(255,255,255,0.16);
+    padding: 4px 12px; border-radius: 999px; font-size: clamp(10px, 1.8vw, 13px);
+    font-weight: 800; color: #f8fafc; backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.2s;
+  }
+
+  /* Controls Bar under Stage */
+  .controls-bar {
+    padding: 10px 12px; background: var(--panel-2); border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ctrl-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
   /* Fullscreen Recording Mode */
-  body.fs-recording .topbar,
-  body.fs-recording .left-col,
-  body.fs-recording .right-col,
-  body.fs-recording .stage-controls,
-  body.fs-recording .panel-head { display: none !important; }
-  body.fs-recording .studio {
-    display: block; padding: 0; margin: 0; max-width: none; width: 100vw; height: 100vh;
-  }
-  body.fs-recording .center-col {
-    border: none; border-radius: 0; width: 100vw; height: 100vh; background: #000;
-  }
-  body.fs-recording .stage-wrap {
-    border: none; border-radius: 0; width: 100vw; height: 100vh; min-height: 100vh;
-  }
-  #fsExitHint {
-    display: none; position: fixed; top: 14px; right: 16px; z-index: 9999;
-    background: rgba(0,0,0,0.55); color: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.18);
+  body.fs-mode .topbar,
+  body.fs-mode .side-panel,
+  body.fs-mode .controls-bar,
+  body.fs-mode .card-head { display: none !important; }
+  body.fs-mode .app-shell { display: block; padding: 0; margin: 0; max-width: none; width: 100vw; height: 100vh; }
+  body.fs-mode .stage-card { border: none; border-radius: 0; width: 100vw; height: 100vh; background: #000; }
+  body.fs-mode .stage-box { width: 100vw; height: 100vh; min-height: 100vh; }
+  #fsExitBtn {
+    display: none; position: fixed; top: 12px; right: 12px; z-index: 9999;
+    background: rgba(0,0,0,0.5); color: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.2);
     padding: 6px 12px; border-radius: 999px; font-size: 0.72rem; cursor: pointer;
-    transition: opacity 0.4s;
   }
-  body.fs-recording #fsExitHint { display: block; }
+  body.fs-mode #fsExitBtn { display: block; }
 
-  /* Tabs & Inputs */
-  .tabs { display: flex; gap: 4px; background: #090d14; padding: 4px; border-radius: 10px; margin-bottom: 11px; }
-  .tab {
-    flex: 1; padding: 7px 6px; border-radius: 8px; border: none; background: transparent;
+  /* Side Panel Tabs & Forms */
+  .tabs { display: flex; gap: 4px; background: #090c14; padding: 4px; border-radius: 10px; margin-bottom: 10px; }
+  .tab-btn {
+    flex: 1; padding: 7px 6px; border: none; border-radius: 8px; background: transparent;
     color: var(--muted); font-size: 0.73rem; font-weight: 700; cursor: pointer;
   }
-  .tab.active { background: var(--panel-2); color: var(--gold); }
+  .tab-btn.active { background: var(--panel-2); color: var(--gold); }
+  .panel-body { padding: 12px; }
 
-  .field { margin-bottom: 10px; }
+  .field { margin-bottom: 9px; }
   .field label { display: block; font-size: 0.71rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
   input, select, textarea {
     width: 100%; background: #080b12; color: var(--text); border: 1px solid var(--border);
-    border-radius: 9px; padding: 8px 10px; font-size: 0.79rem; outline: none;
+    border-radius: 9px; padding: 8px 10px; font-size: 0.78rem; outline: none;
   }
   input:focus, select:focus, textarea:focus { border-color: var(--gold); }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-  /* Fighter Cards */
-  .fighter-item {
+  .script-item {
     background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px;
-    padding: 9px; margin-bottom: 8px;
+    padding: 10px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s;
   }
-  .fighter-top { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
-  .elem-pill {
-    font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-    text-transform: uppercase; letter-spacing: 0.04em;
-  }
+  .script-item.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(245,185,66,0.18); }
+  .script-item h4 { font-size: 0.82rem; font-weight: 800; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
+  .script-item p { font-size: 0.71rem; color: var(--muted); }
+  .badge { font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(245,185,66,0.18); color: var(--gold); }
 
-  /* Bracket */
-  .bracket-round { margin-bottom: 12px; }
-  .bracket-round h3 { font-size: 0.72rem; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.06em; }
-  .match-card {
+  .bracket-match {
     background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
     padding: 8px 10px; margin-bottom: 6px; font-size: 0.76rem;
   }
-  .match-card.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(245, 185, 66, 0.22); }
-  .match-row { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; }
-  .match-row.winner { color: #34d399; font-weight: 800; }
-  .match-row.loser { color: var(--muted); text-decoration: line-through; opacity: 0.65; }
+  .bracket-match.active { border-color: var(--gold); }
+  .b-row { display: flex; justify-content: space-between; padding: 2px 0; }
+  .b-row.win { color: #34d399; font-weight: 800; }
+  .b-row.lose { color: var(--muted); text-decoration: line-through; opacity: 0.6; }
 
   .toast {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.95); border: 1px solid var(--gold); color: #fff;
-    padding: 9px 18px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
-    z-index: 10000; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.96); border: 1px solid var(--gold); color: #fff;
+    padding: 8px 16px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    z-index: 99999; display: none; box-shadow: 0 8px 26px rgba(0,0,0,0.6);
   }
-  .json-error { color: #f87171; font-size: 0.72rem; margin-top: 6px; white-space: pre-wrap; }
+  .err-box { color: #f87171; font-size: 0.72rem; margin-top: 6px; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 
 <div id="toast" class="toast"></div>
-<button id="fsExitHint" onclick="fullscreenCtrl.exit()">ESC / Tap to Exit Fullscreen</button>
+<button id="fsExitBtn" onclick="fsCtrl.exit()">✕ Exit Fullscreen</button>
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-logo">⚡</div>
-    <div>
-      <h1>SORA ELEMENTAL STUDIO</h1>
-      <small>2.5D Volumetric Stickman Anime • Episode & Tournament Engine</small>
+    <div class="brand-icon">🔥</div>
+    <div class="brand-txt">
+      <h1>SORA ELEMENTAL 3D STUDIO</h1>
+      <small>True 3D WebGL • Avatar Bending & Scriptable Episodes</small>
     </div>
   </div>
-
-  <div class="top-actions">
-    <select id="modeSelect" style="width:auto;" onchange="studio.setMode(this.value)">
-      <option value="episode">Single Episode (30–45s)</option>
-      <option value="tournament" selected>Full Tournament</option>
-    </select>
-    <select id="aspectSelect" style="width:auto;" onchange="studio.setAspect(this.value)">
-      <option value="16:9">16:9 Landscape</option>
-      <option value="9:16">9:16 Portrait (TikTok/Shorts)</option>
-      <option value="1:1">1:1 Square</option>
-    </select>
-    <select id="arenaSelect" style="width:auto;" onchange="studio.setArena(this.value)">
-      <option value="dusk_wasteland">Dusk Wasteland (Cinematic)</option>
-      <option value="canyon_cliff">Canyon Cliffside</option>
-      <option value="dark_cinematic">Moonlit Obsidian Dojo</option>
-      <option value="volcanic_rift">Volcanic Magma Rift</option>
-      <option value="championship">Grand Elemental Colosseum</option>
-    </select>
-    <button class="btn btn-gold" onclick="studio.startFromBeginning()">▶ Play</button>
-    <button class="btn btn-record" onclick="fullscreenCtrl.startRecordingMode()">● START FULLSCREEN RECORDING</button>
+  <div class="top-btns">
+    <button class="btn btn-gold" onclick="engine.playCurrentScript(false)">▶ Play</button>
+    <button class="btn btn-emerald" onclick="openAddScriptTab()">＋ Add Script</button>
+    <button class="btn btn-rec" onclick="fsCtrl.start()">● FULLSCREEN REC</button>
   </div>
 </header>
 
-<main class="studio">
-  <!-- LEFT PANEL: SETUP & FIGHTERS -->
-  <section class="panel left-col">
-    <div class="panel-head">
-      <h2>Episode & Roster Setup</h2>
-      <button class="btn btn-sm" onclick="studio.randomizeRoster()">🎲 Randomize</button>
+<main class="app-shell">
+  <!-- LEFT / TOP: 3D VIEWPORT -->
+  <section class="card stage-card">
+    <div class="card-head">
+      <h2 id="stageTitle">EPISODE 1: FIRE vs WATER</h2>
+      <span id="stageSub" style="font-size:0.72rem; color:var(--muted);">Ready • 3D WebGL</span>
     </div>
-    <div class="panel-body">
-      <div class="row-2">
-        <div class="field">
-          <label>Project / Series Name</label>
-          <input id="projName" value="Elemental Legends" onchange="studio.syncMetaFromUI()" />
-        </div>
-        <div class="field">
-          <label>Episode Length (sec)</label>
-          <input id="epDuration" type="number" min="20" max="75" value="38" onchange="studio.syncMetaFromUI()" />
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="field">
-          <label>Fighter Count</label>
-          <select id="fighterCount" onchange="studio.resizeRoster(Number(this.value))">
-            <option value="2">2 Fighters (1 Episode)</option>
-            <option value="4">4 Fighters (Semi + Final)</option>
-            <option value="8" selected>8 Fighters (Full Bracket)</option>
-            <option value="16">16 Fighters (Mega)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Random Seed</label>
-          <input id="seedInput" type="number" value="2026" onchange="studio.syncMetaFromUI()" />
-        </div>
-      </div>
 
-      <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <button class="btn btn-primary" style="flex:1;" onclick="studio.generateTournament()">Generate Bracket</button>
-        <button class="btn" onclick="studio.resetTournament()">Reset</button>
+    <div class="stage-box" id="stageBox">
+      <div id="stageViewport">
+        <div id="hudOverlay">
+          <div class="hud-top">
+            <div class="hud-fighter left">
+              <div class="hud-name"><span id="hudName1">IGNIS</span><span class="hud-el-tag" id="hudEl1">FIRE</span></div>
+              <div class="hp-track"><div class="hp-lag" id="hpLag1" style="width:100%"></div><div class="hp-fill" id="hpFill1" style="width:100%"></div></div>
+              <div class="chi-track"><div class="chi-fill" id="chiFill1" style="width:30%"></div></div>
+            </div>
+            <div class="hud-timer" id="hudTimer">38</div>
+            <div class="hud-fighter right">
+              <div class="hud-name"><span class="hud-el-tag" id="hudEl2">WATER</span><span id="hudName2">AQUA</span></div>
+              <div class="hp-track"><div class="hp-lag" id="hpLag2" style="width:100%"></div><div class="hp-fill" id="hpFill2" style="width:100%"></div></div>
+              <div class="chi-track"><div class="chi-fill" id="chiFill2" style="width:30%"></div></div>
+            </div>
+          </div>
+          <div id="hudActionTicker"></div>
+        </div>
+        <div id="hudCenterBanner"></div>
       </div>
+    </div>
 
-      <div id="fighterList"></div>
-    </div>
-  </section>
-
-  <!-- CENTER PANEL: 2.5D CANVAS STAGE -->
-  <section class="panel center-col">
-    <div class="panel-head">
-      <h2 id="stageTitle">EPISODE STAGE — READY</h2>
-      <span id="stageStatus" style="font-size:0.73rem; color:var(--muted);">Idle</span>
-    </div>
-    <div class="stage-wrap" id="stageWrap">
-      <canvas id="stageCanvas" width="1280" height="720"></canvas>
-    </div>
-    <div class="stage-controls">
-      <div class="ctrl-group">
-        <button class="btn btn-primary btn-sm" id="playPauseBtn" onclick="studio.togglePause()">⏸ Pause</button>
-        <button class="btn btn-sm" onclick="studio.restartCurrentMatch()">↺ Restart Ep</button>
-        <button class="btn btn-sm" onclick="studio.nextMatch()">⏭ Next Match</button>
-        <button class="btn btn-sm" onclick="studio.skipMatch()">⏩ Sim Winner</button>
+    <div class="controls-bar">
+      <div class="ctrl-row">
+        <button class="btn btn-emerald btn-sm" id="pauseBtn" onclick="engine.togglePause()">⏸ Pause</button>
+        <button class="btn btn-sm" onclick="engine.playCurrentScript(false)">↺ Restart</button>
+        <button class="btn btn-sm" onclick="engine.nextMatchIfTournament()">⏭ Next</button>
+        <select id="aspectSel" style="width:auto; padding:6px 8px;" onchange="engine.setAspect(this.value)">
+          <option value="16:9">16:9</option>
+          <option value="9:16">9:16 Shorts</option>
+          <option value="1:1">1:1</option>
+        </select>
+        <select id="arenaSel" style="width:auto; padding:6px 8px;" onchange="engine.setArena(this.value)">
+          <option value="canyon">Canyon Temple</option>
+          <option value="volcano">Volcanic Rift</option>
+          <option value="moonlit">Moonlit Arena</option>
+          <option value="colosseum">Elemental Colosseum</option>
+        </select>
       </div>
-      <div class="ctrl-group">
-        <span style="font-size:0.72rem; color:var(--muted);">Speed:</span>
-        <button class="btn btn-sm speed-btn" onclick="studio.setSpeed(0.5, this)">0.5x</button>
-        <button class="btn btn-sm btn-gold speed-btn" onclick="studio.setSpeed(1, this)">1x</button>
-        <button class="btn btn-sm speed-btn" onclick="studio.setSpeed(1.5, this)">1.5x</button>
-        <button class="btn btn-sm speed-btn" onclick="studio.setSpeed(2, this)">2x</button>
-        <button class="btn btn-sm" id="muteBtn" onclick="studio.toggleAudio()">🔊 SFX</button>
-        <input id="volSlider" type="range" min="0" max="1" step="0.05" value="0.65" style="width:70px;" oninput="audioEngine.setVolume(Number(this.value))" />
+      <div class="ctrl-row">
+        <button class="btn btn-sm spd-btn" onclick="engine.setSpeed(0.5, this)">0.5x</button>
+        <button class="btn btn-sm btn-gold spd-btn" onclick="engine.setSpeed(1, this)">1x</button>
+        <button class="btn btn-sm spd-btn" onclick="engine.setSpeed(1.5, this)">1.5x</button>
+        <button class="btn btn-sm" id="sfxBtn" onclick="engine.toggleAudio()">🔊 SFX</button>
       </div>
     </div>
   </section>
 
-  <!-- RIGHT PANEL: BRACKET & JSON SCRIPT -->
-  <section class="panel right-col">
-    <div class="panel-head">
-      <h2>Bracket & JSON Script</h2>
-      <button class="btn btn-sm" onclick="jsonMgr.saveToFirebase()">☁ Sync DB</button>
+  <!-- RIGHT / BOTTOM: SCRIPT LIBRARY, ADD SCRIPT, BRACKET -->
+  <section class="card side-panel">
+    <div class="card-head">
+      <h2>Script & Episode Manager</h2>
+      <button class="btn btn-sm" onclick="scriptMgr.syncToFirebase()">☁ Sync DB</button>
     </div>
     <div class="panel-body">
       <div class="tabs">
-        <button class="tab active" onclick="switchRightTab('tab-bracket', this)">Tournament Bracket</button>
-        <button class="tab" onclick="switchRightTab('tab-json', this)">JSON Script</button>
+        <button class="tab-btn active" id="tabBtn-lib" onclick="switchTab('lib', this)">Scripts</button>
+        <button class="tab-btn" id="tabBtn-add" onclick="switchTab('add', this)">＋ Add Script</button>
+        <button class="tab-btn" id="tabBtn-br" onclick="switchTab('br', this)">Bracket</button>
       </div>
 
-      <div id="tab-bracket">
-        <div id="championBanner" style="display:none; background:linear-gradient(135deg, rgba(245,185,66,0.22), rgba(16,185,129,0.16)); border:1px solid var(--gold); border-radius:12px; padding:10px; text-align:center; margin-bottom:10px;">
-          <div style="font-size:0.68rem; color:var(--gold); font-weight:800;">TOURNAMENT CHAMPION</div>
-          <div id="championName" style="font-size:1.05rem; font-weight:900;"></div>
+      <!-- TAB 1: SCRIPT LIBRARY -->
+      <div id="tab-lib">
+        <p style="font-size:0.72rem; color:var(--muted); margin-bottom:9px;">
+          Episodes are separated from the 3D engine. Pick a script below or add your own JSON episode script.
+        </p>
+        <div id="scriptListBox"></div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button class="btn btn-sm" style="flex:1;" onclick="scriptMgr.loadFromFirebase()">☁ Load From Firebase</button>
+          <button class="btn btn-sm" style="flex:1;" onclick="scriptMgr.downloadActiveJSON()">⬇ Export JSON</button>
         </div>
-        <div id="bracketContainer"></div>
       </div>
 
-      <div id="tab-json" style="display:none;">
-        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
-          <button class="btn btn-primary btn-sm" onclick="jsonMgr.loadFromEditor()">Load JSON</button>
-          <button class="btn btn-sm" onclick="jsonMgr.validateEditor()">Validate</button>
-          <button class="btn btn-sm" onclick="jsonMgr.downloadJSON()">Download</button>
-          <label class="btn btn-sm" style="margin:0;">Import <input type="file" accept=".json" style="display:none;" onchange="jsonMgr.importFile(event)" /></label>
-          <button class="btn btn-sm" onclick="jsonMgr.loadFromFirebase()">☁ Load DB</button>
+      <!-- TAB 2: ADD / EDIT SEPARATE EPISODE SCRIPT -->
+      <div id="tab-add" style="display:none;">
+        <div class="field">
+          <label>Script Title</label>
+          <input id="newScriptTitle" placeholder="e.g. Episode 3: Fire vs Earth" />
         </div>
-        <textarea id="jsonEditor" rows="24" spellcheck="false" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.71rem; line-height:1.4;"></textarea>
-        <div id="jsonError" class="json-error"></div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:7px;">
+          <button class="btn btn-emerald btn-sm" onclick="scriptMgr.saveFromEditor()">Save & Play Script</button>
+          <button class="btn btn-sm" onclick="scriptMgr.validateEditor()">Validate</button>
+          <button class="btn btn-sm" onclick="scriptMgr.insertTemplate()">Insert Template</button>
+          <label class="btn btn-sm" style="margin:0;">Import .json<input type="file" accept=".json" style="display:none;" onchange="scriptMgr.importFile(event)" /></label>
+        </div>
+        <textarea id="scriptJsonEditor" rows="18" spellcheck="false" style="font-family: ui-monospace, Menlo, monospace; font-size:0.71rem; line-height:1.4;"></textarea>
+        <div id="scriptErr" class="err-box"></div>
+      </div>
+
+      <!-- TAB 3: TOURNAMENT BRACKET -->
+      <div id="tab-br" style="display:none;">
+        <div id="champBox" style="display:none; background:rgba(245,185,66,0.16); border:1px solid var(--gold); border-radius:10px; padding:9px; text-align:center; margin-bottom:9px;">
+          <div style="font-size:0.66rem; color:var(--gold); font-weight:800;">TOURNAMENT CHAMPION</div>
+          <div id="champName" style="font-size:1rem; font-weight:900;"></div>
+        </div>
+        <div id="bracketBox"></div>
       </div>
     </div>
   </section>
@@ -304,111 +350,45 @@
 
 <script>
 // ============================================================================
-// SORA ELEMENTAL STUDIO — 2.5D VOLUMETRIC STICKMAN ANIME ENGINE
+// SORA ELEMENTAL 3D STUDIO — TRUE 3D THREE.JS + AVATAR BENDING + SCRIPT ENGINE
 // ============================================================================
-const FIREBASE_PRESETS_URL = "https://sora-link-90ffc-default-rtdb.firebaseio.com/sora_elemental_studio/presets.json";
+const FIREBASE_SCRIPTS_URL = "https://sora-link-90ffc-default-rtdb.firebaseio.com/sora_elemental_studio/scripts.json";
 
-function showToast(msg) {
+function toast(msg) {
   const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(window._tT);
-  window._tT = setTimeout(() => el.style.display = "none", 2600);
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.style.display = "none", 2600);
 }
-function switchRightTab(id, btn) {
-  document.querySelectorAll(".right-col .tab").forEach(t => t.classList.remove("active"));
+function switchTab(id, btn) {
+  document.querySelectorAll(".side-panel .tab-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  document.getElementById("tab-bracket").style.display = id === "tab-bracket" ? "block" : "none";
-  document.getElementById("tab-json").style.display = id === "tab-json" ? "block" : "none";
+  ["lib", "add", "br"].forEach(k => document.getElementById("tab-" + k).style.display = k === id ? "block" : "none");
 }
-
-// Seeded PRNG for deterministic episodes
-class RNG {
-  constructor(seed = 2026) { this.s = (seed >>> 0) || 1; }
-  next() {
-    this.s = (1664525 * this.s + 1013904223) >>> 0;
-    return this.s / 4294967296;
-  }
-  range(a, b) { return a + this.next() * (b - a); }
-  pick(arr) { return arr[Math.floor(this.next() * arr.length)]; }
+function openAddScriptTab() {
+  switchTab("add", document.getElementById("tabBtn-add"));
+  scriptMgr.loadActiveIntoEditor();
 }
 
 // ============================================================================
-// ELEMENTAL POWER DEFINITIONS (Inspired by Avatar & Reference Charts)
+// ELEMENTAL PALETTES (3D PBR + Emissive Bending Colors)
 // ============================================================================
 const ELEMENTS = {
-  fire: {
-    label: "FIRE", body: "#d9381e", dark: "#6e1107", highlight: "#ffae42",
-    eye: "#fff07c", aura: "#ff5500", secondary: "#ffd166",
-    projectile: "fireball", ultimate: "INFERNO PILLAR", accessory: "flame_crown"
-  },
-  water: {
-    label: "WATER", body: "#1d6fe2", dark: "#0a2a66", highlight: "#7dd3fc",
-    eye: "#e0f2fe", aura: "#0ea5e9", secondary: "#38bdf8",
-    projectile: "water_wave", ultimate: "TSUNAMI VORTEX", accessory: "trident_aura"
-  },
-  thunder: {
-    label: "THUNDER", body: "#eab308", dark: "#713f12", highlight: "#fef08a",
-    eye: "#38bdf8", aura: "#38bdf8", secondary: "#fde047",
-    projectile: "lightning_bolt", ultimate: "SKY THUNDERSTRIKE", accessory: "volt_arcs"
-  },
-  earth: {
-    label: "EARTH", body: "#8c6239", dark: "#3d2612", highlight: "#d4a373",
-    eye: "#facc15", aura: "#a16207", secondary: "#78716c",
-    projectile: "earth_spike", ultimate: "TECTONIC CRUSH", accessory: "rock_gauntlets"
-  },
-  wind: {
-    label: "WIND", body: "#10b981", dark: "#064e3b", highlight: "#a7f3d0",
-    eye: "#ecfdf5", aura: "#34d399", secondary: "#6ee7b7",
-    projectile: "wind_slash", ultimate: "HURRICANE TEMPEST", accessory: "wind_scarf"
-  },
-  ice: {
-    label: "ICE", body: "#38bdf8", dark: "#0c4a6e", highlight: "#e0f2fe",
-    eye: "#ffffff", aura: "#7dd3fc", secondary: "#bae6fd",
-    projectile: "ice_shards", ultimate: "ABSOLUTE ZERO", accessory: "frost_crown"
-  },
-  light: {
-    label: "LIGHT", body: "#f5c542", dark: "#8a5a00", highlight: "#fffbeb",
-    eye: "#ffffff", aura: "#fde047", secondary: "#fef9c3",
-    projectile: "photon_beam", ultimate: "SOLAR SUPERNOVA", accessory: "halo_wings"
-  },
-  dark: {
-    label: "DARK", body: "#4c1d95", dark: "#17072e", highlight: "#c084fc",
-    eye: "#f43f5e", aura: "#7e22ce", secondary: "#a855f7",
-    projectile: "shadow_orb", ultimate: "ECLIPSE ABYSS", accessory: "shadow_horns"
-  },
-  void: {
-    label: "VOID", body: "#7c3aed", dark: "#1e0b40", highlight: "#e879f9",
-    eye: "#f0abfc", aura: "#c026d3", secondary: "#a855f7",
-    projectile: "void_portal", ultimate: "SINGULARITY COLLAPSE", accessory: "void_ring"
-  },
-  galaxy: {
-    label: "GALAXY", body: "#3b82f6", dark: "#171242", highlight: "#f472b6",
-    eye: "#67e8f9", aura: "#818cf8", secondary: "#f472b6",
-    projectile: "star_meteor", ultimate: "COSMIC STARFALL", accessory: "nebula_cape"
-  },
-  time: {
-    label: "TIME", body: "#be123c", dark: "#4c0519", highlight: "#fda4af",
-    eye: "#fde047", aura: "#fb7185", secondary: "#fbbf24",
-    projectile: "chrono_ring", ultimate: "CHRONO STOP", accessory: "clock_halo"
-  },
-  magma: {
-    label: "MAGMA", body: "#c2410c", dark: "#431407", highlight: "#fb923c",
-    eye: "#fef08a", aura: "#ea580c", secondary: "#f97316",
-    projectile: "lava_glob", ultimate: "CALDERA ERUPTION", accessory: "magma_crest"
-  }
+  fire:    { label:"FIRE",    body:0xc92a14, accent:0xff6b1a, glow:0xffaa22, hex:"#ff5500", lightHex:"#ffbe55" },
+  water:   { label:"WATER",   body:0x135cc5, accent:0x0ea5e9, glow:0x7dd3fc, hex:"#0ea5e9", lightHex:"#7dd3fc" },
+  earth:   { label:"EARTH",   body:0x7c542e, accent:0xb47b44, glow:0xfacc15, hex:"#a16207", lightHex:"#e2b874" },
+  wind:    { label:"WIND",    body:0x0d9468, accent:0x34d399, glow:0xa7f3d0, hex:"#10b981", lightHex:"#a7f3d0" },
+  thunder: { label:"THUNDER", body:0xd49b0a, accent:0x38bdf8, glow:0xfef08a, hex:"#eab308", lightHex:"#7dd3fc" },
+  ice:     { label:"ICE",     body:0x2b95d6, accent:0x7dd3fc, glow:0xe0f2fe, hex:"#38bdf8", lightHex:"#e0f2fe" },
+  light:   { label:"LIGHT",   body:0xe6b422, accent:0xfef08a, glow:0xffffff, hex:"#f5c542", lightHex:"#fffbeb" },
+  dark:    { label:"DARK",    body:0x4c1d95, accent:0x9333ea, glow:0xf43f5e, hex:"#7e22ce", lightHex:"#d8b4fe" }
 };
-const ELEMENT_KEYS = Object.keys(ELEMENTS);
 
 // ============================================================================
-// 1. AUDIO ENGINE (Procedural Web Audio Anime SFX + Impact Bass + Elements)
+// PROCEDURAL WEB AUDIO ENGINE (Fire Roar, Water Splash, Steam Hiss, Rock Rumble, Thunder)
 // ============================================================================
-class AudioEngine {
-  constructor() {
-    this.ctx = null;
-    this.enabled = true;
-    this.volume = 0.65;
-  }
+class SoundFX {
+  constructor() { this.ctx = null; this.enabled = true; this.vol = 0.6; }
   init() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -416,1809 +396,1307 @@ class AudioEngine {
     }
     if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
   }
-  setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); }
-  playNoise(dur, freqStart, freqEnd, gainAmt, type = "bandpass") {
+  noise(dur, f1, f2, gAmt, type="bandpass") {
     if (!this.enabled) return;
     this.init(); if (!this.ctx) return;
-    const t = this.ctx.currentTime;
-    const len = Math.floor(this.ctx.sampleRate * dur);
-    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const src = this.ctx.createBufferSource(); src.buffer = buf;
-    const flt = this.ctx.createBiquadFilter(); flt.type = type;
-    flt.frequency.setValueAtTime(freqStart, t);
-    flt.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+    const t = this.ctx.currentTime, len = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1) * (1 - i/len);
+    const s = this.ctx.createBufferSource(); s.buffer = buf;
+    const f = this.ctx.createBiquadFilter(); f.type = type;
+    f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t + dur);
     const g = this.ctx.createGain();
-    g.gain.setValueAtTime(gainAmt * this.volume, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
-    src.start(t); src.stop(t + dur);
+    g.gain.setValueAtTime(gAmt * this.vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.ctx.destination);
+    s.start(t); s.stop(t + dur);
   }
-  playTone(f1, f2, dur, type = "sine", gainAmt = 0.28) {
+  tone(f1, f2, dur, type="sine", gAmt=0.25) {
     if (!this.enabled) return;
     this.init(); if (!this.ctx) return;
-    const t = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(f1, t);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t + dur);
-    g.gain.setValueAtTime(gainAmt * this.volume, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(g); g.connect(this.ctx.destination);
-    osc.start(t); osc.stop(t + dur);
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t + dur);
+    g.gain.setValueAtTime(gAmt * this.vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur);
   }
-  whoosh() { this.playNoise(0.14, 1400, 260, 0.22); }
-  punch() { this.playTone(170, 42, 0.13, "triangle", 0.45); this.playNoise(0.09, 900, 180, 0.32); }
-  heavyImpact() {
-    this.playTone(115, 28, 0.34, "sawtooth", 0.52);
-    this.playTone(62, 22, 0.4, "sine", 0.6);
-    this.playNoise(0.24, 1200, 120, 0.42, "lowpass");
+  fire()     { this.noise(0.55, 520, 140, 0.42, "lowpass"); this.tone(180, 65, 0.4, "sawtooth", 0.16); }
+  water()    { this.noise(0.48, 1200, 320, 0.34, "bandpass"); this.tone(360, 180, 0.3, "sine", 0.14); }
+  steam()    { this.noise(0.75, 4200, 1600, 0.38, "highpass"); }
+  earth()    { this.tone(95, 28, 0.45, "triangle", 0.55); this.noise(0.4, 340, 70, 0.45, "lowpass"); }
+  wind()     { this.noise(0.5, 1900, 420, 0.32, "bandpass"); }
+  thunder()  { this.noise(0.32, 4800, 300, 0.44, "highpass"); this.tone(860, 90, 0.28, "sawtooth", 0.22); }
+  ice()      { this.tone(1500, 600, 0.25, "sine", 0.25); this.noise(0.22, 3600, 1800, 0.24, "highpass"); }
+  impact()   { this.tone(130, 30, 0.26, "triangle", 0.5); this.noise(0.18, 900, 140, 0.36, "lowpass"); }
+  ko()       { this.tone(90, 22, 0.75, "sine", 0.65); this.noise(0.5, 700, 60, 0.48, "lowpass"); }
+  countdown(fight) { fight ? (this.tone(523, 1046, 0.34, "sawtooth", 0.3), this.impact()) : this.tone(440, 400, 0.14, "triangle", 0.25); }
+}
+const sfx = new SoundFX();
+
+// ============================================================================
+// SMOOTH 3D STICKMAN RIG (Articulated Capsules + Smooth Spherical Joints)
+// ============================================================================
+class Stickman3D {
+  constructor(cfg, startX, facing, scene) {
+    this.id = cfg.id;
+    this.name = cfg.name;
+    this.element = ELEMENTS[cfg.element] ? cfg.element : "fire";
+    this.el = ELEMENTS[this.element];
+    this.maxHp = Number(cfg.health || 150);
+    this.hp = this.maxHp;
+    this.chi = 30;
+    this.power = Number(cfg.power || 85);
+    this.speed = Number(cfg.speed || 80);
+    this.facing = facing; // +1 right, -1 left
+    this.x = startX; this.y = 0; this.z = 0;
+    this.vx = 0; this.vy = 0;
+    this.grounded = true;
+
+    this.pose = "idle";
+    this.poseTime = 0;
+    this.poseDur = 0;
+    this.aiTimer = 0.2;
+    this.moveCooldown = 0;
+    this.shieldActive = false;
+
+    this.root = new THREE.Group();
+    this.root.position.set(startX, 0, 0);
+    scene.add(this.root);
+
+    // Smooth Satin PBR Material (NOT harsh plastic cylinders!)
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: this.el.body,
+      roughness: 0.42,
+      metalness: 0.12,
+      emissive: this.el.body,
+      emissiveIntensity: 0.14
+    });
+    const jointMat = new THREE.MeshStandardMaterial({
+      color: this.el.body, roughness: 0.38, metalness: 0.15,
+      emissive: this.el.accent, emissiveIntensity: 0.18
+    });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const glowMat = new THREE.MeshBasicMaterial({ color: this.el.glow, transparent: true, opacity: 0.85 });
+
+    const makeLimb = (rTop, rBot, len) => {
+      const g = new THREE.Group();
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 14), bodyMat);
+      cyl.position.y = -len * 0.5;
+      cyl.castShadow = true;
+      const topSphere = new THREE.Mesh(new THREE.SphereGeometry(rTop, 12, 12), jointMat);
+      const botSphere = new THREE.Mesh(new THREE.SphereGeometry(rBot, 12, 12), jointMat);
+      botSphere.position.y = -len;
+      g.add(cyl, topSphere, botSphere);
+      return g;
+    };
+
+    // Hip Pivot
+    this.hip = new THREE.Group();
+    this.hip.position.y = 1.85;
+    this.root.add(this.hip);
+
+    // Torso (smooth tapered capsule)
+    this.torso = new THREE.Group();
+    const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 1.25, 16), bodyMat);
+    torsoMesh.position.y = 0.62;
+    torsoMesh.castShadow = true;
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 14), bodyMat);
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 14), bodyMat);
+    chest.position.y = 1.24;
+    this.torso.add(torsoMesh, pelvis, chest);
+    this.hip.add(this.torso);
+
+    // Head + Glowing Anime Eyes
+    this.head = new THREE.Group();
+    this.head.position.y = 1.66;
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), bodyMat);
+    headMesh.castShadow = true;
+    this.head.add(headMesh);
+
+    const eyeGeo = new THREE.SphereGeometry(0.065, 10, 10);
+    const eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(0.11, 0.04, 0.31); eL.scale.set(1.3, 0.85, 0.5);
+    const eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set(-0.11, 0.04, 0.31); eR.scale.set(1.3, 0.85, 0.5);
+    // Subtle elemental eye visor glow
+    const flare = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.06), glowMat);
+    flare.position.set(0, 0.04, 0.36);
+    this.head.add(eL, eR, flare);
+    this.torso.add(this.head);
+
+    // Elemental Aura Point Light on Fighter
+    this.auraLight = new THREE.PointLight(this.el.accent, 1.3, 6.5);
+    this.auraLight.position.set(0, 1.4, 0.6);
+    this.torso.add(this.auraLight);
+
+    // Arms (Right = front/leading, Left = back)
+    this.rShoulder = new THREE.Group(); this.rShoulder.position.set(0.30, 1.20, 0);
+    this.rUpperArm = makeLimb(0.12, 0.105, 0.72); this.rShoulder.add(this.rUpperArm);
+    this.rElbow = new THREE.Group(); this.rElbow.position.y = -0.72;
+    this.rForearm = makeLimb(0.10, 0.095, 0.68); this.rElbow.add(this.rForearm);
+    this.rHandGlow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), glowMat);
+    this.rHandGlow.position.y = -0.70; this.rHandGlow.visible = false;
+    this.rElbow.add(this.rHandGlow);
+    this.rShoulder.add(this.rElbow);
+    this.torso.add(this.rShoulder);
+
+    this.lShoulder = new THREE.Group(); this.lShoulder.position.set(-0.30, 1.20, 0);
+    this.lUpperArm = makeLimb(0.12, 0.105, 0.72); this.lShoulder.add(this.lUpperArm);
+    this.lElbow = new THREE.Group(); this.lElbow.position.y = -0.72;
+    this.lForearm = makeLimb(0.10, 0.095, 0.68); this.lElbow.add(this.lForearm);
+    this.lHandGlow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), glowMat);
+    this.lHandGlow.position.y = -0.70; this.lHandGlow.visible = false;
+    this.lElbow.add(this.lHandGlow);
+    this.lShoulder.add(this.lElbow);
+    this.torso.add(this.lShoulder);
+
+    // Legs
+    this.rHip = new THREE.Group(); this.rHip.position.set(0.16, 0, 0);
+    this.rThigh = makeLimb(0.14, 0.12, 0.92); this.rHip.add(this.rThigh);
+    this.rKnee = new THREE.Group(); this.rKnee.position.y = -0.92;
+    this.rShin = makeLimb(0.115, 0.10, 0.90); this.rKnee.add(this.rShin);
+    this.rHip.add(this.rKnee);
+    this.hip.add(this.rHip);
+
+    this.lHip = new THREE.Group(); this.lHip.position.set(-0.16, 0, 0);
+    this.lThigh = makeLimb(0.14, 0.12, 0.92); this.lHip.add(this.lThigh);
+    this.lKnee = new THREE.Group(); this.lKnee.position.y = -0.92;
+    this.lShin = makeLimb(0.115, 0.10, 0.90); this.lKnee.add(this.lShin);
+    this.lHip.add(this.lKnee);
+    this.hip.add(this.lHip);
+
+    // Ground Contact Ring Glow
+    const ringGeo = new THREE.RingGeometry(0.45, 0.72, 24);
+    const ringMat = new THREE.MeshBasicMaterial({ color: this.el.accent, side: THREE.DoubleSide, transparent: true, opacity: 0.38 });
+    this.groundRing = new THREE.Mesh(ringGeo, ringMat);
+    this.groundRing.rotation.x = -Math.PI * 0.5;
+    this.groundRing.position.y = 0.03;
+    this.root.add(this.groundRing);
   }
-  block() { this.playTone(680, 240, 0.11, "square", 0.2); }
-  elementCast(elem) {
-    if (elem === "thunder") { this.playNoise(0.22, 4200, 500, 0.34, "highpass"); this.playTone(900, 140, 0.2, "sawtooth", 0.2); }
-    else if (elem === "fire" || elem === "magma") { this.playNoise(0.3, 600, 120, 0.38, "lowpass"); this.playTone(220, 80, 0.26, "sawtooth", 0.2); }
-    else if (elem === "ice" || elem === "light") { this.playTone(1400, 520, 0.24, "sine", 0.25); this.playNoise(0.15, 3200, 1400, 0.2); }
-    else { this.playNoise(0.25, 1100, 220, 0.28); this.playTone(340, 110, 0.24, "triangle", 0.22); }
+
+  getHandWorldPos(which = "right") {
+    const v = new THREE.Vector3(0, -0.7, 0);
+    (which === "right" ? this.rElbow : this.lElbow).localToWorld(v);
+    return v;
   }
-  awakening() {
-    this.playTone(110, 440, 0.55, "sawtooth", 0.25);
-    this.playTone(220, 880, 0.6, "sine", 0.22);
-    this.playNoise(0.5, 400, 2400, 0.3);
+
+  setPose(name, dur = 0.7) {
+    this.pose = name;
+    this.poseTime = 0;
+    this.poseDur = dur;
   }
-  countdown(isFight) {
-    if (isFight) { this.playTone(523, 1046, 0.35, "sawtooth", 0.32); this.heavyImpact(); }
-    else { this.playTone(440, 390, 0.16, "triangle", 0.28); }
-  }
-  ko() {
-    this.heavyImpact();
-    this.playTone(90, 20, 0.75, "sine", 0.65);
-    this.playNoise(0.55, 800, 60, 0.48, "lowpass");
-  }
-  victory() {
-    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, f * 1.02, 0.26, "triangle", 0.26), i * 110));
+
+  update(dt, time) {
+    this.poseTime += dt;
+    this.moveCooldown = Math.max(0, this.moveCooldown - dt);
+
+    // Physics
+    if (!this.grounded) this.vy -= 26 * dt;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    if (this.y <= 0) { this.y = 0; this.vy = 0; this.grounded = true; }
+    this.vx *= Math.pow(0.05, dt);
+    this.x = Math.max(-13, Math.min(13, this.x));
+
+    if (this.poseDur > 0 && this.poseTime >= this.poseDur && this.pose !== "ko" && this.pose !== "victory") {
+      this.pose = "idle"; this.poseTime = 0; this.poseDur = 0;
+      this.shieldActive = false;
+    }
+
+    this.root.position.set(this.x, this.y, this.z);
+    // Smoothly turn toward facing (+1 = +X -> rotY = +PI/2, -1 = -X -> rotY = -PI/2)
+    const targetRotY = this.facing > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+    this.root.rotation.y += (targetRotY - this.root.rotation.y) * Math.min(1, dt * 14);
+
+    // Target joint rotations (local space: +Z is forward!)
+    const p = this.poseDur > 0 ? Math.min(1, this.poseTime / this.poseDur) : 0;
+    let hipY = 1.80 + Math.sin(time * 4.5) * 0.05;
+    let torsoX = 0.1, torsoY = 0;
+    let rShX = -0.6, rElX = -1.1, lShX = 0.35, lElX = -0.9;
+    let rHipX = -0.35, rKnX = 0.35, lHipX = 0.35, lKnX = 0.35;
+    let handGlow = false;
+
+    if (this.pose === "run") {
+      const cy = time * 13;
+      torsoX = 0.32; hipY = 1.75 + Math.abs(Math.sin(cy)) * 0.12;
+      rHipX = Math.sin(cy) * 0.85; rKnX = Math.max(0, -Math.cos(cy)) * 1.1;
+      lHipX = -Math.sin(cy) * 0.85; lKnX = Math.max(0, Math.cos(cy)) * 1.1;
+      rShX = -Math.sin(cy) * 0.85; lShX = Math.sin(cy) * 0.85;
+    } else if (this.pose === "fire_stream" || this.pose === "water_wave" || this.pose === "lightning_cast") {
+      // Avatar-style double-palm thrust forward!
+      const thrust = p < 0.25 ? -p/0.25 : 1;
+      torsoX = thrust > 0 ? 0.34 : -0.2;
+      torsoY = thrust > 0 ? 0.15 : -0.25;
+      rShX = thrust > 0 ? -1.52 : 0.4; rElX = thrust > 0 ? -0.1 : -1.4;
+      lShX = thrust > 0 ? -1.42 : 0.5; lElX = thrust > 0 ? -0.15 : -1.4;
+      rHipX = -0.58; rKnX = 0.58; lHipX = 0.58; lKnX = 0.22;
+      hipY = 1.64; handGlow = true;
+    } else if (this.pose === "earth_stomp") {
+      // Avatar Earthbending Stomp -> Raises 3D rock pillar!
+      const stomp = p < 0.4 ? p / 0.4 : 1;
+      hipY = p < 0.35 ? 1.92 : 1.56;
+      torsoX = 0.22;
+      rHipX = p < 0.35 ? -1.25 : -0.5; rKnX = p < 0.35 ? 1.1 : 0.55;
+      lHipX = 0.45; lKnX = 0.4;
+      rShX = p < 0.45 ? 0.3 : -1.35; rElX = -0.4;
+      lShX = p < 0.45 ? 0.3 : -1.35; lElX = -0.4;
+      handGlow = true;
+    } else if (this.pose === "wind_spin") {
+      // Airbender spinning tornado form!
+      torsoY = p * Math.PI * 4;
+      hipY = 1.95 + Math.sin(p * Math.PI) * 0.65;
+      rShX = -1.4; lShX = -1.4; rElX = -0.2; lElX = -0.2;
+      handGlow = true;
+    } else if (this.pose === "shield_brace") {
+      torsoX = -0.12; hipY = 1.62;
+      rShX = -1.1; rElX = -1.3; lShX = -1.1; lElX = -1.3;
+      rHipX = -0.5; rKnX = 0.55; lHipX = 0.5; lKnX = 0.45;
+      handGlow = true;
+    } else if (this.pose === "backflip") {
+      torsoX = -p * Math.PI * 2;
+      hipY = 1.8 + Math.sin(p * Math.PI) * 1.4;
+      rHipX = -0.9; rKnX = 1.4; lHipX = -0.9; lKnX = 1.4;
+    } else if (this.pose === "hit") {
+      torsoX = -0.55; hipY = 1.72;
+      rShX = 0.6; lShX = 0.8; rElX = -0.4; lElX = -0.4;
+    } else if (this.pose === "ko") {
+      const f = Math.min(1, p * 1.5);
+      torsoX = -1.52 * f; hipY = 1.8 - f * 1.55;
+      rShX = 0.8; lShX = 0.9; rHipX = -0.1; lHipX = 0.1;
+    } else if (this.pose === "victory") {
+      torsoX = -0.05; hipY = 1.84 + Math.sin(time * 3.5) * 0.05;
+      rShX = -2.65; rElX = -0.15; lShX = 0.35; lElX = -0.5;
+      handGlow = true;
+    }
+
+    const s = Math.min(1, dt * 16);
+    const lerp = (a, b) => a + (b - a) * s;
+    this.hip.position.y = lerp(this.hip.position.y, hipY);
+    this.torso.rotation.x = lerp(this.torso.rotation.x, torsoX);
+    this.torso.rotation.y = this.pose === "wind_spin" ? torsoY : lerp(this.torso.rotation.y, torsoY);
+    this.rShoulder.rotation.x = lerp(this.rShoulder.rotation.x, rShX);
+    this.rElbow.rotation.x = lerp(this.rElbow.rotation.x, rElX);
+    this.lShoulder.rotation.x = lerp(this.lShoulder.rotation.x, lShX);
+    this.lElbow.rotation.x = lerp(this.lElbow.rotation.x, lElX);
+    this.rHip.rotation.x = lerp(this.rHip.rotation.x, rHipX);
+    this.rKnee.rotation.x = lerp(this.rKnee.rotation.x, rKnX);
+    this.lHip.rotation.x = lerp(this.lHip.rotation.x, lHipX);
+    this.lKnee.rotation.x = lerp(this.lKnee.rotation.x, lKnX);
+
+    this.rHandGlow.visible = handGlow;
+    this.lHandGlow.visible = handGlow;
+    this.auraLight.intensity = handGlow ? 2.6 : 1.1;
+    this.groundRing.scale.setScalar(handGlow ? 1.25 + Math.sin(time * 12) * 0.1 : 1);
   }
 }
-const audioEngine = new AudioEngine();
 
 // ============================================================================
-// 2. ARENA RENDERER (Atmospheric 2.5D Cinematic Environments)
+// 3D ELEMENTAL BENDING SYSTEM (Fire, Water, Earth Walls, Steam Clash, Wind, Thunder, Ice)
 // ============================================================================
-class ArenaRenderer {
-  constructor() {
-    this.type = "dusk_wasteland";
-    this.ambientParticles = [];
-    for (let i = 0; i < 45; i++) {
-      this.ambientParticles.push({
-        x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4,
-        vx: -0.02 - Math.random() * 0.05, vy: 0.01 + Math.random() * 0.03, a: 0.2 + Math.random() * 0.5
-      });
-    }
-  }
-  draw(ctx, W, H, cam, time, groundY) {
-    ctx.save();
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    if (this.type === "dusk_wasteland") {
-      sky.addColorStop(0, "#1d1a22"); sky.addColorStop(0.45, "#423738"); sky.addColorStop(0.75, "#6b5548"); sky.addColorStop(1, "#2a1f1a");
-    } else if (this.type === "canyon_cliff") {
-      sky.addColorStop(0, "#1c334a"); sky.addColorStop(0.45, "#4d6d7a"); sky.addColorStop(0.76, "#8d7966"); sky.addColorStop(1, "#3b2e26");
-    } else if (this.type === "volcanic_rift") {
-      sky.addColorStop(0, "#120709"); sky.addColorStop(0.5, "#3b110d"); sky.addColorStop(0.78, "#7c230f"); sky.addColorStop(1, "#1c0907");
-    } else if (this.type === "championship") {
-      sky.addColorStop(0, "#050914"); sky.addColorStop(0.5, "#111c36"); sky.addColorStop(0.8, "#1e293b"); sky.addColorStop(1, "#090d16");
-    } else {
-      sky.addColorStop(0, "#070b14"); sky.addColorStop(0.55, "#111b2e"); sky.addColorStop(0.82, "#1c283b"); sky.addColorStop(1, "#090d14");
-    }
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
-
-    // Moon / Sun Glow
-    const sunX = W * 0.5 - cam.x * 0.05;
-    const sunY = H * 0.26;
-    const sunColor = this.type === "volcanic_rift" ? "rgba(255,90,30,0.34)" : this.type === "dusk_wasteland" ? "rgba(255,205,145,0.24)" : "rgba(180,220,255,0.22)";
-    const rad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, W * 0.28);
-    rad.addColorStop(0, sunColor); rad.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = rad; ctx.fillRect(0, 0, W, H);
-
-    // Distant Parallax Mountains / Cliffs / Ruins
-    const horizonY = groundY - 40;
-    ctx.fillStyle = this.type === "dusk_wasteland" ? "rgba(38,29,28,0.68)" : this.type === "canyon_cliff" ? "rgba(56,47,40,0.78)" : "rgba(12,18,30,0.72)";
-    ctx.beginPath();
-    ctx.moveTo(0, horizonY + 80);
-    for (let i = -2; i <= 18; i++) {
-      const px = i * (W / 12) - ((cam.x * 0.14) % (W / 12));
-      const peak = Math.sin(i * 1.7) * 58 + Math.cos(i * 3.1) * 28 + 70;
-      ctx.lineTo(px, horizonY - peak);
-    }
-    ctx.lineTo(W + 100, horizonY + 80);
-    ctx.closePath();
-    ctx.fill();
-
-    // Midground Cliff / Ruin Silhouettes (like reference 70522)
-    ctx.fillStyle = this.type === "canyon_cliff" ? "rgba(82,66,52,0.85)" : this.type === "volcanic_rift" ? "rgba(42,14,12,0.85)" : "rgba(22,19,22,0.78)";
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    for (let i = -1; i <= 14; i++) {
-      const px = i * (W / 8) - ((cam.x * 0.28) % (W / 8));
-      const h = (i % 3 === 0 ? 52 : 24) + Math.sin(i * 2.4) * 18;
-      ctx.lineTo(px, horizonY - h + 30);
-    }
-    ctx.lineTo(W + 120, groundY);
-    ctx.closePath();
-    ctx.fill();
-
-    // Championship sweeping spotlights
-    if (this.type === "championship") {
-      for (let i = 0; i < 3; i++) {
-        const bx = W * (0.2 + i * 0.3);
-        const ang = Math.sin(time * 0.8 + i * 2) * 0.35;
-        ctx.save();
-        ctx.translate(bx, 0); ctx.rotate(ang);
-        const lg = ctx.createLinearGradient(0, 0, 0, H);
-        lg.addColorStop(0, "rgba(120,190,255,0.16)"); lg.addColorStop(1, "rgba(120,190,255,0)");
-        ctx.fillStyle = lg;
-        ctx.beginPath(); ctx.moveTo(-25, 0); ctx.lineTo(25, 0); ctx.lineTo(140, H); ctx.lineTo(-140, H); ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    // Perspective 2.5D Floor Plane
-    const floorGrad = ctx.createLinearGradient(0, groundY - 25, 0, H);
-    if (this.type === "dusk_wasteland" || this.type === "canyon_cliff") {
-      floorGrad.addColorStop(0, "#634c3d"); floorGrad.addColorStop(0.2, "#4b382c"); floorGrad.addColorStop(1, "#1e1612");
-    } else if (this.type === "volcanic_rift") {
-      floorGrad.addColorStop(0, "#3b1710"); floorGrad.addColorStop(0.25, "#260f0c"); floorGrad.addColorStop(1, "#0d0404");
-    } else {
-      floorGrad.addColorStop(0, "#1c2536"); floorGrad.addColorStop(0.25, "#111724"); floorGrad.addColorStop(1, "#05070c");
-    }
-    ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, groundY - 22, W, H - groundY + 40);
-
-    // Subtle Perspective Depth Lines on Ground
-    ctx.strokeStyle = this.type === "volcanic_rift" ? "rgba(255,100,40,0.15)" : "rgba(255,255,255,0.06)";
-    ctx.lineWidth = 1.5;
-    for (let i = -8; i <= 8; i++) {
-      const topX = W * 0.5 + i * 95 - cam.x * 0.4;
-      const botX = W * 0.5 + i * 240 - cam.x * 0.85;
-      ctx.beginPath(); ctx.moveTo(topX, groundY - 20); ctx.lineTo(botX, H); ctx.stroke();
-    }
-
-    // Horizon Rim Mist
-    const mist = ctx.createLinearGradient(0, groundY - 65, 0, groundY + 35);
-    mist.addColorStop(0, "rgba(0,0,0,0)");
-    mist.addColorStop(0.5, this.type === "volcanic_rift" ? "rgba(255,85,20,0.2)" : "rgba(220,200,180,0.13)");
-    mist.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = mist;
-    ctx.fillRect(0, groundY - 65, W, 100);
-
-    // Floating Atmospheric Dust / Embers
-    for (const p of this.ambientParticles) {
-      p.x = (p.x + p.vx * 0.008 + 1) % 1;
-      p.y = (p.y + (this.type === "volcanic_rift" ? -p.vy : p.vy) * 0.008 + 1) % 1;
-      ctx.fillStyle = this.type === "volcanic_rift" ? `rgba(255,120,40,${p.a})` : `rgba(255,235,210,${p.a * 0.45})`;
-      ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-  }
-}
-
-// ============================================================================
-// 3. EFFECTS ENGINE (Elemental Projectiles, Smears, Speedlines, Flashes)
-// ============================================================================
-class EffectsEngine {
-  constructor() {
+class ElementalFX3D {
+  constructor(scene) {
+    this.scene = scene;
     this.particles = [];
     this.projectiles = [];
-    this.slashes = [];
-    this.floatingTexts = [];
-    this.shockwaves = [];
-    this.beamClash = null;
-    this.flashAlpha = 0;
-    this.flashColor = "#ffffff";
-    this.speedLineAlpha = 0;
+    this.constructs = []; // Physical 3D Earth Walls, Water Shields, Ice Spikes, Tornadoes!
+    this.bolts = [];
+
+    this.sphereGeo = new THREE.SphereGeometry(1, 10, 10);
+    this.rockGeo = new THREE.DodecahedronGeometry(1, 0);
+    this.spikeGeo = new THREE.ConeGeometry(0.45, 2.6, 6);
   }
+
   clear() {
-    this.particles = []; this.projectiles = []; this.slashes = [];
-    this.floatingTexts = []; this.shockwaves = []; this.beamClash = null;
-    this.flashAlpha = 0; this.speedLineAlpha = 0;
+    for (const p of this.particles) this.scene.remove(p.mesh);
+    for (const pr of this.projectiles) this.scene.remove(pr.mesh);
+    for (const c of this.constructs) this.scene.remove(c.mesh);
+    for (const b of this.bolts) this.scene.remove(b.mesh);
+    this.particles = []; this.projectiles = []; this.constructs = []; this.bolts = [];
   }
-  addFlash(color = "#ffffff", alpha = 0.72) {
-    this.flashColor = color; this.flashAlpha = Math.max(this.flashAlpha, alpha);
-  }
-  addShockwave(x, y, color, maxR = 140, lineW = 6) {
-    this.shockwaves.push({ x, y, r: 12, maxR, color, alpha: 0.95, lineW });
-  }
-  addSlash(x, y, radius, startAng, endAng, color, width = 18) {
-    this.slashes.push({ x, y, radius, startAng, endAng, color, width, life: 0.22, maxLife: 0.22 });
-  }
-  addText(x, y, text, color = "#fff", size = 22) {
-    this.floatingTexts.push({ x, y, vy: -75, text, color, size, life: 0.9, maxLife: 0.9 });
-  }
-  burst(x, y, color, count = 18, speed = 280, size = 5, gravity = 320) {
+
+  spawnParticles(pos, colorHex, count, speed, scale = 0.22, gravity = -6, life = 0.65, rise = 0) {
+    const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 });
     for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = speed * (0.35 + Math.random() * 0.9);
+      const m = new THREE.Mesh(this.sphereGeo, mat.clone());
+      m.position.copy(pos);
+      m.scale.setScalar(scale * (0.6 + Math.random() * 0.9));
+      this.scene.add(m);
+      const a1 = Math.random() * Math.PI * 2;
+      const a2 = (Math.random() - 0.5) * Math.PI;
+      const sp = speed * (0.35 + Math.random() * 0.85);
       this.particles.push({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
-        r: size * (0.5 + Math.random() * 0.9), color, gravity,
-        life: 0.28 + Math.random() * 0.42, maxLife: 0.7
+        mesh: m,
+        vx: Math.cos(a1) * Math.cos(a2) * sp,
+        vy: Math.sin(a2) * sp + rise,
+        vz: Math.sin(a1) * Math.cos(a2) * sp * 0.6,
+        gravity, life: life * (0.6 + Math.random() * 0.6), maxLife: life
       });
     }
   }
-  spawnElementProjectile(owner, target, isUltimate = false) {
-    const el = ELEMENTS[owner.element] || ELEMENTS.fire;
-    const dir = owner.facing;
-    const sx = owner.x + dir * 48;
-    const sy = owner.y - 86;
-    const speed = isUltimate ? 740 : 620;
-    this.projectiles.push({
-      ownerId: owner.id, element: owner.element,
-      x: sx, y: sy, vx: dir * speed, vy: 0,
-      radius: isUltimate ? 34 : 18,
-      damage: isUltimate ? (22 + owner.power * 0.14) : (9 + owner.power * 0.08),
-      color: el.aura, core: el.highlight, isUltimate,
-      life: 1.8, trail: []
-    });
-    audioEngine.elementCast(owner.element);
-    this.burst(sx, sy, el.aura, isUltimate ? 28 : 12, 240, isUltimate ? 7 : 4, 80);
-  }
-  update(dt, fighters, cam, combat) {
-    this.flashAlpha = Math.max(0, this.flashAlpha - dt * 3.8);
-    this.speedLineAlpha = Math.max(0, this.speedLineAlpha - dt * 2.2);
 
-    // Particles
+  // STEAM EXPLOSION when Water extinguishes Fire!
+  spawnSteamClash(pos) {
+    sfx.steam();
+    this.spawnParticles(pos, 0xf1f5f9, 24, 5.5, 0.55, 2.2, 1.1, 3.2);
+    this.spawnParticles(pos, 0x7dd3fc, 12, 6.5, 0.25, -9, 0.6, 2.0);
+    this.spawnParticles(pos, 0xff8822, 10, 6.5, 0.22, -4, 0.45, 1.5);
+  }
+
+  // 1. EARTHBENDING: Raise real 3D Rock Wall from the ground!
+  spawnEarthWall(owner) {
+    sfx.earth();
+    const wx = owner.x + owner.facing * 2.1;
+    const grp = new THREE.Group();
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x78593c, roughness: 0.92, flatShading: true });
+    for (let i = -1; i <= 1; i++) {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(0.85, 3.3 + (i === 0 ? 0.7 : 0), 1.05), rockMat);
+      slab.position.set(i * 0.2, 1.6, i * 0.7);
+      slab.rotation.z = (Math.random() - 0.5) * 0.14;
+      slab.castShadow = true; slab.receiveShadow = true;
+      grp.add(slab);
+    }
+    grp.position.set(wx, -3.6, 0); // Starts underground & erupts upward!
+    this.scene.add(grp);
+    this.spawnParticles(new THREE.Vector3(wx, 0.2, 0), 0x8c6d4f, 18, 5, 0.28, -14, 0.7, 4);
+    this.constructs.push({
+      type: "earth_wall", ownerId: owner.id, element: "earth",
+      mesh: grp, x: wx, targetY: 0, hp: 45, life: 4.2, radius: 1.5
+    });
+  }
+
+  // 2. WATERBENDING: Rising 3D Water Shield (extinguishes Fire!)
+  spawnWaterShield(owner) {
+    sfx.water();
+    const wx = owner.x + owner.facing * 1.9;
+    const geo = new THREE.CylinderGeometry(1.4, 1.6, 3.5, 18, 1, true, -Math.PI * 0.45, Math.PI * 0.9);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.55,
+      transparent: true, opacity: 0.68, side: THREE.DoubleSide, roughness: 0.15
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(wx, 1.75, 0);
+    mesh.rotation.y = owner.facing > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+    this.scene.add(mesh);
+    this.constructs.push({
+      type: "water_shield", ownerId: owner.id, element: "water",
+      mesh, x: wx, targetY: 1.75, hp: 40, life: 3.2, radius: 1.5
+    });
+  }
+
+  // 3. ICEBENDING: Erupting 3D Crystal Spikes along the floor!
+  spawnIceSpikes(owner) {
+    sfx.ice();
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 0.45,
+      transparent: true, opacity: 0.85, roughness: 0.1, flatShading: true
+    });
+    for (let i = 1; i <= 4; i++) {
+      const sx = owner.x + owner.facing * (1.8 + i * 1.55);
+      const sp = new THREE.Mesh(this.spikeGeo, mat);
+      sp.position.set(sx, -2.5, (Math.random() - 0.5) * 0.5);
+      sp.rotation.z = -owner.facing * 0.25;
+      this.scene.add(sp);
+      this.constructs.push({
+        type: "ice_spike", ownerId: owner.id, element: "ice",
+        mesh: sp, x: sx, targetY: 1.15, hp: 22, life: 2.6, radius: 0.9, hitOnce: false
+      });
+    }
+  }
+
+  // 4. WINDBENDING: Swirling 3D Tornado moving forward!
+  spawnTornado(owner) {
+    sfx.wind();
+    const grp = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7, transparent: true, opacity: 0.42, wireframe: true });
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.6, 4.4, 14, 6, true), mat);
+    cone.rotation.x = Math.PI;
+    cone.position.y = 2.2;
+    grp.add(cone);
+    grp.position.set(owner.x + owner.facing * 2.0, 0, 0);
+    this.scene.add(grp);
+    this.projectiles.push({
+      ownerId: owner.id, element: "wind", type: "tornado",
+      mesh: grp, vx: owner.facing * 9.5, vy: 0, radius: 1.45, damage: 18, life: 2.2
+    });
+  }
+
+  // 5. PROJECTILES: Fire Stream / Fireball, Water Wave, Earth Boulder, Lightning Bolt!
+  spawnAttack(owner, type, powerMult = 1) {
+    const start = owner.getHandWorldPos("right");
+    start.z = 0;
+    const dir = owner.facing;
+
+    if (type === "fire_stream" || type === "fire_ball") {
+      sfx.fire();
+      const count = type === "fire_stream" ? 4 : 1;
+      for (let i = 0; i < count; i++) {
+        const r = type === "fire_stream" ? 0.52 + i * 0.08 : 0.82;
+        const m = new THREE.Mesh(
+          this.sphereGeo,
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff5500 : 0xffcc22 })
+        );
+        m.scale.setScalar(r);
+        m.position.set(start.x + dir * (0.4 + i * 0.75), start.y + (Math.random() - 0.5) * 0.2, 0);
+        this.scene.add(m);
+        this.projectiles.push({
+          ownerId: owner.id, element: "fire", type,
+          mesh: m, vx: dir * (16.5 - i * 0.8), vy: 0, radius: r + 0.35,
+          damage: Math.round((type === "fire_stream" ? 7 : 18) * powerMult), life: 1.5
+        });
+      }
+      this.spawnParticles(start, 0xff7700, 14, 5, 0.25, 2, 0.45, 1.5);
+    } else if (type === "water_wave") {
+      sfx.water();
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.85, 14, 14),
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.7, transparent: true, opacity: 0.85 })
+      );
+      m.scale.set(1.4, 1.15, 0.95);
+      m.position.set(start.x + dir * 0.7, start.y, 0);
+      this.scene.add(m);
+      this.projectiles.push({
+        ownerId: owner.id, element: "water", type,
+        mesh: m, vx: dir * 15.5, vy: 0, radius: 1.25, damage: Math.round(16 * powerMult), life: 1.6
+      });
+      this.spawnParticles(start, 0x7dd3fc, 14, 4.5, 0.22, -6, 0.55, 1.5);
+    } else if (type === "earth_boulder") {
+      sfx.earth();
+      const m = new THREE.Mesh(
+        this.rockGeo,
+        new THREE.MeshStandardMaterial({ color: 0x78593c, roughness: 0.9, flatShading: true })
+      );
+      m.scale.setScalar(0.85);
+      m.position.set(owner.x + dir * 1.4, 1.8, 0);
+      m.castShadow = true;
+      this.scene.add(m);
+      this.projectiles.push({
+        ownerId: owner.id, element: "earth", type,
+        mesh: m, vx: dir * 14.5, vy: 1.4, radius: 1.1, damage: Math.round(21 * powerMult), life: 1.8, spin: true
+      });
+      this.spawnParticles(new THREE.Vector3(owner.x + dir * 1.4, 0.3, 0), 0xa18060, 14, 4.5, 0.22, -10, 0.6, 3);
+    } else if (type === "lightning_bolt") {
+      sfx.thunder();
+      // Instant jagged 3D lightning beam!
+      const pts = [];
+      const x0 = start.x, y0 = start.y;
+      const len = 11.5;
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        pts.push(new THREE.Vector3(
+          x0 + dir * len * t,
+          y0 + (i === 0 || i === 10 ? 0 : (Math.random() - 0.5) * 1.1),
+          (Math.random() - 0.5) * 0.4
+        ));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x7dd3fc, linewidth: 3 }));
+      this.scene.add(line);
+      this.bolts.push({ mesh: line, life: 0.28 });
+      // Also launch fast electric core projectile for hit/wall collision
+      const core = new THREE.Mesh(this.sphereGeo, new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      core.scale.setScalar(0.5); core.position.set(x0 + dir * 0.8, y0, 0);
+      this.scene.add(core);
+      this.projectiles.push({
+        ownerId: owner.id, element: "thunder", type,
+        mesh: core, vx: dir * 24, vy: 0, radius: 0.95, damage: Math.round(19 * powerMult), life: 0.9
+      });
+      this.spawnParticles(start, 0x38bdf8, 16, 7, 0.18, 0, 0.35, 0);
+    } else {
+      // Generic elemental blast (Light / Dark / Ice)
+      sfx.water();
+      const m = new THREE.Mesh(this.sphereGeo, new THREE.MeshBasicMaterial({ color: owner.el.glow }));
+      m.scale.setScalar(0.72); m.position.set(start.x + dir * 0.6, start.y, 0);
+      this.scene.add(m);
+      this.projectiles.push({
+        ownerId: owner.id, element: owner.element, type,
+        mesh: m, vx: dir * 16, vy: 0, radius: 1.05, damage: Math.round(16 * powerMult), life: 1.5
+      });
+    }
+  }
+
+  update(dt, fighters, onHit, onBanner, camShake) {
+    // 1. Particles
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;
-      if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+      if (p.life <= 0) { this.scene.remove(p.mesh); this.particles.splice(i, 1); continue; }
       p.vy += p.gravity * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.material.opacity = Math.max(0, p.life / p.maxLife);
     }
-    // Shockwaves
-    for (let i = this.shockwaves.length - 1; i >= 0; i--) {
-      const s = this.shockwaves[i];
-      s.r += (s.maxR - s.r) * Math.min(1, dt * 11);
-      s.alpha -= dt * 2.8;
-      if (s.alpha <= 0) this.shockwaves.splice(i, 1);
+
+    // 2. Lightning bolts
+    for (let i = this.bolts.length - 1; i >= 0; i--) {
+      this.bolts[i].life -= dt;
+      if (this.bolts[i].life <= 0) { this.scene.remove(this.bolts[i].mesh); this.bolts.splice(i, 1); }
     }
-    // Slashes
-    for (let i = this.slashes.length - 1; i >= 0; i--) {
-      this.slashes[i].life -= dt;
-      if (this.slashes[i].life <= 0) this.slashes.splice(i, 1);
+
+    // 3. 3D Constructs (Earth Walls rising, Water Shields, Ice Spikes)
+    for (let i = this.constructs.length - 1; i >= 0; i--) {
+      const c = this.constructs[i];
+      c.life -= dt;
+      c.mesh.position.y += (c.targetY - c.mesh.position.y) * Math.min(1, dt * 12);
+      if (c.type === "ice_spike" && !c.hitOnce) {
+        for (const f of fighters) {
+          if (f.id !== c.ownerId && Math.abs(f.x - c.x) < 1.15 && f.y < 1.6) {
+            c.hitOnce = true;
+            onHit(f, 12, "ice", Math.sign(f.x - c.x) || 1);
+          }
+        }
+      }
+      if (c.life <= 0 || c.hp <= 0) {
+        if (c.hp <= 0) {
+          this.spawnParticles(new THREE.Vector3(c.x, 1.5, 0), c.element === "earth" ? 0x8c6d4f : 0x7dd3fc, 22, 7, 0.3, -12, 0.7, 3);
+          sfx.earth();
+        }
+        this.scene.remove(c.mesh);
+        this.constructs.splice(i, 1);
+      }
     }
-    // Texts
-    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
-      const t = this.floatingTexts[i];
-      t.life -= dt; t.y += t.vy * dt; t.vy *= 0.94;
-      if (t.life <= 0) this.floatingTexts.splice(i, 1);
-    }
-    // Projectiles & Elemental Clashes
+
+    // 4. Projectiles vs Projectiles (Elemental Counter-Play!) & vs Constructs & vs Fighters
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const pr = this.projectiles[i];
       pr.life -= dt;
-      pr.trail.push({ x: pr.x, y: pr.y });
-      if (pr.trail.length > 12) pr.trail.shift();
-      pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+      pr.mesh.position.x += pr.vx * dt;
+      pr.mesh.position.y += pr.vy * dt;
+      if (pr.spin) { pr.mesh.rotation.z -= dt * 8; pr.vy -= 5.5 * dt; }
+      if (pr.type === "tornado") pr.mesh.rotation.y += dt * 14;
+      if (pr.element === "fire" && Math.random() < 0.5) {
+        this.spawnParticles(pr.mesh.position, 0xff8800, 1, 2, 0.2, 2.5, 0.28, 1);
+      }
 
-      if (pr.life <= 0 || Math.abs(pr.x) > 1200) { this.projectiles.splice(i, 1); continue; }
+      if (pr.life <= 0 || Math.abs(pr.mesh.position.x) > 18 || pr.mesh.position.y < -1) {
+        this.scene.remove(pr.mesh); this.projectiles.splice(i, 1); continue;
+      }
 
-      // Projectile vs Projectile Clash!
-      let clashed = false;
+      // A. Projectile vs Projectile Clash (Fire + Water = STEAM!)
+      let removed = false;
       for (let j = i - 1; j >= 0; j--) {
-        const other = this.projectiles[j];
-        if (other.ownerId !== pr.ownerId && Math.hypot(pr.x - other.x, pr.y - other.y) < pr.radius + other.radius + 14) {
-          const mx = (pr.x + other.x) * 0.5, my = (pr.y + other.y) * 0.5;
-          this.addShockwave(mx, my, "#ffffff", 180, 9);
-          this.burst(mx, my, pr.color, 26, 420, 6, 120);
-          this.burst(mx, my, other.color, 26, 420, 6, 120);
-          this.addFlash("#fff8e1", 0.55);
-          this.addText(mx, my - 30, "ELEMENT CLASH!", "#fbbf24", 26);
-          audioEngine.heavyImpact();
-          cam.shake(18);
-          this.projectiles.splice(i, 1);
-          this.projectiles.splice(j, 1);
-          i--; clashed = true; break;
+        const o = this.projectiles[j];
+        if (o.ownerId !== pr.ownerId && pr.mesh.position.distanceTo(o.mesh.position) < pr.radius + o.radius) {
+          const mid = pr.mesh.position.clone().lerp(o.mesh.position, 0.5);
+          const isSteam = (pr.element === "fire" && o.element === "water") || (pr.element === "water" && o.element === "fire");
+          if (isSteam) {
+            this.spawnSteamClash(mid);
+            onBanner("STEAM COUNTER! Fire Extinguished");
+          } else {
+            sfx.impact();
+            this.spawnParticles(mid, 0xfef08a, 24, 8, 0.3, -5, 0.6, 2);
+            onBanner("ELEMENTAL CLASH!");
+          }
+          camShake(0.65);
+          this.scene.remove(pr.mesh); this.scene.remove(o.mesh);
+          this.projectiles.splice(i, 1); this.projectiles.splice(j, 1);
+          i--; removed = true; break;
         }
       }
-      if (clashed) continue;
+      if (removed) continue;
 
-      // Hit fighter
+      // B. Projectile vs 3D Earth Wall / Water Shield!
+      for (const c of this.constructs) {
+        if (c.ownerId !== pr.ownerId && Math.abs(pr.mesh.position.x - c.x) < pr.radius + 0.7 && pr.mesh.position.y < 3.6) {
+          c.hp -= pr.damage;
+          if (c.type === "water_shield" && pr.element === "fire") {
+            this.spawnSteamClash(pr.mesh.position);
+            onBanner("WATER SHIELD EXTINGUISHED FIRE!");
+          } else {
+            sfx.earth();
+            this.spawnParticles(pr.mesh.position, 0xa18060, 16, 6, 0.25, -12, 0.55, 2.5);
+            onBanner(c.type === "earth_wall" ? "EARTH WALL BLOCKED!" : "SHIELD BLOCKED!");
+          }
+          camShake(0.45);
+          this.scene.remove(pr.mesh); this.projectiles.splice(i, 1);
+          removed = true; break;
+        }
+      }
+      if (removed) continue;
+
+      // C. Projectile vs Opponent Fighter
       for (const f of fighters) {
         if (f.id === pr.ownerId || f.hp <= 0) continue;
-        if (Math.abs(pr.x - f.x) < pr.radius + 26 && Math.abs(pr.y - (f.y - 74)) < pr.radius + 58) {
-          combat.applyProjectileHit(pr, f);
-          this.projectiles.splice(i, 1);
+        if (Math.abs(pr.mesh.position.x - f.x) < pr.radius + 0.6 && Math.abs(pr.mesh.position.y - (f.y + 1.9)) < pr.radius + 1.5) {
+          onHit(f, pr.damage, pr.element, Math.sign(pr.vx) || 1);
+          this.spawnParticles(pr.mesh.position, ELEMENTS[pr.element]?.glow || 0xffffff, 20, 7, 0.28, -8, 0.55, 2);
+          this.scene.remove(pr.mesh); this.projectiles.splice(i, 1);
           break;
         }
       }
     }
   }
-  drawWorld(ctx) {
-    ctx.save();
-    // Shockwaves
-    for (const s of this.shockwaves) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, s.alpha);
-      ctx.strokeStyle = s.color; ctx.lineWidth = s.lineW;
-      ctx.shadowBlur = 18; ctx.shadowColor = s.color;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-    }
-    // Crescent Motion Smears / Slashes
-    for (const sl of this.slashes) {
-      const a = sl.life / sl.maxLife;
-      ctx.save();
-      ctx.globalAlpha = a * 0.9;
-      ctx.strokeStyle = sl.color; ctx.lineWidth = sl.width * a;
-      ctx.lineCap = "round"; ctx.shadowBlur = 22; ctx.shadowColor = sl.color;
-      ctx.beginPath(); ctx.arc(sl.x, sl.y, sl.radius, sl.startAng, sl.endAng); ctx.stroke();
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = sl.width * a * 0.35;
-      ctx.beginPath(); ctx.arc(sl.x, sl.y, sl.radius, sl.startAng, sl.endAng); ctx.stroke();
-      ctx.restore();
-    }
-    // Elemental Projectiles
-    for (const pr of this.projectiles) {
-      ctx.save();
-      // Trail
-      for (let i = 0; i < pr.trail.length; i++) {
-        const t = pr.trail[i];
-        const ratio = (i + 1) / pr.trail.length;
-        ctx.globalAlpha = ratio * 0.55;
-        ctx.fillStyle = pr.color;
-        ctx.beginPath(); ctx.arc(t.x, t.y, pr.radius * ratio * 0.85, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      ctx.shadowBlur = pr.isUltimate ? 38 : 22; ctx.shadowColor = pr.color;
-      if (pr.element === "thunder") {
-        // Jagged lightning spear
-        ctx.strokeStyle = pr.color; ctx.lineWidth = pr.isUltimate ? 9 : 5;
-        ctx.beginPath();
-        ctx.moveTo(pr.x - Math.sign(pr.vx) * 65, pr.y);
-        for (let k = 1; k <= 5; k++) {
-          ctx.lineTo(pr.x - Math.sign(pr.vx) * (65 - k * 15), pr.y + (Math.random() - 0.5) * 26);
-        }
-        ctx.stroke();
-      }
-      const g = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, pr.radius * 1.3);
-      g.addColorStop(0, "#ffffff"); g.addColorStop(0.45, pr.core); g.addColorStop(1, pr.color);
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-    // Particles
-    for (const p of this.particles) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
-      ctx.fillStyle = p.color;
-      ctx.shadowBlur = 10; ctx.shadowColor = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-    // Floating Damage / Callouts
-    for (const t of this.floatingTexts) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
-      ctx.font = `900 ${t.size}px Inter, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,0.85)";
-      ctx.strokeText(t.text, t.x, t.y);
-      ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-  drawScreenOverlay(ctx, W, H) {
-    if (this.speedLineAlpha > 0.02) {
-      ctx.save();
-      ctx.globalAlpha = this.speedLineAlpha * 0.45;
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
-      const cx = W * 0.5, cy = H * 0.5;
-      for (let i = 0; i < 36; i++) {
-        const a = (i / 36) * Math.PI * 2 + (performance.now() * 0.002);
-        const r1 = Math.min(W, H) * (0.34 + (i % 3) * 0.05);
-        const r2 = Math.max(W, H) * 0.8;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-        ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-    if (this.flashAlpha > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = this.flashAlpha;
-      ctx.fillStyle = this.flashColor;
-      ctx.fillRect(0, 0, W, H);
-      ctx.restore();
-    }
-  }
 }
 
 // ============================================================================
-// 4. 2.5D VOLUMETRIC ELEMENTAL STICKMAN FIGHTER (Reference 70522 + 70517/70518)
+// DEFAULT SEPARATE EPISODE SCRIPTS (Choreographed Avatar Episodes + Tournament)
 // ============================================================================
-class Fighter {
-  constructor(cfg, startX, facing) {
-    this.id = cfg.id;
-    this.name = cfg.name;
-    this.element = ELEMENTS[cfg.element] ? cfg.element : "fire";
-    this.el = ELEMENTS[this.element];
-    this.color = cfg.color || this.el.body;
-    this.style = cfg.style || "balanced";
-    this.maxHp = cfg.health || 140;
-    this.hp = this.maxHp;
-    this.displayHp = this.maxHp;
-    this.stamina = 100;
-    this.energy = 25; // Builds to 100 for Elemental Awakening & Ultimate!
-    this.awakened = false;
-    this.speed = cfg.speed || 80;
-    this.power = cfg.power || 80;
-    this.defense = cfg.defense || 75;
-
-    this.x = startX; this.y = 0;
-    this.vx = 0; this.vy = 0;
-    this.facing = facing;
-    this.grounded = true;
-
-    this.state = "idle"; // idle, run, jump, punch, kick, uppercut, spin_kick, element_cast, ultimate, block, dodge, hit, ko, victory
-    this.stateTime = 0;
-    this.stateDur = 0;
-    this.hitApplied = false;
-    this.comboCount = 0;
-    this.aiTimer = 0.2;
-    this.castCooldown = 0;
-    this.afterimages = [];
-    this.auraTime = Math.random() * 10;
-
-    // Verlet headband / scarf tail
-    this.scarf = Array.from({ length: 7 }, () => ({ x: startX, y: -118 }));
+const DEFAULT_SCRIPTS = [
+  {
+    id: "ep_fire_water",
+    title: "Episode 1: Fire vs Water (Steam Clash)",
+    type: "choreographed",
+    duration: 34,
+    arena: "canyon",
+    fighters: [
+      { id: "f1", name: "IGNIS", element: "fire", health: 160, power: 88, speed: 85 },
+      { id: "f2", name: "AQUA", element: "water", health: 160, power: 86, speed: 84 }
+    ],
+    timeline: [
+      { t: 1.5, actor: "f1", action: "fire_stream", callout: "IGNIS unleashes Fire Stream!" },
+      { t: 1.9, actor: "f2", action: "water_shield", callout: "AQUA raises a Water Shield!" },
+      { t: 4.5, actor: "f2", action: "water_wave", callout: "AQUA counters with Tidal Wave!" },
+      { t: 4.8, actor: "f1", action: "backflip", callout: "IGNIS acrobatic evade!" },
+      { t: 7.2, actor: "f1", action: "fire_ball", callout: "Blazing Fireball!" },
+      { t: 7.4, actor: "f2", action: "water_wave", callout: "Fire vs Water — Steam Clash!" },
+      { t: 10.5, actor: "f2", action: "dash_in", callout: "AQUA closes the distance!" },
+      { t: 11.4, actor: "f2", action: "water_wave", callout: "Point-blank Hydro Surge!" },
+      { t: 14.2, actor: "f1", action: "fire_stream", callout: "IGNIS Dragon Breath!" },
+      { t: 17.0, actor: "f2", action: "water_shield", callout: "Hydro Defense!" },
+      { t: 19.2, actor: "f1", action: "fire_ball", callout: "Superheated Meteor!" },
+      { t: 22.0, actor: "f2", action: "water_wave", callout: "AQUA Tsunami Counter!" },
+      { t: 25.0, actor: "f1", action: "fire_stream", callout: "FINAL INFERNO STREAM!" },
+      { t: 28.0, actor: "f2", action: "water_wave", callout: "FINAL HYDRO SURGE!" }
+    ]
+  },
+  {
+    id: "ep_earth_thunder",
+    title: "Episode 2: Earth vs Thunder (Tectonic Storm)",
+    type: "choreographed",
+    duration: 35,
+    arena: "volcano",
+    fighters: [
+      { id: "f1", name: "TERRA", element: "earth", health: 180, power: 92, speed: 74 },
+      { id: "f2", name: "VOLT", element: "thunder", health: 150, power: 90, speed: 94 }
+    ],
+    timeline: [
+      { t: 1.5, actor: "f2", action: "lightning_bolt", callout: "VOLT strikes with Lightning!" },
+      { t: 1.7, actor: "f1", action: "earth_wall", callout: "TERRA stomps — 3D Earth Wall rises!" },
+      { t: 4.5, actor: "f1", action: "earth_boulder", callout: "TERRA launches Giant Boulder!" },
+      { t: 5.0, actor: "f2", action: "backflip", callout: "VOLT lightning dodge!" },
+      { t: 7.5, actor: "f2", action: "lightning_bolt", callout: "High-Voltage Bolt!" },
+      { t: 10.0, actor: "f1", action: "earth_wall", callout: "Tectonic Barrier!" },
+      { t: 11.2, actor: "f1", action: "earth_boulder", callout: "Rock Barrage!" },
+      { t: 14.5, actor: "f2", action: "lightning_bolt", callout: "Thunder Pierce!" },
+      { t: 17.5, actor: "f1", action: "earth_boulder", callout: "Meteorite Boulder!" },
+      { t: 21.0, actor: "f2", action: "lightning_bolt", callout: "VOLT Overdrive!" },
+      { t: 24.5, actor: "f1", action: "earth_wall", callout: "Final Earth Fortress!" },
+      { t: 26.2, actor: "f1", action: "earth_boulder", callout: "TECTONIC FINISHER!" }
+    ]
+  },
+  {
+    id: "tourney_4_elements",
+    title: "4-Element Bending Tournament (AI Live)",
+    type: "tournament",
+    duration: 36,
+    arena: "colosseum",
+    fighters: [
+      { id: "t1", name: "IGNIS", element: "fire", health: 150, power: 88, speed: 86 },
+      { id: "t2", name: "AQUA", element: "water", health: 150, power: 86, speed: 84 },
+      { id: "t3", name: "TERRA", element: "earth", health: 165, power: 90, speed: 75 },
+      { id: "t4", name: "ZEPHYR", element: "wind", health: 145, power: 84, speed: 95 }
+    ]
   }
-
-  getSkeleton(t) {
-    const f = this.facing;
-    const p = this.stateDur > 0 ? Math.min(1, this.stateTime / this.stateDur) : 0;
-    let hipY = -62 + Math.sin(t * 5.2) * 2.5;
-    let torsoLean = 0.08 * f;
-    let headTilt = 0;
-
-    // Angles relative to downward vertical (0 = down, + = forward in facing dir)
-    let fShoulder = 0.45, fElbow = 1.25;
-    let bShoulder = -0.3, bElbow = 0.9;
-    let fHip = 0.32, fKnee = -0.25;
-    let bHip = -0.34, bKnee = -0.2;
-
-    if (this.state === "run") {
-      const cy = t * 14;
-      torsoLean = 0.32 * f;
-      hipY = -58 + Math.abs(Math.sin(cy)) * 7;
-      fHip = Math.sin(cy) * 0.92; fKnee = -Math.max(0, Math.cos(cy)) * 1.15;
-      bHip = -Math.sin(cy) * 0.92; bKnee = -Math.max(0, -Math.cos(cy)) * 1.15;
-      fShoulder = -Math.sin(cy) * 0.9; fElbow = 1.1;
-      bShoulder = Math.sin(cy) * 0.9; bElbow = 1.1;
-    } else if (this.state === "jump") {
-      torsoLean = 0.18 * f;
-      fHip = 0.65; fKnee = -1.1; bHip = -0.2; bKnee = -0.8;
-      fShoulder = 1.1; fElbow = 0.7; bShoulder = -0.8; bElbow = 0.6;
-    } else if (this.state === "punch") {
-      // Anticipation -> Explosive Extension -> Follow-through
-      const ext = p < 0.25 ? -0.6 * (p / 0.25) : (p < 0.6 ? 1.0 : 1 - (p - 0.6) / 0.4);
-      torsoLean = (0.1 + ext * 0.34) * f;
-      fShoulder = 1.48 * ext + 0.2; fElbow = ext > 0.4 ? 0.08 : 1.4;
-      bShoulder = -0.55; bElbow = 1.2;
-      fHip = 0.52; fKnee = -0.35; bHip = -0.55; bKnee = -0.15;
-    } else if (this.state === "uppercut") {
-      const ext = Math.sin(Math.min(1, p * 1.25) * Math.PI);
-      torsoLean = -0.12 * f;
-      hipY = -62 - ext * 16;
-      fShoulder = 2.55 * ext; fElbow = 0.45;
-      bShoulder = -0.6; bElbow = 1.1;
-      fHip = 0.45; fKnee = -0.4; bHip = -0.4; bKnee = -0.2;
-    } else if (this.state === "kick") {
-      const ext = p < 0.22 ? p / 0.22 * 0.3 : (p < 0.65 ? 1.0 : 1 - (p - 0.65) / 0.35);
-      torsoLean = -0.28 * ext * f;
-      fHip = 1.55 * ext; fKnee = ext > 0.45 ? 0.05 : -1.2;
-      bHip = -0.15; bKnee = -0.12;
-      fShoulder = -0.5; fElbow = 0.9; bShoulder = 0.8; bElbow = 1.0;
-    } else if (this.state === "spin_kick") {
-      const ext = Math.sin(p * Math.PI);
-      torsoLean = -0.4 * ext * f;
-      hipY = -66 - ext * 26;
-      fHip = 1.75 * ext; fKnee = 0.05;
-      bHip = -0.8 * ext; bKnee = -0.7;
-      fShoulder = 1.2; fElbow = 0.3; bShoulder = -1.2; bElbow = 0.3;
-    } else if (this.state === "element_cast" || this.state === "ultimate") {
-      const thrust = p < 0.38 ? -0.5 : 1.0;
-      torsoLean = (thrust > 0 ? 0.35 : -0.22) * f;
-      hipY = -58;
-      fShoulder = thrust > 0 ? 1.52 : -0.4; fElbow = thrust > 0 ? 0.1 : 1.5;
-      bShoulder = thrust > 0 ? 1.38 : -0.6; bElbow = thrust > 0 ? 0.15 : 1.5;
-      fHip = 0.55; fKnee = -0.42; bHip = -0.55; bKnee = -0.2;
-    } else if (this.state === "block") {
-      torsoLean = -0.1 * f; hipY = -56;
-      fShoulder = 1.05; fElbow = 1.65; bShoulder = 0.85; bElbow = 1.55;
-      fHip = 0.4; fKnee = -0.45; bHip = -0.45; bKnee = -0.35;
-    } else if (this.state === "dodge") {
-      torsoLean = -0.45 * f; hipY = -46;
-      fHip = 0.7; fKnee = -0.9; bHip = -0.6; bKnee = -0.8;
-      fShoulder = -0.5; fElbow = 1.1; bShoulder = 0.6; bElbow = 1.0;
-    } else if (this.state === "hit") {
-      torsoLean = -0.48 * f; hipY = -58; headTilt = -0.35 * f;
-      fShoulder = -0.4; fElbow = 0.6; bShoulder = -0.9; bElbow = 0.4;
-      fHip = 0.15; fKnee = -0.4; bHip = -0.5; bKnee = -0.3;
-    } else if (this.state === "ko") {
-      const fall = Math.min(1, p * 1.4);
-      torsoLean = (-1.45 * fall) * f;
-      hipY = -60 + fall * 48;
-      fHip = 0.2; fKnee = -0.25; bHip = -0.15; bKnee = -0.2;
-      fShoulder = -0.8; fElbow = 0.3; bShoulder = -1.1; bElbow = 0.2;
-    } else if (this.state === "victory") {
-      torsoLean = -0.05 * f;
-      hipY = -64 + Math.sin(t * 4) * 3;
-      fShoulder = 2.6; fElbow = 0.2; bShoulder = -0.4; bElbow = 0.6;
-      fHip = 0.28; fKnee = -0.1; bHip = -0.28; bKnee = -0.1;
-    }
-
-    const hip = { x: this.x, y: this.y + hipY };
-    const torsoLen = 46;
-    const shoulder = {
-      x: hip.x + Math.sin(torsoLean) * torsoLen,
-      y: hip.y - Math.cos(torsoLean) * torsoLen
-    };
-    const head = {
-      x: shoulder.x + Math.sin(torsoLean + headTilt) * 20,
-      y: shoulder.y - Math.cos(torsoLean + headTilt) * 20
-    };
-
-    const limbPos = (origin, a1, l1, a2, l2) => {
-      const ang1 = a1 * f;
-      const mid = { x: origin.x + Math.sin(ang1) * l1, y: origin.y + Math.cos(ang1) * l1 };
-      const ang2 = (a1 + a2) * f;
-      const end = { x: mid.x + Math.sin(ang2) * l2, y: mid.y + Math.cos(ang2) * l2 };
-      return { mid, end };
-    };
-
-    const fArm = limbPos(shoulder, fShoulder, 28, fElbow, 26);
-    const bArm = limbPos(shoulder, bShoulder, 28, bElbow, 26);
-    const fLeg = limbPos(hip, fHip, 33, fKnee, 32);
-    const bLeg = limbPos(hip, bHip, 33, bKnee, 32);
-
-    // Clamp feet gently to ground when grounded and not kicking/ko
-    if (this.grounded && this.state !== "kick" && this.state !== "spin_kick" && this.state !== "ko") {
-      if (fLeg.end.y > this.y) fLeg.end.y = this.y;
-      if (bLeg.end.y > this.y) bLeg.end.y = this.y;
-    }
-    return { hip, shoulder, head, fArm, bArm, fLeg, bLeg };
-  }
-
-  update(dt, groundY, arenaHalfW) {
-    this.auraTime += dt;
-    this.stateTime += dt;
-    this.castCooldown = Math.max(0, this.castCooldown - dt);
-    this.displayHp += (this.hp - this.displayHp) * Math.min(1, dt * 6);
-
-    // Physics
-    if (!this.grounded) {
-      this.vy += 1750 * dt;
-    }
-    this.x += this.vx * dt;
-    this.y += this.vy * dt;
-
-    if (this.y >= groundY) {
-      this.y = groundY;
-      this.vy = 0;
-      this.grounded = true;
-    }
-    this.vx *= Math.pow(0.06, dt);
-    this.x = Math.max(-arenaHalfW, Math.min(arenaHalfW, this.x));
-
-    // Recover stamina
-    if (this.state === "idle" || this.state === "run") {
-      this.stamina = Math.min(100, this.stamina + 20 * dt);
-    }
-
-    // End timed states
-    if (this.stateDur > 0 && this.stateTime >= this.stateDur && this.state !== "ko" && this.state !== "victory") {
-      this.state = "idle";
-      this.stateTime = 0;
-      this.stateDur = 0;
-      this.hitApplied = false;
-    }
-
-    // Afterimage trail when dashing / attacking / awakened
-    if ((Math.abs(this.vx) > 260 || this.state === "spin_kick" || this.state === "ultimate" || this.awakened) && Math.random() < 0.55) {
-      const sk = this.getSkeleton(this.auraTime);
-      this.afterimages.push({ sk, alpha: 0.42 });
-      if (this.afterimages.length > 5) this.afterimages.shift();
-    }
-    for (let i = this.afterimages.length - 1; i >= 0; i--) {
-      this.afterimages[i].alpha -= dt * 2.4;
-      if (this.afterimages[i].alpha <= 0) this.afterimages.splice(i, 1);
-    }
-
-    // Update Verlet scarf / cape
-    const sk = this.getSkeleton(this.auraTime);
-    this.scarf[0].x = sk.shoulder.x - this.facing * 4;
-    this.scarf[0].y = sk.shoulder.y + 2;
-    for (let i = 1; i < this.scarf.length; i++) {
-      const prev = this.scarf[i - 1], cur = this.scarf[i];
-      cur.x += (-this.facing * 95 - this.vx * 0.25) * dt;
-      cur.y += (Math.sin(this.auraTime * 9 + i) * 30 - 15) * dt;
-      const dx = cur.x - prev.x, dy = cur.y - prev.y;
-      const d = Math.hypot(dx, dy) || 1;
-      const seg = 9;
-      cur.x = prev.x + (dx / d) * seg;
-      cur.y = prev.y + (dy / d) * seg;
-    }
-  }
-
-  // Draws a 3D cylindrical shaded limb segment (Reference 70522 volumetric look)
-  draw3DLimb(ctx, p1, p2, radius, colMain, colDark, colRim) {
-    const dx = p2.x - p1.x, dy = p2.y - p1.y;
-    const len = Math.hypot(dx, dy);
-    if (len < 0.5) return;
-    const nx = -dy / len, ny = dx / len;
-    const mx = (p1.x + p2.x) * 0.5, my = (p1.y + p2.y) * 0.5;
-    const grad = ctx.createLinearGradient(mx - nx * radius, my - ny * radius, mx + nx * radius, my + ny * radius);
-    grad.addColorStop(0, colDark);
-    grad.addColorStop(0.42, colMain);
-    grad.addColorStop(0.82, colRim);
-    grad.addColorStop(1, colMain);
-
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = radius * 2;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(p1.x, p1.y);
-    ctx.lineTo(p2.x, p2.y);
-    ctx.stroke();
-  }
-
-  draw(ctx, groundY) {
-    const sk = this.getSkeleton(this.auraTime);
-    const el = this.el;
-    const bodyCol = this.color;
-    const darkCol = el.dark;
-    const rimCol = el.highlight;
-
-    // 1. Contact Ground Shadow (2.5D depth)
-    const heightAbove = Math.max(0, groundY - this.y);
-    const shadowScale = Math.max(0.35, 1 - heightAbove / 260);
-    ctx.save();
-    ctx.fillStyle = "rgba(0,0,0,0.52)";
-    ctx.beginPath();
-    ctx.ellipse(this.x, groundY + 4, 42 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // 2. Elemental Floor Aura & Rising Power Glow
-    if (this.awakened || this.state === "element_cast" || this.state === "ultimate") {
-      ctx.save();
-      const auraR = this.awakened ? 82 : 62;
-      const ag = ctx.createRadialGradient(sk.hip.x, sk.hip.y - 12, 8, sk.hip.x, sk.hip.y - 12, auraR);
-      ag.addColorStop(0, el.aura + "55");
-      ag.addColorStop(0.6, el.aura + "22");
-      ag.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = ag;
-      ctx.beginPath(); ctx.arc(sk.hip.x, sk.hip.y - 12, auraR, 0, Math.PI * 2); ctx.fill();
-
-      // Lightning arcs / Orbiting elemental rings
-      ctx.strokeStyle = el.highlight; ctx.lineWidth = 2; ctx.globalAlpha = 0.75;
-      if (this.element === "thunder") {
-        for (let k = 0; k < 3; k++) {
-          ctx.beginPath();
-          let lx = sk.hip.x + (Math.random() - 0.5) * 60;
-          let ly = sk.hip.y - 50 + Math.random() * 70;
-          ctx.moveTo(lx, ly);
-          for (let s = 0; s < 3; s++) { lx += (Math.random() - 0.5) * 35; ly += (Math.random() - 0.5) * 35; ctx.lineTo(lx, ly); }
-          ctx.stroke();
-        }
-      } else if (this.element === "time" || this.element === "void" || this.element === "light") {
-        ctx.beginPath();
-        ctx.arc(sk.shoulder.x, sk.shoulder.y - 10, 44 + Math.sin(this.auraTime * 8) * 4, this.auraTime * 2, this.auraTime * 2 + Math.PI * 1.4);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // 3. Afterimages
-    for (const ghost of this.afterimages) {
-      ctx.save();
-      ctx.globalAlpha = ghost.alpha * 0.45;
-      const g = ghost.sk;
-      this.draw3DLimb(ctx, g.hip, g.shoulder, 9, el.aura, el.aura, el.aura);
-      this.draw3DLimb(ctx, g.shoulder, g.fArm.mid, 6.5, el.aura, el.aura, el.aura);
-      this.draw3DLimb(ctx, g.fArm.mid, g.fArm.end, 6, el.aura, el.aura, el.aura);
-      ctx.fillStyle = el.aura;
-      ctx.beginPath(); ctx.arc(g.head.x, g.head.y, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    // 4. Flowing Elemental Scarf / Energy Ribbon
-    ctx.save();
-    ctx.strokeStyle = el.aura;
-    ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.shadowBlur = 14; ctx.shadowColor = el.aura;
-    ctx.beginPath();
-    ctx.moveTo(this.scarf[0].x, this.scarf[0].y);
-    for (let i = 1; i < this.scarf.length; i++) ctx.lineTo(this.scarf[i].x, this.scarf[i].y);
-    ctx.stroke();
-    ctx.restore();
-
-    // 5. Back Limbs (darker for true 2.5D depth separation)
-    ctx.save();
-    this.draw3DLimb(ctx, sk.hip, sk.bLeg.mid, 7.5, darkCol, "#090b10", bodyCol);
-    this.draw3DLimb(ctx, sk.bLeg.mid, sk.bLeg.end, 6.8, darkCol, "#090b10", bodyCol);
-    this.draw3DLimb(ctx, sk.shoulder, sk.bArm.mid, 6.8, darkCol, "#090b10", bodyCol);
-    this.draw3DLimb(ctx, sk.bArm.mid, sk.bArm.end, 6.2, darkCol, "#090b10", bodyCol);
-
-    // 6. Volumetric Torso
-    this.draw3DLimb(ctx, sk.hip, sk.shoulder, 10.5, bodyCol, darkCol, rimCol);
-
-    // 7. Front Limbs (brighter 3D cylindrical shading)
-    this.draw3DLimb(ctx, sk.hip, sk.fLeg.mid, 8.2, bodyCol, darkCol, rimCol);
-    this.draw3DLimb(ctx, sk.fLeg.mid, sk.fLeg.end, 7.2, bodyCol, darkCol, rimCol);
-    this.draw3DLimb(ctx, sk.shoulder, sk.fArm.mid, 7.4, bodyCol, darkCol, rimCol);
-    this.draw3DLimb(ctx, sk.fArm.mid, sk.fArm.end, 6.8, bodyCol, darkCol, rimCol);
-
-    // Elemental Fist Glow
-    if (this.awakened || this.state === "punch" || this.state === "uppercut" || this.state === "element_cast" || this.state === "ultimate") {
-      ctx.save();
-      ctx.shadowBlur = 22; ctx.shadowColor = el.aura;
-      ctx.fillStyle = el.highlight;
-      ctx.beginPath(); ctx.arc(sk.fArm.end.x, sk.fArm.end.y, this.state === "ultimate" ? 13 : 8.5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    // 8. 3D Shaded Sphere Head (Reference 70522 bold glossy stickman head)
-    const hr = 17.5;
-    const hg = ctx.createRadialGradient(
-      sk.head.x - this.facing * 4, sk.head.y - 6, 2,
-      sk.head.x, sk.head.y, hr
-    );
-    hg.addColorStop(0, rimCol);
-    hg.addColorStop(0.45, bodyCol);
-    hg.addColorStop(1, darkCol);
-    ctx.fillStyle = hg;
-    ctx.beginPath(); ctx.arc(sk.head.x, sk.head.y, hr, 0, Math.PI * 2); ctx.fill();
-
-    // 9. Signature Glowing Anime Eyes + Anamorphic Lens Flare (Directly from 70522.png!)
-    if (this.state !== "ko") {
-      const ex1 = sk.head.x + this.facing * 5.5;
-      const ex2 = sk.head.x + this.facing * 12.2;
-      const ey = sk.head.y - 1.5;
-      ctx.save();
-      ctx.shadowBlur = 16; ctx.shadowColor = el.eye;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.ellipse(ex1, ey, 3.2, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(ex2, ey, 2.8, 2.0, 0, 0, Math.PI * 2); ctx.fill();
-
-      // Horizontal light streak from glowing eyes
-      const flareLen = this.awakened ? 34 : 18;
-      const fg = ctx.createLinearGradient(ex1 - flareLen, ey, ex2 + flareLen, ey);
-      fg.addColorStop(0, "rgba(255,255,255,0)");
-      fg.addColorStop(0.5, el.eye);
-      fg.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.strokeStyle = fg; ctx.lineWidth = this.awakened ? 2.6 : 1.5;
-      ctx.beginPath(); ctx.moveTo(ex1 - flareLen, ey); ctx.lineTo(ex2 + flareLen, ey); ctx.stroke();
-      ctx.restore();
-    }
-
-    // 10. Elemental Block Shield
-    if (this.state === "block") {
-      ctx.save();
-      ctx.strokeStyle = el.highlight; ctx.lineWidth = 4;
-      ctx.shadowBlur = 20; ctx.shadowColor = el.aura;
-      ctx.globalAlpha = 0.72;
-      ctx.beginPath();
-      ctx.arc(this.x + this.facing * 26, this.y - 72, 46, -Math.PI * 0.42, Math.PI * 0.42, this.facing < 0);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    ctx.restore();
-  }
-}
+];
 
 // ============================================================================
-// 5. CINEMATIC CAMERA (Dynamic Framing, Action Zoom & Spring Shake)
+// SCRIPT MANAGER (Decoupled Script Library + LocalStorage + Firebase Sync)
 // ============================================================================
-class Camera {
+class ScriptManager {
   constructor() {
-    this.x = 0; this.y = -75; this.zoom = 1.05;
-    this.targetX = 0; this.targetY = -75; this.targetZoom = 1.05;
-    this.shakeMag = 0; this.ox = 0; this.oy = 0;
+    const saved = localStorage.getItem("sora_3d_scripts_v2");
+    this.scripts = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_SCRIPTS));
+    this.activeId = this.scripts[0].id;
   }
-  shake(mag) { this.shakeMag = Math.max(this.shakeMag, mag); }
-  update(dt, f1, f2, phase, koFocus) {
-    if (koFocus) {
-      this.targetX = koFocus.x;
-      this.targetY = koFocus.y - 82;
-      this.targetZoom = 2.05;
-    } else if (phase === "intro_1") {
-      this.targetX = f1.x; this.targetY = f1.y - 88; this.targetZoom = 1.9;
-    } else if (phase === "intro_2") {
-      this.targetX = f2.x; this.targetY = f2.y - 88; this.targetZoom = 1.9;
-    } else {
-      const midX = (f1.x + f2.x) * 0.5;
-      const dist = Math.abs(f1.x - f2.x);
-      this.targetX = midX;
-      this.targetY = Math.min(f1.y, f2.y) - 78;
-      this.targetZoom = Math.max(0.92, Math.min(1.52, 640 / Math.max(300, dist + 250)));
-    }
-    const lerp = Math.min(1, dt * 6.5);
-    this.x += (this.targetX - this.x) * lerp;
-    this.y += (this.targetY - this.y) * lerp;
-    this.zoom += (this.targetZoom - this.zoom) * lerp;
+  getActive() { return this.scripts.find(s => s.id === this.activeId) || this.scripts[0]; }
+  persist() { localStorage.setItem("sora_3d_scripts_v2", JSON.stringify(this.scripts)); }
 
-    if (this.shakeMag > 0.2) {
-      this.ox = (Math.random() - 0.5) * 2 * this.shakeMag;
-      this.oy = (Math.random() - 0.5) * 2 * this.shakeMag;
-      this.shakeMag *= Math.pow(0.015, dt);
-    } else {
-      this.shakeMag = 0; this.ox = 0; this.oy = 0;
-    }
-  }
-}
-
-// ============================================================================
-// 6. COMBAT ENGINE (Episode Pacing 30–45s + AI + Elemental Specials + KO)
-// ============================================================================
-class CombatEngine {
-  constructor(effects, cam) {
-    this.effects = effects;
-    this.cam = cam;
-    this.hitStop = 0;
-    this.timeScale = 1;
-    this.slowMoTimer = 0;
-    this.rng = new RNG(2026);
-  }
-  reset(seed) {
-    this.rng = new RNG(seed);
-    this.hitStop = 0; this.timeScale = 1; this.slowMoTimer = 0;
-  }
-  updateAI(f, opp, dt, matchElapsed, matchDuration) {
-    if (f.hp <= 0 || opp.hp <= 0) return;
-    if (["hit", "ko", "victory", "punch", "kick", "uppercut", "spin_kick", "element_cast", "ultimate", "dodge"].includes(f.state)) return;
-
-    f.facing = opp.x >= f.x ? 1 : -1;
-    const dist = Math.abs(opp.x - f.x);
-    const progress = matchElapsed / Math.max(20, matchDuration); // 0 -> 1 over the ~38s episode
-
-    // Elemental Awakening when energy reaches 100 in Act 2/3!
-    if (!f.awakened && f.energy >= 100 && progress > 0.25) {
-      f.awakened = true;
-      audioEngine.awakening();
-      this.effects.addShockwave(f.x, f.y - 75, f.el.aura, 210, 8);
-      this.effects.burst(f.x, f.y - 75, f.el.highlight, 35, 380, 6, 40);
-      this.effects.addText(f.x, f.y - 155, `${f.el.label} AWAKENED!`, f.el.highlight, 23);
-      this.effects.addFlash(f.el.aura, 0.35);
-      this.cam.shake(12);
-    }
-
-    f.aiTimer -= dt;
-    if (f.aiTimer > 0) {
-      // Smooth approach / spacing between decisions
-      if (dist > 118) {
-        f.vx = f.facing * (210 + f.speed * 1.9);
-        f.state = "run";
-      } else if (dist < 62) {
-        f.vx = -f.facing * 140;
-        f.state = "run";
-      } else {
-        f.state = "idle";
-      }
-      return;
-    }
-
-    // Episode pacing: faster & deadlier as episode approaches climax (Act 3 & 4)
-    const aggression = (f.style === "aggressive" ? 0.78 : f.style === "defensive" ? 0.45 : 0.62) + progress * 0.22;
-    f.aiTimer = this.rng.range(0.14, 0.34);
-
-    // React to incoming attack
-    const oppAttacking = ["punch", "kick", "uppercut", "spin_kick", "ultimate"].includes(opp.state);
-    if (oppAttacking && dist < 135 && this.rng.next() < (f.defense / 155)) {
-      if (this.rng.next() < 0.55) {
-        f.state = "block"; f.stateTime = 0; f.stateDur = 0.38;
-      } else {
-        f.state = "dodge"; f.stateTime = 0; f.stateDur = 0.32;
-        f.vx = -f.facing * 420;
-        this.effects.speedLineAlpha = 0.5;
-        audioEngine.whoosh();
-      }
-      return;
-    }
-
-    // Ultimate Elemental Finisher when awakened & energy full
-    if (f.awakened && f.energy >= 100 && f.castCooldown <= 0 && dist > 110 && this.rng.next() < 0.42) {
-      f.state = "ultimate"; f.stateTime = 0; f.stateDur = 0.72; f.hitApplied = false;
-      f.energy = 20; f.castCooldown = 5.5;
-      this.effects.addText(f.x, f.y - 150, f.el.ultimate + "!", f.el.highlight, 24);
-      this.effects.speedLineAlpha = 0.85;
-      this.slowMoTimer = 0.28; this.timeScale = 0.45;
-      return;
-    }
-
-    // Ranged Elemental Cast (Avatar-style bending!)
-    if (dist > 175 && f.castCooldown <= 0 && this.rng.next() < 0.52) {
-      f.state = "element_cast"; f.stateTime = 0; f.stateDur = 0.52; f.hitApplied = false;
-      f.castCooldown = this.rng.range(2.2, 3.8);
-      return;
-    }
-
-    // Close-range Martial Arts Combos
-    if (dist <= 125 && this.rng.next() < aggression) {
-      const moves = ["punch", "kick", "uppercut", "spin_kick"];
-      const mv = this.rng.pick(moves);
-      f.state = mv; f.stateTime = 0;
-      f.stateDur = mv === "spin_kick" ? 0.46 : mv === "uppercut" ? 0.4 : 0.32;
-      f.hitApplied = false;
-      f.vx = f.facing * (mv === "spin_kick" ? 310 : 190);
-      if (mv === "spin_kick" && f.grounded) { f.vy = -440; f.grounded = false; }
-      audioEngine.whoosh();
-      return;
-    }
-
-    // Dash / Jump repositioning
-    if (this.rng.next() < 0.25 && f.grounded) {
-      f.vy = -560; f.grounded = false; f.vx = f.facing * 260; f.state = "jump";
-      audioEngine.whoosh();
-    }
+  renderList() {
+    const box = document.getElementById("scriptListBox");
+    box.innerHTML = this.scripts.map(s => `
+      <div class="script-item ${s.id === this.activeId ? "active" : ""}" onclick="scriptMgr.select('${s.id}')">
+        <h4><span>${s.title}</span><span class="badge">${s.type.toUpperCase()}</span></h4>
+        <p>${s.fighters.map(f => `${f.name}(${f.element})`).join(" vs ")} • ${s.duration || 36}s</p>
+      </div>
+    `).join("");
   }
 
-  resolveAttacks(f, opp, matchElapsed, matchDuration) {
-    if (f.hitApplied || f.hp <= 0 || opp.hp <= 0) return;
-    const p = f.stateDur > 0 ? f.stateTime / f.stateDur : 0;
-
-    // Projectile spawn frame
-    if ((f.state === "element_cast" || f.state === "ultimate") && p >= 0.42) {
-      f.hitApplied = true;
-      this.effects.spawnElementProjectile(f, opp, f.state === "ultimate");
-      this.cam.shake(f.state === "ultimate" ? 14 : 6);
-      return;
-    }
-
-    // Melee hit window
-    if (["punch", "kick", "uppercut", "spin_kick"].includes(f.state) && p >= 0.36 && p <= 0.65) {
-      const reach = f.state === "kick" || f.state === "spin_kick" ? 124 : 104;
-      const dist = Math.abs(opp.x - f.x);
-      const facingTarget = Math.sign(opp.x - f.x) === f.facing || dist < 35;
-
-      // Draw crescent elemental smear on strike peak
-      if (!f.hitApplied) {
-        const sk = f.getSkeleton(f.auraTime);
-        const sx = f.x + f.facing * 22, sy = f.y - 78;
-        const startA = f.facing > 0 ? -1.2 : Math.PI - 0.8;
-        const endA = f.facing > 0 ? 0.9 : Math.PI + 1.2;
-        this.effects.addSlash(sx, sy, reach * 0.56, startA, endA, f.el.aura, f.awakened ? 24 : 15);
-      }
-
-      if (dist <= reach && facingTarget && Math.abs(opp.y - f.y) < 105) {
-        f.hitApplied = true;
-        if (opp.state === "dodge") {
-          this.effects.addText(opp.x, opp.y - 128, "DODGE", "#93c5fd", 18);
-          return;
-        }
-        const blocked = opp.state === "block";
-        // Scale damage gently so fights naturally last ~30–42 seconds!
-        const paceScale = 0.62 + (matchElapsed / Math.max(25, matchDuration)) * 0.68;
-        const baseDmg = f.state === "spin_kick" ? 13 : f.state === "uppercut" ? 11 : 8;
-        let dmg = Math.round((baseDmg + f.power * 0.06) * (f.awakened ? 1.22 : 1) * paceScale);
-        if (blocked) dmg = Math.max(2, Math.round(dmg * 0.25));
-
-        this.applyDamage(f, opp, dmg, blocked, f.state === "spin_kick" || f.state === "uppercut");
-      }
-    }
+  select(id) {
+    this.activeId = id;
+    this.renderList();
+    engine.loadScript(this.getActive(), true);
   }
 
-  applyProjectileHit(pr, target) {
-    const blocked = target.state === "block";
-    const dmg = blocked ? Math.round(pr.damage * 0.3) : Math.round(pr.damage);
-    const attacker = { id: pr.ownerId, facing: Math.sign(pr.vx), el: ELEMENTS[pr.element] || ELEMENTS.fire, comboCount: 1, energy: 0 };
-    this.applyDamage(attacker, target, dmg, blocked, pr.isUltimate);
-    this.effects.addShockwave(pr.x, pr.y, pr.color, pr.isUltimate ? 220 : 120, pr.isUltimate ? 9 : 5);
-    this.effects.burst(pr.x, pr.y, pr.color, pr.isUltimate ? 38 : 20, 380, 6, 140);
+  loadActiveIntoEditor() {
+    const cur = this.getActive();
+    document.getElementById("newScriptTitle").value = cur.title;
+    document.getElementById("scriptJsonEditor").value = JSON.stringify(cur, null, 2);
+    document.getElementById("scriptErr").textContent = "";
   }
 
-  applyDamage(attacker, target, dmg, blocked, isHeavy) {
-    target.hp = Math.max(0, target.hp - dmg);
-    if (typeof attacker.energy === "number") attacker.energy = Math.min(100, attacker.energy + (isHeavy ? 18 : 11));
-    target.energy = Math.min(100, target.energy + 12);
-
-    const hx = target.x - attacker.facing * 12;
-    const hy = target.y - 82;
-
-    if (blocked) {
-      audioEngine.block();
-      target.vx = attacker.facing * 190;
-      this.effects.burst(hx, hy, "#e2e8f0", 10, 220, 4, 180);
-      this.effects.addText(target.x, target.y - 132, `BLOCK -${dmg}`, "#cbd5e1", 17);
-      return;
-    }
-
-    target.state = "hit"; target.stateTime = 0; target.stateDur = isHeavy ? 0.38 : 0.22;
-    target.vx = attacker.facing * (isHeavy ? 520 : 280);
-    if (isHeavy) { target.vy = -300; target.grounded = false; }
-
-    this.effects.burst(hx, hy, attacker.el.aura, isHeavy ? 28 : 16, isHeavy ? 420 : 270, isHeavy ? 6 : 4, 240);
-    this.effects.addShockwave(hx, hy, attacker.el.highlight, isHeavy ? 150 : 85, isHeavy ? 7 : 4);
-    this.effects.addText(target.x, target.y - 135, `-${dmg}`, isHeavy ? "#fbbf24" : "#ffffff", isHeavy ? 28 : 20);
-
-    if (target.hp <= 0) {
-      // CINEMATIC KO FINISHER!
-      target.state = "ko"; target.stateTime = 0; target.stateDur = 5;
-      target.vx = attacker.facing * 680; target.vy = -420; target.grounded = false;
-      this.hitStop = 0.14;
-      this.slowMoTimer = 1.6; this.timeScale = 0.18;
-      this.effects.addFlash("#ffffff", 0.92);
-      this.effects.speedLineAlpha = 1.0;
-      this.effects.addShockwave(hx, hy, attacker.el.aura, 280, 12);
-      this.effects.burst(hx, hy, attacker.el.highlight, 55, 520, 7, 180);
-      this.cam.shake(28);
-      audioEngine.ko();
-    } else if (isHeavy) {
-      this.hitStop = 0.065;
-      this.effects.addFlash(attacker.el.highlight, 0.32);
-      this.effects.speedLineAlpha = 0.7;
-      this.cam.shake(15);
-      audioEngine.heavyImpact();
-    } else {
-      this.hitStop = 0.03;
-      this.cam.shake(6);
-      audioEngine.punch();
-    }
-  }
-}
-
-// ============================================================================
-// 7. BRACKET MANAGER (Single Elimination: 2, 4, 8, 16 Fighters)
-// ============================================================================
-class BracketManager {
-  constructor() {
-    this.rounds = [];
-    this.champion = null;
-    this.currentRoundIdx = 0;
-    this.currentMatchIdx = 0;
-  }
-  generate(fighters) {
-    this.rounds = []; this.champion = null;
-    this.currentRoundIdx = 0; this.currentMatchIdx = 0;
-    const count = fighters.length;
-    const totalRounds = Math.max(1, Math.ceil(Math.log2(count)));
-    const firstRound = [];
-    for (let i = 0; i < count; i += 2) {
-      firstRound.push({ f1: fighters[i], f2: fighters[i + 1] || null, winner: fighters[i + 1] ? null : fighters[i] });
-    }
-    this.rounds.push(firstRound);
-    let prevLen = firstRound.length;
-    for (let r = 1; r < totalRounds; r++) {
-      const nextLen = Math.ceil(prevLen / 2);
-      const arr = [];
-      for (let m = 0; m < nextLen; m++) arr.push({ f1: null, f2: null, winner: null });
-      this.rounds.push(arr);
-      prevLen = nextLen;
-    }
-  }
-  getCurrentMatch() {
-    if (!this.rounds[this.currentRoundIdx]) return null;
-    return this.rounds[this.currentRoundIdx][this.currentMatchIdx] || null;
-  }
-  recordWinner(winnerCfg) {
-    const m = this.getCurrentMatch();
-    if (!m) return;
-    m.winner = winnerCfg;
-    const nextR = this.currentRoundIdx + 1;
-    if (nextR < this.rounds.length) {
-      const nextM = this.rounds[nextR][Math.floor(this.currentMatchIdx / 2)];
-      if (this.currentMatchIdx % 2 === 0) nextM.f1 = winnerCfg;
-      else nextM.f2 = winnerCfg;
-    } else {
-      this.champion = winnerCfg;
-    }
-  }
-  advancePointer() {
-    if (this.champion) return false;
-    this.currentMatchIdx++;
-    if (this.currentMatchIdx >= this.rounds[this.currentRoundIdx].length) {
-      this.currentRoundIdx++;
-      this.currentMatchIdx = 0;
-    }
-    return this.currentRoundIdx < this.rounds.length;
-  }
-  getRoundLabel(rIdx) {
-    const rem = this.rounds.length - rIdx;
-    if (rem === 1) return "GRAND FINAL";
-    if (rem === 2) return "SEMI-FINALS";
-    if (rem === 3) return "QUARTER-FINALS";
-    return `ROUND ${rIdx + 1}`;
-  }
-}
-
-// ============================================================================
-// 8. FULLSCREEN RECORDING CONTROLLER
-// ============================================================================
-class FullscreenController {
-  constructor(studio) {
-    this.studio = studio;
-    this.active = false;
-    document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement && this.active) this.cleanup();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && this.active) this.exit();
-    });
-  }
-  async startRecordingMode() {
-    this.active = true;
-    document.body.classList.add("fs-recording");
-    audioEngine.init();
-    try {
-      if (document.documentElement.requestFullscreen) {
-        await document.documentElement.requestFullscreen();
-      }
-    } catch (e) {
-      showToast("Fullscreen API fallback active — Press ESC to exit.");
-    }
-    this.studio.resizeCanvas();
-    this.studio.startFromBeginning(true);
-    setTimeout(() => {
-      const h = document.getElementById("fsExitHint");
-      if (h) h.style.opacity = "0.28";
-    }, 3000);
-  }
-  exit() {
-    if (document.fullscreenElement && document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {});
-    }
-    this.cleanup();
-  }
-  cleanup() {
-    this.active = false;
-    document.body.classList.remove("fs-recording");
-    const h = document.getElementById("fsExitHint");
-    if (h) h.style.opacity = "1";
-    this.studio.resizeCanvas();
-  }
-}
-
-// ============================================================================
-// 9. JSON MANAGER + FIREBASE SYNC
-// ============================================================================
-class JSONManager {
-  constructor(studio) { this.studio = studio; }
-  exportConfig() {
-    return {
-      project: {
-        name: this.studio.projectName,
-        version: "2.5D-Elemental",
-        mode: this.studio.mode,
-        aspectRatio: this.studio.aspect,
-        fps: 60,
-        randomSeed: this.studio.seed
-      },
-      tournament: {
-        type: "single_elimination",
-        autoAdvance: true,
-        episodeDuration: this.studio.episodeDuration,
-        countdown: 3
-      },
-      arena: { type: this.studio.arena.type },
-      fighters: this.studio.roster,
-      audio: { enabled: audioEngine.enabled, volume: audioEngine.volume }
+  insertTemplate() {
+    const tpl = {
+      id: "ep_" + Date.now(),
+      title: "Custom Episode: Wind vs Ice",
+      type: "choreographed",
+      duration: 35,
+      arena: "moonlit",
+      fighters: [
+        { id: "f1", name: "ZEPHYR", element: "wind", health: 150, power: 85, speed: 94 },
+        { id: "f2", name: "FROST", element: "ice", health: 155, power: 88, speed: 82 }
+      ],
+      timeline: [
+        { t: 1.5, actor: "f1", action: "wind_tornado", callout: "ZEPHYR summons 3D Tornado!" },
+        { t: 3.0, actor: "f2", action: "ice_spikes", callout: "FROST erupts Ice Spikes!" },
+        { t: 6.5, actor: "f1", action: "backflip", callout: "Airbender Evade!" },
+        { t: 8.5, actor: "f1", action: "wind_tornado", callout: "Hurricane Gust!" },
+        { t: 12.0, actor: "f2", action: "ice_spikes", callout: "Glacier Surge!" }
+      ]
     };
+    document.getElementById("newScriptTitle").value = tpl.title;
+    document.getElementById("scriptJsonEditor").value = JSON.stringify(tpl, null, 2);
+    toast("Template inserted!");
   }
-  syncToEditor() {
-    document.getElementById("jsonEditor").value = JSON.stringify(this.exportConfig(), null, 2);
-    document.getElementById("jsonError").textContent = "";
-  }
-  validate(raw) {
-    const obj = JSON.parse(raw);
-    if (!obj || !Array.isArray(obj.fighters) || obj.fighters.length < 2) {
-      throw new Error("JSON must include a 'fighters' array with at least 2 fighters.");
-    }
-    for (const f of obj.fighters) {
-      if (!f.name || !f.element) throw new Error("Each fighter requires 'name' and 'element'.");
-      if (!ELEMENTS[f.element]) throw new Error(`Unknown element '${f.element}'. Available: ${ELEMENT_KEYS.join(", ")}`);
-    }
-    return obj;
-  }
+
   validateEditor() {
     try {
-      this.validate(document.getElementById("jsonEditor").value);
-      document.getElementById("jsonError").textContent = "";
-      showToast("JSON is valid!");
+      const obj = JSON.parse(document.getElementById("scriptJsonEditor").value);
+      if (!obj.fighters || obj.fighters.length < 2) throw new Error("Need at least 2 fighters.");
+      document.getElementById("scriptErr").textContent = "";
+      toast("JSON Script is valid!");
+      return obj;
     } catch (e) {
-      document.getElementById("jsonError").textContent = "Error: " + e.message;
+      document.getElementById("scriptErr").textContent = "JSON Error: " + e.message;
+      return null;
     }
   }
-  loadFromEditor() {
-    try {
-      const obj = this.validate(document.getElementById("jsonEditor").value);
-      document.getElementById("jsonError").textContent = "";
-      this.applyConfig(obj);
-      showToast("JSON Script loaded!");
-    } catch (e) {
-      document.getElementById("jsonError").textContent = "Error: " + e.message;
-    }
+
+  saveFromEditor() {
+    const obj = this.validateEditor();
+    if (!obj) return;
+    const title = document.getElementById("newScriptTitle").value.trim() || obj.title || "Untitled Episode";
+    obj.title = title;
+    if (!obj.id) obj.id = "ep_" + Date.now();
+    const idx = this.scripts.findIndex(s => s.id === obj.id);
+    if (idx >= 0) this.scripts[idx] = obj;
+    else this.scripts.unshift(obj);
+    this.activeId = obj.id;
+    this.persist();
+    this.renderList();
+    switchTab("lib", document.getElementById("tabBtn-lib"));
+    engine.loadScript(obj, true);
+    toast("Script saved & playing!");
   }
-  applyConfig(obj) {
-    if (obj.project?.name) this.studio.projectName = obj.project.name;
-    if (obj.project?.mode) this.studio.mode = obj.project.mode;
-    if (obj.project?.aspectRatio) this.studio.aspect = obj.project.aspectRatio;
-    if (obj.project?.randomSeed) this.studio.seed = Number(obj.project.randomSeed);
-    if (obj.tournament?.episodeDuration) this.studio.episodeDuration = Number(obj.tournament.episodeDuration);
-    if (obj.arena?.type) this.studio.arena.type = obj.arena.type;
-    this.studio.roster = obj.fighters.map((f, i) => ({
-      id: f.id || `f_${i + 1}`,
-      name: f.name,
-      element: f.element,
-      color: f.color || ELEMENTS[f.element].body,
-      style: f.style || "balanced",
-      health: Number(f.health || 140),
-      speed: Number(f.speed || 80),
-      power: Number(f.power || 80),
-      defense: Number(f.defense || 75)
-    }));
-    this.studio.syncUIToState();
-    this.studio.generateTournament();
-  }
-  downloadJSON() {
-    const blob = new Blob([JSON.stringify(this.exportConfig(), null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `sora-elemental-${Date.now()}.json`;
-    a.click();
-  }
+
   importFile(e) {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = () => { document.getElementById("jsonEditor").value = r.result; this.loadFromEditor(); };
+    r.onload = () => { document.getElementById("scriptJsonEditor").value = r.result; this.saveFromEditor(); };
     r.readAsText(f);
   }
-  async saveToFirebase() {
-    try {
-      await fetch(FIREBASE_PRESETS_URL, {
-        method: "PUT",
-        body: JSON.stringify({ latest: this.exportConfig(), updatedAt: new Date().toISOString() })
-      });
-      showToast("Saved to SORA Firebase DB!");
-    } catch (e) { showToast("Firebase sync failed."); }
+
+  downloadActiveJSON() {
+    const cur = this.getActive();
+    const blob = new Blob([JSON.stringify(cur, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `${cur.id || "episode"}.json`; a.click();
   }
+
+  async syncToFirebase() {
+    try {
+      await fetch(FIREBASE_SCRIPTS_URL, { method: "PUT", body: JSON.stringify({ scripts: this.scripts, updatedAt: new Date().toISOString() }) });
+      toast("Synced all scripts to Firebase DB!");
+    } catch (e) { toast("Firebase sync failed."); }
+  }
+
   async loadFromFirebase() {
     try {
-      const res = await fetch(FIREBASE_PRESETS_URL);
+      const res = await fetch(FIREBASE_SCRIPTS_URL);
       const data = await res.json();
-      if (data && data.latest) {
-        this.applyConfig(data.latest);
-        showToast("Loaded preset from Firebase!");
-      } else showToast("No saved preset found.");
-    } catch (e) { showToast("Firebase load error."); }
+      if (data && Array.isArray(data.scripts) && data.scripts.length) {
+        this.scripts = data.scripts;
+        this.activeId = this.scripts[0].id;
+        this.persist(); this.renderList();
+        engine.loadScript(this.getActive(), false);
+        toast("Loaded scripts from Firebase!");
+      } else toast("No scripts found in Firebase.");
+    } catch (e) { toast("Firebase load error."); }
   }
 }
 
 // ============================================================================
-// 10. MAIN STUDIO & TOURNAMENT MANAGER
+// MAIN 3D STUDIO ENGINE (Three.js Scene, Arenas, Camera, Script Runner & AI)
 // ============================================================================
-class TournamentStudio {
+class Sora3DEngine {
   constructor() {
-    this.canvas = document.getElementById("stageCanvas");
-    this.ctx = this.canvas.getContext("2d");
-    this.arena = new ArenaRenderer();
-    this.effects = new EffectsEngine();
-    this.cam = new Camera();
-    this.combat = new CombatEngine(this.effects, this.cam);
-    this.bracket = new BracketManager();
+    this.viewport = document.getElementById("stageViewport");
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 140);
+    this.camera.position.set(0, 4.2, 15.5);
 
-    this.projectName = "Elemental Legends";
-    this.mode = "tournament";
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.viewport.insertBefore(this.renderer.domElement, this.viewport.firstChild);
+
+    this.fx = new ElementalFX3D(this.scene);
+    this.arenaGroup = new THREE.Group();
+    this.scene.add(this.arenaGroup);
+
+    // Lighting
+    this.ambLight = new THREE.AmbientLight(0xb8c6db, 0.65);
+    this.scene.add(this.ambLight);
+    this.dirLight = new THREE.DirectionalLight(0xfff1d6, 1.35);
+    this.dirLight.position.set(8, 16, 10);
+    this.dirLight.castShadow = true;
+    this.dirLight.shadow.mapSize.set(1024, 1024);
+    this.scene.add(this.dirLight);
+    this.rimLight = new THREE.DirectionalLight(0x60a5fa, 0.6);
+    this.rimLight.position.set(-10, 8, -10);
+    this.scene.add(this.rimLight);
+
     this.aspect = "16:9";
-    this.episodeDuration = 38;
-    this.seed = 2026;
-    this.playbackSpeed = 1;
+    this.arenaType = "canyon";
+    this.speed = 1;
     this.paused = false;
+    this.camShake = 0;
 
-    this.roster = this.makeDefaultRoster(8);
+    this.script = null;
+    this.bracketRounds = [];
+    this.curR = 0; this.curM = 0; this.champion = null;
     this.f1 = null; this.f2 = null;
-    this.phase = "idle"; // idle, countdown, intro_1, intro_2, fighting, ko_outro, champion
-    this.phaseTimer = 0;
-    this.matchElapsed = 0;
-    this.episodeNumber = 1;
-    this.lastTime = performance.now();
-    this.lastCountdownNum = 4;
+    this.phase = "idle"; // idle, countdown, fighting, outro, champion
+    this.phaseTime = 0;
+    this.elapsed = 0;
+    this.duration = 35;
+    this.firedEvents = new Set();
+    this.lastCd = 4;
+    this.lastFrame = performance.now();
 
-    this.groundY = 0;
-    this.arenaHalfW = 480;
+    this.buildArena("canyon");
+    this.resize();
   }
 
-  makeDefaultRoster(count) {
-    const presets = [
-      { name: "IGNIS", element: "fire", style: "aggressive" },
-      { name: "VOLT", element: "thunder", style: "aggressive" },
-      { name: "AQUA", element: "water", style: "balanced" },
-      { name: "TERRA", element: "earth", style: "defensive" },
-      { name: "ZEPHYR", element: "wind", style: "aggressive" },
-      { name: "FROST", element: "ice", style: "defensive" },
-      { name: "SOLARIS", element: "light", style: "balanced" },
-      { name: "UMBRA", element: "dark", style: "aggressive" },
-      { name: "NEXUS", element: "void", style: "balanced" },
-      { name: "NOVA", element: "galaxy", style: "aggressive" },
-      { name: "CHRONO", element: "time", style: "defensive" },
-      { name: "VULCAN", element: "magma", style: "aggressive" },
-      { name: "BLAZE", element: "fire", style: "balanced" },
-      { name: "STORM", element: "thunder", style: "balanced" },
-      { name: "GLACIER", element: "ice", style: "defensive" },
-      { name: "ECLIPSE", element: "dark", style: "balanced" }
-    ];
-    return presets.slice(0, count).map((p, i) => ({
-      id: `f_${i + 1}`,
-      name: p.name,
-      element: p.element,
-      color: ELEMENTS[p.element].body,
-      style: p.style,
-      health: 140,
-      speed: 76 + (i % 4) * 5,
-      power: 78 + ((i + 1) % 4) * 5,
-      defense: 72 + ((i + 2) % 4) * 5
-    }));
-  }
+  buildArena(type) {
+    this.arenaType = type;
+    while (this.arenaGroup.children.length) this.arenaGroup.remove(this.arenaGroup.children[0]);
 
-  resizeRoster(n) {
-    const base = this.makeDefaultRoster(n);
-    this.roster = base.map((b, i) => this.roster[i] ? { ...this.roster[i] } : b);
-    this.renderRosterUI();
-    this.generateTournament();
-  }
+    const skyCols = { canyon: 0x241d24, volcano: 0x1a0808, moonlit: 0x09101f, colosseum: 0x0c1322 };
+    const floorCols = { canyon: 0x5c4636, volcano: 0x2b120e, moonlit: 0x162032, colosseum: 0x222c3c };
+    this.scene.background = new THREE.Color(skyCols[type] || 0x141824);
+    this.scene.fog = new THREE.FogExp2(skyCols[type] || 0x141824, 0.022);
 
-  randomizeRoster() {
-    const rng = new RNG(Date.now());
-    this.roster.forEach(f => {
-      f.element = rng.pick(ELEMENT_KEYS);
-      f.color = ELEMENTS[f.element].body;
-      f.style = rng.pick(["aggressive", "balanced", "defensive"]);
-      f.speed = Math.round(rng.range(70, 95));
-      f.power = Math.round(rng.range(72, 95));
-      f.defense = Math.round(rng.range(68, 92));
-    });
-    this.renderRosterUI();
-    this.generateTournament();
-  }
+    // 3D Arena Floor
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(18, 20, 1.2, 36),
+      new THREE.MeshStandardMaterial({ color: floorCols[type] || 0x333c4d, roughness: 0.85, metalness: 0.1 })
+    );
+    floor.position.y = -0.6;
+    floor.receiveShadow = true;
+    this.arenaGroup.add(floor);
 
-  setMode(m) {
-    this.mode = m;
-    if (m === "episode" && this.roster.length !== 2) {
-      document.getElementById("fighterCount").value = "2";
-      this.resizeRoster(2);
+    // Glowing Arena Ring Line
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(11.5, 11.8, 48),
+      new THREE.MeshBasicMaterial({ color: type === "volcano" ? 0xff5500 : 0xf5b942, side: THREE.DoubleSide, transparent: true, opacity: 0.32 })
+    );
+    ring.rotation.x = -Math.PI * 0.5; ring.position.y = 0.02;
+    this.arenaGroup.add(ring);
+
+    // Background 3D Cliffs / Pillars
+    const pillarMat = new THREE.MeshStandardMaterial({ color: type === "volcano" ? 0x3b1711 : 0x2a2426, roughness: 0.9, flatShading: true });
+    for (let i = 0; i < 10; i++) {
+      const ang = (i / 10) * Math.PI * 2;
+      const dist = 22 + (i % 2) * 5;
+      const h = 7 + (i % 3) * 4.5;
+      const rock = new THREE.Mesh(new THREE.ConeGeometry(3.8, h, 5), pillarMat);
+      rock.position.set(Math.cos(ang) * dist, h * 0.45 - 1, Math.sin(ang) * dist - 6);
+      this.arenaGroup.add(rock);
     }
-    jsonMgr.syncToEditor();
   }
-  setAspect(a) { this.aspect = a; this.resizeCanvas(); jsonMgr.syncToEditor(); }
-  setArena(t) { this.arena.type = t; jsonMgr.syncToEditor(); }
+
+  setAspect(a) { this.aspect = a; document.getElementById("aspectSel").value = a; this.resize(); }
+  setArena(t) { this.buildArena(t); document.getElementById("arenaSel").value = t; }
   setSpeed(sp, btn) {
-    this.playbackSpeed = sp;
-    document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("btn-gold"));
+    this.speed = sp;
+    document.querySelectorAll(".spd-btn").forEach(b => b.classList.remove("btn-gold"));
     if (btn) btn.classList.add("btn-gold");
   }
   togglePause() {
     this.paused = !this.paused;
-    document.getElementById("playPauseBtn").textContent = this.paused ? "▶ Resume" : "⏸ Pause";
+    document.getElementById("pauseBtn").textContent = this.paused ? "▶ Resume" : "⏸ Pause";
   }
   toggleAudio() {
-    audioEngine.enabled = !audioEngine.enabled;
-    document.getElementById("muteBtn").textContent = audioEngine.enabled ? "🔊 SFX" : "🔇 Muted";
-  }
-  syncMetaFromUI() {
-    this.projectName = document.getElementById("projName").value || "Elemental Legends";
-    this.episodeDuration = Math.max(20, Math.min(75, Number(document.getElementById("epDuration").value) || 38));
-    this.seed = Number(document.getElementById("seedInput").value) || 2026;
-    jsonMgr.syncToEditor();
-  }
-  syncUIToState() {
-    document.getElementById("projName").value = this.projectName;
-    document.getElementById("epDuration").value = this.episodeDuration;
-    document.getElementById("seedInput").value = this.seed;
-    document.getElementById("modeSelect").value = this.mode;
-    document.getElementById("aspectSelect").value = this.aspect;
-    document.getElementById("arenaSelect").value = this.arena.type;
-    document.getElementById("fighterCount").value = String(this.roster.length);
-    this.renderRosterUI();
-    this.resizeCanvas();
+    sfx.enabled = !sfx.enabled;
+    document.getElementById("sfxBtn").textContent = sfx.enabled ? "🔊 SFX" : "🔇 Off";
   }
 
-  resizeCanvas() {
-    const wrap = document.getElementById("stageWrap");
-    const rect = wrap.getBoundingClientRect();
+  resize() {
+    const box = document.getElementById("stageBox");
+    const bw = box.clientWidth || window.innerWidth;
+    const isFs = document.body.classList.contains("fs-mode");
+    const maxH = isFs ? window.innerHeight : Math.min(window.innerHeight * 0.56, 560);
+
     let ratio = 16 / 9;
     if (this.aspect === "9:16") ratio = 9 / 16;
     else if (this.aspect === "1:1") ratio = 1;
 
-    let cw = rect.width, ch = cw / ratio;
-    if (ch > rect.height && rect.height > 100) { ch = rect.height; cw = ch * ratio; }
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let w = bw, h = w / ratio;
+    if (h > maxH) { h = maxH; w = h * ratio; }
+    w = Math.max(200, Math.floor(w)); h = Math.max(200, Math.floor(h));
 
-    const internalW = this.aspect === "9:16" ? 720 : this.aspect === "1:1" ? 900 : 1280;
-    const internalH = Math.round(internalW / ratio);
-    this.canvas.width = internalW;
-    this.canvas.height = internalH;
-    this.canvas.style.width = `${Math.floor(cw)}px`;
-    this.canvas.style.height = `${Math.floor(ch)}px`;
-    this.groundY = 0; // World coordinate floor = 0
+    this.viewport.style.width = w + "px";
+    this.viewport.style.height = h + "px";
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false);
   }
 
-  renderRosterUI() {
-    const box = document.getElementById("fighterList");
-    box.innerHTML = this.roster.map((f, idx) => {
-      const el = ELEMENTS[f.element] || ELEMENTS.fire;
-      return `
-        <div class="fighter-item">
-          <div class="fighter-top">
-            <input value="${f.name}" style="flex:1; font-weight:800;" onchange="studio.updateFighter(${idx}, 'name', this.value)" />
-            <span class="elem-pill" style="background:${el.aura}33; color:${el.highlight}; border:1px solid ${el.aura};">${el.label}</span>
-          </div>
-          <div class="row-2" style="margin-bottom:6px;">
-            <select onchange="studio.updateFighter(${idx}, 'element', this.value)">
-              ${ELEMENT_KEYS.map(k => `<option value="${k}" ${f.element === k ? "selected" : ""}>${ELEMENTS[k].label}</option>`).join("")}
-            </select>
-            <select onchange="studio.updateFighter(${idx}, 'style', this.value)">
-              <option value="aggressive" ${f.style === "aggressive" ? "selected" : ""}>Aggressive</option>
-              <option value="balanced" ${f.style === "balanced" ? "selected" : ""}>Balanced</option>
-              <option value="defensive" ${f.style === "defensive" ? "selected" : ""}>Defensive</option>
-            </select>
-          </div>
-          <div class="row-3">
-            <input type="number" title="HP" value="${f.health}" onchange="studio.updateFighter(${idx}, 'health', Number(this.value))" />
-            <input type="number" title="Speed" value="${f.speed}" onchange="studio.updateFighter(${idx}, 'speed', Number(this.value))" />
-            <input type="number" title="Power" value="${f.power}" onchange="studio.updateFighter(${idx}, 'power', Number(this.value))" />
-          </div>
-        </div>`;
-    }).join("");
-  }
+  loadScript(scriptObj, autoPlay = false, withCountdown = false) {
+    this.script = scriptObj;
+    this.duration = Number(scriptObj.duration || 35);
+    this.setArena(scriptObj.arena || "canyon");
+    this.champion = null;
 
-  updateFighter(idx, key, val) {
-    this.roster[idx][key] = val;
-    if (key === "element") {
-      this.roster[idx].color = ELEMENTS[val].body;
-      this.renderRosterUI();
+    // Build bracket (works for 2-fighter single episode OR 4/8/16 tournament)
+    const fs = scriptObj.fighters;
+    this.bracketRounds = [];
+    const r0 = [];
+    for (let i = 0; i < fs.length; i += 2) {
+      r0.push({ f1: fs[i], f2: fs[i + 1] || null, winner: fs[i + 1] ? null : fs[i] });
     }
-    this.generateTournament();
-  }
-
-  generateTournament() {
-    this.bracket.generate(this.roster);
-    this.episodeNumber = 1;
-    this.renderBracketUI();
-    jsonMgr.syncToEditor();
-    this.loadCurrentMatch(false);
-  }
-
-  resetTournament() {
-    this.generateTournament();
-    this.phase = "idle";
-    showToast("Tournament reset.");
-  }
-
-  renderBracketUI() {
-    const banner = document.getElementById("championBanner");
-    if (this.bracket.champion) {
-      banner.style.display = "block";
-      document.getElementById("championName").textContent = `🏆 ${this.bracket.champion.name} (${ELEMENTS[this.bracket.champion.element].label})`;
-    } else {
-      banner.style.display = "none";
+    this.bracketRounds.push(r0);
+    let len = r0.length;
+    while (len > 1) {
+      len = Math.ceil(len / 2);
+      this.bracketRounds.push(Array.from({ length: len }, () => ({ f1: null, f2: null, winner: null })));
     }
-    const c = document.getElementById("bracketContainer");
-    c.innerHTML = this.bracket.rounds.map((rd, rIdx) => `
-      <div class="bracket-round">
-        <h3>${this.bracket.getRoundLabel(rIdx)}</h3>
-        ${rd.map((m, mIdx) => {
-          const isCur = rIdx === this.bracket.currentRoundIdx && mIdx === this.bracket.currentMatchIdx && !this.bracket.champion;
-          const r1Cls = m.winner ? (m.winner.id === m.f1?.id ? "winner" : "loser") : "";
-          const r2Cls = m.winner ? (m.winner.id === m.f2?.id ? "winner" : "loser") : "";
-          return `
-            <div class="match-card ${isCur ? "active" : ""}">
-              <div class="match-row ${r1Cls}"><span>${m.f1 ? `${m.f1.name} (${ELEMENTS[m.f1.element].label})` : "TBD"}</span></div>
-              <div class="match-row ${r2Cls}"><span>${m.f2 ? `${m.f2.name} (${ELEMENTS[m.f2.element].label})` : "TBD"}</span></div>
-            </div>`;
-        }).join("")}
+    this.curR = 0; this.curM = 0;
+    this.renderBracket();
+    this.setupCurrentMatch(autoPlay, withCountdown);
+  }
+
+  playCurrentScript(withCountdown = false) {
+    this.paused = false;
+    document.getElementById("pauseBtn").textContent = "⏸ Pause";
+    if (!this.script) this.loadScript(scriptMgr.getActive(), true, withCountdown);
+    else this.loadScript(this.script, true, withCountdown);
+  }
+
+  setupCurrentMatch(autoPlay, withCountdown) {
+    const m = this.bracketRounds[this.curR]?.[this.curM];
+    if (!m || !m.f1 || !m.f2) return;
+
+    if (this.f1) this.scene.remove(this.f1.root);
+    if (this.f2) this.scene.remove(this.f2.root);
+    this.fx.clear();
+
+    this.f1 = new Stickman3D(m.f1, -4.6, 1, this.scene);
+    this.f2 = new Stickman3D(m.f2, 4.6, -1, this.scene);
+    this.elapsed = 0; this.phaseTime = 0; this.firedEvents.clear(); this.lastCd = 4;
+
+    // Update HUD labels
+    document.getElementById("stageTitle").textContent = `${this.script.title}`;
+    document.getElementById("hudName1").textContent = this.f1.name;
+    document.getElementById("hudEl1").textContent = this.f1.el.label;
+    document.getElementById("hpFill1").style.background = `linear-gradient(90deg, ${this.f1.el.hex}, ${this.f1.el.lightHex})`;
+    document.getElementById("hudName2").textContent = this.f2.name;
+    document.getElementById("hudEl2").textContent = this.f2.el.label;
+    document.getElementById("hpFill2").style.background = `linear-gradient(90deg, ${this.f2.el.lightHex}, ${this.f2.el.hex})`;
+    this.updateHUD();
+    this.setCenterBanner("", "");
+    this.renderBracket();
+
+    if (!autoPlay) { this.phase = "idle"; return; }
+    this.phase = withCountdown ? "countdown" : "fighting";
+    if (!withCountdown) { sfx.countdown(true); this.showTicker(`${this.f1.name} vs ${this.f2.name} — FIGHT!`); }
+  }
+
+  renderBracket() {
+    const cBox = document.getElementById("champBox");
+    if (this.champion) {
+      cBox.style.display = "block";
+      document.getElementById("champName").textContent = `🏆 ${this.champion.name} (${this.champion.element.toUpperCase()})`;
+    } else cBox.style.display = "none";
+
+    document.getElementById("bracketBox").innerHTML = this.bracketRounds.map((rd, rIdx) => `
+      <div style="margin-bottom:10px;">
+        <div style="font-size:0.7rem; color:var(--gold); font-weight:800; margin-bottom:4px;">ROUND ${rIdx + 1}</div>
+        ${rd.map((m, mIdx) => `
+          <div class="bracket-match ${rIdx === this.curR && mIdx === this.curM && !this.champion ? "active" : ""}">
+            <div class="b-row ${m.winner ? (m.winner.id === m.f1?.id ? "win" : "lose") : ""}"><span>${m.f1 ? `${m.f1.name} (${m.f1.element})` : "TBD"}</span></div>
+            <div class="b-row ${m.winner ? (m.winner.id === m.f2?.id ? "win" : "lose") : ""}"><span>${m.f2 ? `${m.f2.name} (${m.f2.element})` : "TBD"}</span></div>
+          </div>`).join("")}
       </div>`).join("");
   }
 
-  startFromBeginning(withCountdown = false) {
-    this.paused = false;
-    document.getElementById("playPauseBtn").textContent = "⏸ Pause";
-    if (this.bracket.champion) this.bracket.generate(this.roster);
-    this.episodeNumber = 1;
-    this.loadCurrentMatch(true, withCountdown);
-  }
+  executeMove(actor, action) {
+    if (!actor || actor.hp <= 0) return;
+    const opp = actor === this.f1 ? this.f2 : this.f1;
+    actor.facing = opp.x >= actor.x ? 1 : -1;
 
-  loadCurrentMatch(autoStart = true, withCountdown = false) {
-    const m = this.bracket.getCurrentMatch();
-    if (!m || !m.f1 || !m.f2) return;
-    this.effects.clear();
-    this.f1 = new Fighter(m.f1, -240, 1);
-    this.f2 = new Fighter(m.f2, 240, -1);
-    this.combat.reset(this.seed + this.episodeNumber * 97);
-    this.matchElapsed = 0;
-    this.phaseTimer = 0;
-    this.lastCountdownNum = 4;
-
-    document.getElementById("stageTitle").textContent = `EPISODE ${this.episodeNumber}: ${m.f1.name} vs ${m.f2.name}`;
-    this.renderBracketUI();
-
-    if (!autoStart) { this.phase = "idle"; return; }
-    this.phase = withCountdown ? "countdown" : "intro_1";
-  }
-
-  restartCurrentMatch() { this.loadCurrentMatch(true, false); }
-
-  skipMatch() {
-    const m = this.bracket.getCurrentMatch();
-    if (!m || !m.f1 || !m.f2) return;
-    const winner = (this.f1 && this.f2 && this.f1.hp >= this.f2.hp) ? m.f1 : m.f2;
-    this.finishMatch(winner, true);
-  }
-
-  nextMatch() {
-    if (this.bracket.champion) { this.startFromBeginning(false); return; }
-    if (this.phase === "ko_outro") {
-      this.advanceToNextMatch();
+    if (action === "fire_stream" || action === "fire_ball") {
+      actor.setPose("fire_stream", 0.72);
+      this.fx.spawnAttack(actor, action, 1);
+    } else if (action === "water_wave") {
+      actor.setPose("water_wave", 0.68);
+      this.fx.spawnAttack(actor, "water_wave", 1);
+    } else if (action === "water_shield") {
+      actor.setPose("shield_brace", 0.9);
+      this.fx.spawnWaterShield(actor);
+    } else if (action === "earth_wall") {
+      actor.setPose("earth_stomp", 0.75);
+      this.camShake = Math.max(this.camShake, 0.55);
+      this.fx.spawnEarthWall(actor);
+    } else if (action === "earth_boulder") {
+      actor.setPose("earth_stomp", 0.72);
+      this.fx.spawnAttack(actor, "earth_boulder", 1);
+    } else if (action === "wind_tornado") {
+      actor.setPose("wind_spin", 0.85);
+      this.fx.spawnTornado(actor);
+    } else if (action === "lightning_bolt") {
+      actor.setPose("lightning_cast", 0.62);
+      this.fx.spawnAttack(actor, "lightning_bolt", 1);
+    } else if (action === "ice_spikes") {
+      actor.setPose("earth_stomp", 0.75);
+      this.fx.spawnIceSpikes(actor);
+    } else if (action === "backflip") {
+      actor.setPose("backflip", 0.62);
+      actor.vx = -actor.facing * 12; actor.vy = 10.5; actor.grounded = false;
+      sfx.wind();
+    } else if (action === "dash_in") {
+      actor.setPose("run", 0.55);
+      actor.vx = actor.facing * 13;
+      sfx.wind();
     } else {
-      this.skipMatch();
+      actor.setPose("fire_stream", 0.65);
+      this.fx.spawnAttack(actor, "generic", 1);
     }
+    actor.chi = Math.min(100, actor.chi + 16);
   }
 
-  finishMatch(winnerCfg, instant = false) {
-    this.bracket.recordWinner(winnerCfg);
-    this.renderBracketUI();
-    if (instant) {
-      this.advanceToNextMatch();
+  runElementalAI(f, opp, dt) {
+    if (f.hp <= 0 || opp.hp <= 0) return;
+    if (f.pose !== "idle" && f.pose !== "run") return;
+    f.facing = opp.x >= f.x ? 1 : -1;
+    const dist = Math.abs(opp.x - f.x);
+
+    // Check incoming enemy projectile -> smart Avatar-style elemental counter!
+    const incoming = this.fx.projectiles.find(p => p.ownerId !== f.id && Math.abs(p.mesh.position.x - f.x) < 6.5 && Math.sign(p.vx) !== f.facing);
+    if (incoming && f.moveCooldown <= 0) {
+      f.moveCooldown = 1.6;
+      if (f.element === "earth") { this.executeMove(f, "earth_wall"); this.showTicker(`${f.name} raises Earth Wall!`); return; }
+      if (f.element === "water") { this.executeMove(f, "water_shield"); this.showTicker(`${f.name} raises Water Shield!`); return; }
+      if (Math.random() < 0.55) { this.executeMove(f, "backflip"); return; }
+    }
+
+    f.aiTimer -= dt;
+    if (f.aiTimer > 0) {
+      if (dist > 8.5) { f.vx = f.facing * 6.5; f.pose = "run"; }
+      else if (dist < 4.0) { f.vx = -f.facing * 5.0; f.pose = "run"; }
+      else f.pose = "idle";
       return;
     }
-    this.phase = "ko_outro";
-    this.phaseTimer = 0;
-    if (this.f1.id === winnerCfg.id) { this.f1.state = "victory"; this.f1.stateTime = 0; }
-    else { this.f2.state = "victory"; this.f2.stateTime = 0; }
-    audioEngine.victory();
-  }
 
-  advanceToNextMatch() {
-    if (this.mode === "episode" || !this.bracket.advancePointer()) {
-      this.phase = "champion";
-      this.phaseTimer = 0;
-      audioEngine.victory();
-      this.renderBracketUI();
-    } else {
-      this.episodeNumber++;
-      this.loadCurrentMatch(true, false);
-    }
-  }
+    f.aiTimer = 1.1 + Math.random() * 1.1;
+    if (f.moveCooldown > 0) return;
+    f.moveCooldown = 1.45;
 
-  update(rawDt) {
-    if (this.paused || !this.f1 || !this.f2) return;
-    let dt = Math.min(0.05, rawDt) * this.playbackSpeed;
-
-    if (this.combat.hitStop > 0) {
-      this.combat.hitStop -= dt;
-      return;
-    }
-    if (this.combat.slowMoTimer > 0) {
-      this.combat.slowMoTimer -= dt;
-      dt *= this.combat.timeScale;
-      if (this.combat.slowMoTimer <= 0) this.combat.timeScale = 1;
-    }
-
-    this.phaseTimer += dt;
-    const statusEl = document.getElementById("stageStatus");
-
-    if (this.phase === "countdown") {
-      const rem = Math.ceil(3 - this.phaseTimer);
-      if (rem !== this.lastCountdownNum && rem >= 0) {
-        this.lastCountdownNum = rem;
-        audioEngine.countdown(rem === 0);
-      }
-      statusEl.textContent = "Countdown...";
-      if (this.phaseTimer >= 3.6) { this.phase = "intro_1"; this.phaseTimer = 0; }
-    } else if (this.phase === "intro_1") {
-      statusEl.textContent = `Episode ${this.episodeNumber} Intro`;
-      if (this.phaseTimer >= 1.6) { this.phase = "intro_2"; this.phaseTimer = 0; audioEngine.elementCast(this.f2.element); }
-    } else if (this.phase === "intro_2") {
-      if (this.phaseTimer >= 1.6) {
-        this.phase = "fighting"; this.phaseTimer = 0;
-        this.effects.addFlash("#ffffff", 0.5);
-        this.effects.addShockwave(0, -80, "#fbbf24", 240, 10);
-        audioEngine.countdown(true);
-      }
-    } else if (this.phase === "fighting") {
-      this.matchElapsed += dt;
-      const rem = Math.max(0, Math.ceil(this.episodeDuration - this.matchElapsed));
-      statusEl.textContent = `EP ${this.episodeNumber} • ${rem}s remaining`;
-
-      this.combat.updateAI(this.f1, this.f2, dt, this.matchElapsed, this.episodeDuration);
-      this.combat.updateAI(this.f2, this.f1, dt, this.matchElapsed, this.episodeDuration);
-      this.combat.resolveAttacks(this.f1, this.f2, this.matchElapsed, this.episodeDuration);
-      this.combat.resolveAttacks(this.f2, this.f1, this.matchElapsed, this.episodeDuration);
-
-      const m = this.bracket.getCurrentMatch();
-      if (this.f1.hp <= 0 || this.f2.hp <= 0) {
-        const winner = this.f1.hp > 0 ? m.f1 : m.f2;
-        this.finishMatch(winner, false);
-      } else if (this.matchElapsed >= this.episodeDuration) {
-        // Fair tie-breaker: higher HP% wins, else higher energy, else random seed
-        const w = (this.f1.hp / this.f1.maxHp) >= (this.f2.hp / this.f2.maxHp) ? m.f1 : m.f2;
-        this.finishMatch(w, false);
-      }
-    } else if (this.phase === "ko_outro") {
-      statusEl.textContent = "Winner Announced!";
-      if (this.phaseTimer >= 4.2) this.advanceToNextMatch();
-    } else if (this.phase === "champion") {
-      statusEl.textContent = "Champion Finale";
-      if (Math.random() < 0.14) {
-        this.effects.burst((Math.random() - 0.5) * 500, -240 - Math.random() * 140, ELEMENTS[this.bracket.champion?.element || "light"].highlight, 18, 260, 5, 160);
-      }
-    }
-
-    this.f1.update(dt, this.groundY, this.arenaHalfW);
-    this.f2.update(dt, this.groundY, this.arenaHalfW);
-    this.effects.update(dt, [this.f1, this.f2], this.cam, this.combat);
-
-    const koFocus = (this.phase === "ko_outro" && this.phaseTimer < 1.8)
-      ? (this.f1.hp <= 0 ? this.f1 : this.f2) : null;
-    this.cam.update(dt, this.f1, this.f2, this.phase, koFocus);
-  }
-
-  drawHUD(ctx, W, H) {
-    if (!this.f1 || !this.f2) return;
-    const isPortrait = this.aspect === "9:16";
-    const padX = isPortrait ? 22 : 42;
-    const topY = isPortrait ? 44 : 26;
-    const barW = isPortrait ? (W - padX * 2 - 74) * 0.5 : Math.min(410, (W - padX * 2 - 110) * 0.5);
-    const barH = isPortrait ? 18 : 22;
-
-    const drawBar = (f, x, alignRight) => {
-      ctx.save();
-      // Name + Element Tag
-      ctx.font = `900 ${isPortrait ? 15 : 18}px Inter, sans-serif`;
-      ctx.textAlign = alignRight ? "right" : "left";
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowBlur = 8; ctx.shadowColor = "rgba(0,0,0,0.8)";
-      ctx.fillText(`${f.name} • ${f.el.label}`, alignRight ? x + barW : x, topY - 7);
-
-      // Slanted Health Frame
-      ctx.fillStyle = "rgba(10,14,22,0.78)";
-      ctx.strokeStyle = f.awakened ? f.el.highlight : "rgba(255,255,255,0.25)";
-      ctx.lineWidth = f.awakened ? 2.5 : 1.5;
-      ctx.fillRect(x, topY, barW, barH);
-      ctx.strokeRect(x, topY, barW, barH);
-
-      // Delayed white damage bar
-      const dRatio = Math.max(0, f.displayHp / f.maxHp);
-      const hpRatio = Math.max(0, f.hp / f.maxHp);
-      ctx.fillStyle = "rgba(255,255,255,0.55)";
-      if (alignRight) ctx.fillRect(x + barW * (1 - dRatio), topY + 2, barW * dRatio, barH - 4);
-      else ctx.fillRect(x, topY + 2, barW * dRatio, barH - 4);
-
-      // Actual HP fill with elemental gradient
-      const hg = ctx.createLinearGradient(x, topY, x + barW, topY);
-      hg.addColorStop(0, f.el.aura); hg.addColorStop(1, f.el.highlight);
-      ctx.fillStyle = hg;
-      if (alignRight) ctx.fillRect(x + barW * (1 - hpRatio), topY + 2, barW * hpRatio, barH - 4);
-      else ctx.fillRect(x, topY + 2, barW * hpRatio, barH - 4);
-
-      // Elemental Energy (Chi) Bar underneath
-      const eY = topY + barH + 5;
-      ctx.fillStyle = "rgba(0,0,0,0.6)";
-      ctx.fillRect(x, eY, barW, 6);
-      const eRatio = Math.max(0, f.energy / 100);
-      ctx.fillStyle = f.awakened ? "#fef08a" : f.el.eye;
-      if (alignRight) ctx.fillRect(x + barW * (1 - eRatio), eY, barW * eRatio, 6);
-      else ctx.fillRect(x, eY, barW * eRatio, 6);
-      ctx.restore();
+    const movesByElement = {
+      fire: ["fire_stream", "fire_ball"],
+      water: ["water_wave", "water_shield"],
+      earth: ["earth_boulder", "earth_wall"],
+      wind: ["wind_tornado", "backflip"],
+      thunder: ["lightning_bolt", "backflip"],
+      ice: ["ice_spikes", "water_wave"],
+      light: ["lightning_bolt", "fire_ball"],
+      dark: ["fire_ball", "wind_tornado"]
     };
-
-    drawBar(this.f1, padX, false);
-    drawBar(this.f2, W - padX - barW, true);
-
-    // Center Episode Timer
-    const rem = Math.max(0, Math.ceil(this.episodeDuration - this.matchElapsed));
-    ctx.save();
-    ctx.fillStyle = "rgba(10,14,22,0.85)";
-    ctx.strokeStyle = "rgba(245,185,66,0.7)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(W * 0.5, topY + barH * 0.5 + 2, isPortrait ? 24 : 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.font = `900 ${isPortrait ? 19 : 23}px Inter, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = rem <= 10 ? "#f87171" : "#fef08a";
-    ctx.fillText(String(rem), W * 0.5, topY + barH * 0.5 + 3);
-    ctx.restore();
-
-    // Cinematic Letterbox Bars during Intro / KO / Champion
-    if (["intro_1", "intro_2", "ko_outro", "champion"].includes(this.phase)) {
-      const bar = H * 0.085;
-      ctx.fillStyle = "rgba(0,0,0,0.86)";
-      ctx.fillRect(0, 0, W, bar);
-      ctx.fillRect(0, H - bar, W, bar);
-    }
-
-    // Center Callouts
-    ctx.save();
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    if (this.phase === "countdown") {
-      const n = Math.ceil(3 - this.phaseTimer);
-      const txt = n > 0 ? String(n) : "FIGHT!";
-      ctx.font = `900 ${n > 0 ? 130 : 96}px Inter, sans-serif`;
-      ctx.shadowBlur = 35; ctx.shadowColor = n > 0 ? "#f59e0b" : "#ef4444";
-      ctx.fillStyle = n > 0 ? "#fef08a" : "#ffffff";
-      ctx.fillText(txt, W * 0.5, H * 0.5);
-    } else if (this.phase === "intro_1" || this.phase === "intro_2") {
-      const activeF = this.phase === "intro_1" ? this.f1 : this.f2;
-      ctx.font = `900 ${isPortrait ? 26 : 38}px Inter, sans-serif`;
-      ctx.fillStyle = activeF.el.highlight;
-      ctx.shadowBlur = 22; ctx.shadowColor = activeF.el.aura;
-      ctx.fillText(`EPISODE ${this.episodeNumber} — ${activeF.name} (${activeF.el.label})`, W * 0.5, H * 0.84);
-    } else if (this.phase === "ko_outro") {
-      const winner = this.f1.hp >= this.f2.hp ? this.f1 : this.f2;
-      ctx.font = `900 ${isPortrait ? 44 : 68}px Inter, sans-serif`;
-      ctx.shadowBlur = 30; ctx.shadowColor = winner.el.aura;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText("K.O.!", W * 0.5, H * 0.36);
-      ctx.font = `800 ${isPortrait ? 24 : 34}px Inter, sans-serif`;
-      ctx.fillStyle = winner.el.highlight;
-      ctx.fillText(`${winner.name} WINS EPISODE ${this.episodeNumber}`, W * 0.5, H * 0.48);
-    } else if (this.phase === "champion" && this.bracket.champion) {
-      const ch = this.bracket.champion;
-      const el = ELEMENTS[ch.element];
-      ctx.fillStyle = "rgba(4,7,14,0.62)";
-      ctx.fillRect(0, H * 0.28, W, H * 0.42);
-      ctx.font = `900 ${isPortrait ? 22 : 30}px Inter, sans-serif`;
-      ctx.fillStyle = "#fbbf24";
-      ctx.fillText("🏆 ELEMENTAL CHAMPION 🏆", W * 0.5, H * 0.4);
-      ctx.font = `900 ${isPortrait ? 46 : 74}px Inter, sans-serif`;
-      ctx.shadowBlur = 36; ctx.shadowColor = el.aura;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(ch.name, W * 0.5, H * 0.52);
-      ctx.font = `800 ${isPortrait ? 18 : 24}px Inter, sans-serif`;
-      ctx.fillStyle = el.highlight;
-      ctx.fillText(`MASTER OF ${el.label}`, W * 0.5, H * 0.62);
-    }
-    ctx.restore();
+    const pool = movesByElement[f.element] || ["fire_ball"];
+    const mv = pool[Math.floor(Math.random() * pool.length)];
+    this.executeMove(f, mv);
+    this.showTicker(`${f.name} — ${mv.replace("_", " ").toUpperCase()}!`);
   }
 
-  render() {
-    const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height;
-    const screenGroundY = H * 0.78;
-    const now = performance.now() * 0.001;
+  onFighterHit(target, dmg, elem, pushDir) {
+    target.hp = Math.max(0, target.hp - dmg);
+    target.vx = pushDir * 10.5;
+    target.vy = 5.5; target.grounded = false;
+    this.camShake = Math.max(this.camShake, 0.5);
 
-    this.arena.draw(ctx, W, H, this.cam, now, screenGroundY);
+    if (target.hp <= 0) {
+      target.setPose("ko", 6);
+      sfx.ko();
+      this.camShake = 1.2;
+      const winner = target === this.f1 ? this.f2 : this.f1;
+      this.finishMatch(winner);
+    } else {
+      target.setPose("hit", 0.38);
+      sfx.impact();
+    }
+    this.updateHUD();
+  }
 
-    ctx.save();
-    ctx.translate(W * 0.5 + this.cam.ox, screenGroundY + this.cam.oy);
-    ctx.scale(this.cam.zoom, this.cam.zoom);
-    ctx.translate(-this.cam.x, -this.cam.y - 78);
+  finishMatch(winnerFighter) {
+    if (this.phase === "outro" || this.phase === "champion") return;
+    const m = this.bracketRounds[this.curR][this.curM];
+    const wCfg = winnerFighter === this.f1 ? m.f1 : m.f2;
+    m.winner = wCfg;
+    winnerFighter.setPose("victory", 8);
 
-    if (this.f1) this.f1.draw(ctx, this.groundY);
-    if (this.f2) this.f2.draw(ctx, this.groundY);
-    this.effects.drawWorld(ctx);
-    ctx.restore();
+    const nextR = this.curR + 1;
+    if (nextR < this.bracketRounds.length) {
+      const nm = this.bracketRounds[nextR][Math.floor(this.curM / 2)];
+      if (this.curM % 2 === 0) nm.f1 = wCfg; else nm.f2 = wCfg;
+    } else {
+      this.champion = wCfg;
+    }
 
-    this.effects.drawScreenOverlay(ctx, W, H);
-    this.drawHUD(ctx, W, H);
+    this.phase = "outro"; this.phaseTime = 0;
+    this.setCenterBanner("K.O.!", `${wCfg.name} WINS!`, winnerFighter.el.hex);
+    this.renderBracket();
+  }
+
+  nextMatchIfTournament() {
+    if (this.champion) {
+      this.phase = "champion";
+      this.setCenterBanner("🏆 CHAMPION 🏆", `${this.champion.name} — MASTER OF ${this.champion.element.toUpperCase()}`, ELEMENTS[this.champion.element].hex);
+      return;
+    }
+    this.curM++;
+    if (this.curM >= this.bracketRounds[this.curR].length) { this.curR++; this.curM = 0; }
+    if (this.curR < this.bracketRounds.length) {
+      this.setupCurrentMatch(true, false);
+    }
+  }
+
+  setCenterBanner(big, sub, glow = "#f59e0b") {
+    const el = document.getElementById("hudCenterBanner");
+    if (!big) { el.innerHTML = ""; return; }
+    el.innerHTML = `<div class="banner-big" style="--banner-glow:${glow}">${big}</div>${sub ? `<div class="banner-sub">${sub}</div>` : ""}`;
+  }
+
+  showTicker(msg) {
+    const el = document.getElementById("hudActionTicker");
+    el.textContent = msg; el.style.opacity = "1";
+    clearTimeout(window._tk);
+    window._tk = setTimeout(() => el.style.opacity = "0", 2100);
+  }
+
+  updateHUD() {
+    if (!this.f1 || !this.f2) return;
+    const p1 = (this.f1.hp / this.f1.maxHp) * 100;
+    const p2 = (this.f2.hp / this.f2.maxHp) * 100;
+    document.getElementById("hpFill1").style.width = p1 + "%";
+    document.getElementById("hpLag1").style.width = p1 + "%";
+    document.getElementById("chiFill1").style.width = this.f1.chi + "%";
+    document.getElementById("hpFill2").style.width = p2 + "%";
+    document.getElementById("hpLag2").style.width = p2 + "%";
+    document.getElementById("chiFill2").style.width = this.f2.chi + "%";
+    document.getElementById("hudTimer").textContent = Math.max(0, Math.ceil(this.duration - this.elapsed));
+  }
+
+  update(rawDt, nowSec) {
+    if (this.paused || !this.f1 || !this.f2) return;
+    const dt = Math.min(0.05, rawDt) * this.speed;
+    this.phaseTime += dt;
+
+    if (this.phase === "countdown") {
+      const n = Math.ceil(3 - this.phaseTime);
+      if (n !== this.lastCd && n >= 0) {
+        this.lastCd = n;
+        sfx.countdown(n === 0);
+        this.setCenterBanner(n > 0 ? String(n) : "FIGHT!", n > 0 ? this.script.title : "", n > 0 ? "#f59e0b" : "#ef4444");
+      }
+      if (this.phaseTime >= 3.5) { this.phase = "fighting"; this.phaseTime = 0; this.setCenterBanner("", ""); }
+    } else if (this.phase === "fighting") {
+      this.elapsed += dt;
+      document.getElementById("stageSub").textContent = `${Math.max(0, Math.ceil(this.duration - this.elapsed))}s • 60fps 3D`;
+
+      // Fire choreographed JSON timeline events if present
+      if (this.script.type === "choreographed" && Array.isArray(this.script.timeline)) {
+        this.script.timeline.forEach((ev, idx) => {
+          if (!this.firedEvents.has(idx) && this.elapsed >= ev.t) {
+            this.firedEvents.add(idx);
+            const actor = ev.actor === "f1" ? this.f1 : this.f2;
+            this.executeMove(actor, ev.action);
+            if (ev.callout) this.showTicker(ev.callout);
+          }
+        });
+      }
+      // Also run live elemental AI so fighters stay dynamic between scripted beats or in tournament mode
+      if (this.script.type !== "choreographed" || this.elapsed > 28) {
+        this.runElementalAI(this.f1, this.f2, dt);
+        this.runElementalAI(this.f2, this.f1, dt);
+      }
+
+      if (this.elapsed >= this.duration) {
+        this.finishMatch(this.f1.hp >= this.f2.hp ? this.f1 : this.f2);
+      }
+      this.updateHUD();
+    } else if (this.phase === "outro") {
+      if (this.phaseTime >= 3.8) this.nextMatchIfTournament();
+    }
+
+    this.f1.update(dt, nowSec);
+    this.f2.update(dt, nowSec);
+    this.fx.update(dt, [this.f1, this.f2], (t, d, e, dir) => this.onFighterHit(t, d, e, dir), (m) => this.showTicker(m), (s) => this.camShake = Math.max(this.camShake, s));
+
+    // Smooth Cinematic 3D Camera Tracking
+    const midX = (this.f1.x + this.f2.x) * 0.5;
+    const dist = Math.abs(this.f1.x - this.f2.x);
+    const targetZ = Math.max(12.5, Math.min(22, dist * 1.15 + 8.5));
+    const sx = (Math.random() - 0.5) * this.camShake;
+    const sy = (Math.random() - 0.5) * this.camShake;
+    this.camShake *= Math.pow(0.02, dt);
+
+    this.camera.position.x += (midX - this.camera.position.x) * Math.min(1, dt * 5) + sx;
+    this.camera.position.y += (3.8 - this.camera.position.y) * Math.min(1, dt * 5) + sy;
+    this.camera.position.z += (targetZ - this.camera.position.z) * Math.min(1, dt * 4);
+    this.camera.lookAt(midX, 2.0, 0);
   }
 
   loop(now) {
-    const dt = (now - this.lastTime) * 0.001;
-    this.lastTime = now;
-    this.update(dt);
-    this.render();
-    requestAnimationFrame((t) => this.loop(t));
+    const dt = (now - this.lastFrame) * 0.001;
+    this.lastFrame = now;
+    this.update(dt, now * 0.001);
+    this.renderer.render(this.scene, this.camera);
+    requestAnimationFrame(t => this.loop(t));
   }
 }
 
-const studio = new TournamentStudio();
-const jsonMgr = new JSONManager(studio);
-const fullscreenCtrl = new FullscreenController(studio);
+// ============================================================================
+// FULLSCREEN RECORDING CONTROLLER
+// ============================================================================
+class FullscreenRec {
+  constructor() {
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && document.body.classList.contains("fs-mode")) this.cleanup();
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") this.exit(); });
+  }
+  async start() {
+    document.body.classList.add("fs-mode");
+    sfx.init();
+    try { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch (e) {}
+    engine.resize();
+    engine.playCurrentScript(true);
+  }
+  exit() {
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    this.cleanup();
+  }
+  cleanup() {
+    document.body.classList.remove("fs-mode");
+    engine.resize();
+  }
+}
 
-window.addEventListener("resize", () => studio.resizeCanvas());
-studio.syncUIToState();
-studio.generateTournament();
-requestAnimationFrame((t) => { studio.lastTime = t; studio.loop(t); });
+const scriptMgr = new ScriptManager();
+const engine = new Sora3DEngine();
+const fsCtrl = new FullscreenRec();
+
+window.addEventListener("resize", () => engine.resize());
+scriptMgr.renderList();
+engine.loadScript(scriptMgr.getActive(), false);
+requestAnimationFrame(t => { engine.lastFrame = t; engine.loop(t); });
 </script>
 </body>
 </html>
