@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SORA 3D ELEMENTAL STUDIO — Skeletal IK & PBR Post-FX Engine</title>
+<title>SORA 3D ELEMENTAL STUDIO — Data-Driven Power Effects Engine</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -210,12 +210,133 @@
     padding: 8px 16px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
     z-index: 99999; display: none;
   }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
+
+  /* Render to Video Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(3, 10, 8, 0.84); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 500px; background: var(--panel);
+    border: 1px solid rgba(250, 204, 21, 0.32); border-radius: 16px;
+    overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+  }
+  .modal-head {
+    padding: 12px 15px; background: #081812; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-head h3 { font-size: 0.9rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.04em; }
+  .modal-body { padding: 15px; display: flex; flex-direction: column; gap: 12px; max-height: 82vh; overflow-y: auto; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .prog-wrap {
+    background: #06120e; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    display: none; flex-direction: column; gap: 7px;
+  }
+  .prog-wrap.active { display: flex; }
+  .prog-track {
+    width: 100%; height: 12px; background: #0d221a; border-radius: 999px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .prog-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #00c897, #facc15);
+    transition: width 0.12s linear;
+  }
+  .prog-meta {
+    display: flex; justify-content: space-between; font-size: 0.72rem;
+    color: var(--muted); font-family: ui-monospace, Menlo, monospace;
+  }
+  .prog-meta b { color: #fff; }
+  .result-box {
+    display: none; flex-direction: column; gap: 9px;
+    background: rgba(0, 200, 151, 0.08); border: 1px solid rgba(0, 200, 151, 0.35);
+    border-radius: 10px; padding: 11px;
+  }
+  .result-box.active { display: flex; }
+  .result-box video { width: 100%; max-height: 210px; border-radius: 8px; background: #000; }
+  .ffmpeg-note {
+    font-size: 0.71rem; line-height: 1.45; color: var(--muted);
+    background: #06120e; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  }
+  .ffmpeg-note code { color: var(--gold-bright); font-family: ui-monospace, Menlo, monospace; font-size: 0.68rem; }
 </style>
 </head>
 <body>
 
 <div id="toast" class="toast"></div>
 <button id="exitCleanBtn" onclick="cleanStage.exit()">✕ Exit Clean Stage</button>
+
+<!-- RENDER TO VIDEO MODAL (Fixed-Timestep Offline Renderer) -->
+<div id="renderModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🎥 RENDER EPISODE TO VIDEO</h3>
+      <button class="btn btn-sm" id="renderCloseBtn" onclick="videoRenderer.closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:0.76rem; color:var(--muted);">
+        Episode: <b id="renderEpName" style="color:#fff;">Episode 1</b>
+        <span id="renderEpDur" style="color:var(--gold-bright); margin-left:6px;">(38s)</span>
+      </div>
+
+      <div class="modal-grid">
+        <div>
+          <label style="font-size:0.7rem; color:var(--muted); display:block; margin-bottom:4px;">Frame Rate</label>
+          <select id="renderFpsSel" class="sel" style="width:100%;">
+            <option value="30" selected>30 FPS (Faster)</option>
+            <option value="60">60 FPS (Smooth)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.7rem; color:var(--muted); display:block; margin-bottom:4px;">Resolution</label>
+          <select id="renderResSel" class="sel" style="width:100%;">
+            <option value="720" selected>720p HD</option>
+            <option value="1080">1080p Full HD</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.74rem; color:#e2e8f0; cursor:pointer;">
+        <input id="renderHudChk" type="checkbox" checked style="width:auto;" />
+        Include HUD Overlay (Health Bars, Timer &amp; Banners)
+      </label>
+
+      <div style="font-size:0.7rem; color:var(--muted); line-height:1.4;">
+        Steps the simulation at an exact fixed timestep (<code>1/fps</code>) so <b>zero frames are dropped</b> even on slower devices. Rendering may take longer than the episode duration.
+      </div>
+
+      <div id="renderProgWrap" class="prog-wrap">
+        <div class="prog-meta">
+          <span id="renderStatusTxt">Initializing...</span>
+          <b id="renderPctTxt">0%</b>
+        </div>
+        <div class="prog-track"><div id="renderProgBar" class="prog-bar"></div></div>
+        <div class="prog-meta">
+          <span id="renderFrameTxt">Frame 0 / 0</span>
+          <span id="renderEtaTxt">ETA: --:--</span>
+        </div>
+      </div>
+
+      <div id="renderResultBox" class="result-box">
+        <div style="font-size:0.76rem; font-weight:800; color:var(--mint);" id="renderDoneSummary">Render Complete!</div>
+        <video id="renderPreviewVideo" controls playsinline></video>
+        <a id="renderDownloadLink" class="btn btn-gold" style="text-decoration:none; width:100%;" download="episode.webm">⬇ Download .webm Video</a>
+        <div class="ffmpeg-note">
+          <b>Need .MP4?</b> Browser MediaRecorder exports <code>.webm</code> (VP9/VP8). Converting to <code>.mp4</code> requires <b>FFmpeg</b> (client-side via <code>ffmpeg.wasm</code>, or server-side / CLI):<br/>
+          <code>ffmpeg -i episode.webm -c:v libx264 -pix_fmt yuv420p episode.mp4</code>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-mint" id="renderStartBtn" style="flex:1;" onclick="videoRenderer.start()">▶ Start Fixed-Timestep Render</button>
+        <button class="btn btn-rec" id="renderCancelBtn" style="display:none; flex:1;" onclick="videoRenderer.cancel()">■ Cancel Render</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="top-row">
@@ -237,6 +358,7 @@
       <option value="storm">World: Thunder Storm</option>
     </select>
     <button class="btn btn-rec btn-sm" onclick="cleanStage.start()">🎬 Clean Stage (3-2-1)</button>
+    <button class="btn btn-mint btn-sm" onclick="videoRenderer.openModal()">🎥 Render to Video</button>
     <button class="btn btn-sm" onclick="scriptMgr.syncFirebase()">☁ Save/Load</button>
   </div>
 </header>
@@ -247,7 +369,7 @@
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <span class="pill-stat">Scene: <b id="sceneLabel">Episode 1</b></span>
         <span class="pill-stat"><b id="fpsLabel">60 FPS</b></span>
-        <span class="pill-stat">FX: <b id="fxLabel">Bloom + IK</b></span>
+        <span class="pill-stat">FX: <b id="fxLabel">13 Power Presets</b></span>
       </div>
       <div style="display:flex; gap:6px;">
         <button class="btn btn-sm" onclick="studio.resetCamera()">Reset View</button>
@@ -270,7 +392,7 @@
             </div>
           </div>
           <div id="broadcastCard">
-            <div id="bcTag">ELEMENTAL ACTION</div>
+            <div id="bcTag">EPISODE ACTION</div>
             <div id="bcText">Ready...</div>
           </div>
         </div>
@@ -304,7 +426,7 @@
     <div class="panel-body">
       <div id="p-scripts">
         <p style="font-size:0.71rem; color:var(--muted); margin-bottom:9px;">
-          Capsule IK skeletal rig, PBR lighting, eased anticipation &amp; UnrealBloom post-processing active.
+          Data-driven Power Effect Presets (Fire, Water, Metal, Lightning, Earth, Wind, Sun, Moon, Glitch, Storm, Magic, Poison, Death) triggered via Scene JSON.
         </p>
         <div id="scriptList"></div>
         <div style="display:flex; gap:6px; margin-top:8px;">
@@ -337,22 +459,17 @@
           </select>
         </div>
         <div style="margin-bottom:9px;">
-          <label style="font-size:0.71rem; color:var(--muted); display:block; margin-bottom:4px;">Post-Processing (UnrealBloom + Impact Chromatic)</label>
+          <label style="font-size:0.71rem; color:var(--muted); display:block; margin-bottom:4px;">Post-Processing (Bloom + Heat/Glitch/Death/Impact)</label>
           <button class="btn btn-mint btn-sm" id="postFxToggle" style="width:100%;" onclick="studio.togglePostFX()">Post-FX: ON</button>
         </div>
-        <div style="margin-bottom:9px;">
-          <label style="font-size:0.71rem; color:var(--muted); display:block; margin-bottom:4px;">Test Live Elemental Bending (With Anticipation)</label>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <button class="btn btn-sm" onclick="studio.triggerManual('f1','fire_stream')">🔥 Fire Stream</button>
-            <button class="btn btn-sm" onclick="studio.triggerManual('f2','water_shield')">💧 Water Shield</button>
-            <button class="btn btn-sm" onclick="studio.triggerManual('f1','metal_blades')">⚔️ Steel Blades</button>
-            <button class="btn btn-sm" onclick="studio.triggerManual('f2','metal_wall')">🛡️ Steel Wall</button>
-            <button class="btn btn-sm" onclick="studio.triggerManual('f1','earth_wall')">🪨 Earth Pillar</button>
-            <button class="btn btn-sm" onclick="studio.triggerManual('f2','lightning_bolt')">⚡ Lightning</button>
-            <button class="btn btn-sm" onclick="studio.triggerManual('f1','wind_tornado')">🌪️ Wind Vortex</button>
-            <button class="btn btn-sm" onclick="studio.triggerManual('f2','water_wave')">🌊 Hydro Wave</button>
-          </div>
+        <div style="margin-bottom:6px; display:flex; align-items:center; justify-content:space-between;">
+          <label style="font-size:0.71rem; color:var(--muted);">Test Power Presets (Data-Driven)</label>
+          <select id="casterSelect" class="sel" style="padding:3px 7px; font-size:0.68rem;">
+            <option value="f1">Caster: Left (F1)</option>
+            <option value="f2">Caster: Right (F2)</option>
+          </select>
         </div>
+        <div id="presetBtnGrid" class="preset-grid"></div>
       </div>
     </div>
   </aside>
@@ -360,7 +477,7 @@
 
 <script>
 // ============================================================================
-// SORA 3D ELEMENTAL STUDIO — CAPSULE IK RIG + PBR + EASING + POST-PROCESSING
+// SORA 3D ELEMENTAL STUDIO — DATA-DRIVEN POWER EFFECT SYSTEM (v4)
 // ============================================================================
 const FIREBASE_URL = "https://sora-link-90ffc-default-rtdb.firebaseio.com/sora_elemental_3d_pro/scripts.json";
 
@@ -380,34 +497,348 @@ function openJsonTab() {
 }
 
 // ============================================================================
-// 1. ANIMATION EASING LIBRARY (easeInOutCubic, easeOutBack, easeOutCubic)
+// 1. EASING LIBRARY
 // ============================================================================
 const Ease = {
   clamp01(t) { return Math.max(0, Math.min(1, t)); },
-  inOutCubic(t) {
-    t = this.clamp01(t);
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  },
-  outBack(t, overshoot = 1.70158) {
-    t = this.clamp01(t);
-    const c3 = overshoot + 1;
-    return 1 + c3 * Math.pow(t - 1, 3) + overshoot * Math.pow(t - 1, 2);
-  },
-  outCubic(t) {
-    t = this.clamp01(t);
-    return 1 - Math.pow(1 - t, 3);
-  },
-  inCubic(t) {
-    t = this.clamp01(t);
-    return t * t * t;
-  }
+  linear(t) { return this.clamp01(t); },
+  inOutCubic(t) { t = this.clamp01(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
+  outBack(t, s = 1.70158) { t = this.clamp01(t); const c = s + 1; return 1 + c * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); },
+  outCubic(t) { t = this.clamp01(t); return 1 - Math.pow(1 - t, 3); },
+  inCubic(t) { t = this.clamp01(t); return t * t * t; },
+  outExpo(t) { t = this.clamp01(t); return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); },
+  get(name) { return this[name] || this.outCubic; }
 };
 
 // ============================================================================
-// 2. PROCEDURAL CAPSULE GEOMETRY & ANALYTICAL 2-BONE IK SOLVER
+// 2. DATA-DRIVEN POWER EFFECT PRESET REGISTRY (Add new powers here ONLY!)
+//    Each preset defines:
+//    { particleCount, colorGradient, emitterShape, duration, easing,
+//      screenShake, postProcessOverride, projectile, construct, shaderFX,
+//      groundDecal, orbitingSprites, targetMeshEffect, secondaryEmitter }
+// ============================================================================
+const POWER_EFFECT_PRESETS = {
+  fire: {
+    label: "🔥 Fire / Ignis",
+    aliases: ["fire_stream", "fire_ball", "ignis"],
+    pose: "cast",
+    releaseFraction: 0.30,
+    sfx: "fire",
+    particleCount: 44,
+    colorGradient: ["#fff3b0", "#ff6b00", "#b91c1c"],
+    emitterShape: "cone",
+    particleGeo: "sprite",
+    duration: 1.45,
+    easing: "outCubic",
+    screenShake: 0.45,
+    flashColor: 0xff6600,
+    postProcessOverride: { bloomBoost: 0.45, heatDistort: 0.85, duration: 1.1 },
+    projectile: { meshType: "flame_stream", count: 4, speed: 16.2, radius: 1.05, damage: 7, life: 1.4 },
+    shaderFX: [{ type: "heat_distortion", scale: 3.4, life: 1.3 }],
+    secondaryEmitter: { shape: "embers", count: 22, colorGradient: ["#fef08a", "#f97316", "#7f1d1d"], size: 0.22, speed: 5.5, gravity: 2.8, life: 1.2 }
+  },
+  water: {
+    label: "💧 Water / Aqua",
+    aliases: ["water_wave", "aqua"],
+    pose: "cast",
+    releaseFraction: 0.28,
+    sfx: "water",
+    particleCount: 38,
+    colorGradient: ["#e0f2fe", "#38bdf8", "#0369a1"],
+    emitterShape: "spray",
+    particleGeo: "sprite",
+    duration: 1.55,
+    easing: "inOutCubic",
+    screenShake: 0.35,
+    flashColor: 0x38bdf8,
+    postProcessOverride: { bloomBoost: 0.25, duration: 0.7 },
+    projectile: { meshType: "deforming_water", count: 1, speed: 15.5, radius: 1.3, damage: 19, life: 1.55 },
+    groundDecal: { type: "caustics", attach: "mid", radius: 4.8, life: 2.8, color: "#38bdf8" },
+    secondaryEmitter: { shape: "splash", count: 20, colorGradient: ["#ffffff", "#7dd3fc", "#0284c7"], size: 0.38, speed: 6.2, gravity: -11, life: 0.75 }
+  },
+  water_shield: {
+    label: "🛡️ Water Shield",
+    aliases: ["hydro_shield"],
+    pose: "guard",
+    releaseFraction: 0.16,
+    sfx: "water",
+    particleCount: 24,
+    colorGradient: ["#e0f2fe", "#38bdf8", "#0284c7"],
+    emitterShape: "spray",
+    particleGeo: "sprite",
+    duration: 3.2,
+    easing: "outCubic",
+    screenShake: 0.2,
+    flashColor: 0x38bdf8,
+    construct: { shape: "shield_water", element: "water", hp: 52, life: 3.4 },
+    groundDecal: { type: "caustics", attach: "caster", radius: 3.4, life: 3.2, color: "#38bdf8" }
+  },
+  metal: {
+    label: "⚔️ Metal / Ferrum",
+    aliases: ["metal_blades", "ferrum"],
+    pose: "cast",
+    releaseFraction: 0.28,
+    sfx: "metal",
+    particleCount: 32,
+    colorGradient: ["#ffffff", "#cbd5e1", "#475569"],
+    emitterShape: "burst",
+    particleGeo: "shard",
+    duration: 1.4,
+    easing: "outBack",
+    screenShake: 0.5,
+    flashColor: 0xffffff,
+    postProcessOverride: { bloomBoost: 0.4, chromatic: 0.35, duration: 0.45 },
+    projectile: { meshType: "spin_blades", count: 3, speed: 19.5, radius: 0.9, damage: 10, life: 1.45 },
+    secondaryEmitter: { shape: "sparks", count: 24, colorGradient: ["#ffffff", "#fde047", "#f97316"], size: 0.18, speed: 9.5, gravity: -12, life: 0.55 }
+  },
+  metal_wall: {
+    label: "🛡️ Steel Wall",
+    aliases: ["iron_wall"],
+    pose: "stomp",
+    releaseFraction: 0.32,
+    sfx: "metal",
+    particleCount: 22,
+    colorGradient: ["#ffffff", "#fde047", "#94a3b8"],
+    emitterShape: "burst",
+    particleGeo: "shard",
+    duration: 4.2,
+    easing: "outBack",
+    screenShake: 0.55,
+    flashColor: 0xe2e8f0,
+    construct: { shape: "wall_steel", element: "metal", hp: 68, life: 4.5 }
+  },
+  lightning: {
+    label: "⚡ Lightning / Volt",
+    aliases: ["lightning_bolt", "volt"],
+    pose: "cast",
+    releaseFraction: 0.28,
+    sfx: "lightning",
+    particleCount: 36,
+    colorGradient: ["#ffffff", "#7dd3fc", "#2563eb"],
+    emitterShape: "arc",
+    particleGeo: "sprite",
+    duration: 0.9,
+    easing: "outExpo",
+    screenShake: 0.65,
+    flashColor: 0x7dd3fc,
+    postProcessOverride: { bloomBoost: 0.95, chromatic: 0.6, duration: 0.38 },
+    projectile: { meshType: "volt_core", count: 1, speed: 26, radius: 1.05, damage: 22, life: 0.85 },
+    shaderFX: [{ type: "noise_lightning", length: 12.5, life: 0.42, color: "#7dd3fc" }]
+  },
+  earth: {
+    label: "🪨 Earth / Terra",
+    aliases: ["earth_boulder", "terra"],
+    pose: "stomp",
+    releaseFraction: 0.32,
+    sfx: "earth",
+    particleCount: 28,
+    colorGradient: ["#d6c3ad", "#8c6d4f", "#3f2e21"],
+    emitterShape: "burst",
+    particleGeo: "rock_physics",
+    duration: 1.8,
+    easing: "outCubic",
+    screenShake: 0.8,
+    flashColor: 0xf59e0b,
+    postProcessOverride: { vignette: 0.35, duration: 0.5 },
+    projectile: { meshType: "boulder", count: 1, speed: 15.2, radius: 1.15, damage: 24, gravity: -6.2, life: 1.8 },
+    groundDecal: { type: "cracks", attach: "caster", radius: 4.2, life: 4.0, color: "#2b1d12" },
+    secondaryEmitter: { shape: "dust", count: 24, colorGradient: ["#e7d8c5", "#a68b6d", "#5c4a38"], size: 1.7, speed: 4.8, gravity: -1.5, life: 1.1 }
+  },
+  earth_wall: {
+    label: "🧱 Earth Wall",
+    aliases: ["rock_wall"],
+    pose: "stomp",
+    releaseFraction: 0.32,
+    sfx: "earth",
+    particleCount: 24,
+    colorGradient: ["#d6c3ad", "#8c6d4f", "#3f2e21"],
+    emitterShape: "burst",
+    particleGeo: "rock_physics",
+    duration: 4.2,
+    easing: "outBack",
+    screenShake: 0.75,
+    construct: { shape: "wall_rock", element: "earth", hp: 58, life: 4.4 },
+    groundDecal: { type: "cracks", attach: "caster", radius: 3.8, life: 4.2, color: "#2b1d12" }
+  },
+  wind: {
+    label: "🌪️ Wind / Zephyr",
+    aliases: ["wind_tornado", "zephyr"],
+    pose: "spin",
+    releaseFraction: 0.25,
+    sfx: "wind",
+    particleCount: 42,
+    colorGradient: ["#ecfdf5", "#6ee7b7", "#059669"],
+    emitterShape: "vortex",
+    particleGeo: "leaf",
+    duration: 2.1,
+    easing: "inOutCubic",
+    screenShake: 0.38,
+    flashColor: 0x6ee7b7,
+    projectile: { meshType: "wind_vortex", count: 1, speed: 10.8, radius: 1.55, damage: 19, life: 2.1 },
+    shaderFX: [{ type: "curved_streaks", life: 1.4, color: "#a7f3d0" }]
+  },
+  sun: {
+    label: "☀️ Sun / Solaris",
+    aliases: ["sun_burst", "solaris"],
+    pose: "cast",
+    releaseFraction: 0.30,
+    sfx: "sun",
+    particleCount: 48,
+    colorGradient: ["#ffffff", "#fef08a", "#f59e0b"],
+    emitterShape: "radial_rays",
+    particleGeo: "sprite",
+    duration: 1.6,
+    easing: "outExpo",
+    screenShake: 0.6,
+    flashColor: 0xfef08a,
+    postProcessOverride: { bloomBoost: 1.15, heatDistort: 0.35, duration: 0.9 },
+    projectile: { meshType: "solar_orb", count: 1, speed: 17.5, radius: 1.35, damage: 24, life: 1.45 },
+    shaderFX: [{ type: "sun_flare", scale: 6.2, life: 1.25 }]
+  },
+  moon: {
+    label: "🌙 Moon / Luna",
+    aliases: ["moon_glow", "luna"],
+    pose: "cast",
+    releaseFraction: 0.28,
+    sfx: "moon",
+    particleCount: 36,
+    colorGradient: ["#f8fafc", "#bae6fd", "#6366f1"],
+    emitterShape: "drift",
+    particleGeo: "sprite",
+    duration: 2.2,
+    easing: "inOutCubic",
+    screenShake: 0.2,
+    flashColor: 0xbae6fd,
+    postProcessOverride: { bloomBoost: 0.55, vignette: 0.28, duration: 1.4 },
+    projectile: { meshType: "moon_crescent", count: 1, speed: 12.2, radius: 1.25, damage: 18, life: 1.9 },
+    shaderFX: [{ type: "moon_halo", scale: 4.5, life: 1.6 }]
+  },
+  glitch: {
+    label: "👾 Glitch",
+    aliases: ["glitch_strike", "cyber_glitch"],
+    pose: "cast",
+    releaseFraction: 0.24,
+    sfx: "glitch",
+    particleCount: 34,
+    colorGradient: ["#00ffff", "#ff00ff", "#ffffff"],
+    emitterShape: "burst",
+    particleGeo: "shard",
+    duration: 1.2,
+    easing: "outExpo",
+    screenShake: 0.65,
+    flashColor: 0x00ffff,
+    postProcessOverride: { glitch: 1.0, chromatic: 1.0, bloomBoost: 0.5, duration: 0.85 },
+    projectile: { meshType: "glitch_cube", count: 2, speed: 21.0, radius: 1.0, damage: 14, life: 1.1 },
+    targetMeshEffect: { type: "glitch", color: "#00ffff", duration: 1.45 }
+  },
+  storm: {
+    label: "⛈️ Storm",
+    aliases: ["storm_tempest", "tempest"],
+    pose: "stomp",
+    releaseFraction: 0.30,
+    sfx: "lightning",
+    particleCount: 52,
+    colorGradient: ["#93c5fd", "#334155", "#0f172a"],
+    emitterShape: "vortex_cloud",
+    particleGeo: "sprite",
+    duration: 2.0,
+    easing: "inOutCubic",
+    screenShake: 1.05,
+    flashColor: 0x93c5fd,
+    postProcessOverride: { bloomBoost: 0.85, vignette: 0.55, chromatic: 0.5, duration: 0.9 },
+    projectile: { meshType: "volt_core", count: 1, speed: 22.0, radius: 1.25, damage: 25, life: 1.1 },
+    shaderFX: [{ type: "noise_lightning", length: 13.5, life: 0.65, color: "#93c5fd" }]
+  },
+  magic: {
+    label: "✨ Magic",
+    aliases: ["magic_circle", "arcane"],
+    pose: "cast",
+    releaseFraction: 0.30,
+    sfx: "magic",
+    particleCount: 36,
+    colorGradient: ["#f5d0fe", "#c084fc", "#6d28d9"],
+    emitterShape: "drift",
+    particleGeo: "sprite",
+    duration: 2.4,
+    easing: "inOutCubic",
+    screenShake: 0.3,
+    flashColor: 0xc084fc,
+    postProcessOverride: { bloomBoost: 0.7, duration: 1.1 },
+    projectile: { meshType: "arcane_orb", count: 1, speed: 15.0, radius: 1.15, damage: 20, life: 1.6 },
+    groundDecal: { type: "magic_circle", attach: "caster", radius: 3.4, life: 3.4, color: "#c084fc" },
+    orbitingSprites: { count: 6, textureType: "rune_card", radius: 2.1, speed: 3.2, life: 3.0, color: "#e879f9" }
+  },
+  poison: {
+    label: "🧪 Poison / Acid",
+    aliases: ["acid", "poison_acid", "venom"],
+    pose: "cast",
+    releaseFraction: 0.28,
+    sfx: "poison",
+    particleCount: 40,
+    colorGradient: ["#bef264", "#22c55e", "#14532d"],
+    emitterShape: "drip_bubbles",
+    particleGeo: "bubble",
+    duration: 1.8,
+    easing: "outCubic",
+    screenShake: 0.35,
+    flashColor: 0x4ade80,
+    postProcessOverride: { bloomBoost: 0.45, vignette: 0.3, duration: 0.9 },
+    projectile: { meshType: "acid_glob", count: 2, speed: 14.5, radius: 1.05, damage: 13, gravity: -4.2, life: 1.6 },
+    targetMeshEffect: { type: "dissolve", color: "#4ade80", duration: 1.65 }
+  },
+  death: {
+    label: "💀 Death",
+    aliases: ["death_mist", "reaper"],
+    pose: "stomp",
+    releaseFraction: 0.30,
+    sfx: "death",
+    particleCount: 46,
+    colorGradient: ["#4ade80", "#14532d", "#050d08"],
+    emitterShape: "ground_mist",
+    particleGeo: "sprite",
+    duration: 2.2,
+    easing: "inOutCubic",
+    screenShake: 0.55,
+    flashColor: 0x166534,
+    postProcessOverride: { desaturate: 0.88, vignette: 0.65, duration: 1.7 },
+    projectile: { meshType: "reaper_wisp", count: 1, speed: 14.0, radius: 1.3, damage: 23, life: 1.75 },
+    targetMeshEffect: { type: "desaturate", color: "#14532d", duration: 2.1 }
+  }
+};
+
+// Build alias lookup table automatically from POWER_EFFECT_PRESETS (zero hardcoding!)
+const ACTION_TO_PRESET = {};
+Object.entries(POWER_EFFECT_PRESETS).forEach(([key, cfg]) => {
+  ACTION_TO_PRESET[key] = key;
+  (cfg.aliases || []).forEach(a => { ACTION_TO_PRESET[a] = key; });
+});
+function resolvePresetKey(actionName) {
+  return ACTION_TO_PRESET[String(actionName || "").toLowerCase()] || null;
+}
+
+// ============================================================================
+// 3. ELEMENT CHARACTER PALETTES (Supports all 13 Elements!)
+// ============================================================================
+const ELEMENTS = {
+  fire:      { label:"FIRE",      armor:0xb91c1c, cloth:0x240909, trim:0xf97316, rim:0xff5a1f, glow:0xffaa22, hex:"#ef4444", light:"#fb923c" },
+  water:     { label:"WATER",     armor:0x0369a1, cloth:0x081929, trim:0x38bdf8, rim:0x0ea5e9, glow:0x7dd3fc, hex:"#0ea5e9", light:"#7dd3fc" },
+  metal:     { label:"METAL",     armor:0x94a3b8, cloth:0x1b2434, trim:0xe2e8f0, rim:0xcbd5e1, glow:0xf8fafc, hex:"#cbd5e1", light:"#ffffff" },
+  lightning: { label:"LIGHTNING", armor:0xca8a04, cloth:0x191716, trim:0x38bdf8, rim:0x38bdf8, glow:0xfef08a, hex:"#eab308", light:"#7dd3fc" },
+  earth:     { label:"EARTH",     armor:0x78552b, cloth:0x24180d, trim:0xd97706, rim:0xf59e0b, glow:0xfacc15, hex:"#b45309", light:"#f59e0b" },
+  wind:      { label:"WIND",      armor:0x047857, cloth:0x072018, trim:0x34d399, rim:0x10b981, glow:0xa7f3d0, hex:"#10b981", light:"#6ee7b7" },
+  sun:       { label:"SUN",       armor:0xd97706, cloth:0x2b1904, trim:0xfef08a, rim:0xfacc15, glow:0xffffff, hex:"#f59e0b", light:"#fef08a" },
+  moon:      { label:"MOON",      armor:0x475569, cloth:0x0f172a, trim:0xbae6fd, rim:0x93c5fd, glow:0xe0f2fe, hex:"#64748b", light:"#bae6fd" },
+  glitch:    { label:"GLITCH",    armor:0x0e7490, cloth:0x110b1c, trim:0xff00ff, rim:0x00ffff, glow:0x00ffff, hex:"#06b6d4", light:"#f472b6" },
+  storm:     { label:"STORM",     armor:0x334155, cloth:0x0b1220, trim:0x60a5fa, rim:0x93c5fd, glow:0xbae6fd, hex:"#3b82f6", light:"#93c5fd" },
+  magic:     { label:"MAGIC",     armor:0x7e22ce, cloth:0x1b0b2e, trim:0xe879f9, rim:0xc084fc, glow:0xf5d0fe, hex:"#9333ea", light:"#e879f9" },
+  poison:    { label:"POISON",    armor:0x15803d, cloth:0x091c10, trim:0xa3e635, rim:0x4ade80, glow:0xbef264, hex:"#22c55e", light:"#bef264" },
+  death:     { label:"DEATH",     armor:0x1e2923, cloth:0x060a08, trim:0x22c55e, rim:0x15803d, glow:0x4ade80, hex:"#166534", light:"#4ade80" }
+};
+
+// ============================================================================
+// 4. PROCEDURAL CAPSULE GEOMETRY, 2-BONE IK, TEXTURES & CUSTOM SHADERS
 // ============================================================================
 function createCapsuleGeometry(radiusTop, radiusBot, length, capSegs = 8, radialSegs = 14) {
-  // Lathe profile from bottom cap -> tapered shaft -> top cap, centered at Y=0..(-length)
   const pts = [];
   const half = length * 0.5;
   for (let i = 0; i <= capSegs; i++) {
@@ -419,41 +850,20 @@ function createCapsuleGeometry(radiusTop, radiusBot, length, capSegs = 8, radial
     pts.push(new THREE.Vector2(Math.max(0.001, Math.cos(a) * radiusTop), half + Math.sin(a) * radiusTop));
   }
   const geo = new THREE.LatheGeometry(pts, radialSegs);
-  geo.translate(0, -half, 0); // Origin at top joint, extends down along -Y
+  geo.translate(0, -half, 0);
   geo.computeVertexNormals();
   return geo;
 }
 
-/**
- * Analytical 2-Bone IK in fighter's local YZ plane (Y=up, Z=forward).
- * Origin at joint (0,0), target at (dy, dz) relative to root joint.
- * bendDir: +1 for knee (bends forward +Z), -1 for elbow (bends backward -Z).
- */
 function solve2BoneIK(dy, dz, L1, L2, bendDir) {
-  const maxR = (L1 + L2) * 0.992;
-  const minR = Math.abs(L1 - L2) + 0.02;
-  let dist = Math.hypot(dy, dz);
-  dist = Math.max(minR, Math.min(maxR, dist));
-
-  // Angle of target vector from -Y axis toward +Z axis
+  const maxR = (L1 + L2) * 0.992, minR = Math.abs(L1 - L2) + 0.02;
+  const dist = Math.max(minR, Math.min(maxR, Math.hypot(dy, dz)));
   const baseAngle = Math.atan2(dz, -dy);
-  const cosA = Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist)));
-  const cosB = Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - dist * dist) / (2 * L1 * L2)));
-
-  const angleA = Math.acos(cosA);
-  const angleB = Math.acos(cosB);
-
-  // Three.js rotation.x: negative X rotates -Y forward toward +Z!
-  // For knee (bendDir=+1): upper thigh swings forward (-X), shin bends back (+X).
-  // For elbow (bendDir=-1): upper arm swings back/forward, forearm bends forward (-X).
-  const upperRotX = -(baseAngle + bendDir * angleA);
-  const lowerRotX = bendDir * (Math.PI - angleB);
-  return { upperRotX, lowerRotX };
+  const cosA = Math.max(-1, Math.min(1, (L1*L1 + dist*dist - L2*L2) / (2*L1*dist)));
+  const cosB = Math.max(-1, Math.min(1, (L1*L1 + L2*L2 - dist*dist) / (2*L1*L2)));
+  return { upperRotX: -(baseAngle + bendDir * Math.acos(cosA)), lowerRotX: bendDir * (Math.PI - Math.acos(cosB)) };
 }
 
-// ============================================================================
-// 3. PROCEDURAL PBR TEXTURES & GRADIENT ENVIRONMENT MAP
-// ============================================================================
 const TexGen = {
   makeCanvas(w, h, drawFn, repeat = true) {
     const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -503,80 +913,311 @@ const TexGen = {
         ctx.fillStyle = `rgb(${v+12},${v+2},${v-10})`;
         ctx.fillRect(Math.random() * w, Math.random() * h, 4 + Math.random() * 6, 3 + Math.random() * 5);
       }
-      ctx.strokeStyle = "rgba(22,16,10,0.52)"; ctx.lineWidth = 2;
-      for (let i = 0; i < 18; i++) {
-        ctx.beginPath();
-        let x = Math.random() * w, y = Math.random() * h; ctx.moveTo(x, y);
-        for (let s = 0; s < 4; s++) { x += (Math.random()-0.5)*50; y += (Math.random()-0.5)*50; ctx.lineTo(x, y); }
-        ctx.stroke();
-      }
     });
   },
   equirectEnv(topHex, horHex, botHex) {
     const tex = this.makeCanvas(256, 128, (ctx, w, h) => {
       const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0.0, topHex);
-      g.addColorStop(0.46, horHex);
-      g.addColorStop(0.54, botHex);
-      g.addColorStop(1.0, "#0b1210");
+      g.addColorStop(0.0, topHex); g.addColorStop(0.46, horHex); g.addColorStop(0.54, botHex); g.addColorStop(1.0, "#0b1210");
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      // Soft sun disc reflection highlight
-      const sg = ctx.createRadialGradient(w * 0.72, h * 0.28, 2, w * 0.72, h * 0.28, 26);
-      sg.addColorStop(0, "rgba(255,248,225,0.65)");
-      sg.addColorStop(1, "rgba(255,248,225,0)");
-      ctx.fillStyle = sg; ctx.fillRect(0, 0, w, h);
     }, false);
     tex.mapping = THREE.EquirectangularReflectionMapping;
     return tex;
   },
-  softGlowSprite(c1, c2, c3) {
+  radialGradientSprite(colors) {
+    const c1 = colors[0] || "#ffffff", c2 = colors[1] || c1, c3 = colors[2] || c2;
     return this.makeCanvas(128, 128, (ctx, w, h) => {
-      const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-      g.addColorStop(0, c1); g.addColorStop(0.38, c2); g.addColorStop(0.75, c3); g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
+      g.addColorStop(0.0, c1);
+      g.addColorStop(0.42, c2);
+      g.addColorStop(0.78, c3 + "99");
+      g.addColorStop(1.0, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+    }, false);
+  },
+  runeCard(colorHex = "#e879f9") {
+    return this.makeCanvas(128, 180, (ctx, w, h) => {
+      ctx.fillStyle = "rgba(18, 8, 36, 0.9)";
+      ctx.strokeStyle = colorHex; ctx.lineWidth = 6;
+      ctx.fillRect(8, 8, w - 16, h - 16);
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(w/2, h/2, 34, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(w/2, h/2 - 42); ctx.lineTo(w/2 + 32, h/2 + 24); ctx.lineTo(w/2 - 32, h/2 + 24); ctx.closePath();
+      ctx.stroke();
     }, false);
   }
 };
 
 // ============================================================================
-// 4. IMPACT POST-PROCESSING SHADER (Vignette + Chromatic Aberration on Hit Only)
+// 5. CUSTOM GLSL SHADER LIBRARY (Post-FX, Target Mesh FX, Decals & Power Shaders)
 // ============================================================================
-const ImpactPostShader = {
+const CinematicPostShader = {
   uniforms: {
     tDiffuse: { value: null },
-    uImpact: { value: 0.0 }
+    uTime: { value: 0.0 },
+    uImpact: { value: 0.0 },
+    uChromatic: { value: 0.0 },
+    uVignette: { value: 0.0 },
+    uHeat: { value: 0.0 },
+    uGlitch: { value: 0.0 },
+    uDesaturate: { value: 0.0 }
   },
-  vertexShader: `
-    varying vec2 vUv;
-    void main() {
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
     uniform sampler2D tDiffuse;
-    uniform float uImpact;
+    uniform float uTime, uImpact, uChromatic, uVignette, uHeat, uGlitch, uDesaturate;
     varying vec2 vUv;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     void main() {
       vec2 uv = vUv;
-      vec2 centered = uv - 0.5;
-      float dist = length(centered);
-      // Chromatic aberration active ONLY when uImpact > 0
-      float shift = uImpact * 0.011 * (0.4 + dist);
-      float r = texture2D(tDiffuse, uv + vec2(shift, 0.0)).r;
+      // 1. Heat Distortion Wave (Fire / Sun)
+      if (uHeat > 0.01) {
+        uv.x += sin(uv.y * 38.0 + uTime * 14.0) * 0.005 * uHeat;
+        uv.y += cos(uv.x * 32.0 + uTime * 11.0) * 0.003 * uHeat;
+      }
+      // 2. Glitch Horizontal UV Slice Displacement
+      if (uGlitch > 0.01) {
+        float band = floor(uv.y * 22.0);
+        float rnd = hash(vec2(band, floor(uTime * 24.0)));
+        if (rnd > 0.65) uv.x += (rnd - 0.82) * 0.08 * uGlitch;
+      }
+      vec2 c = uv - 0.5;
+      float dist = length(c);
+      float ca = max(uImpact * 0.010, uChromatic * 0.013) * (0.4 + dist);
+      float r = texture2D(tDiffuse, uv + vec2(ca, 0.0)).r;
       float g = texture2D(tDiffuse, uv).g;
-      float b = texture2D(tDiffuse, uv - vec2(shift, 0.0)).b;
+      float b = texture2D(tDiffuse, uv - vec2(ca, 0.0)).b;
       vec3 col = vec3(r, g, b);
-      // Impact vignette active ONLY on impact frames
-      float vig = 1.0 - smoothstep(0.35, 0.92, dist) * (uImpact * 0.55);
-      col *= vig;
+
+      // 3. Death Desaturation
+      if (uDesaturate > 0.01) {
+        float luma = dot(col, vec3(0.299, 0.587, 0.114));
+        vec3 deadTint = vec3(luma * 0.88, luma * 1.02, luma * 0.90);
+        col = mix(col, deadTint, uDesaturate);
+      }
+      // 4. Impact / Mood Vignette
+      float vigAmt = max(uImpact * 0.52, uVignette * 0.68);
+      if (vigAmt > 0.01) col *= 1.0 - smoothstep(0.32, 0.92, dist) * vigAmt;
       gl_FragColor = vec4(col, 1.0);
     }
   `
 };
 
+const Shaders = {
+  // Branching Noise-Based Lightning Shader (Lightning & Storm)
+  noiseLightning(colorHex = "#7dd3fc") {
+    return new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(colorHex) }, uAlpha: { value: 1.0 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime, uAlpha; uniform vec3 uColor; varying vec2 vUv;
+        float n1(float x){ return sin(x*9.0 + uTime*32.0)*0.5 + sin(x*23.0 - uTime*48.0)*0.28 + sin(x*51.0 + uTime*65.0)*0.14; }
+        void main(){
+          float mainBolt = abs((vUv.y - 0.5) - n1(vUv.x) * 0.18);
+          float branch1  = abs((vUv.y - 0.5 - (vUv.x - 0.35)*0.45) - n1(vUv.x * 1.7 + 4.0) * 0.12);
+          float branch2  = abs((vUv.y - 0.5 + (vUv.x - 0.55)*0.40) - n1(vUv.x * 2.1 + 9.0) * 0.10);
+          float b1Mask = step(0.35, vUv.x) * (1.0 - smoothstep(0.75, 0.95, vUv.x));
+          float b2Mask = step(0.55, vUv.x) * (1.0 - smoothstep(0.85, 1.0, vUv.x));
+          float glow = 0.022 / (mainBolt + 0.008) + (0.011 / (branch1 + 0.008)) * b1Mask + (0.009 / (branch2 + 0.008)) * b2Mask;
+          float fade = smoothstep(0.0, 0.08, vUv.x) * (1.0 - smoothstep(0.88, 1.0, vUv.x));
+          vec3 col = mix(uColor, vec3(1.0), clamp(glow * 0.45, 0.0, 1.0));
+          float a = clamp(glow * 0.45, 0.0, 1.0) * fade * uAlpha;
+          if (a < 0.02) discard;
+          gl_FragColor = vec4(col * 1.4, a);
+        }
+      `
+    });
+  },
+  // Deforming Translucent Water Mesh Shader (Water / Aqua)
+  deformingWater() {
+    return new THREE.ShaderMaterial({
+      transparent: true, side: THREE.DoubleSide,
+      uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color("#0284c7") }, uFoam: { value: new THREE.Color("#bae6fd") } },
+      vertexShader: `
+        uniform float uTime; varying vec3 vNorm; varying float vWave;
+        void main(){
+          vec3 p = position;
+          float w = sin(p.x * 5.0 + uTime * 10.0) * 0.14 + cos(p.y * 6.0 - uTime * 8.0) * 0.12;
+          p += normal * w;
+          vWave = w; vNorm = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor, uFoam; varying vec3 vNorm; varying float vWave;
+        void main(){
+          float fres = pow(1.0 - abs(vNorm.z), 2.2);
+          vec3 col = mix(uColor, uFoam, clamp(fres * 0.85 + vWave * 2.2, 0.0, 1.0));
+          gl_FragColor = vec4(col * 1.15, 0.78 + fres * 0.18);
+        }
+      `
+    });
+  },
+  // Animated Water Caustics Ground Decal
+  causticsDecal(colorHex = "#38bdf8") {
+    return new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(colorHex) }, uAlpha: { value: 1.0 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime, uAlpha; uniform vec3 uColor; varying vec2 vUv;
+        void main(){
+          vec2 p = (vUv - 0.5) * 6.0;
+          float r = length(vUv - 0.5) * 2.0;
+          float w = sin(p.x*3.2 + uTime*4.0)*cos(p.y*3.2 - uTime*3.4) + sin((p.x+p.y)*2.5 + uTime*3.0);
+          float web = smoothstep(0.65, 1.35, abs(w));
+          float mask = (1.0 - smoothstep(0.55, 1.0, r));
+          gl_FragColor = vec4(uColor * 1.4, web * mask * 0.65 * uAlpha);
+        }
+      `
+    });
+  },
+  // Ground Cracks Decal (Earth / Terra)
+  cracksDecal(colorHex = "#2b1d12") {
+    return new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uAlpha: { value: 1.0 }, uColor: { value: new THREE.Color(colorHex) } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uAlpha; uniform vec3 uColor; varying vec2 vUv;
+        void main(){
+          vec2 c = vUv - 0.5;
+          float r = length(c) * 2.0;
+          float ang = atan(c.y, c.x);
+          float rays = abs(sin(ang * 4.5 + sin(r * 14.0) * 0.45));
+          float crack = (1.0 - smoothstep(0.0, 0.08, rays)) * (1.0 - smoothstep(0.25, 0.96, r));
+          float ring = (1.0 - smoothstep(0.0, 0.06, abs(r - 0.42))) * 0.65;
+          float a = clamp(crack + ring, 0.0, 1.0) * uAlpha * 0.85;
+          if (a < 0.02) discard;
+          gl_FragColor = vec4(uColor, a);
+        }
+      `
+    });
+  },
+  // Glowing Magic Circle Rune Decal (Magic)
+  magicCircleDecal(colorHex = "#c084fc") {
+    return new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(colorHex) }, uAlpha: { value: 1.0 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime, uAlpha; uniform vec3 uColor; varying vec2 vUv;
+        void main(){
+          vec2 c = vUv - 0.5;
+          float r = length(c) * 2.0;
+          float ang = atan(c.y, c.x) + uTime * 1.4;
+          float outerRing = 1.0 - smoothstep(0.015, 0.04, abs(r - 0.88));
+          float innerRing = 1.0 - smoothstep(0.015, 0.04, abs(r - 0.62));
+          float hex = 1.0 - smoothstep(0.02, 0.05, abs(r - (0.58 + 0.14 * cos(ang * 6.0))));
+          float ticks = (1.0 - smoothstep(0.02, 0.05, abs(r - 0.75))) * step(0.3, sin(ang * 18.0));
+          float a = clamp(outerRing + innerRing + hex * 0.85 + ticks * 0.7, 0.0, 1.0) * uAlpha;
+          if (a < 0.02) discard;
+          gl_FragColor = vec4(mix(uColor, vec3(1.0), 0.35) * 1.5, a);
+        }
+      `
+    });
+  },
+  // Sun Radial Burst + Anamorphic Lens Flare Shader
+  sunFlare() {
+    return new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uAlpha: { value: 1.0 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime, uAlpha; varying vec2 vUv;
+        void main(){
+          vec2 c = vUv - 0.5;
+          float r = length(c) * 2.0;
+          float ang = atan(c.y, c.x);
+          float core = exp(-r * 4.5);
+          float rays = pow(abs(sin(ang * 8.0 + uTime * 2.2)), 4.0) * exp(-r * 2.2);
+          float streak = exp(-abs(c.y) * 28.0) * exp(-abs(c.x) * 3.0);
+          float v = clamp(core * 1.3 + rays * 0.9 + streak * 0.85, 0.0, 1.4);
+          vec3 col = mix(vec3(1.0, 0.62, 0.1), vec3(1.0, 0.98, 0.85), clamp(core + streak * 0.5, 0.0, 1.0));
+          gl_FragColor = vec4(col * 1.4, clamp(v, 0.0, 1.0) * uAlpha);
+        }
+      `
+    });
+  },
+  // Heat Distortion Shimmer Billboard (Fire)
+  heatShimmer() {
+    return new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uAlpha: { value: 1.0 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime, uAlpha; varying vec2 vUv;
+        void main(){
+          vec2 c = vUv - 0.5; float r = length(c) * 2.0;
+          float wave = sin(vUv.y * 24.0 - uTime * 16.0 + sin(vUv.x * 14.0)) * 0.5 + 0.5;
+          float mask = (1.0 - smoothstep(0.2, 1.0, r)) * wave;
+          gl_FragColor = vec4(vec3(1.0, 0.45, 0.08), mask * 0.28 * uAlpha);
+        }
+      `
+    });
+  },
+  // Target Character Mesh Effect: GLITCH (RGB Split + Random UV Displacement)
+  characterGlitch(baseColor) {
+    return new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uBase: { value: new THREE.Color(baseColor) } },
+      vertexShader: `
+        uniform float uTime; varying vec2 vUv; varying vec3 vPos;
+        float h(float n){ return fract(sin(n)*43758.5453); }
+        void main(){
+          vUv = uv; vec3 p = position;
+          float slice = floor(p.y * 12.0 + floor(uTime * 22.0));
+          if (h(slice) > 0.58) p.x += (h(slice + 3.1) - 0.5) * 0.35;
+          vPos = p;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime; uniform vec3 uBase; varying vec2 vUv; varying vec3 vPos;
+        void main(){
+          float scan = step(0.5, fract(vPos.y * 16.0 + uTime * 18.0));
+          vec3 rgbSplit = vec3(
+            uBase.r + 0.65 * sin(uTime * 35.0),
+            uBase.g + 0.65 * cos(uTime * 28.0),
+            uBase.b + 0.85
+          );
+          vec3 col = mix(uBase, rgbSplit, 0.55 + scan * 0.35);
+          gl_FragColor = vec4(col * 1.25, 1.0);
+        }
+      `
+    });
+  },
+  // Target Character Mesh Effect: POISON/ACID DISSOLVE (Noise Dissolve + Glowing Acid Edge)
+  characterDissolve(baseColor, edgeHex = "#4ade80") {
+    return new THREE.ShaderMaterial({
+      transparent: true, side: THREE.DoubleSide,
+      uniforms: {
+        uTime: { value: 0 }, uProgress: { value: 0.0 },
+        uBase: { value: new THREE.Color(baseColor) },
+        uEdge: { value: new THREE.Color(edgeHex) }
+      },
+      vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime, uProgress; uniform vec3 uBase, uEdge; varying vec3 vPos;
+        float noise(vec3 p){ return fract(sin(dot(floor(p*7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+        void main(){
+          float n = noise(vPos + vec3(0.0, uTime * 0.6, 0.0));
+          float thresh = sin(uProgress * 3.14159) * 0.62;
+          if (n < thresh) discard;
+          float edge = 1.0 - smoothstep(thresh, thresh + 0.14, n);
+          vec3 col = mix(uBase, uEdge * 2.2, edge);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+  }
+};
+
 // ============================================================================
-// 5. PROCEDURAL WEB AUDIO ENGINE
+// 6. PROCEDURAL WEB AUDIO ENGINE
 // ============================================================================
 class AudioSFX {
   constructor() { this.ctx = null; this.on = true; }
@@ -602,6 +1243,9 @@ class AudioSFX {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur);
   }
+  play(name) {
+    if (typeof this[name] === "function") this[name](); else this.hit();
+  }
   fire()      { this.noise(0.65, 580, 120, 0.32, "lowpass"); this.tone(160, 58, 0.45, "sawtooth", 0.12); }
   water()     { this.noise(0.55, 1400, 320, 0.28, "bandpass"); this.tone(380, 170, 0.28, "sine", 0.12); }
   steam()     { this.noise(0.85, 4800, 1400, 0.34, "highpass"); }
@@ -609,6 +1253,12 @@ class AudioSFX {
   earth()     { this.tone(88, 26, 0.5, "triangle", 0.44); this.noise(0.45, 320, 65, 0.36, "lowpass"); }
   wind()      { this.noise(0.65, 2100, 380, 0.26, "bandpass"); }
   lightning() { this.noise(0.35, 5200, 260, 0.38, "highpass"); this.tone(920, 75, 0.3, "sawtooth", 0.2); }
+  sun()       { this.tone(520, 1180, 0.42, "triangle", 0.24); this.noise(0.45, 2600, 600, 0.22); }
+  moon()      { this.tone(740, 420, 0.65, "sine", 0.22); this.tone(1110, 880, 0.5, "sine", 0.12); }
+  glitch()    { this.tone(1400, 120, 0.14, "square", 0.22); setTimeout(() => this.tone(220, 1800, 0.14, "sawtooth", 0.2), 70); }
+  magic()     { [660, 880, 1320].forEach((f, i) => setTimeout(() => this.tone(f, f * 1.15, 0.3, "sine", 0.16), i * 55)); }
+  poison()    { this.noise(0.55, 900, 280, 0.24, "bandpass"); this.tone(280, 140, 0.35, "sawtooth", 0.14); }
+  death()     { this.tone(110, 38, 0.85, "sawtooth", 0.28); this.noise(0.75, 420, 90, 0.26, "lowpass"); }
   hit()       { this.tone(135, 34, 0.22, "triangle", 0.38); this.noise(0.16, 850, 140, 0.28, "lowpass"); }
   ko()        { this.tone(92, 22, 0.8, "sine", 0.52); this.noise(0.55, 700, 55, 0.38, "lowpass"); }
   cd(fight)   { fight ? (this.tone(523, 1046, 0.32, "sawtooth", 0.24), this.hit()) : this.tone(440, 410, 0.14, "triangle", 0.2); }
@@ -616,19 +1266,7 @@ class AudioSFX {
 const sfx = new AudioSFX();
 
 // ============================================================================
-// 6. ELEMENT DEFINITIONS (PBR Armor + Colored Rim Light per Character)
-// ============================================================================
-const ELEMENTS = {
-  fire:      { label:"FIRE",      armor:0xb91c1c, cloth:0x240909, trim:0xf97316, rim:0xff5a1f, glow:0xffaa22, hex:"#ef4444", light:"#fb923c" },
-  water:     { label:"WATER",     armor:0x0369a1, cloth:0x081929, trim:0x38bdf8, rim:0x0ea5e9, glow:0x7dd3fc, hex:"#0ea5e9", light:"#7dd3fc" },
-  metal:     { label:"METAL",     armor:0x94a3b8, cloth:0x1b2434, trim:0xe2e8f0, rim:0xcbd5e1, glow:0xf8fafc, hex:"#cbd5e1", light:"#ffffff" },
-  earth:     { label:"EARTH",     armor:0x78552b, cloth:0x24180d, trim:0xd97706, rim:0xf59e0b, glow:0xfacc15, hex:"#b45309", light:"#f59e0b" },
-  wind:      { label:"WIND",      armor:0x047857, cloth:0x072018, trim:0x34d399, rim:0x10b981, glow:0xa7f3d0, hex:"#10b981", light:"#6ee7b7" },
-  lightning: { label:"LIGHTNING", armor:0xca8a04, cloth:0x191716, trim:0x38bdf8, rim:0x38bdf8, glow:0xfef08a, hex:"#eab308", light:"#7dd3fc" }
-};
-
-// ============================================================================
-// 7. CAPSULE IK SKELETAL FIGHTER (PBR + Element Rim Light + Anticipation + Squash/Stretch)
+// 7. CAPSULE IK SKELETAL FIGHTER (With Target Mesh Shader Effects: Glitch, Dissolve, Desaturate)
 // ============================================================================
 class SkeletalCapsuleFighter {
   constructor(cfg, startX, facing, scene, steelTex) {
@@ -641,26 +1279,18 @@ class SkeletalCapsuleFighter {
     this.facing = facing;
     this.x = startX; this.y = 0; this.z = 0;
     this.vx = 0; this.vy = 0;
-    this.grounded = true;
-    this.wasGrounded = true;
+    this.grounded = true; this.wasGrounded = true;
 
-    // Action & Anticipation state machine
-    this.pose = "idle";
-    this.poseTime = 0;
-    this.poseDur = 0;
-    this.pendingRelease = null; // Fires elemental move at exact peak after anticipation!
-    this.releaseFraction = 0.30;
-    this.aiTimer = 0.4;
-    this.cd = 0;
-
-    // Eased movement tween state
+    this.pose = "idle"; this.poseTime = 0; this.poseDur = 0;
+    this.pendingRelease = null; this.releaseFraction = 0.30;
+    this.aiTimer = 0.4; this.cd = 0;
     this.moveTween = null;
-    // Squash-and-stretch spring
-    this.squashTimer = 0;
-    this.squashDur = 0.28;
-    this.squashAmp = 0; // <0 = squash, >0 = stretch
+    this.squashTimer = 0; this.squashDur = 0.28; this.squashAmp = 0;
 
-    // Root + Squash Wrapper
+    // Active Target Mesh Effect (Glitch / Dissolve / Desaturate)
+    this.meshFX = null;
+    this.swappableMeshes = [];
+
     this.root = new THREE.Group();
     this.root.position.set(startX, 0, 0);
     scene.add(this.root);
@@ -668,194 +1298,150 @@ class SkeletalCapsuleFighter {
     this.bodyScaleGroup = new THREE.Group();
     this.root.add(this.bodyScaleGroup);
 
-    // Per-Character Element-Colored Rim Light!
     this.rimLight = new THREE.SpotLight(this.el.rim, 2.4, 14, Math.PI * 0.42, 0.65, 1.2);
     this.rimLight.position.set(startX - facing * 2.4, 4.6, -2.8);
     this.rimLight.target = this.root;
     scene.add(this.rimLight);
 
-    // All PBR MeshStandardMaterial (zero MeshBasicMaterial on character!)
     const isMetal = this.element === "metal";
-    const suitMat = new THREE.MeshStandardMaterial({
-      color: this.el.cloth, roughness: 0.72, metalness: 0.14, envMapIntensity: 0.45
-    });
-    const armorMat = new THREE.MeshStandardMaterial({
-      color: this.el.armor, map: isMetal ? steelTex : null,
-      roughness: isMetal ? 0.25 : 0.36, metalness: isMetal ? 0.68 : 0.42, envMapIntensity: 0.55
-    });
-    const jointMat = new THREE.MeshStandardMaterial({
-      color: this.el.armor, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.45
-    });
-    const trimMat = new THREE.MeshStandardMaterial({
-      color: this.el.trim, roughness: 0.26, metalness: 0.55,
-      emissive: this.el.trim, emissiveIntensity: 0.65, envMapIntensity: 0.6
-    });
-    const visorMat = new THREE.MeshStandardMaterial({
-      color: this.el.glow, roughness: 0.12, metalness: 0.1,
-      emissive: this.el.glow, emissiveIntensity: 1.85 // Triggers UnrealBloomPass cleanly!
-    });
+    const suitMat = new THREE.MeshStandardMaterial({ color: this.el.cloth, roughness: 0.72, metalness: 0.14, envMapIntensity: 0.45 });
+    const armorMat = new THREE.MeshStandardMaterial({ color: this.el.armor, map: isMetal ? steelTex : null, roughness: isMetal ? 0.25 : 0.36, metalness: isMetal ? 0.68 : 0.42, envMapIntensity: 0.55 });
+    const jointMat = new THREE.MeshStandardMaterial({ color: this.el.armor, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.45 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: this.el.trim, roughness: 0.26, metalness: 0.55, emissive: this.el.trim, emissiveIntensity: 0.65, envMapIntensity: 0.6 });
+    const visorMat = new THREE.MeshStandardMaterial({ color: this.el.glow, roughness: 0.12, metalness: 0.1, emissive: this.el.glow, emissiveIntensity: 1.85 });
 
-    const cast = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+    const reg = (m) => {
+      m.castShadow = true; m.receiveShadow = true;
+      this.swappableMeshes.push({ mesh: m, origMat: m.material });
+      return m;
+    };
 
-    // Skeletal Bone Hierarchy (Pelvis -> Spine -> Chest -> Neck -> Head, + IK Arms & Legs)
-    this.pelvis = new THREE.Group();
-    this.pelvis.position.y = 1.86;
+    this.pelvis = new THREE.Group(); this.pelvis.position.y = 1.86;
     this.bodyScaleGroup.add(this.pelvis);
 
-    const pelvisCap = cast(new THREE.Mesh(createCapsuleGeometry(0.24, 0.20, 0.28, 7, 14), suitMat));
-    pelvisCap.position.y = 0.12;
-    const beltMesh = cast(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.12, 16), armorMat));
-    beltMesh.position.y = 0.15;
-    const buckle = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), visorMat);
-    buckle.position.set(0, 0.15, 0.27);
+    const pelvisCap = reg(new THREE.Mesh(createCapsuleGeometry(0.24, 0.20, 0.28, 7, 14), suitMat)); pelvisCap.position.y = 0.12;
+    const beltMesh = reg(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.12, 16), armorMat)); beltMesh.position.y = 0.15;
+    const buckle = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), visorMat); buckle.position.set(0, 0.15, 0.27);
     this.pelvis.add(pelvisCap, beltMesh, buckle);
 
-    // Spine + Sculpted Capsule Torso
-    this.spine = new THREE.Group();
-    this.spine.position.y = 0.18;
+    this.spine = new THREE.Group(); this.spine.position.y = 0.18;
     this.pelvis.add(this.spine);
-
-    const torsoCap = cast(new THREE.Mesh(createCapsuleGeometry(0.32, 0.21, 0.92, 8, 16), armorMat));
-    torsoCap.position.y = 1.02;
-    torsoCap.scale.set(1.12, 1.0, 0.78);
-    const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), visorMat);
-    chestCore.position.set(0, 0.78, 0.28);
+    const torsoCap = reg(new THREE.Mesh(createCapsuleGeometry(0.32, 0.21, 0.92, 8, 16), armorMat));
+    torsoCap.position.y = 1.02; torsoCap.scale.set(1.12, 1.0, 0.78);
+    const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), visorMat); chestCore.position.set(0, 0.78, 0.28);
     this.spine.add(torsoCap, chestCore);
 
-    // Neck + Rounded Helmet Head + Blooming Visor
-    this.head = new THREE.Group();
-    this.head.position.y = 1.24;
-    const neckCap = cast(new THREE.Mesh(createCapsuleGeometry(0.11, 0.12, 0.22, 6, 12), suitMat));
-    neckCap.position.y = 0.12;
-    const skull = cast(new THREE.Mesh(createCapsuleGeometry(0.26, 0.22, 0.18, 10, 18), armorMat));
-    skull.position.y = 0.34;
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.075, 0.10), visorMat);
-    visor.position.set(0, 0.28, 0.22);
+    this.head = new THREE.Group(); this.head.position.y = 1.24;
+    const neckCap = reg(new THREE.Mesh(createCapsuleGeometry(0.11, 0.12, 0.22, 6, 12), suitMat)); neckCap.position.y = 0.12;
+    const skull = reg(new THREE.Mesh(createCapsuleGeometry(0.26, 0.22, 0.18, 10, 18), armorMat)); skull.position.y = 0.34;
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.075, 0.10), visorMat); visor.position.set(0, 0.28, 0.22);
     this.head.add(neckCap, skull, visor);
     this.spine.add(this.head);
 
-    // Element Casting Point Light (subtle local illumination on hands/chest)
     this.castLight = new THREE.PointLight(this.el.glow, 0.0, 6.5);
     this.castLight.position.set(0, 0.85, 0.85);
     this.spine.add(this.castLight);
 
-    // Capsule Arms (L1 = 0.62, L2 = 0.60) with Rounded Shoulder/Elbow/Wrist Joints
     this.armL1 = 0.62; this.armL2 = 0.60;
     const makeArm = (side) => {
-      const sh = new THREE.Group();
-      sh.position.set(side * 0.44, 0.96, 0);
-      const pauldron = cast(new THREE.Mesh(new THREE.SphereGeometry(0.175, 14, 12), armorMat));
-      pauldron.scale.set(1.1, 0.88, 1.0);
-      const upper = cast(new THREE.Mesh(createCapsuleGeometry(0.11, 0.095, this.armL1, 7, 12), suitMat));
+      const sh = new THREE.Group(); sh.position.set(side * 0.44, 0.96, 0);
+      const pauldron = reg(new THREE.Mesh(new THREE.SphereGeometry(0.175, 14, 12), armorMat)); pauldron.scale.set(1.1, 0.88, 1.0);
+      const upper = reg(new THREE.Mesh(createCapsuleGeometry(0.11, 0.095, this.armL1, 7, 12), suitMat));
       sh.add(pauldron, upper);
-
-      const el = new THREE.Group();
-      el.position.y = -this.armL1;
-      const elbowSphere = cast(new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 10), jointMat));
-      const forearm = cast(new THREE.Mesh(createCapsuleGeometry(0.105, 0.088, this.armL2, 7, 12), armorMat));
-      const fist = cast(new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), trimMat));
-      fist.position.y = -this.armL2;
-      el.add(elbowSphere, forearm, fist);
-      sh.add(el);
-      this.spine.add(sh);
+      const el = new THREE.Group(); el.position.y = -this.armL1;
+      const elbowSphere = reg(new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 10), jointMat));
+      const forearm = reg(new THREE.Mesh(createCapsuleGeometry(0.105, 0.088, this.armL2, 7, 12), armorMat));
+      const fist = reg(new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), trimMat)); fist.position.y = -this.armL2;
+      el.add(elbowSphere, forearm, fist); sh.add(el); this.spine.add(sh);
       return { sh, el, fist };
     };
-    this.rArm = makeArm(1);
-    this.lArm = makeArm(-1);
+    this.rArm = makeArm(1); this.lArm = makeArm(-1);
 
-    // Capsule Legs (L1 = 0.90, L2 = 0.90) with Rounded Hip/Knee/Ankle Joints
     this.legL1 = 0.90; this.legL2 = 0.90;
     const makeLeg = (side) => {
-      const hp = new THREE.Group();
-      hp.position.set(side * 0.21, -0.04, 0);
-      const hipSphere = cast(new THREE.Mesh(new THREE.SphereGeometry(0.135, 12, 10), suitMat));
-      const thigh = cast(new THREE.Mesh(createCapsuleGeometry(0.145, 0.115, this.legL1, 7, 12), suitMat));
+      const hp = new THREE.Group(); hp.position.set(side * 0.21, -0.04, 0);
+      const hipSphere = reg(new THREE.Mesh(new THREE.SphereGeometry(0.135, 12, 10), suitMat));
+      const thigh = reg(new THREE.Mesh(createCapsuleGeometry(0.145, 0.115, this.legL1, 7, 12), suitMat));
       hp.add(hipSphere, thigh);
-
-      const kn = new THREE.Group();
-      kn.position.y = -this.legL1;
-      const kneeSphere = cast(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), armorMat));
-      const shin = cast(new THREE.Mesh(createCapsuleGeometry(0.12, 0.095, this.legL2, 7, 12), armorMat));
-      const foot = cast(new THREE.Mesh(createCapsuleGeometry(0.10, 0.09, 0.24, 6, 10), suitMat));
-      foot.rotation.x = Math.PI * 0.5;
-      foot.position.set(0, -this.legL2 + 0.04, 0.08);
-      kn.add(kneeSphere, shin, foot);
-      hp.add(kn);
-      this.pelvis.add(hp);
+      const kn = new THREE.Group(); kn.position.y = -this.legL1;
+      const kneeSphere = reg(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), armorMat));
+      const shin = reg(new THREE.Mesh(createCapsuleGeometry(0.12, 0.095, this.legL2, 7, 12), armorMat));
+      const foot = reg(new THREE.Mesh(createCapsuleGeometry(0.10, 0.09, 0.24, 6, 10), suitMat));
+      foot.rotation.x = Math.PI * 0.5; foot.position.set(0, -this.legL2 + 0.04, 0.08);
+      kn.add(kneeSphere, shin, foot); hp.add(kn); this.pelvis.add(hp);
       return { hp, kn };
     };
-    this.rLeg = makeLeg(1);
-    this.lLeg = makeLeg(-1);
+    this.rLeg = makeLeg(1); this.lLeg = makeLeg(-1);
 
-    // Smooth IK Target Vectors (local fighter space)
     this.ikRHand = new THREE.Vector3(0.42, 2.2, 0.45);
     this.ikLHand = new THREE.Vector3(-0.42, 2.15, 0.35);
     this.ikRFoot = new THREE.Vector3(0.22, 0.08, 0.36);
     this.ikLFoot = new THREE.Vector3(-0.22, 0.08, -0.34);
   }
 
-  dispose(scene) {
-    scene.remove(this.root);
-    scene.remove(this.rimLight);
+  dispose(scene) { this.clearMeshEffect(); scene.remove(this.root); scene.remove(this.rimLight); }
+
+  // Data-driven target mesh effect (Glitch / Dissolve / Desaturate)
+  applyMeshEffect(cfg) {
+    if (!cfg) return;
+    this.clearMeshEffect();
+    let fxMat = null;
+    if (cfg.type === "glitch") {
+      fxMat = Shaders.characterGlitch(this.el.armor);
+    } else if (cfg.type === "dissolve") {
+      fxMat = Shaders.characterDissolve(this.el.armor, cfg.color || "#4ade80");
+    } else if (cfg.type === "desaturate") {
+      fxMat = new THREE.MeshStandardMaterial({ color: 0x4b5550, roughness: 0.85, metalness: 0.05 });
+    }
+    if (!fxMat) return;
+    this.swappableMeshes.forEach(item => { item.mesh.material = fxMat; });
+    this.meshFX = { type: cfg.type, mat: fxMat, t: 0, dur: cfg.duration || 1.4 };
   }
 
-  triggerSquash(amp, dur = 0.30) {
-    this.squashAmp = amp;
-    this.squashDur = dur;
-    this.squashTimer = dur;
+  clearMeshEffect() {
+    if (!this.meshFX) return;
+    this.swappableMeshes.forEach(item => { item.mesh.material = item.origMat; });
+    if (this.meshFX.mat) this.meshFX.mat.dispose();
+    this.meshFX = null;
   }
 
-  startMoveTween(targetX, dur = 0.55) {
-    this.moveTween = { startX: this.x, targetX: Math.max(-13.5, Math.min(13.5, targetX)), t: 0, dur };
-  }
+  triggerSquash(amp, dur = 0.30) { this.squashAmp = amp; this.squashDur = dur; this.squashTimer = dur; }
+  startMoveTween(targetX, dur = 0.55) { this.moveTween = { startX: this.x, targetX: Math.max(-13.5, Math.min(13.5, targetX)), t: 0, dur }; }
+  handWorld(side = "r") { const v = new THREE.Vector3(0, -this.armL2, 0); (side === "r" ? this.rArm.el : this.lArm.el).localToWorld(v); return v; }
+  startAttack(poseName, dur, releaseFraction, onRelease) { this.pose = poseName; this.poseTime = 0; this.poseDur = dur; this.releaseFraction = releaseFraction; this.pendingRelease = onRelease; }
+  setPose(p, dur = 0.7) { this.pose = p; this.poseTime = 0; this.poseDur = dur; this.pendingRelease = null; }
 
-  handWorld(side = "r") {
-    const v = new THREE.Vector3(0, -this.armL2, 0);
-    (side === "r" ? this.rArm.el : this.lArm.el).localToWorld(v);
-    return v;
-  }
-
-  startAttack(poseName, dur, releaseFraction, onRelease) {
-    this.pose = poseName;
-    this.poseTime = 0;
-    this.poseDur = dur;
-    this.releaseFraction = releaseFraction;
-    this.pendingRelease = onRelease;
-  }
-
-  setPose(p, dur = 0.7) {
-    this.pose = p; this.poseTime = 0; this.poseDur = dur; this.pendingRelease = null;
-  }
-
-  update(dt, time, opp) {
+  update(dt, time) {
     this.poseTime += dt;
     this.cd = Math.max(0, this.cd - dt);
 
-    // Fire pending elemental release right after anticipation wind-up completes!
-    if (this.pendingRelease && this.poseDur > 0 && (this.poseTime / this.poseDur) >= this.releaseFraction) {
-      const fn = this.pendingRelease;
-      this.pendingRelease = null;
-      fn();
+    // Update active mesh shader effect
+    if (this.meshFX) {
+      this.meshFX.t += dt;
+      if (this.meshFX.mat.uniforms?.uTime) this.meshFX.mat.uniforms.uTime.value = time;
+      if (this.meshFX.mat.uniforms?.uProgress) this.meshFX.mat.uniforms.uProgress.value = Math.min(1, this.meshFX.t / this.meshFX.dur);
+      if (this.meshFX.t >= this.meshFX.dur) this.clearMeshEffect();
     }
 
-    // Eased horizontal movement tween (easeInOutCubic) OR knockback physics
+    if (this.pendingRelease && this.poseDur > 0 && (this.poseTime / this.poseDur) >= this.releaseFraction) {
+      const fn = this.pendingRelease; this.pendingRelease = null; fn();
+    }
+
     if (this.moveTween) {
       this.moveTween.t += dt;
       const u = Ease.inOutCubic(this.moveTween.t / this.moveTween.dur);
       this.x = this.moveTween.startX + (this.moveTween.targetX - this.moveTween.startX) * u;
       if (this.moveTween.t >= this.moveTween.dur) this.moveTween = null;
     } else {
-      this.x += this.vx * dt;
-      this.vx *= Math.pow(0.045, dt);
+      this.x += this.vx * dt; this.vx *= Math.pow(0.045, dt);
     }
 
-    // Vertical gravity + Landing Squash-and-Stretch!
     this.wasGrounded = this.grounded;
     if (!this.grounded) this.vy -= 28 * dt;
     this.y += this.vy * dt;
     if (this.y <= 0) {
       this.y = 0; this.vy = 0; this.grounded = true;
-      if (!this.wasGrounded) this.triggerSquash(-0.24, 0.30); // Squash on landing!
+      if (!this.wasGrounded) this.triggerSquash(-0.24, 0.30);
     }
     this.x = Math.max(-13.5, Math.min(13.5, this.x));
 
@@ -863,7 +1449,6 @@ class SkeletalCapsuleFighter {
       this.pose = "idle"; this.poseTime = 0; this.poseDur = 0; this.pendingRelease = null;
     }
 
-    // Update Root Transform + Squash-and-Stretch (using easeOutBack recovery)
     this.root.position.set(this.x, this.y, this.z);
     const targetRotY = this.facing > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
     this.root.rotation.y += (targetRotY - this.root.rotation.y) * Math.min(1, dt * 14);
@@ -871,145 +1456,84 @@ class SkeletalCapsuleFighter {
     if (this.squashTimer > 0) {
       this.squashTimer = Math.max(0, this.squashTimer - dt);
       const u = 1 - (this.squashTimer / this.squashDur);
-      const k = 1 - Ease.outBack(u, 1.6);
-      const sy = 1 + this.squashAmp * k;
+      const sy = 1 + this.squashAmp * (1 - Ease.outBack(u, 1.6));
       const sxz = 1 / Math.sqrt(Math.max(0.55, sy));
       this.bodyScaleGroup.scale.set(sxz, sy, sxz);
-    } else {
-      this.bodyScaleGroup.scale.set(1, 1, 1);
-    }
+    } else this.bodyScaleGroup.scale.set(1, 1, 1);
 
-    // Update Per-Character Element Rim Light to track fighter from behind-top
     this.rimLight.position.set(this.x - this.facing * 2.6, this.y + 4.8, -3.2);
 
-    // =========================================================================
-    // PROCEDURAL POSE + ANTICIPATION + WEIGHT SHIFT + 2-BONE IK TARGETS
-    // =========================================================================
     const p = this.poseDur > 0 ? Math.min(1, this.poseTime / this.poseDur) : 0;
+    const sway = Math.sin(time * 2.6), breath = Math.sin(time * 4.2);
+    let pelY = 1.72 + breath * 0.035, pelZ = sway * 0.08;
+    let spineX = 0.10 + breath * 0.03, spineY = sway * 0.07, spineZ = -sway * 0.04, glowPower = 0;
 
-    // Subtle idle breathing, weight shift & martial sway
-    const sway = Math.sin(time * 2.6);
-    const breath = Math.sin(time * 4.2);
-    let pelY = 1.72 + breath * 0.035;
-    let pelZ = sway * 0.08;
-    let spineX = 0.10 + breath * 0.03;
-    let spineY = sway * 0.07;
-    let spineZ = -sway * 0.04;
-    let glowPower = 0.0;
-
-    // Default martial stance IK targets (local: Y = height from ground, Z = forward)
     let rHand = [0.42, 2.38 + breath * 0.04, 0.52 + sway * 0.04];
     let lHand = [-0.40, 2.28 - breath * 0.04, 0.34 - sway * 0.03];
-    let rFoot = [0.22, 0.08, 0.42];
-    let lFoot = [-0.22, 0.08, -0.38];
+    let rFoot = [0.22, 0.08, 0.42], lFoot = [-0.22, 0.08, -0.38];
 
     if (this.pose === "run") {
       const cy = time * 13.5;
-      pelY = 1.64 + Math.abs(Math.sin(cy)) * 0.12;
-      spineX = 0.36;
+      pelY = 1.64 + Math.abs(Math.sin(cy)) * 0.12; spineX = 0.36;
       rFoot = [0.22, 0.08 + Math.max(0, Math.sin(cy)) * 0.48, Math.cos(cy) * 0.65];
       lFoot = [-0.22, 0.08 + Math.max(0, -Math.sin(cy)) * 0.48, -Math.cos(cy) * 0.65];
-      rHand = [0.42, 2.15, -Math.cos(cy) * 0.55];
-      lHand = [-0.42, 2.15, Math.cos(cy) * 0.55];
-    } else if (this.pose === "cast" || this.pose === "fire_stream" || this.pose === "water_wave" || this.pose === "lightning") {
-      // 3-PHASE ANTICIPATION -> EASE-OUT-BACK THRUST -> EASED RECOVERY
+      rHand = [0.42, 2.15, -Math.cos(cy) * 0.55]; lHand = [-0.42, 2.15, Math.cos(cy) * 0.55];
+    } else if (this.pose === "cast") {
       if (p < 0.28) {
-        // Phase 1: Anticipation (coil back, drop hips, draw hands to waist)
         const u = Ease.inOutCubic(p / 0.28);
-        pelY = 1.72 - u * 0.24;
-        pelZ = -u * 0.28;
-        spineX = 0.10 - u * 0.32;
-        spineY = -u * 0.42;
-        rHand = [0.42, 2.38 - u * 0.52, 0.52 - u * 0.85];
-        lHand = [-0.40, 2.28 - u * 0.44, 0.34 - u * 0.68];
+        pelY = 1.72 - u * 0.24; pelZ = -u * 0.28; spineX = 0.10 - u * 0.32; spineY = -u * 0.42;
+        rHand = [0.42, 2.38 - u * 0.52, 0.52 - u * 0.85]; lHand = [-0.40, 2.28 - u * 0.44, 0.34 - u * 0.68];
         glowPower = 0.6 * u;
       } else if (p < 0.68) {
-        // Phase 2: Explosive Release (easeOutBack punch/palm thrust!)
         const u = Ease.outBack((p - 0.28) / 0.40, 1.5);
-        pelY = 1.48 + u * 0.12;
-        pelZ = -0.28 + u * 0.58;
-        spineX = -0.22 + u * 0.56;
-        spineY = -0.42 + u * 0.68;
-        rHand = [0.36, 1.86 + u * 0.62, -0.33 + u * 1.45];
-        lHand = [-0.36, 1.84 + u * 0.56, -0.34 + u * 1.32];
-        rFoot = [0.22, 0.08, 0.68];
-        lFoot = [-0.22, 0.08, -0.58];
-        glowPower = 1.35;
+        pelY = 1.48 + u * 0.12; pelZ = -0.28 + u * 0.58; spineX = -0.22 + u * 0.56; spineY = -0.42 + u * 0.68;
+        rHand = [0.36, 1.86 + u * 0.62, -0.33 + u * 1.45]; lHand = [-0.36, 1.84 + u * 0.56, -0.34 + u * 1.32];
+        rFoot = [0.22, 0.08, 0.68]; lFoot = [-0.22, 0.08, -0.58]; glowPower = 1.35;
       } else {
-        // Phase 3: Smooth Recovery
         const u = Ease.inOutCubic((p - 0.68) / 0.32);
-        pelY = 1.60 + u * 0.12;
-        pelZ = 0.30 * (1 - u);
-        spineX = 0.34 - u * 0.24;
-        spineY = 0.26 * (1 - u);
-        rHand = [0.40, 2.48 - u * 0.10, 1.12 - u * 0.60];
-        lHand = [-0.38, 2.40 - u * 0.12, 0.98 - u * 0.64];
+        pelY = 1.60 + u * 0.12; pelZ = 0.30 * (1 - u); spineX = 0.34 - u * 0.24; spineY = 0.26 * (1 - u);
+        rHand = [0.40, 2.48 - u * 0.10, 1.12 - u * 0.60]; lHand = [-0.38, 2.40 - u * 0.12, 0.98 - u * 0.64];
         glowPower = 1.35 * (1 - u);
       }
     } else if (this.pose === "stomp") {
-      // Earth / Metal Bending Stomp: Raise right knee high (anticipation) -> Slam foot down -> Lift arms!
       if (p < 0.32) {
         const u = Ease.inOutCubic(p / 0.32);
-        pelY = 1.72 + u * 0.10;
-        spineX = -0.10 * u;
+        pelY = 1.72 + u * 0.10; spineX = -0.10 * u;
         rFoot = [0.22, 0.08 + u * 0.95, 0.48];
-        rHand = [0.42, 2.38 - u * 0.45, 0.35];
-        lHand = [-0.42, 2.28 - u * 0.45, 0.35];
-        glowPower = 0.5 * u;
+        rHand = [0.42, 2.38 - u * 0.45, 0.35]; lHand = [-0.42, 2.28 - u * 0.45, 0.35]; glowPower = 0.5 * u;
       } else {
         const u = Ease.outBack((p - 0.32) / 0.68, 1.4);
-        pelY = 1.82 - Math.min(1, u) * 0.32;
-        spineX = 0.22;
-        rFoot = [0.22, 0.08, 0.62];
-        lFoot = [-0.22, 0.08, -0.54];
-        rHand = [0.42, 1.93 + u * 1.05, 0.72];
-        lHand = [-0.42, 1.83 + u * 1.05, 0.72];
-        glowPower = 1.2 * (1 - p * 0.4);
+        pelY = 1.82 - Math.min(1, u) * 0.32; spineX = 0.22;
+        rFoot = [0.22, 0.08, 0.62]; lFoot = [-0.22, 0.08, -0.54];
+        rHand = [0.42, 1.93 + u * 1.05, 0.72]; lHand = [-0.42, 1.83 + u * 1.05, 0.72]; glowPower = 1.2 * (1 - p * 0.4);
       }
     } else if (this.pose === "spin") {
-      // Airbender Spin Vortex
-      const u = Ease.inOutCubic(p);
-      spineY = u * Math.PI * 4;
+      spineY = Ease.inOutCubic(p) * Math.PI * 4;
       pelY = 1.85 + Math.sin(p * Math.PI) * 0.65;
-      rHand = [0.65, 2.65, 0.45];
-      lHand = [-0.65, 2.65, -0.45];
-      rFoot = [0.22, 0.45, 0.25];
-      lFoot = [-0.22, 0.35, -0.25];
-      glowPower = 1.25;
+      rHand = [0.65, 2.65, 0.45]; lHand = [-0.65, 2.65, -0.45];
+      rFoot = [0.22, 0.45, 0.25]; lFoot = [-0.22, 0.35, -0.25]; glowPower = 1.25;
     } else if (this.pose === "guard") {
       const u = Ease.outBack(Math.min(1, p * 2.5), 1.2);
       pelY = 1.54; pelZ = -0.15; spineX = -0.10;
-      rHand = [0.26, 2.36, 0.68 * u];
-      lHand = [-0.26, 2.32, 0.64 * u];
-      rFoot = [0.22, 0.08, 0.55];
-      lFoot = [-0.22, 0.08, -0.52];
-      glowPower = 1.0;
+      rHand = [0.26, 2.36, 0.68 * u]; lHand = [-0.26, 2.32, 0.64 * u];
+      rFoot = [0.22, 0.08, 0.55]; lFoot = [-0.22, 0.08, -0.52]; glowPower = 1.0;
     } else if (this.pose === "backflip") {
-      spineX = -Ease.inOutCubic(p) * Math.PI * 2;
-      pelY = 1.75 + Math.sin(p * Math.PI) * 0.9;
-      rFoot = [0.22, 0.95, 0.35]; lFoot = [-0.22, 0.95, 0.35];
-      rHand = [0.35, 2.1, 0.45]; lHand = [-0.35, 2.1, 0.45];
+      spineX = -Ease.inOutCubic(p) * Math.PI * 2; pelY = 1.75 + Math.sin(p * Math.PI) * 0.9;
+      rFoot = [0.22, 0.95, 0.35]; lFoot = [-0.22, 0.95, 0.35]; rHand = [0.35, 2.1, 0.45]; lHand = [-0.35, 2.1, 0.45];
     } else if (this.pose === "hit") {
       const u = Ease.outBack(Math.min(1, p * 2.2), 1.8);
       pelY = 1.62; pelZ = -0.25 * u; spineX = -0.52 * u;
       rHand = [0.50, 2.55, -0.25]; lHand = [-0.50, 2.50, -0.25];
     } else if (this.pose === "ko") {
       const u = Ease.outCubic(Math.min(1, p * 1.4));
-      pelY = 1.72 - u * 1.48;
-      spineX = -1.52 * u;
-      rHand = [0.45, 0.4, -0.8]; lHand = [-0.45, 0.4, -0.8];
-      rFoot = [0.22, 0.12, 0.6]; lFoot = [-0.22, 0.12, 0.2];
+      pelY = 1.72 - u * 1.48; spineX = -1.52 * u;
+      rHand = [0.45, 0.4, -0.8]; lHand = [-0.45, 0.4, -0.8]; rFoot = [0.22, 0.12, 0.6]; lFoot = [-0.22, 0.12, 0.2];
     } else if (this.pose === "victory") {
-      pelY = 1.76 + Math.sin(time * 3.2) * 0.04;
-      spineX = -0.06;
-      rHand = [0.42, 3.35, 0.25];
-      lHand = [-0.42, 2.15, 0.15];
-      glowPower = 1.1;
+      pelY = 1.76 + Math.sin(time * 3.2) * 0.04; spineX = -0.06;
+      rHand = [0.42, 3.35, 0.25]; lHand = [-0.42, 2.15, 0.15]; glowPower = 1.1;
     }
 
-    // Apply smooth pelvis/spine transforms
-    const s = Math.min(1, dt * 16);
-    const L = (a, b) => a + (b - a) * s;
+    const s = Math.min(1, dt * 16), L = (a, b) => a + (b - a) * s;
     this.pelvis.position.y = L(this.pelvis.position.y, pelY);
     this.pelvis.position.z = L(this.pelvis.position.z, pelZ);
     this.spine.rotation.x = L(this.spine.rotation.x, spineX);
@@ -1017,84 +1541,62 @@ class SkeletalCapsuleFighter {
     this.spine.rotation.z = L(this.spine.rotation.z, spineZ);
     this.castLight.intensity = L(this.castLight.intensity, glowPower);
 
-    // Smoothly interpolate IK target points
-    const lerpV = (vec, arr) => {
-      vec.x = L(vec.x, arr[0]); vec.y = L(vec.y, arr[1]); vec.z = L(vec.z, arr[2]);
-    };
-    lerpV(this.ikRHand, rHand);
-    lerpV(this.ikLHand, lHand);
-    lerpV(this.ikRFoot, rFoot);
-    lerpV(this.ikLFoot, lFoot);
+    const lerpV = (v, a) => { v.x = L(v.x, a[0]); v.y = L(v.y, a[1]); v.z = L(v.z, a[2]); };
+    lerpV(this.ikRHand, rHand); lerpV(this.ikLHand, lHand); lerpV(this.ikRFoot, rFoot); lerpV(this.ikLFoot, lFoot);
 
-    // Solve 2-Bone IK for Both Legs (feet stay planted on ground!)
-    const hipY = this.pelvis.position.y - 0.04;
-    const hipZ = this.pelvis.position.z;
-    const rLegIK = solve2BoneIK(this.ikRFoot.y - hipY, this.ikRFoot.z - hipZ, this.legL1, this.legL2, +1);
-    const lLegIK = solve2BoneIK(this.ikLFoot.y - hipY, this.ikLFoot.z - hipZ, this.legL1, this.legL2, +1);
-    this.rLeg.hp.rotation.x = rLegIK.upperRotX;
-    this.rLeg.kn.rotation.x = rLegIK.lowerRotX;
-    this.lLeg.hp.rotation.x = lLegIK.upperRotX;
-    this.lLeg.kn.rotation.x = lLegIK.lowerRotX;
+    const hipY = this.pelvis.position.y - 0.04, hipZ = this.pelvis.position.z;
+    const rLIK = solve2BoneIK(this.ikRFoot.y - hipY, this.ikRFoot.z - hipZ, this.legL1, this.legL2, +1);
+    const lLIK = solve2BoneIK(this.ikLFoot.y - hipY, this.ikLFoot.z - hipZ, this.legL1, this.legL2, +1);
+    this.rLeg.hp.rotation.x = rLIK.upperRotX; this.rLeg.kn.rotation.x = rLIK.lowerRotX;
+    this.lLeg.hp.rotation.x = lLIK.upperRotX; this.lLeg.kn.rotation.x = lLIK.lowerRotX;
 
-    // Solve 2-Bone IK for Both Arms (hands reach exact wind-up/thrust/guard targets!)
     const shY = this.pelvis.position.y + 0.18 + Math.cos(this.spine.rotation.x) * 0.96;
     const shZ = this.pelvis.position.z + Math.sin(this.spine.rotation.x) * 0.96;
-    const rArmIK = solve2BoneIK(this.ikRHand.y - shY, this.ikRHand.z - shZ, this.armL1, this.armL2, -1);
-    const lArmIK = solve2BoneIK(this.ikLHand.y - shY, this.ikLHand.z - shZ, this.armL1, this.armL2, -1);
-    this.rArm.sh.rotation.x = rArmIK.upperRotX - this.spine.rotation.x;
-    this.rArm.el.rotation.x = rArmIK.lowerRotX;
-    this.lArm.sh.rotation.x = lArmIK.upperRotX - this.spine.rotation.x;
-    this.lArm.el.rotation.x = lArmIK.lowerRotX;
+    const rAIK = solve2BoneIK(this.ikRHand.y - shY, this.ikRHand.z - shZ, this.armL1, this.armL2, -1);
+    const lAIK = solve2BoneIK(this.ikLHand.y - shY, this.ikLHand.z - shZ, this.armL1, this.armL2, -1);
+    this.rArm.sh.rotation.x = rAIK.upperRotX - this.spine.rotation.x; this.rArm.el.rotation.x = rAIK.lowerRotX;
+    this.lArm.sh.rotation.x = lAIK.upperRotX - this.spine.rotation.x; this.lArm.el.rotation.x = lAIK.lowerRotX;
   }
 }
 
 // ============================================================================
-// 8. REALISTIC ELEMENTAL VFX SYSTEM (Bloom-Ready PBR & Volumetric Sprites)
+// 8. DATA-DRIVEN POWER EFFECT ENGINE (Reads ONLY from POWER_EFFECT_PRESETS!)
 // ============================================================================
-class RealisticElementalFX {
+class DataDrivenPowerEngine {
   constructor(scene, steelTex, rockTex) {
     this.scene = scene;
     this.steelTex = steelTex;
     this.rockTex = rockTex;
 
-    this.texFire = TexGen.softGlowSprite("rgba(255,245,190,1)", "rgba(255,120,15,0.9)", "rgba(190,25,0,0.35)");
-    this.texSmoke = TexGen.softGlowSprite("rgba(225,234,242,0.68)", "rgba(165,180,192,0.42)", "rgba(100,115,128,0.10)");
-    this.texWater = TexGen.softGlowSprite("rgba(205,245,255,0.95)", "rgba(14,165,233,0.8)", "rgba(3,105,161,0.25)");
-    this.texSpark = TexGen.softGlowSprite("rgba(255,255,225,1)", "rgba(250,204,21,0.9)", "rgba(56,189,248,0.28)");
-
-    this.sprites = [];
+    this.spriteTexCache = {};
+    this.particles = [];
     this.projectiles = [];
     this.constructs = [];
-    this.bolts = [];
+    this.shaderLayers = [];
+    this.decals = [];
+    this.orbitGroups = [];
+
+    this.shardGeo = new THREE.OctahedronGeometry(0.18, 0);
+    this.rockGeo = new THREE.DodecahedronGeometry(0.24, 0);
+    this.leafGeo = new THREE.PlaneGeometry(0.28, 0.14);
+    this.bubbleGeo = new THREE.SphereGeometry(0.15, 8, 8);
+
     this.flashLight = new THREE.PointLight(0xffffff, 0, 26);
     this.flashLight.position.set(0, 4, 2);
     this.scene.add(this.flashLight);
   }
 
-  clear() {
-    this.sprites.forEach(s => this.scene.remove(s.sp));
-    this.projectiles.forEach(p => this.scene.remove(p.mesh));
-    this.constructs.forEach(c => this.scene.remove(c.mesh));
-    this.bolts.forEach(b => this.scene.remove(b.mesh));
-    this.sprites = []; this.projectiles = []; this.constructs = []; this.bolts = [];
-    this.flashLight.intensity = 0;
+  getSpriteTex(colors) {
+    const key = colors.join("_");
+    if (!this.spriteTexCache[key]) this.spriteTexCache[key] = TexGen.radialGradientSprite(colors);
+    return this.spriteTexCache[key];
   }
 
-  emitSprites(pos, tex, count, speed, size, gravity, life, rise = 0) {
-    for (let i = 0; i < count; i++) {
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.9, depthWrite: false });
-      const sp = new THREE.Sprite(mat);
-      sp.position.copy(pos);
-      const sc = size * (0.6 + Math.random() * 0.9);
-      sp.scale.set(sc, sc, 1);
-      this.scene.add(sp);
-      const a = Math.random() * Math.PI * 2, e = (Math.random() - 0.5) * Math.PI;
-      const spd = speed * (0.35 + Math.random() * 0.85);
-      this.sprites.push({
-        sp, vx: Math.cos(a)*Math.cos(e)*spd, vy: Math.sin(e)*spd + rise, vz: Math.sin(a)*Math.cos(e)*spd*0.6,
-        gravity, life: life * (0.65 + Math.random() * 0.55), maxLife: life, grow: 1.3
-      });
-    }
+  clear() {
+    const rm = (arr, prop) => { arr.forEach(o => this.scene.remove(o[prop])); arr.length = 0; };
+    rm(this.particles, "obj"); rm(this.projectiles, "mesh"); rm(this.constructs, "mesh");
+    rm(this.shaderLayers, "mesh"); rm(this.decals, "mesh"); rm(this.orbitGroups, "grp");
+    this.flashLight.intensity = 0;
   }
 
   flashAt(pos, color, intensity = 1.6) {
@@ -1103,278 +1605,398 @@ class RealisticElementalFX {
     this.flashLight.intensity = Math.min(2.0, intensity);
   }
 
-  steamExplosion(pos) {
-    sfx.steam();
-    this.flashAt(pos, 0xbae6fd, 1.5);
-    this.emitSprites(pos, this.texSmoke, 28, 4.5, 2.1, 2.4, 1.35, 3.2);
-    this.emitSprites(pos, this.texWater, 16, 6.8, 0.95, -10, 0.65, 2.2);
-    this.emitSprites(pos, this.texFire, 10, 5.5, 0.85, 2.0, 0.4, 1.4);
+  // MASTER ENTRY POINT: Executes ANY preset purely from its data config!
+  triggerPreset(presetKey, actor, target, onPostOverride, onShake) {
+    const cfg = POWER_EFFECT_PRESETS[presetKey];
+    if (!cfg) return;
+
+    sfx.play(cfg.sfx || "hit");
+    const origin = actor.handWorld("r"); origin.z = 0;
+    const dir = actor.facing;
+
+    if (cfg.flashColor) this.flashAt(origin, cfg.flashColor, 1.7);
+    if (cfg.screenShake) onShake(cfg.screenShake);
+    if (cfg.postProcessOverride) onPostOverride(cfg.postProcessOverride);
+
+    // 1. Primary Particle Emitter (driven by emitterShape, particleGeo, particleCount, colorGradient, easing)
+    this.emitParticles({
+      origin, dir,
+      count: cfg.particleCount || 24,
+      colors: cfg.colorGradient || ["#ffffff", "#facc15", "#ef4444"],
+      shape: cfg.emitterShape || "burst",
+      geo: cfg.particleGeo || "sprite",
+      duration: cfg.duration || 1.2,
+      easing: cfg.easing || "outCubic"
+    });
+
+    // 2. Optional Secondary Emitter (embers, sparks, dust, splash)
+    if (cfg.secondaryEmitter) {
+      const s = cfg.secondaryEmitter;
+      this.emitParticles({
+        origin, dir,
+        count: s.count || 16,
+        colors: s.colorGradient || cfg.colorGradient,
+        shape: s.shape || "burst",
+        geo: s.geo || "sprite",
+        duration: s.life || 1.0,
+        size: s.size, speed: s.speed, gravity: s.gravity, easing: cfg.easing || "outCubic"
+      });
+    }
+
+    // 3. Optional Projectile(s)
+    if (cfg.projectile && cfg.projectile.meshType !== "none") {
+      this.spawnProjectileFromConfig(presetKey, cfg, actor, origin, dir);
+    }
+
+    // 4. Optional Physical 3D Barrier Construct
+    if (cfg.construct) {
+      this.spawnConstructFromConfig(cfg.construct, actor, dir);
+    }
+
+    // 5. Optional Shader FX Layers (heat_distortion, noise_lightning, sun_flare, moon_halo, curved_streaks)
+    if (Array.isArray(cfg.shaderFX)) {
+      cfg.shaderFX.forEach(fx => this.spawnShaderLayer(fx, origin, dir, actor));
+    }
+
+    // 6. Optional Ground Decal (caustics, cracks, magic_circle)
+    if (cfg.groundDecal) {
+      this.spawnGroundDecal(cfg.groundDecal, actor, target);
+    }
+
+    // 7. Optional Orbiting Sprites (Magic rune cards, etc.)
+    if (cfg.orbitingSprites) {
+      this.spawnOrbitingSprites(cfg.orbitingSprites, actor);
+    }
   }
 
-  spawnFire(owner, isStream = true) {
-    sfx.fire();
-    const start = owner.handWorld("r"); start.z = 0;
-    const dir = owner.facing;
-    this.flashAt(start, 0xff6600, 1.6);
-    const coreMat = new THREE.MeshStandardMaterial({ color: 0xff6600, emissive: 0xff8811, emissiveIntensity: 2.0, roughness: 0.2 });
-    const n = isStream ? 5 : 1;
+  emitParticles(opts) {
+    const { origin, dir, count, colors, shape, geo, duration, easing } = opts;
+    const easeFn = Ease.get(easing);
+    const spriteTex = this.getSpriteTex(colors);
+
+    for (let i = 0; i < count; i++) {
+      const colStr = colors[i % colors.length];
+      let obj;
+      if (geo === "shard") {
+        obj = new THREE.Mesh(this.shardGeo, new THREE.MeshStandardMaterial({ color: colStr, metalness: 0.78, roughness: 0.2, emissive: colStr, emissiveIntensity: 0.45 }));
+        obj.scale.set(0.6 + Math.random()*0.9, 1.3 + Math.random(), 0.5);
+      } else if (geo === "rock_physics") {
+        obj = new THREE.Mesh(this.rockGeo, new THREE.MeshStandardMaterial({ color: colStr, map: this.rockTex, roughness: 0.92, flatShading: true }));
+        obj.castShadow = true; obj.scale.setScalar(0.65 + Math.random() * 1.1);
+      } else if (geo === "leaf") {
+        obj = new THREE.Mesh(this.leafGeo, new THREE.MeshStandardMaterial({ color: colStr, roughness: 0.5, side: THREE.DoubleSide }));
+      } else if (geo === "bubble") {
+        obj = new THREE.Mesh(this.bubbleGeo, new THREE.MeshStandardMaterial({ color: colStr, emissive: colStr, emissiveIntensity: 0.9, roughness: 0.12, transparent: true, opacity: 0.85 }));
+        obj.scale.setScalar(0.55 + Math.random() * 1.15);
+      } else {
+        obj = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex, transparent: true, opacity: 0.9, depthWrite: false }));
+        const sc = (opts.size || (shape === "ground_mist" ? 2.1 : shape === "vortex_cloud" ? 1.8 : 0.95)) * (0.65 + Math.random() * 0.75);
+        obj.scale.set(sc, sc, 1);
+      }
+
+      obj.position.copy(origin);
+      let vx = 0, vy = 0, vz = 0, gravity = opts.gravity ?? -4.5, vortex = false, bounce = (geo === "rock_physics");
+      const baseSpd = opts.speed || 7.0;
+
+      if (shape === "cone") {
+        const sp = baseSpd * (0.7 + Math.random() * 0.9);
+        vx = dir * sp; vy = (Math.random() - 0.45) * 3.8; vz = (Math.random() - 0.5) * 3.8; gravity = 1.6;
+      } else if (shape === "embers") {
+        vx = dir * (2 + Math.random() * 5); vy = 1.5 + Math.random() * 4.5; vz = (Math.random() - 0.5) * 3.5; gravity = 1.8;
+      } else if (shape === "spray" || shape === "splash") {
+        const sp = baseSpd * (0.5 + Math.random() * 0.8);
+        vx = dir * sp + (Math.random() - 0.5) * 3; vy = 1.5 + Math.random() * 4.5; vz = (Math.random() - 0.5) * 3.5; gravity = -10.5;
+      } else if (shape === "arc") {
+        obj.position.x += dir * (Math.random() * 9.5);
+        obj.position.y += (Math.random() - 0.5) * 1.4;
+        vx = (Math.random() - 0.5) * 3.5; vy = (Math.random() - 0.5) * 3.5; vz = (Math.random() - 0.5) * 2.5; gravity = 0;
+      } else if (shape === "vortex" || shape === "vortex_cloud") {
+        const a = Math.random() * Math.PI * 2, r = 0.6 + Math.random() * 1.8;
+        obj.position.set(origin.x + dir * 2.2 + Math.cos(a) * r, 0.3 + Math.random() * 3.8, Math.sin(a) * r);
+        vx = dir * 5.2; vy = 1.2 + Math.random() * 1.6; gravity = 0; vortex = true;
+      } else if (shape === "radial_rays") {
+        const a = Math.random() * Math.PI * 2, e = (Math.random() - 0.5) * Math.PI;
+        const sp = 9.5 + Math.random() * 7;
+        vx = Math.cos(a)*Math.cos(e)*sp; vy = Math.sin(e)*sp; vz = Math.sin(a)*Math.cos(e)*sp*0.5; gravity = 0;
+      } else if (shape === "drift") {
+        obj.position.x += (Math.random() - 0.5) * 3.5; obj.position.y += (Math.random() - 0.3) * 2.4; obj.position.z += (Math.random() - 0.5) * 2.2;
+        vx = dir * (0.8 + Math.random() * 1.4); vy = 0.5 + Math.random() * 1.1; vz = (Math.random() - 0.5) * 0.8; gravity = 0;
+      } else if (shape === "drip_bubbles") {
+        obj.position.x += dir * (0.4 + Math.random() * 2.8); obj.position.y += (Math.random() - 0.5) * 1.2;
+        vx = dir * (2 + Math.random() * 4.5); vy = -1.2 + Math.random() * 3.8; vz = (Math.random() - 0.5) * 2.2; gravity = -7.5;
+      } else if (shape === "ground_mist") {
+        obj.position.set(origin.x + dir * (1.0 + Math.random() * 6.5), 0.35 + Math.random() * 0.8, (Math.random() - 0.5) * 3.2);
+        vx = dir * (1.5 + Math.random() * 2.5); vy = 0.4 + Math.random() * 0.7; vz = (Math.random() - 0.5) * 1.2; gravity = 0;
+      } else {
+        const a = Math.random() * Math.PI * 2, e = (Math.random() - 0.5) * Math.PI;
+        const sp = baseSpd * (0.4 + Math.random() * 0.9);
+        vx = Math.cos(a)*Math.cos(e)*sp + dir * 2.5; vy = Math.sin(e)*sp + 2.5; vz = Math.sin(a)*Math.cos(e)*sp*0.6;
+      }
+
+      this.scene.add(obj);
+      const maxLife = duration * (0.65 + Math.random() * 0.55);
+      this.particles.push({
+        obj, vx, vy, vz, gravity, vortex, bounce,
+        vortexCenter: new THREE.Vector3(origin.x + dir * 2.2, 1.8, 0),
+        vortexVelX: dir * 6.5,
+        spin: geo !== "sprite",
+        age: 0, maxLife, easeFn
+      });
+    }
+  }
+
+  spawnProjectileFromConfig(presetKey, cfg, actor, origin, dir) {
+    const p = cfg.projectile;
+    const n = p.count || 1;
+    const c0 = cfg.colorGradient[0], c1 = cfg.colorGradient[1] || c0;
+    const spriteTex = this.getSpriteTex(cfg.colorGradient);
+
     for (let i = 0; i < n; i++) {
       const grp = new THREE.Group();
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(isStream ? 0.34 : 0.55, 12, 10), coreMat);
-      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texFire, depthWrite: false }));
-      const sc = isStream ? 1.85 + i * 0.22 : 2.75;
-      glow.scale.set(sc, sc, 1);
-      grp.add(orb, glow);
-      grp.position.set(start.x + dir * (0.5 + i * 0.85), start.y + (Math.random()-0.5)*0.22, 0);
-      this.scene.add(grp);
-      this.projectiles.push({
-        ownerId: owner.id, element: "fire", mesh: grp,
-        vx: dir * (16.5 - i * 0.7), vy: 0, radius: isStream ? 1.05 : 1.35,
-        damage: isStream ? 8 : 22, life: 1.5
-      });
-    }
-    this.emitSprites(start, this.texFire, 16, 4.5, 1.3, 2.5, 0.55, 1.5);
-  }
+      let shaderMat = null;
 
-  spawnWaterWave(owner) {
-    sfx.water();
-    const start = owner.handWorld("r"); start.z = 0;
-    const dir = owner.facing;
-    const grp = new THREE.Group();
-    const waveMat = new THREE.MeshStandardMaterial({
-      color: 0x0284c7, emissive: 0x38bdf8, emissiveIntensity: 0.75,
-      roughness: 0.14, metalness: 0.35, transparent: true, opacity: 0.86
-    });
-    const wave = new THREE.Mesh(new THREE.SphereGeometry(0.92, 18, 16), waveMat);
-    wave.scale.set(1.55, 1.15, 0.85);
-    const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texWater, depthWrite: false, opacity: 0.72 }));
-    mist.scale.set(2.8, 2.4, 1);
-    grp.add(wave, mist);
-    grp.position.set(start.x + dir * 0.7, start.y, 0);
-    this.scene.add(grp);
-    this.projectiles.push({
-      ownerId: owner.id, element: "water", mesh: grp,
-      vx: dir * 15.8, vy: 0, radius: 1.3, damage: 19, life: 1.6
-    });
-    this.emitSprites(start, this.texWater, 18, 5.2, 1.05, -8, 0.6, 1.6);
-  }
-
-  spawnWaterShield(owner) {
-    sfx.water();
-    const wx = owner.x + owner.facing * 2.0;
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0x0ea5e9, emissive: 0x38bdf8, emissiveIntensity: 0.65,
-      roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.68, side: THREE.DoubleSide
-    });
-    const shield = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 3.6, 22, 1, true, -Math.PI*0.44, Math.PI*0.88), mat);
-    shield.position.set(wx, 1.8, 0);
-    shield.rotation.y = owner.facing > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
-    this.scene.add(shield);
-    this.emitSprites(new THREE.Vector3(wx, 0.5, 0), this.texWater, 18, 4.2, 1.15, -5, 0.7, 3.2);
-    this.constructs.push({ type: "water_shield", ownerId: owner.id, element: "water", mesh: shield, x: wx, targetY: 1.8, hp: 50, life: 3.4 });
-  }
-
-  spawnMetalBlades(owner) {
-    sfx.metal();
-    const start = owner.handWorld("r"); start.z = 0;
-    const dir = owner.facing;
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, map: this.steelTex, roughness: 0.24, metalness: 0.72, envMapIntensity: 0.7 });
-    const edgeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 1.5, roughness: 0.1 });
-    for (let i = 0; i < 3; i++) {
-      const grp = new THREE.Group();
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.08, 16), steelMat);
-      disc.rotation.x = Math.PI * 0.5;
-      const edge = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.04, 8, 24), edgeMat);
-      grp.add(disc, edge);
-      grp.position.set(start.x + dir * (0.6 + i * 0.9), start.y + (i - 1) * 0.45, 0);
-      grp.castShadow = true;
-      this.scene.add(grp);
-      this.projectiles.push({
-        ownerId: owner.id, element: "metal", mesh: grp, spin: true,
-        vx: dir * (20 - i * 1.1), vy: 0, radius: 0.85, damage: 11, life: 1.5
-      });
-    }
-    this.emitSprites(start, this.texSpark, 14, 7, 0.65, -8, 0.4, 1);
-  }
-
-  spawnMetalWall(owner) {
-    sfx.metal();
-    const wx = owner.x + owner.facing * 2.1;
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, map: this.steelTex, roughness: 0.26, metalness: 0.68, envMapIntensity: 0.65 });
-    const grp = new THREE.Group();
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.6, 2.4), steelMat);
-    plate.position.y = 1.8; plate.castShadow = true; plate.receiveShadow = true;
-    const rib1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.6, 0.18), steelMat); rib1.position.set(0, 1.8, -0.8);
-    const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.6, 0.18), steelMat); rib2.position.set(0, 1.8, 0.8);
-    grp.add(plate, rib1, rib2);
-    grp.position.set(wx, -3.8, 0);
-    this.scene.add(grp);
-    this.emitSprites(new THREE.Vector3(wx, 0.2, 0), this.texSpark, 18, 6.5, 0.7, -12, 0.55, 3.5);
-    this.constructs.push({ type: "metal_wall", ownerId: owner.id, element: "metal", mesh: grp, x: wx, targetY: 0, hp: 65, life: 4.5 });
-  }
-
-  spawnEarthWall(owner) {
-    sfx.earth();
-    const wx = owner.x + owner.facing * 2.1;
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x9b8977, map: this.rockTex, roughness: 0.92, metalness: 0.05 });
-    const grp = new THREE.Group();
-    for (let i = -1; i <= 1; i++) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.4 + (i === 0 ? 0.8 : 0), 1.05), rockMat);
-      b.position.set(i * 0.15, 1.7, i * 0.72);
-      b.rotation.z = (Math.random() - 0.5) * 0.12;
-      b.castShadow = true; b.receiveShadow = true;
-      grp.add(b);
-    }
-    grp.position.set(wx, -3.9, 0);
-    this.scene.add(grp);
-    this.emitSprites(new THREE.Vector3(wx, 0.3, 0), this.texSmoke, 22, 5.2, 1.8, -3, 0.9, 2.5);
-    this.constructs.push({ type: "earth_wall", ownerId: owner.id, element: "earth", mesh: grp, x: wx, targetY: 0, hp: 55, life: 4.4 });
-  }
-
-  spawnEarthBoulder(owner) {
-    sfx.earth();
-    const dir = owner.facing;
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x9b8977, map: this.rockTex, roughness: 0.9, flatShading: true });
-    const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.92, 1), rockMat);
-    b.position.set(owner.x + dir * 1.5, 2.0, 0); b.castShadow = true; b.receiveShadow = true;
-    this.scene.add(b);
-    this.projectiles.push({
-      ownerId: owner.id, element: "earth", mesh: b, spin: true, gravity: -6.5,
-      vx: dir * 15.5, vy: 2.2, radius: 1.1, damage: 24, life: 1.8
-    });
-    this.emitSprites(new THREE.Vector3(owner.x + dir * 1.5, 0.4, 0), this.texSmoke, 16, 4.5, 1.6, -2, 0.75, 2.2);
-  }
-
-  spawnWindTornado(owner) {
-    sfx.wind();
-    const grp = new THREE.Group();
-    const ringMat = new THREE.MeshStandardMaterial({
-      color: 0xa7f3d0, emissive: 0x34d399, emissiveIntensity: 0.75,
-      transparent: true, opacity: 0.42, roughness: 0.2, side: THREE.DoubleSide
-    });
-    for (let i = 0; i < 7; i++) {
-      const r = 0.45 + i * 0.24;
-      const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 8, 28), ringMat);
-      t.rotation.x = Math.PI * 0.5 + (Math.random() - 0.5) * 0.22;
-      t.position.y = 0.4 + i * 0.58;
-      grp.add(t);
-    }
-    grp.position.set(owner.x + owner.facing * 2.0, 0, 0);
-    this.scene.add(grp);
-    this.projectiles.push({
-      ownerId: owner.id, element: "wind", mesh: grp, tornado: true,
-      vx: owner.facing * 10.5, vy: 0, radius: 1.5, damage: 19, life: 2.1
-    });
-  }
-
-  spawnLightning(owner) {
-    sfx.lightning();
-    const start = owner.handWorld("r"); start.z = 0;
-    const dir = owner.facing;
-    this.flashAt(new THREE.Vector3(start.x + dir * 4, start.y, 1), 0x7dd3fc, 2.0);
-
-    const makeBranch = (x0, y0, len, spread, color) => {
-      const pts = [];
-      for (let i = 0; i <= 12; i++) {
-        const t = i / 12;
-        pts.push(new THREE.Vector3(
-          x0 + dir * len * t,
-          y0 + (i === 0 ? 0 : (Math.random() - 0.5) * spread),
-          (Math.random() - 0.5) * spread * 0.5
-        ));
+      if (p.meshType === "deforming_water") {
+        shaderMat = Shaders.deformingWater();
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.95, 22, 18), shaderMat);
+        m.scale.set(1.55, 1.15, 0.85);
+        grp.add(m);
+      } else if (p.meshType === "spin_blades") {
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, map: this.steelTex, roughness: 0.22, metalness: 0.78 });
+        const edgeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 1.6 });
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.08, 16), steelMat);
+        disc.rotation.x = Math.PI * 0.5;
+        const edge = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.045, 8, 24), edgeMat);
+        grp.add(disc, edge);
+      } else if (p.meshType === "boulder") {
+        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), new THREE.MeshStandardMaterial({ color: 0x9b8977, map: this.rockTex, roughness: 0.9, flatShading: true }));
+        m.castShadow = true; grp.add(m);
+      } else if (p.meshType === "wind_vortex") {
+        const ringMat = new THREE.MeshStandardMaterial({ color: c1, emissive: c0, emissiveIntensity: 0.8, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+        for (let k = 0; k < 7; k++) {
+          const t = new THREE.Mesh(new THREE.TorusGeometry(0.45 + k * 0.24, 0.055, 8, 28), ringMat);
+          t.rotation.x = Math.PI * 0.5 + (Math.random() - 0.5) * 0.2; t.position.y = 0.4 + k * 0.55;
+          grp.add(t);
+        }
+      } else if (p.meshType === "moon_crescent") {
+        const cres = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.18, 12, 24, Math.PI * 1.25), new THREE.MeshStandardMaterial({ color: c0, emissive: c1, emissiveIntensity: 1.6, roughness: 0.15 }));
+        cres.rotation.z = dir > 0 ? -Math.PI * 0.6 : Math.PI * 0.4;
+        grp.add(cres);
+      } else if (p.meshType === "glitch_cube") {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), Shaders.characterGlitch(c0));
+        shaderMat = m.material; grp.add(m);
+      } else {
+        // Generic glowing PBR orb + volumetric sprite driven by preset colorGradient
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 12), new THREE.MeshStandardMaterial({ color: c1, emissive: c0, emissiveIntensity: 1.9, roughness: 0.2 }));
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex, depthWrite: false }));
+        glow.scale.set(2.3, 2.3, 1);
+        grp.add(orb, glow);
       }
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color }));
-      this.scene.add(line);
-      this.bolts.push({ mesh: line, life: 0.30 });
-    };
-    makeBranch(start.x, start.y, 12.5, 1.0, 0xffffff);
-    makeBranch(start.x, start.y, 12.0, 1.8, 0x38bdf8);
-    makeBranch(start.x + dir * 3, start.y + 0.3, 6.5, 2.2, 0x7dd3fc);
 
-    const core = new THREE.Mesh(
-      new THREE.SphereGeometry(0.45, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0xfef08a, emissiveIntensity: 2.2 })
-    );
-    core.position.set(start.x + dir * 0.8, start.y, 0);
-    this.scene.add(core);
-    this.projectiles.push({
-      ownerId: owner.id, element: "lightning", mesh: core,
-      vx: dir * 26, vy: 0, radius: 1.05, damage: 22, life: 0.85
-    });
-    this.emitSprites(start, this.texSpark, 20, 8, 0.9, 0, 0.4, 0);
+      grp.position.set(
+        origin.x + dir * (0.6 + i * 0.85),
+        p.meshType === "wind_vortex" ? 0 : origin.y + (i - (n - 1) * 0.5) * 0.35,
+        0
+      );
+      this.scene.add(grp);
+      this.projectiles.push({
+        ownerId: actor.id, presetKey, element: presetKey, cfg,
+        mesh: grp, shaderMat,
+        vx: dir * (p.speed - i * 0.8), vy: p.gravity ? 2.2 : 0,
+        gravity: p.gravity || 0,
+        spin: p.meshType === "spin_blades" || p.meshType === "boulder" || p.meshType === "glitch_cube",
+        tornado: p.meshType === "wind_vortex",
+        radius: p.radius || 1.1, damage: p.damage || 16, life: p.life || 1.5
+      });
+    }
   }
 
-  update(dt, fighters, onHit, onCallout, onImpactFX) {
+  spawnConstructFromConfig(cCfg, actor, dir) {
+    const wx = actor.x + dir * 2.1;
+    let mesh;
+    if (cCfg.shape === "shield_water") {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x38bdf8, emissiveIntensity: 0.65, roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.68, side: THREE.DoubleSide });
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 3.6, 22, 1, true, -Math.PI*0.44, Math.PI*0.88), mat);
+      mesh.position.set(wx, 1.8, 0); mesh.rotation.y = dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+      this.scene.add(mesh);
+      this.constructs.push({ type: cCfg.shape, ownerId: actor.id, element: cCfg.element, mesh, x: wx, targetY: 1.8, hp: cCfg.hp, life: cCfg.life });
+    } else if (cCfg.shape === "wall_steel") {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, map: this.steelTex, roughness: 0.26, metalness: 0.68 });
+      const grp = new THREE.Group();
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.6, 2.4), mat); plate.position.y = 1.8; plate.castShadow = true; plate.receiveShadow = true;
+      grp.add(plate); grp.position.set(wx, -3.8, 0);
+      this.scene.add(grp);
+      this.constructs.push({ type: cCfg.shape, ownerId: actor.id, element: cCfg.element, mesh: grp, x: wx, targetY: 0, hp: cCfg.hp, life: cCfg.life });
+    } else {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x9b8977, map: this.rockTex, roughness: 0.92 });
+      const grp = new THREE.Group();
+      for (let i = -1; i <= 1; i++) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.4 + (i === 0 ? 0.8 : 0), 1.05), mat);
+        b.position.set(i * 0.15, 1.7, i * 0.72); b.castShadow = true; b.receiveShadow = true; grp.add(b);
+      }
+      grp.position.set(wx, -3.9, 0);
+      this.scene.add(grp);
+      this.constructs.push({ type: cCfg.shape, ownerId: actor.id, element: cCfg.element, mesh: grp, x: wx, targetY: 0, hp: cCfg.hp, life: cCfg.life });
+    }
+  }
+
+  spawnShaderLayer(fx, origin, dir, actor) {
+    let mesh, mat;
+    if (fx.type === "noise_lightning") {
+      mat = Shaders.noiseLightning(fx.color || "#7dd3fc");
+      const len = fx.length || 12.5;
+      mesh = new THREE.Mesh(new THREE.PlaneGeometry(len, 2.8), mat);
+      mesh.position.set(origin.x + dir * (len * 0.5), origin.y, 0.2);
+      if (dir < 0) mesh.rotation.y = Math.PI;
+    } else if (fx.type === "sun_flare") {
+      mat = Shaders.sunFlare();
+      mesh = new THREE.Mesh(new THREE.PlaneGeometry(fx.scale || 6, fx.scale || 6), mat);
+      mesh.position.set(origin.x + dir * 0.8, origin.y + 0.5, 0.4);
+    } else if (fx.type === "heat_distortion") {
+      mat = Shaders.heatShimmer();
+      mesh = new THREE.Mesh(new THREE.PlaneGeometry(fx.scale || 3.4, fx.scale || 3.4), mat);
+      mesh.position.set(origin.x + dir * 1.4, origin.y, 0.3);
+    } else if (fx.type === "moon_halo") {
+      mat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      mesh = new THREE.Mesh(new THREE.RingGeometry(1.2, 2.2, 32), mat);
+      mesh.position.set(actor.x, 2.4, -0.4);
+    } else if (fx.type === "curved_streaks") {
+      const grp = new THREE.Group();
+      const smat = new THREE.MeshBasicMaterial({ color: fx.color || "#a7f3d0", transparent: true, opacity: 0.65, side: THREE.DoubleSide });
+      for (let i = 0; i < 4; i++) {
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(1.4 + i * 0.45, 0.05, 6, 20, Math.PI * 0.75), smat);
+        arc.position.set(origin.x + dir * (1.5 + i * 1.4), 1.4 + i * 0.4, (i - 1.5) * 0.4);
+        arc.rotation.z = i * 0.8; grp.add(arc);
+      }
+      mesh = grp; mat = null;
+    }
+    if (!mesh) return;
+    this.scene.add(mesh);
+    this.shaderLayers.push({ mesh, mat, age: 0, life: fx.life || 1.0, spin: fx.type === "curved_streaks" });
+  }
+
+  spawnGroundDecal(dCfg, actor, target) {
+    let mat;
+    if (dCfg.type === "caustics") mat = Shaders.causticsDecal(dCfg.color);
+    else if (dCfg.type === "cracks") mat = Shaders.cracksDecal(dCfg.color);
+    else mat = Shaders.magicCircleDecal(dCfg.color);
+
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(dCfg.radius * 2, dCfg.radius * 2), mat);
+    mesh.rotation.x = -Math.PI * 0.5;
+    let dx = actor.x;
+    if (dCfg.attach === "target" && target) dx = target.x;
+    else if (dCfg.attach === "mid" && target) dx = (actor.x + target.x) * 0.5;
+    mesh.position.set(dx, 0.04, 0);
+    this.scene.add(mesh);
+    this.decals.push({ mesh, mat, age: 0, life: dCfg.life || 3.0 });
+  }
+
+  spawnOrbitingSprites(oCfg, actor) {
+    const grp = new THREE.Group();
+    const tex = TexGen.runeCard(oCfg.color || "#e879f9");
+    const n = oCfg.count || 6;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.95 }));
+      sp.scale.set(0.65, 0.92, 1);
+      sp.position.set(Math.cos(a) * oCfg.radius, 1.8 + Math.sin(a * 2) * 0.35, Math.sin(a) * oCfg.radius);
+      grp.add(sp);
+    }
+    grp.position.set(actor.x, 0, 0);
+    this.scene.add(grp);
+    this.orbitGroups.push({ grp, owner: actor, speed: oCfg.speed || 3.0, age: 0, life: oCfg.life || 3.0 });
+  }
+
+  update(dt, time, fighters, onHit, onCallout, onImpactFX) {
     if (this.flashLight.intensity > 0.04) this.flashLight.intensity *= Math.pow(0.015, dt);
     else this.flashLight.intensity = 0;
 
-    for (let i = this.sprites.length - 1; i >= 0; i--) {
-      const s = this.sprites[i];
-      s.life -= dt;
-      if (s.life <= 0) { this.scene.remove(s.sp); this.sprites.splice(i, 1); continue; }
-      s.vy += s.gravity * dt;
-      s.sp.position.x += s.vx * dt; s.sp.position.y += s.vy * dt; s.sp.position.z += s.vz * dt;
-      s.sp.scale.multiplyScalar(1 + (s.grow - 1) * dt * 1.4);
-      s.sp.material.opacity = Math.max(0, (s.life / s.maxLife) * 0.88);
+    // 1. Update Particles (with Vortex Force + Ground Bounce Physics for Earth Debris!)
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.age += dt;
+      if (p.age >= p.maxLife) { this.scene.remove(p.obj); this.particles.splice(i, 1); continue; }
+      const u = p.age / p.maxLife;
+      const eased = p.easeFn(u);
+
+      if (p.vortex) {
+        p.vortexCenter.x += p.vortexVelX * dt;
+        const dx = p.obj.position.x - p.vortexCenter.x, dz = p.obj.position.z - p.vortexCenter.z;
+        const r = Math.max(0.25, Math.hypot(dx, dz));
+        // Swirl tangential velocity + inward centripetal pull!
+        p.vx = (-dz / r) * 8.5 - dx * 1.4 + p.vortexVelX * 0.7;
+        p.vz = (dx / r) * 8.5 - dz * 1.4;
+      } else {
+        p.vy += p.gravity * dt;
+      }
+      p.obj.position.x += p.vx * dt; p.obj.position.y += p.vy * dt; p.obj.position.z += p.vz * dt;
+
+      if (p.bounce && p.obj.position.y < 0.14) {
+        p.obj.position.y = 0.14; p.vy = Math.abs(p.vy) * 0.42; p.vx *= 0.72; p.vz *= 0.72;
+      }
+      if (p.spin) { p.obj.rotation.x += dt * 7; p.obj.rotation.y += dt * 9; }
+      if (p.obj.material && p.obj.material.transparent) p.obj.material.opacity = Math.max(0, 1 - eased);
     }
 
-    for (let i = this.bolts.length - 1; i >= 0; i--) {
-      this.bolts[i].life -= dt;
-      if (this.bolts[i].life <= 0) { this.scene.remove(this.bolts[i].mesh); this.bolts.splice(i, 1); }
+    // 2. Shader Layers
+    for (let i = this.shaderLayers.length - 1; i >= 0; i--) {
+      const l = this.shaderLayers[i];
+      l.age += dt;
+      if (l.mat?.uniforms?.uTime) l.mat.uniforms.uTime.value = time;
+      if (l.mat?.uniforms?.uAlpha) l.mat.uniforms.uAlpha.value = Math.max(0, 1 - l.age / l.life);
+      if (l.spin) l.mesh.rotation.x += dt * 5;
+      if (l.age >= l.life) { this.scene.remove(l.mesh); this.shaderLayers.splice(i, 1); }
     }
 
+    // 3. Ground Decals
+    for (let i = this.decals.length - 1; i >= 0; i--) {
+      const d = this.decals[i];
+      d.age += dt;
+      if (d.mat?.uniforms?.uTime) d.mat.uniforms.uTime.value = time;
+      if (d.mat?.uniforms?.uAlpha) d.mat.uniforms.uAlpha.value = Math.max(0, 1 - Math.max(0, (d.age - d.life * 0.65) / (d.life * 0.35)));
+      if (d.age >= d.life) { this.scene.remove(d.mesh); this.decals.splice(i, 1); }
+    }
+
+    // 4. Orbiting Sprites
+    for (let i = this.orbitGroups.length - 1; i >= 0; i--) {
+      const o = this.orbitGroups[i];
+      o.age += dt;
+      o.grp.position.x = o.owner.x;
+      o.grp.rotation.y += o.speed * dt;
+      if (o.age >= o.life) { this.scene.remove(o.grp); this.orbitGroups.splice(i, 1); }
+    }
+
+    // 5. Barriers
     for (let i = this.constructs.length - 1; i >= 0; i--) {
       const c = this.constructs[i];
       c.life -= dt;
       c.mesh.position.y += (c.targetY - c.mesh.position.y) * Math.min(1, dt * 11);
-      if (c.life <= 0 || c.hp <= 0) {
-        if (c.hp <= 0) {
-          this.emitSprites(new THREE.Vector3(c.x, 1.8, 0), c.element === "metal" ? this.texSpark : this.texSmoke, 22, 6, 1.8, -6, 0.8, 2.5);
-          c.element === "metal" ? sfx.metal() : sfx.earth();
-        }
-        this.scene.remove(c.mesh); this.constructs.splice(i, 1);
-      }
+      if (c.life <= 0 || c.hp <= 0) { this.scene.remove(c.mesh); this.constructs.splice(i, 1); }
     }
 
+    // 6. Projectiles, Clashes & Target Mesh Effects
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const pr = this.projectiles[i];
       pr.life -= dt;
+      if (pr.shaderMat?.uniforms?.uTime) pr.shaderMat.uniforms.uTime.value = time;
       if (pr.gravity) pr.vy += pr.gravity * dt;
       pr.mesh.position.x += pr.vx * dt; pr.mesh.position.y += pr.vy * dt;
-      if (pr.spin) pr.mesh.rotation.z -= dt * 15;
-      if (pr.tornado) {
-        pr.mesh.rotation.y += dt * 14;
-        if (Math.random() < 0.6) this.emitSprites(new THREE.Vector3(pr.mesh.position.x, 0.3, 0), this.texSmoke, 1, 3.5, 1.4, 2.5, 0.55, 2.2);
-      }
-      if (pr.element === "fire" && Math.random() < 0.7) {
-        this.emitSprites(pr.mesh.position, this.texFire, 1, 2.2, 1.2, 2.8, 0.32, 1.2);
-      }
-      if (pr.element === "water" && Math.random() < 0.6) {
-        this.emitSprites(pr.mesh.position, this.texWater, 1, 2.4, 0.9, -6, 0.35, 0.8);
-      }
+      if (pr.spin) pr.mesh.rotation.z -= dt * 14;
+      if (pr.tornado) pr.mesh.rotation.y += dt * 14;
 
       if (pr.life <= 0 || Math.abs(pr.mesh.position.x) > 19 || pr.mesh.position.y < -1) {
         this.scene.remove(pr.mesh); this.projectiles.splice(i, 1); continue;
       }
 
-      // A. Projectile vs Projectile Clash
+      // Projectile vs Projectile Clash
       let gone = false;
       for (let j = i - 1; j >= 0; j--) {
         const o = this.projectiles[j];
         if (o.ownerId !== pr.ownerId && pr.mesh.position.distanceTo(o.mesh.position) < pr.radius + o.radius) {
           const mid = pr.mesh.position.clone().lerp(o.mesh.position, 0.5);
-          if ((pr.element === "fire" && o.element === "water") || (pr.element === "water" && o.element === "fire")) {
-            this.steamExplosion(mid);
-            onCallout("ELEMENTAL COUNTER", "Water Extinguished Fire — Massive Steam Cloud!");
-          } else if (pr.element === "metal" || o.element === "metal") {
-            sfx.metal(); this.flashAt(mid, 0xffffff, 1.8);
-            this.emitSprites(mid, this.texSpark, 26, 9, 0.9, -10, 0.5, 2);
-            onCallout("STEEL CLASH", "Sparks Fly on High-Velocity Impact!");
-          } else {
-            sfx.hit(); this.flashAt(mid, 0xfef08a, 1.8);
-            this.emitSprites(mid, this.texFire, 20, 7, 1.6, -4, 0.55, 2);
-            onCallout("ELEMENTAL CLASH", "Opposing Forces Collide!");
-          }
+          const isSteam = (pr.element === "fire" && o.element === "water") || (pr.element === "water" && o.element === "fire");
+          sfx.play(isSteam ? "steam" : "hit");
+          this.emitParticles({ origin: mid, dir: 1, count: 24, colors: isSteam ? ["#f1f5f9", "#bae6fd", "#94a3b8"] : pr.cfg.colorGradient, shape: "burst", geo: "sprite", duration: 0.9, easing: "outCubic" });
+          onCallout(isSteam ? "STEAM COUNTER" : "ELEMENTAL CLASH", isSteam ? "Water Extinguished Fire!" : "Opposing Powers Collided!");
           onImpactFX(mid, 0.85, false);
           this.scene.remove(pr.mesh); this.scene.remove(o.mesh);
           this.projectiles.splice(i, 1); this.projectiles.splice(j, 1);
@@ -1383,22 +2005,14 @@ class RealisticElementalFX {
       }
       if (gone) continue;
 
-      // B. Projectile vs Physical 3D Barrier
+      // Projectile vs Barrier
       for (const c of this.constructs) {
         if (c.ownerId !== pr.ownerId && Math.abs(pr.mesh.position.x - c.x) < pr.radius + 0.7 && pr.mesh.position.y < 3.8) {
           c.hp -= pr.damage;
-          if (c.type === "water_shield" && pr.element === "fire") {
-            this.steamExplosion(pr.mesh.position);
-            onCallout("HYDRO DEFENSE", "Water Shield Extinguished the Flames!");
-          } else if (c.type === "metal_wall") {
-            sfx.metal(); this.flashAt(pr.mesh.position, 0xffffff, 1.5);
-            this.emitSprites(pr.mesh.position, this.texSpark, 24, 9, 0.85, -12, 0.5, 2);
-            onCallout("STEEL BARRIER", "Reinforced Steel Plate Deflected the Strike!");
-          } else {
-            sfx.earth();
-            this.emitSprites(pr.mesh.position, this.texSmoke, 18, 5, 1.8, -5, 0.75, 2);
-            onCallout("EARTH WALL", "Solid Rock Barrier Absorbed the Blast!");
-          }
+          const isSteam = c.type === "shield_water" && pr.element === "fire";
+          sfx.play(isSteam ? "steam" : c.element === "metal" ? "metal" : "earth");
+          this.emitParticles({ origin: pr.mesh.position, dir: -Math.sign(pr.vx), count: 18, colors: isSteam ? ["#f8fafc", "#bae6fd", "#94a3b8"] : pr.cfg.colorGradient, shape: "burst", geo: "sprite", duration: 0.75, easing: "outCubic" });
+          onCallout("BARRIER BLOCK", isSteam ? "Water Shield Extinguished Fire!" : "Defensive Barrier Absorbed the Strike!");
           onImpactFX(pr.mesh.position, 0.55, false);
           this.scene.remove(pr.mesh); this.projectiles.splice(i, 1);
           gone = true; break;
@@ -1406,15 +2020,14 @@ class RealisticElementalFX {
       }
       if (gone) continue;
 
-      // C. Projectile vs Opponent Fighter
+      // Projectile vs Opponent Fighter
       for (const f of fighters) {
         if (f.id === pr.ownerId || f.hp <= 0) continue;
         if (Math.abs(pr.mesh.position.x - f.x) < pr.radius + 0.65 && Math.abs(pr.mesh.position.y - (f.y + 1.9)) < pr.radius + 1.6) {
           const isFinisher = (f.hp - pr.damage) <= 0;
+          if (pr.cfg.targetMeshEffect) f.applyMeshEffect(pr.cfg.targetMeshEffect);
           onHit(f, pr.damage, pr.element, Math.sign(pr.vx) || 1);
-          const tex = pr.element === "water" ? this.texWater : pr.element === "fire" ? this.texFire : this.texSpark;
-          this.emitSprites(pr.mesh.position, tex, isFinisher ? 34 : 22, 7.5, 1.4, -7, 0.55, 2);
-          this.flashAt(pr.mesh.position, ELEMENTS[pr.element]?.glow || 0xffffff, 1.8);
+          this.emitParticles({ origin: pr.mesh.position, dir: Math.sign(pr.vx), count: 20, colors: pr.cfg.colorGradient, shape: "burst", geo: "sprite", duration: 0.7, easing: "outCubic" });
           onImpactFX(pr.mesh.position, isFinisher ? 1.25 : 0.75, isFinisher);
           this.scene.remove(pr.mesh); this.projectiles.splice(i, 1);
           break;
@@ -1425,104 +2038,86 @@ class RealisticElementalFX {
 }
 
 // ============================================================================
-// 9. DEFAULT EPISODE SCRIPTS & SCRIPT MANAGER (Unchanged UI Schema)
+// 9. DEFAULT EPISODE SCRIPTS (Showcasing All 13 Data-Driven Power Presets!)
 // ============================================================================
 const DEFAULT_SCRIPTS = [
   {
     id: "ep1_fire_water",
     title: "Ep 1: Fire vs Water (Steam Courtyard)",
-    type: "choreographed",
-    duration: 40,
-    world: "daylight",
+    type: "choreographed", duration: 38, world: "daylight",
     fighters: [
       { id: "f1", name: "IGNIS", element: "fire", health: 220 },
       { id: "f2", name: "AQUA", element: "water", health: 220 }
     ],
     timeline: [
-      { t: 1.4, actor: "f1", action: "fire_stream", callout: "IGNIS unleashes a Volumetric Fire Stream!" },
-      { t: 1.7, actor: "f2", action: "water_shield", callout: "AQUA raises a Reflective Water Shield!" },
-      { t: 4.5, actor: "f2", action: "water_wave", callout: "AQUA counters with a Hydro Wave!" },
-      { t: 4.8, actor: "f1", action: "backflip", callout: "IGNIS acrobatic backflip evade!" },
-      { t: 7.4, actor: "f1", action: "fire_ball", callout: "Blazing Solar Fireball!" },
-      { t: 7.6, actor: "f2", action: "water_wave", callout: "Mid-Air Steam Clash!" },
-      { t: 11.0, actor: "f2", action: "dash_in", callout: "AQUA rushes forward!" },
-      { t: 11.8, actor: "f2", action: "water_wave", callout: "Close-Range Tidal Strike!" },
-      { t: 15.0, actor: "f1", action: "fire_stream", callout: "IGNIS Inferno Barrage!" },
-      { t: 18.2, actor: "f2", action: "water_shield", callout: "Water Shield holds the line!" },
-      { t: 21.0, actor: "f1", action: "fire_ball", callout: "Superheated Meteor!" },
-      { t: 24.5, actor: "f2", action: "water_wave", callout: "Tsunami Counterattack!" },
-      { t: 28.0, actor: "f1", action: "fire_stream", callout: "FINAL INFERNO STREAM!" },
-      { t: 31.5, actor: "f2", action: "water_wave", callout: "FINAL HYDRO SURGE!" }
+      { t: 1.4, actor: "f1", action: "fire", callout: "IGNIS: Fire Cone + Heat Distortion!" },
+      { t: 1.7, actor: "f2", action: "water_shield", callout: "AQUA: Water Shield + Caustics!" },
+      { t: 4.5, actor: "f2", action: "water", callout: "AQUA: Deforming Hydro Wave!" },
+      { t: 4.8, actor: "f1", action: "backflip", callout: "IGNIS acrobatic evade!" },
+      { t: 7.5, actor: "f1", action: "fire", callout: "Blazing Fire Stream!" },
+      { t: 7.7, actor: "f2", action: "water", callout: "Mid-Air Steam Clash!" },
+      { t: 11.5, actor: "f2", action: "dash_in", callout: "AQUA closes the distance!" },
+      { t: 12.4, actor: "f2", action: "water", callout: "Close-Range Tidal Surge!" },
+      { t: 16.0, actor: "f1", action: "fire", callout: "FINAL INFERNO CONE!" }
     ]
   },
   {
-    id: "ep2_metal_lightning",
-    title: "Ep 2: Metal vs Lightning (Steel Storm)",
-    type: "choreographed",
-    duration: 38,
-    world: "storm",
+    id: "ep2_sun_moon_magic",
+    title: "Ep 2: Sun vs Moon & Magic (Cosmic Temple)",
+    type: "choreographed", duration: 38, world: "golden",
     fighters: [
-      { id: "f1", name: "FERRUM", element: "metal", health: 240 },
-      { id: "f2", name: "VOLT", element: "lightning", health: 210 }
+      { id: "f1", name: "SOLARIS", element: "sun", health: 220 },
+      { id: "f2", name: "LUNA", element: "moon", health: 220 }
     ],
     timeline: [
-      { t: 1.5, actor: "f2", action: "lightning_bolt", callout: "VOLT fires Fractal 3D Lightning!" },
-      { t: 1.7, actor: "f1", action: "metal_wall", callout: "FERRUM raises a Brushed-Steel Barrier!" },
-      { t: 4.5, actor: "f1", action: "metal_blades", callout: "FERRUM launches Spinning Steel Blades!" },
-      { t: 5.0, actor: "f2", action: "backflip", callout: "VOLT high-speed dodge!" },
-      { t: 8.0, actor: "f2", action: "lightning_bolt", callout: "High-Voltage Arc Strike!" },
-      { t: 11.2, actor: "f1", action: "metal_blades", callout: "Steel Disc Barrage!" },
-      { t: 14.5, actor: "f1", action: "metal_wall", callout: "Iron Fortress Defense!" },
-      { t: 17.5, actor: "f2", action: "lightning_bolt", callout: "Thunder Overdrive!" },
-      { t: 21.0, actor: "f1", action: "metal_blades", callout: "FERRUM Razor Volley!" },
-      { t: 25.0, actor: "f2", action: "lightning_bolt", callout: "FINAL SKY THUNDER!" }
+      { t: 1.4, actor: "f1", action: "sun", callout: "SOLARIS: Radial Sun Flare + Golden Rays!" },
+      { t: 4.2, actor: "f2", action: "moon", callout: "LUNA: Cool Silver Crescent + Drifting Mist!" },
+      { t: 7.5, actor: "f2", action: "magic", callout: "LUNA casts Arcane Magic Circle + Orbiting Runes!" },
+      { t: 11.0, actor: "f1", action: "sun", callout: "Solar Supernova Burst!" },
+      { t: 14.5, actor: "f2", action: "storm", callout: "LUNA summons Dark Storm Tempest!" },
+      { t: 18.2, actor: "f1", action: "metal", callout: "Steel Shard Counter!" },
+      { t: 22.0, actor: "f2", action: "magic", callout: "Arcane Rune Finisher!" }
     ]
   },
   {
-    id: "ep3_earth_wind",
-    title: "Ep 3: Earth vs Wind (Golden Temple)",
-    type: "choreographed",
-    duration: 38,
-    world: "golden",
+    id: "ep3_glitch_poison_death",
+    title: "Ep 3: Glitch vs Poison & Death (Dark Storm)",
+    type: "choreographed", duration: 38, world: "storm",
     fighters: [
-      { id: "f1", name: "TERRA", element: "earth", health: 240 },
-      { id: "f2", name: "ZEPHYR", element: "wind", health: 210 }
+      { id: "f1", name: "CYBER", element: "glitch", health: 220 },
+      { id: "f2", name: "VENOM", element: "poison", health: 220 }
     ],
     timeline: [
-      { t: 1.5, actor: "f2", action: "wind_tornado", callout: "ZEPHYR summons a 3D Dust Tornado!" },
-      { t: 1.8, actor: "f1", action: "earth_wall", callout: "TERRA stomps — Solid Rock Wall rises!" },
-      { t: 5.0, actor: "f1", action: "earth_boulder", callout: "TERRA hurls a Giant Textured Boulder!" },
-      { t: 5.4, actor: "f2", action: "backflip", callout: "Airbender Acrobatic Evade!" },
-      { t: 8.5, actor: "f2", action: "wind_tornado", callout: "Hurricane Vortex!" },
-      { t: 12.0, actor: "f1", action: "earth_boulder", callout: "Tectonic Barrage!" },
-      { t: 16.0, actor: "f1", action: "earth_wall", callout: "Stone Bastion!" },
-      { t: 19.5, actor: "f2", action: "wind_tornado", callout: "Tempest Surge!" },
-      { t: 24.0, actor: "f1", action: "earth_boulder", callout: "FINAL METEOR CRUSH!" }
+      { t: 1.5, actor: "f1", action: "glitch", callout: "CYBER: RGB Split + UV Displacement Glitch!" },
+      { t: 4.8, actor: "f2", action: "poison", callout: "VENOM: Bubbling Acid + Dissolve Shader!" },
+      { t: 8.5, actor: "f1", action: "lightning", callout: "CYBER: Noise-Based Branching Lightning!" },
+      { t: 12.0, actor: "f2", action: "death", callout: "VENOM: Death Mist + Target Desaturation!" },
+      { t: 16.0, actor: "f1", action: "wind", callout: "CYBER: Vortex Wind Streaks!" },
+      { t: 19.5, actor: "f2", action: "earth", callout: "VENOM: Rock Debris Physics + Ground Cracks!" },
+      { t: 23.5, actor: "f1", action: "glitch", callout: "FINAL SYSTEM OVERWRITE!" }
     ]
   },
   {
-    id: "tourney_6_elements",
+    id: "tourney_elements",
     title: "4-Fighter Elemental Tournament (Live AI)",
-    type: "tournament",
-    duration: 36,
-    world: "daylight",
+    type: "tournament", duration: 36, world: "daylight",
     fighters: [
       { id: "t1", name: "IGNIS", element: "fire", health: 190 },
-      { id: "t2", name: "AQUA", element: "water", health: 190 },
-      { id: "t3", name: "FERRUM", element: "metal", health: 205 },
-      { id: "t4", name: "VOLT", element: "lightning", health: 185 }
+      { id: "t2", name: "VOLT", element: "lightning", health: 190 },
+      { id: "t3", name: "TERRA", element: "earth", health: 205 },
+      { id: "t4", name: "ZEPHYR", element: "wind", health: 185 }
     ]
   }
 ];
 
 class ScriptManager {
   constructor() {
-    const raw = localStorage.getItem("sora_3d_pro_scripts");
+    const raw = localStorage.getItem("sora_3d_pro_scripts_v4");
     this.scripts = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_SCRIPTS));
     this.activeId = this.scripts[0].id;
   }
   active() { return this.scripts.find(s => s.id === this.activeId) || this.scripts[0]; }
-  saveLocal() { localStorage.setItem("sora_3d_pro_scripts", JSON.stringify(this.scripts)); }
+  saveLocal() { localStorage.setItem("sora_3d_pro_scripts_v4", JSON.stringify(this.scripts)); }
   render() {
     document.getElementById("scriptList").innerHTML = this.scripts.map(s => `
       <div class="script-card ${s.id === this.activeId ? "active" : ""}" onclick="scriptMgr.pick('${s.id}')">
@@ -1540,19 +2135,17 @@ class ScriptManager {
   loadTemplate() {
     const tpl = {
       id: "ep_custom_" + Date.now(),
-      title: "Custom Episode: Fire vs Metal",
-      type: "choreographed",
-      duration: 36,
-      world: "golden",
+      title: "Custom Episode: Glitch vs Magic",
+      type: "choreographed", duration: 36, world: "storm",
       fighters: [
-        { id: "f1", name: "IGNIS", element: "fire", health: 220 },
-        { id: "f2", name: "FERRUM", element: "metal", health: 230 }
+        { id: "f1", name: "ZERO", element: "glitch", health: 220 },
+        { id: "f2", name: "MAGE", element: "magic", health: 220 }
       ],
       timeline: [
-        { t: 1.5, actor: "f1", action: "fire_stream", callout: "IGNIS opens with Fire Stream!" },
-        { t: 1.8, actor: "f2", action: "metal_wall", callout: "FERRUM raises Steel Wall!" },
-        { t: 4.8, actor: "f2", action: "metal_blades", callout: "Spinning Steel Blades!" },
-        { t: 5.2, actor: "f1", action: "backflip", callout: "IGNIS evades!" }
+        { t: 1.5, actor: "f1", action: "glitch", callout: "ZERO triggers Glitch Shader!" },
+        { t: 4.5, actor: "f2", action: "magic", callout: "MAGE casts Magic Circle + Orbiting Runes!" },
+        { t: 8.0, actor: "f1", action: "storm", callout: "Storm Tempest Strike!" },
+        { t: 11.5, actor: "f2", action: "death", callout: "Death Mist Desaturation!" }
       ]
     };
     document.getElementById("scriptTitleInput").value = tpl.title;
@@ -1604,7 +2197,7 @@ class ScriptManager {
 }
 
 // ============================================================================
-// 10. MAIN 3D STUDIO ENGINE (Dynamic Camera + Slow-Mo + EffectComposer Bloom)
+// 10. MAIN 3D STUDIO ENGINE
 // ============================================================================
 class Realistic3DStudio {
   constructor() {
@@ -1612,7 +2205,7 @@ class Realistic3DStudio {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 220);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1621,24 +2214,20 @@ class Realistic3DStudio {
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.vp.insertBefore(this.renderer.domElement, this.vp.firstChild);
 
-    // Post-Processing Pipeline: RenderPass -> UnrealBloomPass -> ImpactFXShaderPass
     this.postFXEnabled = true;
-    this.composer = null;
-    this.bloomPass = null;
-    this.impactPass = null;
+    this.composer = null; this.bloomPass = null; this.postPass = null;
+    this.postOverrides = { bloomBoost: 0, chromatic: 0, vignette: 0, heatDistort: 0, glitch: 0, desaturate: 0, timer: 0, dur: 1 };
     this.initPostProcessing();
 
-    // Procedural PBR Textures
     this.texConcrete = TexGen.concrete(); this.texConcrete.repeat.set(8, 8);
     this.texGrass = TexGen.grass(); this.texGrass.repeat.set(14, 14);
     this.texSteel = TexGen.brushedSteel();
     this.texRock = TexGen.rock();
 
-    this.fx = new RealisticElementalFX(this.scene, this.texSteel, this.texRock);
+    this.fx = new DataDrivenPowerEngine(this.scene, this.texSteel, this.texRock);
     this.worldGroup = new THREE.Group();
     this.scene.add(this.worldGroup);
 
-    // Key Directional Light (Soft Shadows) + Hemisphere Ambient Fill
     this.hemi = new THREE.HemisphereLight(0xcfe2ff, 0x263526, 0.52);
     this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xfff4dc, 1.15);
@@ -1652,31 +2241,30 @@ class Realistic3DStudio {
 
     this.buildEnvironment("daylight");
 
-    // Dynamic Camera & Slow-Mo State
     this.camMode = "cinematic";
     this.orbitYaw = 0; this.orbitPitch = 0.23; this.orbitDist = 15.2;
-    this.camShake = 0;
-    this.camPushTimer = 0;
-    this.camPushDur = 0.45;
+    this.camShake = 0; this.camPushTimer = 0; this.camPushDur = 0.45;
     this.camPushTarget = new THREE.Vector3(0, 2.0, 0);
-    this.impactFxAmount = 0;
-    this.timeScale = 1.0;
-    this.slowMoRemaining = 0; // Real-time seconds (0.4s at 0.3x for finishing move!)
+    this.impactFxAmount = 0; this.timeScale = 1.0; this.slowMoRemaining = 0;
     this.initOrbitControls();
 
-    this.aspect = "16:9";
-    this.speed = 1;
-    this.playing = false;
-    this.script = null;
-    this.rounds = []; this.curR = 0; this.curM = 0; this.champion = null;
+    this.aspect = "16:9"; this.speed = 1; this.playing = false; this.isOfflineRendering = false;
+    this.script = null; this.rounds = []; this.curR = 0; this.curM = 0; this.champion = null;
     this.f1 = null; this.f2 = null;
     this.phase = "idle"; this.phaseTime = 0; this.elapsed = 0; this.duration = 40;
-    this.fired = new Set(); this.lastCd = 4;
-    this.waterSurface = null;
+    this.fired = new Set(); this.lastCd = 4; this.waterSurface = null;
+    this.lastFrame = performance.now(); this.fpsAcc = 0; this.fpsCnt = 0;
 
-    this.lastFrame = performance.now();
-    this.fpsAcc = 0; this.fpsCnt = 0;
+    this.buildInspectorPresetButtons();
     this.resize();
+  }
+
+  // Dynamically populate Inspector test buttons from POWER_EFFECT_PRESETS (zero hardcoding!)
+  buildInspectorPresetButtons() {
+    const grid = document.getElementById("presetBtnGrid");
+    grid.innerHTML = Object.entries(POWER_EFFECT_PRESETS).map(([key, cfg]) =>
+      `<button class="btn btn-sm" onclick="studio.triggerManual(document.getElementById('casterSelect').value, '${key}')">${cfg.label}</button>`
+    ).join("");
   }
 
   initPostProcessing() {
@@ -1684,22 +2272,30 @@ class Realistic3DStudio {
       if (typeof THREE.EffectComposer === "function" && typeof THREE.UnrealBloomPass === "function") {
         this.composer = new THREE.EffectComposer(this.renderer);
         this.composer.addPass(new THREE.RenderPass(this.scene, this.camera));
-        // High threshold (0.82) so ONLY glowing powers/visors bloom, keeping concrete/sky crisp!
-        this.bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(640, 360), 0.52, 0.42, 0.82);
+        this.bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(640, 360), 0.50, 0.42, 0.82);
         this.composer.addPass(this.bloomPass);
-        this.impactPass = new THREE.ShaderPass(ImpactPostShader);
-        this.composer.addPass(this.impactPass);
+        this.postPass = new THREE.ShaderPass(CinematicPostShader);
+        this.composer.addPass(this.postPass);
       }
-    } catch (e) {
-      this.composer = null;
-      document.getElementById("fxLabel").textContent = "WebGL PBR + IK";
-    }
+    } catch (e) { this.composer = null; }
   }
 
   togglePostFX() {
     this.postFXEnabled = !this.postFXEnabled;
     document.getElementById("postFxToggle").textContent = this.postFXEnabled ? "Post-FX: ON" : "Post-FX: OFF";
-    document.getElementById("fxLabel").textContent = this.postFXEnabled ? "Bloom + IK" : "Standard + IK";
+  }
+
+  applyPostProcessOverride(ov) {
+    const dur = ov.duration || 0.8;
+    this.postOverrides = {
+      bloomBoost: ov.bloomBoost || 0,
+      chromatic: ov.chromatic || 0,
+      vignette: ov.vignette || 0,
+      heatDistort: ov.heatDistort || 0,
+      glitch: ov.glitch || 0,
+      desaturate: ov.desaturate || 0,
+      timer: dur, dur
+    };
   }
 
   initOrbitControls() {
@@ -1713,8 +2309,7 @@ class Realistic3DStudio {
       lx = e.clientX; ly = e.clientY;
     });
     this.vp.addEventListener("wheel", e => {
-      e.preventDefault();
-      this.orbitDist = Math.max(8, Math.min(28, this.orbitDist + e.deltaY * 0.01));
+      e.preventDefault(); this.orbitDist = Math.max(8, Math.min(28, this.orbitDist + e.deltaY * 0.01));
     }, { passive: false });
   }
 
@@ -1727,17 +2322,11 @@ class Realistic3DStudio {
     this.camPushTarget.y = Math.max(1.4, Math.min(3.0, this.camPushTarget.y));
     this.camPushDur = isFinisher ? 0.95 : 0.42;
     this.camPushTimer = this.camPushDur;
-
-    if (isFinisher) {
-      // Exact spec: reduce timeScale to 0.3 for 400ms on finishing move!
-      this.timeScale = 0.3;
-      this.slowMoRemaining = 0.40;
-    }
+    if (isFinisher) { this.timeScale = 0.3; this.slowMoRemaining = 0.40; }
   }
 
   buildEnvironment(mode) {
     while (this.worldGroup.children.length) this.worldGroup.remove(this.worldGroup.children[0]);
-
     const skyCfg = {
       daylight: { top: "#1e4b8f", mid: "#5b93d6", hor: "#c2d9ea", bot: "#2b3b2c", fog: 0xa2bdd0, sunCol: 0xfff6e5, sunInt: 1.15 },
       golden:   { top: "#1a2236", mid: "#a64b12", hor: "#e5943c", bot: "#332218", fog: 0x7a4b2f, sunCol: 0xffb366, sunInt: 1.22 },
@@ -1745,44 +2334,22 @@ class Realistic3DStudio {
     }[mode] || { top: "#1e4b8f", mid: "#5b93d6", hor: "#c2d9ea", bot: "#2b3b2c", fog: 0xa2bdd0, sunCol: 0xfff6e5, sunInt: 1.15 };
 
     this.scene.fog = new THREE.FogExp2(skyCfg.fog, 0.009);
-    this.sun.color.setHex(skyCfg.sunCol);
-    this.sun.intensity = skyCfg.sunInt;
-
-    // Gradient Environment Map for Ambient Reflections (mobile-safe EquirectangularReflectionMapping)
+    this.sun.color.setHex(skyCfg.sunCol); this.sun.intensity = skyCfg.sunInt;
     this.scene.environment = TexGen.equirectEnv(skyCfg.top, skyCfg.hor, skyCfg.bot);
 
-    // Sky Dome
-    const skyGeo = new THREE.SphereGeometry(120, 24, 16);
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
-      uniforms: {
-        cTop: { value: new THREE.Color(skyCfg.top) },
-        cMid: { value: new THREE.Color(skyCfg.mid) },
-        cHor: { value: new THREE.Color(skyCfg.hor) }
-      },
+      uniforms: { cTop: { value: new THREE.Color(skyCfg.top) }, cMid: { value: new THREE.Color(skyCfg.mid) }, cHor: { value: new THREE.Color(skyCfg.hor) } },
       vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: `uniform vec3 cTop,cMid,cHor; varying vec3 vPos; void main(){
-        float h = normalize(vPos).y;
-        vec3 col = mix(cHor, cMid, smoothstep(0.0, 0.25, max(0.0, h)));
-        col = mix(col, cTop, smoothstep(0.25, 0.85, max(0.0, h)));
-        gl_FragColor = vec4(col, 1.0);
-      }`
+      fragmentShader: `uniform vec3 cTop,cMid,cHor; varying vec3 vPos; void main(){ float h = normalize(vPos).y; vec3 col = mix(cHor, cMid, smoothstep(0.0, 0.25, max(0.0, h))); col = mix(col, cTop, smoothstep(0.25, 0.85, max(0.0, h))); gl_FragColor = vec4(col, 1.0); }`
     });
-    this.worldGroup.add(new THREE.Mesh(skyGeo, skyMat));
+    this.worldGroup.add(new THREE.Mesh(new THREE.SphereGeometry(120, 24, 16), skyMat));
 
-    // Grass Field
-    const grass = new THREE.Mesh(
-      new THREE.PlaneGeometry(180, 180),
-      new THREE.MeshStandardMaterial({ map: this.texGrass, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.2 })
-    );
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), new THREE.MeshStandardMaterial({ map: this.texGrass, roughness: 0.94, envMapIntensity: 0.2 }));
     grass.rotation.x = -Math.PI * 0.5; grass.position.y = -0.06; grass.receiveShadow = true;
     this.worldGroup.add(grass);
 
-    // Concrete Battle Courtyard (receives soft shadows)
-    const pad = new THREE.Mesh(
-      new THREE.BoxGeometry(30, 0.22, 16),
-      new THREE.MeshStandardMaterial({ map: this.texConcrete, roughness: 0.80, metalness: 0.05, envMapIntensity: 0.25 })
-    );
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(30, 0.22, 16), new THREE.MeshStandardMaterial({ map: this.texConcrete, roughness: 0.80, metalness: 0.05, envMapIntensity: 0.25 }));
     pad.position.y = -0.11; pad.receiveShadow = true;
     this.worldGroup.add(pad);
 
@@ -1791,39 +2358,29 @@ class Realistic3DStudio {
     backCurb.position.set(0, 0.2, -8.1); backCurb.castShadow = true; backCurb.receiveShadow = true;
     this.worldGroup.add(backCurb);
 
-    // Shimmering Water Basin Behind Courtyard
     const basinFrame = new THREE.Mesh(new THREE.BoxGeometry(11, 0.5, 5.2), curbMat);
     basinFrame.position.set(0, 0.2, -12.5); basinFrame.receiveShadow = true;
     this.worldGroup.add(basinFrame);
     this.waterSurface = new THREE.Mesh(
       new THREE.PlaneGeometry(10.2, 4.4, 24, 12),
-      new THREE.MeshStandardMaterial({
-        color: 0x0284c7, emissive: 0x075985, emissiveIntensity: 0.22,
-        roughness: 0.14, metalness: 0.42, envMapIntensity: 0.75, transparent: true, opacity: 0.90
-      })
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x075985, emissiveIntensity: 0.22, roughness: 0.14, metalness: 0.42, envMapIntensity: 0.75, transparent: true, opacity: 0.90 })
     );
-    this.waterSurface.rotation.x = -Math.PI * 0.5;
-    this.waterSurface.position.set(0, 0.47, -12.5);
+    this.waterSurface.rotation.x = -Math.PI * 0.5; this.waterSurface.position.set(0, 0.47, -12.5);
     this.worldGroup.add(this.waterSurface);
 
-    // Brushed Steel Architectural Truss
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, map: this.texSteel, roughness: 0.34, metalness: 0.62, envMapIntensity: 0.6 });
     for (const sx of [-13.5, -6.5, 6.5, 13.5]) {
       const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, 7.2, 0.45), steelMat);
-      col.position.set(sx, 3.6, -8.1); col.castShadow = true; col.receiveShadow = true;
-      this.worldGroup.add(col);
+      col.position.set(sx, 3.6, -8.1); col.castShadow = true; col.receiveShadow = true; this.worldGroup.add(col);
     }
     const beam = new THREE.Mesh(new THREE.BoxGeometry(27.8, 0.38, 0.42), steelMat);
-    beam.position.set(0, 7.2, -8.1); beam.castShadow = true;
-    this.worldGroup.add(beam);
+    beam.position.set(0, 7.2, -8.1); beam.castShadow = true; this.worldGroup.add(beam);
 
-    // Distant Mountain Silhouettes
     const mtnMat = new THREE.MeshStandardMaterial({ color: mode === "golden" ? 0x5c3d2e : 0x3b4d5e, roughness: 0.95, flatShading: true, envMapIntensity: 0.15 });
     for (let i = -5; i <= 5; i++) {
       const h = 14 + Math.abs(Math.sin(i * 1.9)) * 16;
       const m = new THREE.Mesh(new THREE.ConeGeometry(14, h, 6), mtnMat);
-      m.position.set(i * 16, h * 0.45 - 1, -55 - (i % 2) * 12);
-      this.worldGroup.add(m);
+      m.position.set(i * 16, h * 0.45 - 1, -55 - (i % 2) * 12); this.worldGroup.add(m);
     }
   }
 
@@ -1836,32 +2393,22 @@ class Realistic3DStudio {
     const bw = outer.clientWidth || window.innerWidth;
     const isClean = document.body.classList.contains("clean-stage");
     const maxH = isClean ? window.innerHeight : Math.min(window.innerHeight * 0.56, 560);
-
-    let ratio = 16 / 9;
-    if (this.aspect === "9:16") ratio = 9 / 16;
-    else if (this.aspect === "1:1") ratio = 1;
-
+    let ratio = this.aspect === "9:16" ? 9/16 : this.aspect === "1:1" ? 1 : 16/9;
     let w = bw, h = w / ratio;
     if (h > maxH) { h = maxH; w = h * ratio; }
     w = Math.max(200, Math.floor(w)); h = Math.max(200, Math.floor(h));
     this.vp.style.width = w + "px"; this.vp.style.height = h + "px";
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     this.renderer.setSize(w, h, false);
-    if (this.composer) {
-      this.composer.setSize(w, h);
-      if (this.bloomPass) this.bloomPass.setSize(w, h);
-    }
+    if (this.composer) { this.composer.setSize(w, h); if (this.bloomPass) this.bloomPass.setSize(w, h); }
   }
 
   loadScript(sc, autoPlay = false, withCountdown = false) {
-    this.script = sc;
-    this.duration = Number(sc.duration || 40);
+    this.script = sc; this.duration = Number(sc.duration || 40);
     document.getElementById("tlScrub").max = this.duration;
-    this.setEnvironment(sc.world || "daylight");
-    this.champion = null;
-
-    const fs = sc.fighters;
-    this.rounds = [];
+    this.setEnvironment(sc.world || "daylight"); this.champion = null;
+    const fs = sc.fighters; this.rounds = [];
     const r0 = [];
     for (let i = 0; i < fs.length; i += 2) r0.push({ f1: fs[i], f2: fs[i+1] || null, winner: fs[i+1] ? null : fs[i] });
     this.rounds.push(r0);
@@ -1890,8 +2437,7 @@ class Realistic3DStudio {
     document.getElementById("name2").textContent = this.f2.name;
     document.getElementById("el2").textContent = this.f2.el.label;
     document.getElementById("hp2").style.background = `linear-gradient(90deg, ${this.f2.el.light}, ${this.f2.el.hex})`;
-    this.setBanner("", "");
-    this.updateHUD();
+    this.setBanner("", ""); this.updateHUD();
 
     this.playing = autoPlay;
     document.getElementById("playBtn").textContent = this.playing ? "⏸ Pause" : "▶ Play";
@@ -1906,11 +2452,8 @@ class Realistic3DStudio {
   }
   restartEpisode() { if (this.script) this.setupMatch(true, false); }
   scrubTo(sec) {
-    this.elapsed = sec;
-    this.fired.clear();
-    if (this.script?.timeline) {
-      this.script.timeline.forEach((ev, idx) => { if (ev.t < sec) this.fired.add(idx); });
-    }
+    this.elapsed = sec; this.fired.clear();
+    if (this.script?.timeline) this.script.timeline.forEach((ev, idx) => { if (ev.t < sec) this.fired.add(idx); });
     this.updateHUD();
   }
 
@@ -1919,34 +2462,36 @@ class Realistic3DStudio {
     if (this.phase === "idle") { this.playing = true; this.phase = "fighting"; document.getElementById("playBtn").textContent = "⏸ Pause"; }
     const actor = who === "f1" ? this.f1 : this.f2;
     this.performAction(actor, action);
-    this.showCallout("MANUAL BENDING", `${actor.name} used ${action.replace("_", " ").toUpperCase()}!`);
+    const key = resolvePresetKey(action);
+    this.showCallout("POWER PRESET", `${actor.name} — ${key ? POWER_EFFECT_PRESETS[key].label : action}`);
   }
 
-  // Every attack now plays anticipation wind-up BEFORE releasing the elemental power!
+  // 100% DATA-DRIVEN ACTION DISPATCHER (No hardcoded per-power branching!)
   performAction(actor, action) {
     if (!actor || actor.hp <= 0) return;
     const opp = actor === this.f1 ? this.f2 : this.f1;
     actor.facing = opp.x >= actor.x ? 1 : -1;
 
-    if (action === "fire_stream")      actor.startAttack("fire_stream", 0.85, 0.30, () => this.fx.spawnFire(actor, true));
-    else if (action === "fire_ball")   actor.startAttack("fire_stream", 0.82, 0.30, () => this.fx.spawnFire(actor, false));
-    else if (action === "water_wave")  actor.startAttack("water_wave",  0.80, 0.28, () => this.fx.spawnWaterWave(actor));
-    else if (action === "water_shield")actor.startAttack("guard",       0.95, 0.16, () => this.fx.spawnWaterShield(actor));
-    else if (action === "metal_blades")actor.startAttack("cast",        0.80, 0.28, () => this.fx.spawnMetalBlades(actor));
-    else if (action === "metal_wall")  actor.startAttack("stomp",       0.88, 0.32, () => { this.fx.spawnMetalWall(actor); this.camShake = 0.45; actor.triggerSquash(-0.18, 0.24); });
-    else if (action === "earth_wall")  actor.startAttack("stomp",       0.88, 0.32, () => { this.fx.spawnEarthWall(actor); this.camShake = 0.55; actor.triggerSquash(-0.20, 0.26); });
-    else if (action === "earth_boulder")actor.startAttack("stomp",      0.86, 0.32, () => { this.fx.spawnEarthBoulder(actor); actor.triggerSquash(-0.16, 0.24); });
-    else if (action === "wind_tornado")actor.startAttack("spin",        0.92, 0.26, () => this.fx.spawnWindTornado(actor));
-    else if (action === "lightning_bolt")actor.startAttack("lightning", 0.78, 0.30, () => { this.fx.spawnLightning(actor); this.camShake = 0.4; });
-    else if (action === "backflip") {
-      actor.setPose("backflip", 0.68);
-      actor.triggerSquash(0.18, 0.22); // Stretch on launch!
+    if (action === "backflip") {
+      actor.setPose("backflip", 0.68); actor.triggerSquash(0.18, 0.22);
       actor.vx = -actor.facing * 11.5; actor.vy = 10.8; actor.grounded = false; sfx.wind();
-    } else if (action === "dash_in") {
-      actor.setPose("run", 0.58);
-      actor.startMoveTween(actor.x + actor.facing * 4.5, 0.55); // easeInOutCubic movement!
-      sfx.wind();
+      return;
     }
+    if (action === "dash_in") {
+      actor.setPose("run", 0.58); actor.startMoveTween(actor.x + actor.facing * 4.5, 0.55); sfx.wind();
+      return;
+    }
+
+    const presetKey = resolvePresetKey(action) || resolvePresetKey(actor.element) || "fire";
+    const cfg = POWER_EFFECT_PRESETS[presetKey];
+    actor.startAttack(cfg.pose || "cast", 0.85, cfg.releaseFraction ?? 0.30, () => {
+      if (cfg.pose === "stomp") actor.triggerSquash(-0.18, 0.25);
+      this.fx.triggerPreset(
+        presetKey, actor, opp,
+        ov => this.applyPostProcessOverride(ov),
+        sh => this.camShake = Math.max(this.camShake, sh)
+      );
+    });
   }
 
   runAI(f, opp, dt) {
@@ -1957,9 +2502,8 @@ class Realistic3DStudio {
     const inc = this.fx.projectiles.find(p => p.ownerId !== f.id && Math.abs(p.mesh.position.x - f.x) < 6.5 && Math.sign(p.vx) !== f.facing);
     if (inc && f.cd <= 0) {
       f.cd = 1.8;
-      if (f.element === "water") { this.performAction(f, "water_shield"); return; }
-      if (f.element === "metal") { this.performAction(f, "metal_wall"); return; }
-      if (f.element === "earth") { this.performAction(f, "earth_wall"); return; }
+      const barrierKey = resolvePresetKey(`${f.element}_shield`) || resolvePresetKey(`${f.element}_wall`);
+      if (barrierKey) { this.performAction(f, barrierKey); return; }
       if (Math.random() < 0.55) { this.performAction(f, "backflip"); return; }
     }
 
@@ -1974,25 +2518,16 @@ class Realistic3DStudio {
     if (f.cd > 0) return;
     f.cd = 1.5;
 
-    const map = {
-      fire: ["fire_stream", "fire_ball"],
-      water: ["water_wave", "water_shield"],
-      metal: ["metal_blades", "metal_wall"],
-      earth: ["earth_boulder", "earth_wall"],
-      wind: ["wind_tornado", "backflip"],
-      lightning: ["lightning_bolt", "backflip"]
-    };
-    const pool = map[f.element] || ["fire_ball"];
-    const mv = pool[Math.floor(Math.random() * pool.length)];
-    this.performAction(f, mv);
-    this.showCallout(f.el.label + " BENDING", `${f.name} — ${mv.replace("_", " ").toUpperCase()}!`);
+    const presetKey = resolvePresetKey(f.element) || "fire";
+    this.performAction(f, presetKey);
+    this.showCallout("EPISODE ACTION", `${f.name} — ${POWER_EFFECT_PRESETS[presetKey].label}!`);
   }
 
   onHit(target, dmg, elem, dir) {
     target.hp = Math.max(0, target.hp - dmg);
     target.moveTween = null;
     target.vx = dir * 10.5; target.vy = 5.4; target.grounded = false;
-    target.triggerSquash(-0.22, 0.32); // Impact squash-and-stretch!
+    target.triggerSquash(-0.22, 0.32);
     if (target.hp <= 0) {
       target.setPose("ko", 6); sfx.ko();
       this.finishMatch(target === this.f1 ? this.f2 : this.f1);
@@ -2044,10 +2579,8 @@ class Realistic3DStudio {
   updateHUD() {
     if (!this.f1 || !this.f2) return;
     const p1 = (this.f1.hp / this.f1.maxHp) * 100, p2 = (this.f2.hp / this.f2.maxHp) * 100;
-    document.getElementById("hp1").style.width = p1 + "%";
-    document.getElementById("lag1").style.width = p1 + "%";
-    document.getElementById("hp2").style.width = p2 + "%";
-    document.getElementById("lag2").style.width = p2 + "%";
+    document.getElementById("hp1").style.width = p1 + "%"; document.getElementById("lag1").style.width = p1 + "%";
+    document.getElementById("hp2").style.width = p2 + "%"; document.getElementById("lag2").style.width = p2 + "%";
     document.getElementById("timerOrb").textContent = Math.max(0, Math.ceil(this.duration - this.elapsed));
     document.getElementById("tlScrub").value = this.elapsed.toFixed(1);
     const fmt = s => `00:${s < 10 ? "0" : ""}${s.toFixed(1)}`;
@@ -2057,17 +2590,30 @@ class Realistic3DStudio {
   update(rawDt, nowSec) {
     const clampedRaw = Math.min(0.05, rawDt);
 
-    // Brief 400ms Slow-Motion Timer (real-time countdown)
     if (this.slowMoRemaining > 0) {
       this.slowMoRemaining -= clampedRaw;
       if (this.slowMoRemaining <= 0) { this.slowMoRemaining = 0; this.timeScale = 1.0; }
     }
 
-    // Decay impact chromatic aberration + vignette back to 0 cleanly
+    // Decay impact & preset post-process overrides smoothly
     this.impactFxAmount = Math.max(0, this.impactFxAmount - clampedRaw * 3.4);
-    if (this.impactPass) this.impactPass.uniforms.uImpact.value = this.impactFxAmount;
+    let ovFade = 0;
+    if (this.postOverrides.timer > 0) {
+      this.postOverrides.timer = Math.max(0, this.postOverrides.timer - clampedRaw);
+      ovFade = this.postOverrides.timer / Math.max(0.01, this.postOverrides.dur);
+    }
+    if (this.bloomPass) this.bloomPass.strength = 0.50 + this.postOverrides.bloomBoost * ovFade;
+    if (this.postPass) {
+      const u = this.postPass.uniforms;
+      u.uTime.value = nowSec;
+      u.uImpact.value = this.impactFxAmount;
+      u.uChromatic.value = this.postOverrides.chromatic * ovFade;
+      u.uVignette.value = this.postOverrides.vignette * ovFade;
+      u.uHeat.value = this.postOverrides.heatDistort * ovFade;
+      u.uGlitch.value = this.postOverrides.glitch * ovFade;
+      u.uDesaturate.value = this.postOverrides.desaturate * ovFade;
+    }
 
-    // Subtle Water Pool Ripples
     if (this.waterSurface) {
       const pos = this.waterSurface.geometry.attributes.position;
       for (let i = 0; i < pos.count; i++) {
@@ -2077,16 +2623,14 @@ class Realistic3DStudio {
       pos.needsUpdate = true;
     }
 
-    // Keep idle breathing/sway alive even before Play is pressed!
     const simDt = clampedRaw * this.speed * this.timeScale;
     if (this.f1 && this.f2 && !this.playing) {
-      this.f1.update(clampedRaw, nowSec, this.f2);
-      this.f2.update(clampedRaw, nowSec, this.f1);
+      this.f1.update(clampedRaw, nowSec);
+      this.f2.update(clampedRaw, nowSec);
     }
 
     if (this.playing && this.f1 && this.f2) {
       this.phaseTime += simDt;
-
       if (this.phase === "countdown") {
         const n = Math.ceil(3 - this.phaseTime);
         if (n !== this.lastCd && n >= 0) {
@@ -2105,7 +2649,7 @@ class Realistic3DStudio {
             }
           });
         }
-        if (this.script.type !== "choreographed" || this.elapsed > 32) {
+        if (this.script.type !== "choreographed" || this.elapsed > 30) {
           this.runAI(this.f1, this.f2, simDt);
           this.runAI(this.f2, this.f1, simDt);
         }
@@ -2115,18 +2659,16 @@ class Realistic3DStudio {
         if (this.phaseTime >= 3.8) this.nextMatch();
       }
 
-      this.f1.update(simDt, nowSec, this.f2);
-      this.f2.update(simDt, nowSec, this.f1);
+      this.f1.update(simDt, nowSec);
+      this.f2.update(simDt, nowSec);
       this.fx.update(
-        simDt,
-        [this.f1, this.f2],
+        simDt, nowSec, [this.f1, this.f2],
         (t, d, e, dir) => this.onHit(t, d, e, dir),
         (tg, tx) => this.showCallout(tg, tx),
         (pos, mag, fin) => this.triggerImpactCamera(pos, mag, fin)
       );
     }
 
-    // Dynamic Camera: Slow Idle Orbit + Quick Impact Push-In!
     if (this.f1 && this.f2) {
       const midX = (this.f1.x + this.f2.x) * 0.5;
       const dist = Math.abs(this.f1.x - this.f2.x);
@@ -2134,24 +2676,22 @@ class Realistic3DStudio {
       let lookTarget = new THREE.Vector3(midX, 2.0, 0);
 
       if (this.camMode === "cinematic") {
-        const isIdleBeat = this.f1.pose === "idle" && this.f2.pose === "idle";
-        yaw = Math.sin(nowSec * (isIdleBeat ? 0.36 : 0.22)) * (isIdleBeat ? 0.44 : 0.28) + this.orbitYaw;
+        const isIdle = this.f1.pose === "idle" && this.f2.pose === "idle";
+        yaw = Math.sin(nowSec * (isIdle ? 0.36 : 0.22)) * (isIdle ? 0.44 : 0.28) + this.orbitYaw;
         rad = Math.max(12.2, Math.min(20.5, dist * 1.08 + 8.2));
       } else if (this.camMode === "side") {
         yaw = 0; pitch = 0.20; rad = Math.max(12.2, dist * 1.08 + 8.2);
       }
 
-      // Quick Push-In on Impact Frames
       if (this.camPushTimer > 0) {
         this.camPushTimer = Math.max(0, this.camPushTimer - clampedRaw);
         const u = 1 - (this.camPushTimer / this.camPushDur);
-        const pushEnvelope = Math.sin(Ease.inOutCubic(u) * Math.PI);
-        rad -= pushEnvelope * 3.8;
-        lookTarget.lerp(this.camPushTarget, pushEnvelope * 0.55);
+        const pushEnv = Math.sin(Ease.inOutCubic(u) * Math.PI);
+        rad -= pushEnv * 3.8;
+        lookTarget.lerp(this.camPushTarget, pushEnv * 0.55);
       }
 
-      const sx = (Math.random() - 0.5) * this.camShake;
-      const sy = (Math.random() - 0.5) * this.camShake;
+      const sx = (Math.random() - 0.5) * this.camShake, sy = (Math.random() - 0.5) * this.camShake;
       this.camShake *= Math.pow(0.018, clampedRaw);
 
       const tx = lookTarget.x + Math.sin(yaw) * Math.cos(pitch) * rad + sx;
@@ -2162,39 +2702,392 @@ class Realistic3DStudio {
     }
   }
 
+  setRenderSize(w, h) {
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(w, h, false);
+    if (this.composer) {
+      this.composer.setSize(w, h);
+      if (this.bloomPass) this.bloomPass.setSize(w, h);
+    }
+  }
+
+  renderFrame() {
+    if (this.composer && this.postFXEnabled) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
+  }
+
   loop(now) {
     const dt = (now - this.lastFrame) * 0.001;
     this.lastFrame = now;
-    this.fpsAcc += dt; this.fpsCnt++;
-    if (this.fpsAcc >= 0.5) {
-      document.getElementById("fpsLabel").textContent = Math.round(this.fpsCnt / this.fpsAcc) + " FPS";
-      this.fpsAcc = 0; this.fpsCnt = 0;
+    if (!this.isOfflineRendering) {
+      this.fpsAcc += dt; this.fpsCnt++;
+      if (this.fpsAcc >= 0.5) {
+        document.getElementById("fpsLabel").textContent = Math.round(this.fpsCnt / this.fpsAcc) + " FPS";
+        this.fpsAcc = 0; this.fpsCnt = 0;
+      }
+      this.update(dt, now * 0.001);
+      this.renderFrame();
     }
-    this.update(dt, now * 0.001);
-    if (this.composer && this.postFXEnabled) this.composer.render();
-    else this.renderer.render(this.scene, this.camera);
     requestAnimationFrame(t => this.loop(t));
   }
 }
 
 const cleanStage = {
   async start() {
-    document.body.classList.add("clean-stage");
-    sfx.init();
+    document.body.classList.add("clean-stage"); sfx.init();
     try { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch (e) {}
-    studio.resize();
-    studio.loadScript(scriptMgr.active(), true, true);
+    studio.resize(); studio.loadScript(scriptMgr.active(), true, true);
   },
   exit() {
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-    document.body.classList.remove("clean-stage");
-    studio.resize();
+    document.body.classList.remove("clean-stage"); studio.resize();
   }
 };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("clean-stage"), studio.resize(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") cleanStage.exit(); });
 
+
+// ============================================================================
+// 11. FIXED-TIMESTEP OFFLINE VIDEO RENDERER (canvas.captureStream + MediaRecorder VP9)
+// ============================================================================
+class VideoRenderer {
+  constructor() {
+    this.rendering = false;
+    this.cancelled = false;
+    this.lastBlobUrl = null;
+    this.exportCanvas = document.createElement("canvas");
+    this.exportCtx = this.exportCanvas.getContext("2d");
+  }
+
+  openModal() {
+    const sc = scriptMgr.active();
+    document.getElementById("renderEpName").textContent = sc.title;
+    document.getElementById("renderEpDur").textContent = `(${sc.duration || 38}s • ${studio.aspect})`;
+    document.getElementById("renderModal").classList.add("open");
+  }
+
+  closeModal() {
+    if (this.rendering) {
+      toast("Cancel the render first before closing.");
+      return;
+    }
+    document.getElementById("renderModal").classList.remove("open");
+  }
+
+  pickMimeType() {
+    const candidates = [
+      "video/webm; codecs=vp9",
+      "video/webm; codecs=vp8",
+      "video/webm"
+    ];
+    if (typeof MediaRecorder === "undefined") return null;
+    for (const mime of candidates) {
+      if (MediaRecorder.isTypeSupported(mime)) return mime;
+    }
+    return "";
+  }
+
+  getTargetDims(baseH, aspect) {
+    if (aspect === "9:16") {
+      const w = baseH;
+      const h = Math.round((w * 16) / 9 / 2) * 2;
+      return { w, h };
+    }
+    if (aspect === "1:1") return { w: baseH, h: baseH };
+    const h = baseH;
+    const w = Math.round((h * 16) / 9 / 2) * 2;
+    return { w, h };
+  }
+
+  drawHudToCanvas(ctx, w, h) {
+    if (!studio.f1 || !studio.f2) return;
+    const pad = Math.round(w * 0.032);
+    const topY = Math.round(h * 0.055);
+    const barH = Math.max(12, Math.round(h * 0.022));
+    const timerR = Math.max(20, Math.round(h * 0.034));
+    const barW = Math.floor((w - pad * 2 - timerR * 2 - 28) * 0.5);
+    const fontSz = Math.max(13, Math.round(h * 0.024));
+
+    ctx.save();
+    // Left Fighter HUD
+    const drawSide = (f, x, rightAlign) => {
+      ctx.font = `900 ${fontSz}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = rightAlign ? "right" : "left";
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(0,0,0,0.9)";
+      ctx.shadowBlur = 6;
+      const label = `${f.name} [${f.el.label}]`;
+      ctx.fillText(label, rightAlign ? x + barW : x, topY - 8);
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "rgba(5,12,10,0.82)";
+      ctx.fillRect(x, topY, barW, barH);
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, topY, barW, barH);
+
+      const ratio = Math.max(0, Math.min(1, f.hp / f.maxHp));
+      const fillW = Math.round((barW - 4) * ratio);
+      const grad = ctx.createLinearGradient(x, topY, x + barW, topY);
+      grad.addColorStop(0, f.el.hex);
+      grad.addColorStop(1, f.el.light);
+      ctx.fillStyle = grad;
+      if (rightAlign) ctx.fillRect(x + barW - 2 - fillW, topY + 2, fillW, barH - 4);
+      else ctx.fillRect(x + 2, topY + 2, fillW, barH - 4);
+    };
+
+    drawSide(studio.f1, pad, false);
+    drawSide(studio.f2, w - pad - barW, true);
+
+    // Center Timer Orb
+    const cx = w * 0.5, cy = topY + barH * 0.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, timerR, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(7,19,15,0.88)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#eab308";
+    ctx.stroke();
+
+    ctx.font = `900 ${Math.round(timerR * 0.85)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#facc15";
+    ctx.fillText(String(Math.max(0, Math.ceil(studio.duration - studio.elapsed))), cx, cy + 1);
+
+    // Center K.O. / Winner Banner if active
+    const bannerEl = document.getElementById("centerBanner");
+    if (bannerEl && bannerEl.textContent.trim()) {
+      const big = bannerEl.querySelector(".cb-big")?.textContent || "";
+      const sub = bannerEl.querySelector(".cb-sub")?.textContent || "";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,0.95)";
+      ctx.shadowBlur = 18;
+      if (big) {
+        ctx.font = `900 ${Math.round(h * 0.10)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(big, w * 0.5, h * 0.46);
+      }
+      if (sub) {
+        ctx.font = `800 ${Math.round(h * 0.036)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillStyle = "#fde047";
+        ctx.fillText(sub, w * 0.5, h * 0.57);
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    // Bottom Broadcast Callout Card if visible
+    const card = document.getElementById("broadcastCard");
+    if (card && card.classList.contains("show")) {
+      const tag = document.getElementById("bcTag").textContent || "";
+      const txt = document.getElementById("bcText").textContent || "";
+      const boxW = Math.min(w * 0.82, 620);
+      const boxH = Math.max(52, Math.round(h * 0.085));
+      const bx = (w - boxW) * 0.5, by = h - boxH - Math.round(h * 0.045);
+      ctx.fillStyle = "rgba(8,22,17,0.86)";
+      ctx.fillRect(bx, by, boxW, boxH);
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(bx, by, 5, boxH);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.font = `900 ${Math.max(10, Math.round(boxH * 0.22))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillStyle = "#facc15";
+      ctx.fillText(tag, bx + 16, by + 9);
+      ctx.font = `800 ${Math.max(13, Math.round(boxH * 0.32))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(txt, bx + 16, by + Math.round(boxH * 0.44));
+    }
+    ctx.restore();
+  }
+
+  fmtClock(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60), r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  cancel() {
+    if (!this.rendering) return;
+    this.cancelled = true;
+    document.getElementById("renderStatusTxt").textContent = "Cancelling...";
+  }
+
+  async start() {
+    if (this.rendering) return;
+    const mimeType = this.pickMimeType();
+    if (mimeType === null) {
+      toast("MediaRecorder is not supported in this browser.");
+      return;
+    }
+
+    const fps = Number(document.getElementById("renderFpsSel").value) || 30;
+    const baseH = Number(document.getElementById("renderResSel").value) || 720;
+    const includeHud = document.getElementById("renderHudChk").checked;
+    const { w, h } = this.getTargetDims(baseH, studio.aspect);
+    const sc = scriptMgr.active();
+
+    this.rendering = true;
+    this.cancelled = false;
+
+    const progWrap = document.getElementById("renderProgWrap");
+    const progBar = document.getElementById("renderProgBar");
+    const statusTxt = document.getElementById("renderStatusTxt");
+    const pctTxt = document.getElementById("renderPctTxt");
+    const frameTxt = document.getElementById("renderFrameTxt");
+    const etaTxt = document.getElementById("renderEtaTxt");
+    const resultBox = document.getElementById("renderResultBox");
+    const startBtn = document.getElementById("renderStartBtn");
+    const cancelBtn = document.getElementById("renderCancelBtn");
+
+    progWrap.classList.add("active");
+    resultBox.classList.remove("active");
+    startBtn.style.display = "none";
+    cancelBtn.style.display = "inline-flex";
+    progBar.style.width = "0%";
+    pctTxt.textContent = "0%";
+    statusTxt.textContent = `Rendering (${mimeType || "video/webm"} @ ${fps}fps)...`;
+
+    // Mute live SFX during offline render & halt real-time RAF loop
+    const prevSfx = sfx.on;
+    const prevSpeed = studio.speed;
+    sfx.on = false;
+    studio.speed = 1;
+    studio.isOfflineRendering = true;
+
+    // Configure offscreen 2D compositor & resize WebGL target cleanly
+    this.exportCanvas.width = w;
+    this.exportCanvas.height = h;
+    studio.setRenderSize(w, h);
+    studio.loadScript(sc, true, false);
+
+    // Setup captureStream + MediaRecorder (prefer manual requestFrame for zero dropped frames)
+    let stream, videoTrack, manualFrame = false;
+    try {
+      stream = this.exportCanvas.captureStream(0);
+      videoTrack = stream.getVideoTracks()[0];
+      manualFrame = !!(videoTrack && typeof videoTrack.requestFrame === "function");
+      if (!manualFrame) stream = this.exportCanvas.captureStream(fps);
+    } catch (e) {
+      stream = this.exportCanvas.captureStream(fps);
+    }
+
+    const chunks = [];
+    const recOpts = { videoBitsPerSecond: baseH >= 1080 ? 8_000_000 : 4_500_000 };
+    if (mimeType) recOpts.mimeType = mimeType;
+    const recorder = new MediaRecorder(stream, recOpts);
+    recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+    const stoppedPromise = new Promise(res => { recorder.onstop = res; });
+
+    // Fixed-timestep simulation parameters
+    const fixedDt = 1 / fps;
+    const frameBudgetMs = 1000 / fps;
+    const maxSec = (sc.duration || 38) + 3.2; // Episode duration + K.O. outro hold
+    const totalFrames = Math.ceil(maxSec * fps);
+
+    let simTime = 0;
+    let outroFramesLeft = -1;
+    const wallStart = performance.now();
+
+    recorder.start(250);
+
+    try {
+      for (let f = 0; f < totalFrames; f++) {
+        if (this.cancelled) break;
+        const fStart = performance.now();
+
+        // Advance simulation by EXACT fixedDt (never drops a simulation frame!)
+        simTime += fixedDt;
+        studio.update(fixedDt, simTime);
+        studio.renderFrame();
+
+        // Composite WebGL frame (+ optional HUD) onto export canvas
+        this.exportCtx.drawImage(studio.renderer.domElement, 0, 0, w, h);
+        if (includeHud) this.drawHudToCanvas(this.exportCtx, w, h);
+
+        if (manualFrame) videoTrack.requestFrame();
+
+        // If episode reached K.O./outro early, hold for 2.5 seconds then finish cleanly
+        if ((studio.phase === "outro" || studio.phase === "champion") && outroFramesLeft < 0) {
+          outroFramesLeft = Math.round(fps * 2.5);
+        }
+        if (outroFramesLeft > 0) {
+          outroFramesLeft--;
+          if (outroFramesLeft === 0) break;
+        }
+
+        // Update progress bar every 3 frames
+        if (f % 3 === 0 || f === totalFrames - 1) {
+          const pct = Math.min(99, Math.round(((f + 1) / totalFrames) * 100));
+          const elapsedWall = (performance.now() - wallStart) / 1000;
+          const rate = (f + 1) / Math.max(0.05, elapsedWall);
+          const etaSec = (totalFrames - (f + 1)) / Math.max(0.1, rate);
+          progBar.style.width = pct + "%";
+          pctTxt.textContent = pct + "%";
+          frameTxt.textContent = `Frame ${f + 1} / ${totalFrames}`;
+          etaTxt.textContent = `Elapsed ${this.fmtClock(elapsedWall)} • ETA ${this.fmtClock(etaSec)}`;
+        }
+
+        // Pace wall-clock emission to match target FPS when device is faster than real-time,
+        // and yield to browser UI thread when slower (zero simulation frames skipped)
+        const elapsedFrameMs = performance.now() - fStart;
+        const waitMs = Math.max(0, frameBudgetMs - elapsedFrameMs);
+        await new Promise(r => setTimeout(r, waitMs));
+      }
+    } finally {
+      if (recorder.state !== "inactive") recorder.stop();
+      await stoppedPromise;
+      stream.getTracks().forEach(t => t.stop());
+
+      // Restore live studio state cleanly
+      studio.isOfflineRendering = false;
+      studio.speed = prevSpeed;
+      sfx.on = prevSfx;
+      studio.resize();
+      studio.loadScript(sc, false);
+
+      this.rendering = false;
+      startBtn.style.display = "inline-flex";
+      cancelBtn.style.display = "none";
+    }
+
+    if (this.cancelled) {
+      statusTxt.textContent = "Render cancelled.";
+      toast("Video render cancelled.");
+      return;
+    }
+
+    // Finalize .webm Blob & download link
+    const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+    if (this.lastBlobUrl) URL.revokeObjectURL(this.lastBlobUrl);
+    this.lastBlobUrl = URL.createObjectURL(blob);
+
+    const safeName = (sc.id || "episode").replace(/[^a-z0-9_-]/gi, "_");
+    const fileName = `${safeName}_${fps}fps_${baseH}p.webm`;
+    const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+    const totalWall = ((performance.now() - wallStart) / 1000).toFixed(1);
+
+    progBar.style.width = "100%";
+    pctTxt.textContent = "100%";
+    statusTxt.textContent = `Completed in ${totalWall}s`;
+
+    const dl = document.getElementById("renderDownloadLink");
+    dl.href = this.lastBlobUrl;
+    dl.download = fileName;
+    dl.textContent = `⬇ Download ${fileName} (${sizeMB} MB)`;
+
+    const preview = document.getElementById("renderPreviewVideo");
+    preview.src = this.lastBlobUrl;
+    document.getElementById("renderDoneSummary").textContent = `✓ Rendered ${w}×${h} @ ${fps} FPS (${sizeMB} MB)`;
+    resultBox.classList.add("active");
+    toast("Video ready to download!");
+  }
+}
+
 const scriptMgr = new ScriptManager();
+const videoRenderer = new VideoRenderer();
 const studio = new Realistic3DStudio();
 window.addEventListener("resize", () => studio.resize());
 scriptMgr.render();
