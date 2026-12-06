@@ -390,6 +390,7 @@ const TexGen = {
     drawFn(c.getContext("2d"), w, h);
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding;
     return tex;
   },
   concrete() {
@@ -448,7 +449,7 @@ const TexGen = {
     const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
     g.addColorStop(0, c1); g.addColorStop(0.38, c2); g.addColorStop(0.75, c3); g.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   }
 };
 
@@ -532,12 +533,12 @@ class RealisticFighter3D {
     const armorMat = new THREE.MeshStandardMaterial({
       color: this.el.armor,
       map: isMetal ? steelTex : null,
-      roughness: isMetal ? 0.22 : 0.34,
-      metalness: isMetal ? 0.92 : 0.58
+      roughness: isMetal ? 0.28 : 0.38,
+      metalness: isMetal ? 0.58 : 0.35
     });
     const trimMat = new THREE.MeshStandardMaterial({
-      color: this.el.trim, roughness: 0.25, metalness: 0.75,
-      emissive: this.el.trim, emissiveIntensity: 0.35
+      color: this.el.trim, roughness: 0.32, metalness: 0.45,
+      emissive: this.el.trim, emissiveIntensity: 0.28
     });
     const eyeMat = new THREE.MeshBasicMaterial({ color: this.el.glow });
 
@@ -682,24 +683,24 @@ class RealisticFighter3D {
       rSX = th > 0 ? -1.52 : 0.4; rEX = th > 0 ? -0.08 : -1.4;
       lSX = th > 0 ? -1.42 : 0.5; lEX = th > 0 ? -0.12 : -1.4;
       rHX = -0.58; rKX = 0.58; lHX = 0.58; lKX = 0.25;
-      hipY = 1.68; glowPower = 2.8;
+      hipY = 1.68; glowPower = 1.1;
     } else if (this.pose === "stomp") {
       hipY = p < 0.35 ? 2.0 : 1.58;
       tX = 0.22;
       rHX = p < 0.35 ? -1.2 : -0.48; rKX = p < 0.35 ? 1.15 : 0.55;
       rSX = p < 0.42 ? 0.35 : -1.35; rEX = -0.35;
       lSX = p < 0.42 ? 0.35 : -1.35; lEX = -0.35;
-      glowPower = 2.2;
+      glowPower = 0.9;
     } else if (this.pose === "spin") {
       tY = p * Math.PI * 4;
       hipY = 2.0 + Math.sin(p * Math.PI) * 0.7;
       rSX = -1.45; lSX = -1.45; rEX = -0.15; lEX = -0.15;
-      glowPower = 2.5;
+      glowPower = 1.0;
     } else if (this.pose === "guard") {
       tX = -0.1; hipY = 1.66;
       rSX = -1.15; rEX = -1.35; lSX = -1.15; lEX = -1.35;
       rHX = -0.52; rKX = 0.55; lHX = 0.52; lKX = 0.45;
-      glowPower = 1.8;
+      glowPower = 0.8;
     } else if (this.pose === "backflip") {
       tX = -p * Math.PI * 2;
       hipY = 1.9 + Math.sin(p * Math.PI) * 1.5;
@@ -711,7 +712,7 @@ class RealisticFighter3D {
       tX = -1.52 * f; hipY = 1.88 - f * 1.62;
     } else if (this.pose === "victory") {
       tX = -0.05; hipY = 1.90 + Math.sin(time * 3.5) * 0.04;
-      rSX = -2.6; rEX = -0.15; glowPower = 2.0;
+      rSX = -2.6; rEX = -0.15; glowPower = 0.9;
     }
 
     const s = Math.min(1, dt * 15);
@@ -742,10 +743,10 @@ class RealisticElementalFX {
     this.rockTex = rockTex;
 
     // Soft Volumetric Billboards (NO solid-color cartoon spheres!)
-    this.texFire = TexGen.softGlowSprite("rgba(255,255,235,1)", "rgba(255,145,25,0.92)", "rgba(210,35,0,0.4)");
-    this.texSmoke = TexGen.softGlowSprite("rgba(235,244,250,0.8)", "rgba(190,205,215,0.48)", "rgba(120,135,145,0.12)");
-    this.texWater = TexGen.softGlowSprite("rgba(235,250,255,0.95)", "rgba(56,189,248,0.8)", "rgba(2,132,199,0.28)");
-    this.texSpark = TexGen.softGlowSprite("rgba(255,255,255,1)", "rgba(254,240,138,0.9)", "rgba(56,189,248,0.3)");
+    this.texFire = TexGen.softGlowSprite("rgba(255,235,150,0.95)", "rgba(255,115,10,0.88)", "rgba(190,25,0,0.35)");
+    this.texSmoke = TexGen.softGlowSprite("rgba(225,234,242,0.68)", "rgba(165,180,192,0.42)", "rgba(100,115,128,0.10)");
+    this.texWater = TexGen.softGlowSprite("rgba(190,238,255,0.9)", "rgba(14,165,233,0.78)", "rgba(3,105,161,0.25)");
+    this.texSpark = TexGen.softGlowSprite("rgba(255,250,200,0.95)", "rgba(250,204,21,0.85)", "rgba(56,189,248,0.25)");
 
     this.sprites = [];
     this.projectiles = [];
@@ -769,7 +770,7 @@ class RealisticElementalFX {
     for (let i = 0; i < count; i++) {
       const mat = new THREE.SpriteMaterial({
         map: tex, transparent: true, opacity: 0.92, depthWrite: false,
-        blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending
+        blending: THREE.NormalBlending
       });
       const sp = new THREE.Sprite(mat);
       sp.position.copy(pos);
@@ -788,7 +789,7 @@ class RealisticElementalFX {
   flashAt(pos, color, intensity = 5.5) {
     this.flashLight.position.copy(pos);
     this.flashLight.color.setHex(color);
-    this.flashLight.intensity = intensity;
+    this.flashLight.intensity = Math.min(1.6, intensity * 0.25);
   }
 
   // STEAM EXPLOSION (Water extinguishing Fire)
@@ -809,7 +810,7 @@ class RealisticElementalFX {
     const n = isStream ? 5 : 1;
     for (let i = 0; i < n; i++) {
       const grp = new THREE.Group();
-      const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texFire, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texFire, blending: THREE.NormalBlending, depthWrite: false }));
       const sc = isStream ? 1.9 + i * 0.22 : 2.8;
       core.scale.set(sc, sc, 1);
       grp.add(core);
@@ -830,13 +831,13 @@ class RealisticElementalFX {
     const start = owner.handWorld("r"); start.z = 0;
     const dir = owner.facing;
     const grp = new THREE.Group();
-    const waveMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.25,
-      roughness: 0.08, metalness: 0.1, transmission: 0.55, transparent: true, opacity: 0.82
+    const waveMat = new THREE.MeshStandardMaterial({
+      color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.3,
+      roughness: 0.15, metalness: 0.35, transparent: true, opacity: 0.84
     });
     const wave = new THREE.Mesh(new THREE.SphereGeometry(0.95, 18, 16), waveMat);
     wave.scale.set(1.6, 1.2, 0.85);
-    const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texWater, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.7 }));
+    const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texWater, blending: THREE.NormalBlending, depthWrite: false, opacity: 0.7 }));
     mist.scale.set(3.0, 2.6, 1);
     grp.add(wave, mist);
     grp.position.set(start.x + dir * 0.7, start.y, 0);
@@ -851,9 +852,9 @@ class RealisticElementalFX {
   spawnWaterShield(owner) {
     sfx.water();
     const wx = owner.x + owner.facing * 2.0;
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.3,
-      roughness: 0.06, metalness: 0.08, transparent: true, opacity: 0.64, side: THREE.DoubleSide
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.32,
+      roughness: 0.15, metalness: 0.3, transparent: true, opacity: 0.68, side: THREE.DoubleSide
     });
     const shield = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 3.6, 22, 1, true, -Math.PI*0.44, Math.PI*0.88), mat);
     shield.position.set(wx, 1.8, 0);
@@ -869,7 +870,7 @@ class RealisticElementalFX {
     const start = owner.handWorld("r"); start.z = 0;
     const dir = owner.facing;
     const steelMat = new THREE.MeshStandardMaterial({
-      color: 0xdbe4ee, map: this.steelTex, roughness: 0.16, metalness: 0.96
+      color: 0xdbe4ee, map: this.steelTex, roughness: 0.26, metalness: 0.62
     });
     for (let i = 0; i < 3; i++) {
       const grp = new THREE.Group();
@@ -892,7 +893,7 @@ class RealisticElementalFX {
     sfx.metal();
     const wx = owner.x + owner.facing * 2.1;
     const steelMat = new THREE.MeshStandardMaterial({
-      color: 0xcbd5e1, map: this.steelTex, roughness: 0.2, metalness: 0.94
+      color: 0xcbd5e1, map: this.steelTex, roughness: 0.28, metalness: 0.60
     });
     const grp = new THREE.Group();
     const plate = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.6, 2.4), steelMat);
@@ -984,7 +985,7 @@ class RealisticElementalFX {
     makeBranch(start.x, start.y, 12.0, 1.8, 0x38bdf8);
     makeBranch(start.x + dir * 3, start.y + 0.3, 6.5, 2.2, 0x7dd3fc);
 
-    const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texSpark, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texSpark, blending: THREE.NormalBlending, depthWrite: false }));
     core.scale.set(2.4, 2.4, 1); core.position.set(start.x + dir * 0.8, start.y, 0);
     this.scene.add(core);
     this.projectiles.push({
@@ -1312,7 +1313,7 @@ class Realistic3DStudio {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 0.92;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.vp.insertBefore(this.renderer.domElement, this.vp.firstChild);
 
@@ -1329,9 +1330,9 @@ class Realistic3DStudio {
     this.scene.add(this.worldGroup);
 
     // Lights
-    this.hemi = new THREE.HemisphereLight(0xdbeafe, 0x3f4f3c, 0.85);
+    this.hemi = new THREE.HemisphereLight(0xcfe2ff, 0x2f3e2d, 0.58);
     this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xfff5e0, 1.75);
+    this.sun = new THREE.DirectionalLight(0xfff4dc, 1.08);
     this.sun.position.set(16, 26, 14);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(1024, 1024);
@@ -1340,8 +1341,10 @@ class Realistic3DStudio {
     this.sun.shadow.bias = -0.0005;
     this.scene.add(this.sun);
 
-    // Generate Procedural Environment Map (PMREM) so Steel Armor, Blades & Water Reflect the Real Sky!
-    this.pmrem = new THREE.PMREMGenerator(this.renderer);
+    // Balanced back rim light for crisp 3D depth without PMREM mobile WebGL white-out
+    this.rimLight = new THREE.DirectionalLight(0x93c5fd, 0.42);
+    this.rimLight.position.set(-14, 12, -14);
+    this.scene.add(this.rimLight);
     this.buildEnvironment("daylight");
 
     // Interactive Touch/Mouse Orbit Camera
@@ -1388,10 +1391,10 @@ class Realistic3DStudio {
     while (this.worldGroup.children.length) this.worldGroup.remove(this.worldGroup.children[0]);
 
     const skyCfg = {
-      daylight: { top: 0x3b82f6, mid: 0x93c5fd, hor: 0xe2eef8, fog: 0xcbdde8, sunCol: 0xfff8e7, sunInt: 1.85 },
-      golden:   { top: 0x1e293b, mid: 0xc2410c, hor: 0xfdba74, fog: 0x9a5b3c, sunCol: 0xffb366, sunInt: 1.95 },
-      storm:    { top: 0x0f172a, mid: 0x1e293b, hor: 0x475569, fog: 0x1e293b, sunCol: 0xbae6fd, sunInt: 1.25 }
-    }[mode] || { top: 0x3b82f6, mid: 0x93c5fd, hor: 0xe2eef8, fog: 0xcbdde8, sunCol: 0xfff8e7, sunInt: 1.8 };
+      daylight: { top: 0x2563eb, mid: 0x60a5fa, hor: 0xc7dff0, fog: 0xa9c4d6, sunCol: 0xfff6e5, sunInt: 1.12 },
+      golden:   { top: 0x1e293b, mid: 0xb45309, hor: 0xf59e0b, fog: 0x7c4a2d, sunCol: 0xffb366, sunInt: 1.18 },
+      storm:    { top: 0x0b1220, mid: 0x1e293b, hor: 0x334155, fog: 0x1e293b, sunCol: 0x93c5fd, sunInt: 0.85 }
+    }[mode] || { top: 0x2563eb, mid: 0x60a5fa, hor: 0xc7dff0, fog: 0xa9c4d6, sunCol: 0xfff6e5, sunInt: 1.12 };
 
     this.scene.fog = new THREE.FogExp2(skyCfg.fog, 0.0095);
     this.sun.color.setHex(skyCfg.sunCol);
@@ -1417,11 +1420,8 @@ class Realistic3DStudio {
     const skyMesh = new THREE.Mesh(skyGeo, skyMat);
     this.worldGroup.add(skyMesh);
 
-    // Update PMREM Environment Reflections from Sky!
-    const envScene = new THREE.Scene();
-    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 12), skyMat));
-    envScene.add(new THREE.AmbientLight(0xffffff, 1));
-    this.scene.environment = this.pmrem.fromScene(envScene).texture;
+    // Keep scene.environment null on mobile WebGL to prevent r128 PMREM white washout
+    this.scene.environment = null;
 
     // 2. Surrounding Grass Field (Real Outdoor Terrain)
     const grass = new THREE.Mesh(
@@ -1451,9 +1451,9 @@ class Realistic3DStudio {
     this.worldGroup.add(basinFrame);
     this.waterSurface = new THREE.Mesh(
       new THREE.PlaneGeometry(10.2, 4.4, 24, 12),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x0ea5e9, roughness: 0.06, metalness: 0.15,
-        transmission: 0.45, transparent: true, opacity: 0.88
+      new THREE.MeshStandardMaterial({
+        color: 0x0284c7, emissive: 0x075985, emissiveIntensity: 0.25,
+        roughness: 0.14, metalness: 0.35, transparent: true, opacity: 0.90
       })
     );
     this.waterSurface.rotation.x = -Math.PI * 0.5;
@@ -1461,7 +1461,7 @@ class Realistic3DStudio {
     this.worldGroup.add(this.waterSurface);
 
     // 5. Steel Truss Frame & Architectural Pillars (Grounded 3D Scale!)
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, map: this.texSteel, roughness: 0.28, metalness: 0.88 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, map: this.texSteel, roughness: 0.35, metalness: 0.52 });
     for (const sx of [-13.5, -6.5, 6.5, 13.5]) {
       const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, 7.2, 0.45), steelMat);
       col.position.set(sx, 3.6, -8.1); col.castShadow = true; col.receiveShadow = true;
