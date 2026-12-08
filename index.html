@@ -302,16 +302,27 @@
 
     .labels-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 8; }
     .anatomy-label {
-      position: absolute; transform: translate(-50%, -100%);
-      padding: 3px 8px; border-radius: 5px;
-      background: rgba(14, 20, 28, 0.88); border: 1px solid rgba(0, 200, 151, 0.5);
+      position: absolute; transform: translate(-50%, -50%);
+      width: 14px; height: 14px; padding: 0; border-radius: 999px;
+      background: rgba(0, 200, 151, 0.90); border: 2px solid #080c11;
       color: #e6edf5; font-size: 11px; font-weight: 600; white-space: nowrap;
-      pointer-events: auto; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: auto; cursor: pointer; box-shadow: 0 0 0 2px rgba(0, 200, 151, 0.35), 0 4px 12px rgba(0, 0, 0, 0.55);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      z-index: 9;
     }
-    .anatomy-label:hover, .anatomy-label.is-selected {
-      border-color: var(--gold); background: rgba(20, 29, 40, 0.96); color: #fef08a;
+    .anatomy-label .lbl-txt { display: none; }
+    .anatomy-label:hover,
+    .anatomy-label.is-selected {
+      transform: translate(-50%, -115%);
+      width: auto; height: auto; padding: 4px 9px; border-radius: 6px;
+      border: 1.5px solid var(--gold); background: rgba(10, 16, 24, 0.94);
+      color: #fef08a; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      z-index: 14;
     }
-    .anatomy-label-sub { font-size: 9px; color: var(--accent); margin-left: 4px; }
+    .anatomy-label:hover .lbl-txt,
+    .anatomy-label.is-selected .lbl-txt { display: inline; }
+    .anatomy-label-sub { display: none; }
 
     .hover-tooltip {
       display: none; position: absolute; z-index: 20; pointer-events: none;
@@ -1258,7 +1269,7 @@
       speciesRegistry: SPECIES_REGISTRY,
 
       majorLayers: [
-        { id: 'external', name: 'External Body',   color: '#94a3b8', defaultOpacity: 0.26 },
+        { id: 'external', name: 'External Body',   color: '#94a3b8', defaultOpacity: 0.42 },
         { id: 'skeleton', name: 'Skeleton',        color: '#e2e8f0', defaultOpacity: 0.85 },
         { id: 'muscles',  name: 'Muscles',         color: '#f97316', defaultOpacity: 0.58 },
         { id: 'internal', name: 'Internal Organs', color: '#22c55e', defaultOpacity: 0.94 }
@@ -1704,6 +1715,7 @@
 
         const structures = speciesCfg?.structures || [];
         let idx = 0;
+        let internalCount = 0;
         sceneRoot.traverse((child) => {
           if (!child.isMesh) return;
           idx++; child.castShadow = true; child.receiveShadow = true;
@@ -1724,7 +1736,30 @@
           child.userData.system = match ? match.system : 'external';
           child.userData.displayName = match ? match.commonName : (child.name || `Imported Mesh ${idx}`);
           child.userData.isPlaceholder = false;
+          if (child.userData.layerGroup === 'internal') internalCount++;
         });
+
+        // HYBRID MODE: If the loaded .glb is exterior-only (e.g., from Sketchfab),
+        // mount our internal organs, skeleton & muscles cleanly inside its body!
+        sceneRoot.userData.isHybrid = false;
+        if (internalCount < 3) {
+          const internalRig = this._buildPlaceholderCattleModel();
+          const toRemove = [];
+          internalRig.traverse((c) => {
+            if (c.isMesh && c.userData.layerGroup === 'external') toRemove.push(c);
+          });
+          toRemove.forEach((c) => c.parent?.remove(c));
+
+          // Fit internal rig proportionally inside the external GLB's trunk
+          const extBox = new THREE.Box3().setFromObject(sceneRoot);
+          const extSize = new THREE.Vector3();
+          extBox.getSize(extSize);
+          const scaleFit = Math.max(0.55, Math.min(1.4, extSize.y / 1.50));
+          internalRig.scale.setScalar(scaleFit);
+          sceneRoot.add(internalRig);
+          sceneRoot.userData.isHybrid = true;
+        }
+
         sceneRoot.userData.isTemporaryProxy = false;
         return sceneRoot;
       }
@@ -2095,7 +2130,8 @@
           const el = document.createElement('button');
           el.type = 'button';
           el.className = `anatomy-label${st.meshName === selectedId ? ' is-selected' : ''}`;
-          el.innerHTML = `${st.commonName.split(' (')[0]}<span class="anatomy-label-sub">●</span>`;
+          el.title = st.commonName.split(' (')[0];
+          el.innerHTML = `<span class="lbl-txt">${st.commonName.split(' (')[0]}</span>`;
           el.addEventListener('click', () => onSelect(st.meshName));
           this.labelsOverlay.appendChild(el);
           this._labelItems.push({ id: st.meshName, el, worldPos: new THREE.Vector3().fromArray(st.anchor) });
@@ -4264,8 +4300,15 @@
           badge.textContent = 'PLACEHOLDER'; badge.className = 'badge badge-proxy';
           this._setStatus('Placeholder Cow Ready — Click ⚡ Physiology or load .GLB in ⚙', 'is-proxy');
         } else {
-          badge.textContent = 'GLB'; badge.className = 'badge badge-glb';
-          this._setStatus(`Loaded 3D Asset: ${loaded.sourceLabel} (${this.ctrl.meshMap.size} parts)`, 'is-glb');
+          const isHybrid = !!loaded.object?.userData?.isHybrid;
+          badge.textContent = isHybrid ? 'HYBRID GLB' : '3D GLB';
+          badge.className = 'badge badge-glb';
+          this._setStatus(
+            isHybrid
+              ? `Hybrid Mode: ${loaded.sourceLabel} + Internal Anatomy`
+              : `3D Cattle GLB Loaded (${this.ctrl.meshMap.size} parts)`,
+            'is-glb'
+          );
         }
       }
       _setStatus(text, cls) {
