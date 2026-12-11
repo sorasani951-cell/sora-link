@@ -99,26 +99,51 @@
       border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
     }
 
+    /* Compact Auto-Scrolling Pinned Products Strip */
+    .pinned-section { margin-bottom: 14px; display: none; }
+    .pinned-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; padding: 0 2px; }
+    .pinned-header h3 { font-size: 0.82rem; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 5px; }
+    .pinned-track {
+      display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .pinned-track::-webkit-scrollbar { display: none; }
+    .pin-card {
+      flex: 0 0 116px; width: 116px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: transform 0.14s;
+    }
+    .pin-card:active { transform: scale(0.96); }
+    .pin-img-wrap { position: relative; width: 100%; height: 92px; background: var(--surface-soft); }
+    .pin-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pin-tag {
+      position: absolute; top: 5px; left: 5px; padding: 2px 6px; border-radius: 999px;
+      background: rgba(17, 24, 39, 0.78); color: #FBBF24; font-size: 0.56rem; font-weight: 800;
+    }
+    .pin-body { padding: 6px 7px; }
+    .pin-title { font-size: 0.71rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+    .pin-price { font-size: 0.72rem; font-weight: 800; color: var(--primary); }
+
     /* Hero & Seller Page Banner */
     .hero {
       background: linear-gradient(135deg, #172554 0%, #2453D4 58%, #0F172A 100%);
-      color: #fff; border-radius: 24px; padding: 20px 18px; margin-bottom: 14px; position: relative; overflow: hidden;
+      color: #fff; border-radius: 24px; padding: 18px 16px; margin-bottom: 14px; position: relative; overflow: hidden;
       box-shadow: 0 12px 28px rgba(36, 83, 212, 0.22);
     }
     .hero::after {
-      content: ""; position: absolute; width: 200px; height: 200px; right: -45px; top: -55px;
+      content: ""; position: absolute; width: 190px; height: 190px; right: -45px; top: -55px;
       border-radius: 50%; background: radial-gradient(circle, rgba(32, 180, 134, 0.45), transparent 70%); pointer-events: none;
     }
     .hero-tag {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 0.69rem; font-weight: 700;
-      padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #A7F3D0; margin-bottom: 9px;
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #A7F3D0; margin-bottom: 8px;
     }
-    .hero h2 { font-size: 1.24rem; margin-bottom: 6px; position: relative; line-height: 1.25; }
-    .hero p { font-size: 0.8rem; color: rgba(255,255,255,0.86); margin-bottom: 14px; position: relative; }
-    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; position: relative; }
-    .hero-stat { background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 8px; text-align: center; }
-    .hero-stat b { display: block; font-size: 0.88rem; }
-    .hero-stat span { font-size: 0.64rem; color: rgba(255,255,255,0.78); }
+    .hero h2 { font-size: 1.18rem; margin-bottom: 5px; position: relative; line-height: 1.25; }
+    .hero p { font-size: 0.78rem; color: rgba(255,255,255,0.86); margin-bottom: 12px; position: relative; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; position: relative; }
+    .hero-stat { background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 7px; text-align: center; }
+    .hero-stat b { display: block; font-size: 0.85rem; }
+    .hero-stat span { font-size: 0.63rem; color: rgba(255,255,255,0.78); }
 
     .wallet-card {
       background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #065F46 100%);
@@ -137,6 +162,16 @@
       font-size: 1.5rem; font-weight: 800; overflow: hidden; flex-shrink: 0;
     }
     .seller-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Copy Link Strip */
+    .link-copy-box {
+      display: flex; align-items: center; gap: 7px; background: var(--surface-soft);
+      border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin-top: 8px;
+    }
+    .link-copy-box input {
+      background: transparent; border: none; padding: 0; font-size: 0.72rem;
+      color: var(--muted); font-family: 'JetBrains Mono', monospace;
+    }
 
     /* Inputs & Buttons */
     input, select, textarea {
@@ -319,8 +354,17 @@
   <main class="container">
     <div id="announcementBanner" style="display:none; background:var(--accent-soft); color:var(--accent); padding:9px 12px; border-radius:12px; font-size:0.78rem; font-weight:700; margin-bottom:12px;"></div>
 
-    <!-- ==================== VIEW 1: LANDING / STOREFRONT ==================== -->
+    <!-- ==================== VIEW 1: LANDING / STOREFRONT (BUYERS BROWSE DIRECTLY) ==================== -->
     <section id="view-home" class="view active">
+      <!-- Compact Auto-Scrolling Pinned Products Strip at Top -->
+      <div id="pinnedSection" class="pinned-section">
+        <div class="pinned-header">
+          <h3 data-i18n="pinnedTitle">📌 የተመረጡ (Pinned)</h3>
+          <span style="font-size:0.66rem; color:var(--muted);" data-i18n="pinnedHint">Auto-scroll</span>
+        </div>
+        <div id="pinnedTrack" class="pinned-track"></div>
+      </div>
+
       <div class="hero">
         <div class="hero-tag">⚡ ARIFON • Digital & Creator Store</div>
         <h2 data-i18n="heroTitle">መጻሕፍት፣ ዲጂታል ምርቶች እና የተመረጡ ዕቃዎች</h2>
@@ -332,7 +376,7 @@
         </div>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-accent btn-sm" style="flex:1;" onclick="setTypeFilter('DIGITAL')" data-i18n="ctaDigital">📚 ዲጂታል እና መጻሕፍት</button>
-          <button class="btn btn-soft btn-sm" style="flex:1; background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.22);" onclick="openSellerDashboard()" data-i18n="ctaSeller">💼 ገጽዎን ይክፈቱ (ሻጭ)</button>
+          <button class="btn btn-soft btn-sm" style="flex:1; background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.22);" onclick="openSellerDashboard()" data-i18n="ctaSeller">💼 የሻጭ Dashboard</button>
         </div>
       </div>
 
@@ -456,7 +500,7 @@
       <div id="tab-sourcing" style="display:none;"></div>
     </section>
 
-    <!-- ==================== VIEW 7: PROFILE + FULL SELLER DASHBOARD (NO ADMIN PAYMENT ACCOUNTS HERE!) ==================== -->
+    <!-- ==================== VIEW 7: PROFILE + SELLER SIGN-IN GATE + ISOLATED SELLER DASHBOARD ==================== -->
     <section id="view-profile" class="view">
       <div class="card" style="display:flex; align-items:center; gap:14px;">
         <div id="profAvatar" style="width:54px; height:54px; border-radius:18px; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:800; flex-shrink:0; overflow:hidden;">A</div>
@@ -471,7 +515,7 @@
         <button class="seg-btn" onclick="switchProfileTab('prof-seller', this)" data-i18n="profSellerTab">💼 የሻጭ Dashboard</button>
       </div>
 
-      <!-- TAB A: General User Profile (Admin Payment Accounts REMOVED as requested) -->
+      <!-- TAB A: General User Profile (Clean, No Admin Payment Accounts) -->
       <div id="prof-general">
         <div class="stats-grid">
           <div class="stat-box"><div class="stat-val" id="profOwnedCount">0</div><div class="stat-lbl" data-i18n="profOwnedLbl">የእኔ ዲጂታል</div></div>
@@ -497,99 +541,154 @@
         </div>
       </div>
 
-      <!-- TAB B: FULL SELLER DASHBOARD (Overview, My Products, My Sales, Withdrawals, My Page Setup) -->
+      <!-- TAB B: SELLER PORTAL (MANDATORY SIGN-IN EVERY NEW SESSION) -->
       <div id="prof-seller" style="display:none;">
-        <!-- Wallet Summary -->
-        <div class="wallet-card">
-          <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:12px;">
-            <div>
-              <div style="font-size:0.71rem; color:rgba(255,255,255,0.75); font-weight:700;" data-i18n="availBalLbl">ቀሪ ሂሳብ (AVAILABLE BALANCE)</div>
-              <div id="sellerBalanceVal" class="mono" style="font-size:1.7rem; font-weight:800; margin-top:2px;">0 ETB</div>
-            </div>
-            <span class="badge" style="background:rgba(255,255,255,0.16); color:#A7F3D0;">90% Share</span>
+        <!-- B1. Seller Sign In / Register Gate -->
+        <div id="sellerAuthGate" class="card">
+          <div style="text-align:center; margin-bottom:14px;">
+            <div style="font-size:1.6rem; margin-bottom:4px;">🔐</div>
+            <h3 style="font-size:1.06rem;" data-i18n="sellerAuthTitle">ወደ ሻጭ Dashboard ይግቡ</h3>
+            <p style="font-size:0.76rem; color:var(--muted);" data-i18n="sellerAuthSub">ለደህንነትዎ ሁልጊዜ ወደ ሻጭ ገጽ ሲገቡ በተመዘገቡበት መረጃ Sign In ያድርጉ።</p>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin-bottom:14px; font-size:0.72rem;">
-            <div style="background:rgba(255,255,255,0.1); padding:8px; border-radius:10px;">
-              <div style="color:rgba(255,255,255,0.7);" data-i18n="earnedLbl">ጠቅላላ (90%)</div>
-              <b id="sellerTotalEarned" class="mono" style="font-size:0.86rem;">0</b>
-            </div>
-            <div style="background:rgba(255,255,255,0.1); padding:8px; border-radius:10px;">
-              <div style="color:rgba(255,255,255,0.7);" data-i18n="withdrawnLbl">የወጣ ብር</div>
-              <b id="sellerTotalWithdrawn" class="mono" style="font-size:0.86rem;">0</b>
-            </div>
-            <div style="background:rgba(255,255,255,0.1); padding:8px; border-radius:10px;">
-              <div style="color:rgba(255,255,255,0.7);" data-i18n="salesCountLbl">ሽያጮች</div>
-              <b id="sellerSalesCount" class="mono" style="font-size:0.86rem;">0</b>
-            </div>
+
+          <div class="segmented" id="sellerAuthTabs">
+            <button class="seg-btn active" onclick="switchSellerAuthMode('login', this)" data-i18n="signInTab">🔑 Sign In (ግባ)</button>
+            <button class="seg-btn" onclick="switchSellerAuthMode('register', this)" data-i18n="registerTab">✨ አዲስ ሻጭ (Register)</button>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button class="btn btn-accent btn-sm" style="width:100%;" onclick="openWithdrawModal()" data-i18n="withdrawBtn">💸 ገንዘብ አውጣ</button>
-            <button class="btn btn-soft btn-sm" style="width:100%; background:rgba(255,255,255,0.15); color:#fff; border-color:rgba(255,255,255,0.22);" onclick="openProductEditor(null, true)" data-i18n="addFileBtn">+ Add File / ዕቃ</button>
-          </div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <button class="btn btn-soft btn-sm" style="flex:1; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.18);" onclick="openPublicSellerPage(String(currentUser.id))" data-i18n="viewMyPageBtn">👁️ ገጼን እይ</button>
-            <button class="btn btn-soft btn-sm" style="flex:1; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.18);" onclick="copySellerPageLink(String(currentUser.id))" data-i18n="shareMyPageBtn">🔗 የገጼን ሊንክ Copy</button>
-          </div>
+
+          <!-- Login Form -->
+          <form id="sellerLoginForm" onsubmit="handleSellerLogin(event)">
+            <div class="form-group">
+              <label data-i18n="loginIdLbl">ስልክ ቁጥር ወይም @Username *</label>
+              <input type="text" id="slLoginId" placeholder="09... or @username" required />
+            </div>
+            <div class="form-group">
+              <label data-i18n="passwordLbl">የይለፍ ቃል (Password / PIN) *</label>
+              <input type="password" id="slLoginPass" placeholder="••••••" required />
+            </div>
+            <div id="slLoginErr" class="err-box"></div>
+            <button type="submit" id="slLoginBtn" class="btn btn-primary" data-i18n="signInBtn">Sign In</button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="sellerRegisterForm" style="display:none;" onsubmit="handleSellerRegister(event)">
+            <div class="form-group"><label data-i18n="spNameLbl">የገጹ / የሱቁ ስም *</label><input type="text" id="srShopName" placeholder="e.g. Abebe Digital Store" required /></div>
+            <div class="grid-2">
+              <div class="form-group"><label data-i18n="spHandleLbl">Username (@handle) *</label><input type="text" id="srHandle" placeholder="@abebe_store" required /></div>
+              <div class="form-group"><label data-i18n="phoneLbl">ስልክ ቁጥር *</label><input type="tel" id="srSellerPhone" placeholder="09XXXXXXXX" required /></div>
+            </div>
+            <div class="form-group"><label data-i18n="passwordLbl">የይለፍ ቃል (Password / PIN — ቢያንስ 4 ፊደል) *</label><input type="password" id="srSellerPass" minlength="4" placeholder="••••••" required /></div>
+            <div class="form-group"><label data-i18n="spBioLbl">ስለ ገጽዎ አጭር መግለጫ (Bio)</label><textarea id="srSellerBio" rows="2" placeholder="Books, templates, electronics..."></textarea></div>
+            <div id="slRegErr" class="err-box"></div>
+            <button type="submit" id="slRegBtn" class="btn btn-accent" data-i18n="createSellerBtn">የሻጭ አካውንት ክፈት</button>
+          </form>
         </div>
 
-        <!-- Seller Dashboard Sub-Tabs -->
-        <div class="segmented" id="sellerDashTabs">
-          <button class="seg-btn active" onclick="switchSellerSubTab('sd-products', this)" data-i18n="sdProducts">📂 ምርቶቼ</button>
-          <button class="seg-btn" onclick="switchSellerSubTab('sd-sales', this)" data-i18n="sdSales">📈 ሽያጮቼ</button>
-          <button class="seg-btn" onclick="switchSellerSubTab('sd-withdraw', this)" data-i18n="sdWithdraw">💸 Withdraw</button>
-          <button class="seg-btn" onclick="switchSellerSubTab('sd-page', this)" data-i18n="sdPage">🏪 ገጼ (Page)</button>
-        </div>
-
-        <!-- Sub-Tab 1: My Products -->
-        <div id="sd-products" class="sd-pane">
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="font-size:0.94rem;" data-i18n="myProductsTitle">የእኔ ምርቶች / ፋይሎች</h3>
-              <button class="btn btn-primary btn-sm" onclick="openProductEditor(null, true)" data-i18n="addNewBtn">+ አዲስ</button>
+        <!-- B2. Authenticated Seller Dashboard (Strictly Scoped to Logged-in Seller) -->
+        <div id="sellerDashboardBox" style="display:none;">
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px;">
+            <div style="min-width:0;">
+              <div style="font-size:0.7rem; color:var(--muted); font-weight:700;" data-i18n="loggedInAs">የገቡበት ሻጭ</div>
+              <strong id="activeSellerHeader" style="font-size:0.94rem; color:var(--primary);"></strong>
             </div>
-            <div id="sellerMyProductsList"></div>
+            <button class="btn btn-danger btn-sm" onclick="handleSellerLogout()" data-i18n="signOutBtn">🚪 Sign Out</button>
           </div>
-        </div>
 
-        <!-- Sub-Tab 2: My Sales -->
-        <div id="sd-sales" class="sd-pane" style="display:none;">
-          <div class="card">
-            <h3 style="font-size:0.94rem; margin-bottom:10px;" data-i18n="mySalesTitle">የተሸጡ ምርቶች ታሪክ (90% ድርሻ)</h3>
-            <div id="sellerSalesList"></div>
-          </div>
-        </div>
-
-        <!-- Sub-Tab 3: Withdrawals -->
-        <div id="sd-withdraw" class="sd-pane" style="display:none;">
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="font-size:0.94rem;" data-i18n="wdHistoryTitle">የገንዘብ ማውጫ ታሪክ</h3>
-              <button class="btn btn-accent btn-sm" onclick="openWithdrawModal()">+ Withdraw</button>
-            </div>
-            <div id="sellerWithdrawHistory"></div>
-          </div>
-        </div>
-
-        <!-- Sub-Tab 4: Create / Edit My Seller Page -->
-        <div id="sd-page" class="sd-pane" style="display:none;">
-          <div class="card">
-            <h3 style="font-size:0.96rem; margin-bottom:4px;" data-i18n="sellerPageSetupTitle">🏪 የራስዎን የሻጭ ገጽ (Page) ያዘጋጁ</h3>
-            <p style="font-size:0.75rem; color:var(--muted); margin-bottom:12px;" data-i18n="sellerPageSetupSub">ደንበኞች ስምዎን ሲነኩ ወይም ሊንክዎን ሲከፍቱ ሁሉንም ምርቶችዎን በአንድ ገጽ ያያሉ።</p>
-            <form id="sellerPageForm" onsubmit="saveSellerPage(event)">
-              <div class="form-group"><label data-i18n="spNameLbl">የገጹ / የሱቁ ስም *</label><input type="text" id="spName" placeholder="e.g. Abebe Digital Books" required /></div>
-              <div class="grid-2">
-                <div class="form-group"><label data-i18n="spHandleLbl">Username (@handle) *</label><input type="text" id="spHandle" placeholder="@abebe_store" required /></div>
-                <div class="form-group"><label data-i18n="spCategoryLbl">ዋና ዘርፍ</label><input type="text" id="spCategory" placeholder="E-books, Tech, Notes..." /></div>
+          <!-- Wallet + Direct Seller Link Card -->
+          <div class="wallet-card">
+            <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:12px;">
+              <div>
+                <div style="font-size:0.71rem; color:rgba(255,255,255,0.75); font-weight:700;" data-i18n="availBalLbl">ቀሪ ሂሳብ (AVAILABLE BALANCE)</div>
+                <div id="sellerBalanceVal" class="mono" style="font-size:1.7rem; font-weight:800; margin-top:2px;">0 ETB</div>
               </div>
-              <div class="form-group"><label data-i18n="spBioLbl">ስለ ገጽዎ አጭር መግለጫ (Bio)</label><textarea id="spBio" rows="3" placeholder="ምን ዓይነት መጻሕፍት ወይም ዕቃዎች እንደሚያቀርቡ ይጻፉ..."></textarea></div>
-              <div class="form-group">
-                <label data-i18n="spAvatarLbl">የገጹ ሎጎ / ፕሮፋይል ፎቶ (አማራጭ)</label>
-                <input type="file" id="spAvatarFile" accept="image/*" onchange="handleSellerAvatar(event)" />
-                <img id="spAvatarPreview" style="display:none; width:64px; height:64px; object-fit:cover; border-radius:16px; margin-top:8px;" />
+              <span class="badge" style="background:rgba(255,255,255,0.16); color:#A7F3D0;">90% Share</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin-bottom:14px; font-size:0.72rem;">
+              <div style="background:rgba(255,255,255,0.1); padding:8px; border-radius:10px;">
+                <div style="color:rgba(255,255,255,0.7);" data-i18n="earnedLbl">ጠቅላላ (90%)</div>
+                <b id="sellerTotalEarned" class="mono" style="font-size:0.86rem;">0</b>
               </div>
-              <div id="spErrBox" class="err-box"></div>
-              <button type="submit" id="spSaveBtn" class="btn btn-primary" data-i18n="savePageBtn">ገጼን አስቀምጥ</button>
-            </form>
+              <div style="background:rgba(255,255,255,0.1); padding:8px; border-radius:10px;">
+                <div style="color:rgba(255,255,255,0.7);" data-i18n="withdrawnLbl">የወጣ ብር</div>
+                <b id="sellerTotalWithdrawn" class="mono" style="font-size:0.86rem;">0</b>
+              </div>
+              <div style="background:rgba(255,255,255,0.1); padding:8px; border-radius:10px;">
+                <div style="color:rgba(255,255,255,0.7);" data-i18n="salesCountLbl">ሽያጮች</div>
+                <b id="sellerSalesCount" class="mono" style="font-size:0.86rem;">0</b>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="btn btn-accent btn-sm" style="width:100%;" onclick="openWithdrawModal()" data-i18n="withdrawBtn">💸 ገንዘብ አውጣ</button>
+              <button class="btn btn-soft btn-sm" style="width:100%; background:rgba(255,255,255,0.15); color:#fff; border-color:rgba(255,255,255,0.22);" onclick="openProductEditor(null, true)" data-i18n="addFileBtn">+ Add File / ዕቃ</button>
+            </div>
+          </div>
+
+          <!-- Dedicated Prominent Seller Link Card -->
+          <div class="card" style="padding:13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:0.84rem;" data-i18n="yourSellerLinkTitle">🔗 የእርስዎ የሻጭ ገጽ ሊንክ (Seller Link)</strong>
+              <button class="btn btn-soft btn-sm" onclick="openPublicSellerPage(state.activeSellerId)" data-i18n="viewMyPageBtn">👁️ ገጼን እይ</button>
+            </div>
+            <div class="link-copy-box">
+              <input type="text" id="sellerLinkInput" readonly />
+              <button class="btn btn-primary btn-sm" onclick="copyText(document.getElementById('sellerLinkInput').value, t('linkCopied'))" data-i18n="copyBtn">📋 Copy</button>
+            </div>
+          </div>
+
+          <!-- Seller Dashboard Sub-Tabs -->
+          <div class="segmented" id="sellerDashTabs">
+            <button class="seg-btn active" onclick="switchSellerSubTab('sd-products', this)" data-i18n="sdProducts">📂 ምርቶቼ</button>
+            <button class="seg-btn" onclick="switchSellerSubTab('sd-sales', this)" data-i18n="sdSales">📈 ሽያጮቼ</button>
+            <button class="seg-btn" onclick="switchSellerSubTab('sd-withdraw', this)" data-i18n="sdWithdraw">💸 Withdraw</button>
+            <button class="seg-btn" onclick="switchSellerSubTab('sd-page', this)" data-i18n="sdPage">🏪 ገጼ (Page)</button>
+          </div>
+
+          <div id="sd-products" class="sd-pane">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-size:0.94rem;" data-i18n="myProductsTitle">የእኔ ምርቶች / ፋይሎች</h3>
+                <button class="btn btn-primary btn-sm" onclick="openProductEditor(null, true)" data-i18n="addNewBtn">+ አዲስ</button>
+              </div>
+              <div id="sellerMyProductsList"></div>
+            </div>
+          </div>
+
+          <div id="sd-sales" class="sd-pane" style="display:none;">
+            <div class="card">
+              <h3 style="font-size:0.94rem; margin-bottom:10px;" data-i18n="mySalesTitle">የተሸጡ ምርቶች ታሪክ (90% ድርሻ)</h3>
+              <div id="sellerSalesList"></div>
+            </div>
+          </div>
+
+          <div id="sd-withdraw" class="sd-pane" style="display:none;">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-size:0.94rem;" data-i18n="wdHistoryTitle">የገንዘብ ማውጫ ታሪክ</h3>
+                <button class="btn btn-accent btn-sm" onclick="openWithdrawModal()">+ Withdraw</button>
+              </div>
+              <div id="sellerWithdrawHistory"></div>
+            </div>
+          </div>
+
+          <div id="sd-page" class="sd-pane" style="display:none;">
+            <div class="card">
+              <h3 style="font-size:0.96rem; margin-bottom:4px;" data-i18n="sellerPageSetupTitle">🏪 የራስዎን የሻጭ ገጽ (Page) ያስተካክሉ</h3>
+              <form id="sellerPageForm" onsubmit="saveSellerPage(event)">
+                <div class="form-group"><label data-i18n="spNameLbl">የገጹ / የሱቁ ስም *</label><input type="text" id="spName" required /></div>
+                <div class="grid-2">
+                  <div class="form-group"><label data-i18n="spHandleLbl">Username (@handle) *</label><input type="text" id="spHandle" required /></div>
+                  <div class="form-group"><label data-i18n="spCategoryLbl">ዋና ዘርፍ</label><input type="text" id="spCategory" /></div>
+                </div>
+                <div class="form-group"><label data-i18n="spBioLbl">ስለ ገጽዎ አጭር መግለጫ (Bio)</label><textarea id="spBio" rows="3"></textarea></div>
+                <div class="form-group">
+                  <label data-i18n="spAvatarLbl">የገጹ ሎጎ / ፕሮፋይል ፎቶ (አማራጭ)</label>
+                  <input type="file" id="spAvatarFile" accept="image/*" onchange="handleSellerAvatar(event)" />
+                  <img id="spAvatarPreview" style="display:none; width:64px; height:64px; object-fit:cover; border-radius:16px; margin-top:8px;" />
+                </div>
+                <div id="spErrBox" class="err-box"></div>
+                <button type="submit" id="spSaveBtn" class="btn btn-primary" data-i18n="savePageBtn">ገጼን አስቀምጥ</button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
@@ -600,7 +699,7 @@
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:var(--primary);">
         <div>
           <h2 style="font-size:1.02rem; color:var(--primary);">ARIFON Admin Console</h2>
-          <small style="color:var(--muted);">Approve Payments • 10% Commission • Withdrawals • Sellers</small>
+          <small style="color:var(--muted);">Approve Payments • Pin Products • 10% Commission • Sellers</small>
         </div>
         <button class="btn btn-soft btn-sm" onclick="loadAllData()">Sync</button>
       </div>
@@ -636,7 +735,7 @@
 
       <div id="adm-settings" class="adm-pane" style="display:none;">
         <div class="card">
-          <h3 style="font-size:0.94rem; margin-bottom:10px;">የክፍያ አካውንቶች (Checkout ላይ ብቻ የሚታዩ)</h3>
+          <h3 style="font-size:0.94rem; margin-bottom:10px;">የክፍያ አካውንቶች እና ሊንክ መቼቶች</h3>
           <form onsubmit="saveSettings(event)">
             <div class="grid-2">
               <div class="form-group"><label>Telebirr ቁጥር</label><input type="text" id="setTelebirrNum" /></div>
@@ -646,6 +745,7 @@
               <div class="form-group"><label>CBE አካውንት ቁጥር</label><input type="text" id="setCbeNum" /></div>
               <div class="form-group"><label>CBE ስም</label><input type="text" id="setCbeName" /></div>
             </div>
+            <div class="form-group"><label>Telegram Mini App Link (ለShare ሊንኮች - አማራጭ)</label><input type="text" id="setBotLink" placeholder="https://t.me/arifon_bot/app" /></div>
             <div class="form-group"><label>Support Telegram Username (ያለ @)</label><input type="text" id="setSupportTg" /></div>
             <div class="form-group"><label>የላይኛው ማስታወቂያ (Banner)</label><input type="text" id="setBanner" placeholder="ባዶ ከተዉት ይጠፋል" /></div>
             <button type="submit" id="setSaveBtn" class="btn btn-primary">መቼቶችን አስቀምጥ</button>
@@ -677,7 +777,7 @@
   </nav>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- SECURE CHECKOUT MODAL (Telebirr | CBE + Rent/Buy + Screenshot) -->
+  <!-- SECURE CHECKOUT MODAL -->
   <div id="checkoutModal" class="modal">
     <div class="modal-sheet">
       <button class="close-btn" onclick="closeModal('checkoutModal')">✕</button>
@@ -718,7 +818,7 @@
             <div id="chkAcctNum" class="mono" style="font-size:1.02rem; font-weight:800;">0948944979</div>
             <div id="chkAcctOwner" style="font-size:0.72rem; color:var(--muted);">Sora Taju</div>
           </div>
-          <button type="button" class="btn btn-soft btn-sm" onclick="copyCurrentAccount()">📋 Copy</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="copyText(document.getElementById('chkAcctNum').innerText, t('acctCopied'))">📋 Copy</button>
         </div>
 
         <div class="form-group">
@@ -773,7 +873,7 @@
     </div>
   </div>
 
-  <!-- PRODUCT / FILE EDITOR MODAL (Admin + Seller) -->
+  <!-- PRODUCT / FILE EDITOR MODAL (Admin + Logged-in Seller) -->
   <div id="productEditorModal" class="modal">
     <div class="modal-sheet">
       <button class="close-btn" onclick="closeModal('productEditorModal')">✕</button>
@@ -831,9 +931,15 @@
           <div class="form-group"><label>Creator (@handle)</label><input type="text" id="peCreator" placeholder="@username" /></div>
           <div class="form-group"><label>Status</label><select id="peStatus"><option value="PUBLISHED">Published</option><option value="PAUSED">Paused</option></select></div>
         </div>
-        <div id="peVerifiedWrap" class="form-group" style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" id="peVerified" style="width:auto;" checked />
-          <label for="peVerified" style="margin:0;">✓ Verified Seller / Creator</label>
+        <div id="peAdminFlags" style="display:none; flex-direction:column; gap:8px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="peVerified" style="width:auto;" checked />
+            <label for="peVerified" style="margin:0;">✓ Verified Seller / Creator</label>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; background:var(--amber-soft); padding:8px 10px; border-radius:10px;">
+            <input type="checkbox" id="pePinned" style="width:auto;" />
+            <label for="pePinned" style="margin:0; color:var(--ink);">📌 Pin to Top Auto-Scroll Bar</label>
+          </div>
         </div>
         <div class="form-group"><label data-i18n="peDescLbl">ሙሉ መግለጫ (Description) *</label><textarea id="peDesc" rows="3" required></textarea></div>
 
@@ -848,9 +954,8 @@
 
   <script>
     // =========================================================================
-    // ARIFON V3 — PUBLIC SELLER PAGES, FULL SELLER DASHBOARD, 10% COMMISSION,
-    // CLEAN PROFILE (NO ADMIN ACCOUNTS), FULL AMHARIC/ENGLISH I18N
-    // Firebase Node: /arifon
+    // ARIFON V4 — ISOLATED SELLER AUTH (SIGN IN EVERY SESSION), SELLER & PRODUCT
+    // SELF-LINKS (SELF ID), PINNED AUTO-SCROLL STRIP, FULL AMHARIC/ENGLISH I18N
     // =========================================================================
     const DB_BASE = "https://sora-link-90ffc-default-rtdb.firebaseio.com/arifon";
     const ADMIN_ID = 8356035160;
@@ -861,19 +966,19 @@
 
     let localId = localStorage.getItem("arifon_uid");
     if (!localId) {
-      localId = "WEB-" + Math.random().toString(36).slice(2, 10);
+      localId = "BUY-" + Math.random().toString(36).slice(2, 10);
       localStorage.setItem("arifon_uid", localId);
     }
     const adminParam = new URLSearchParams(location.search).get("admin");
     const tgUser = tg?.initDataUnsafe?.user || null;
     const currentUser = tgUser || {
       id: adminParam === String(ADMIN_ID) ? ADMIN_ID : localId,
-      first_name: adminParam === String(ADMIN_ID) ? "ARIFON Admin" : "Customer",
+      first_name: adminParam === String(ADMIN_ID) ? "ARIFON Admin" : "Guest",
       username: adminParam === String(ADMIN_ID) ? "sorataju1" : ""
     };
     const isAdmin = Number(currentUser.id) === ADMIN_ID;
     const safeKey = (s) => String(s || "unknown").replace(/[.#$\[\]\/]/g, "_");
-    const myKey = safeKey(currentUser.id);
+    const myBuyerKey = safeKey(currentUser.id);
 
     const DIGITAL_CATS = ["E-books", "Study Notes", "Courses", "Templates", "Software", "Services"];
     const PHYSICAL_CATS = ["Electronics", "Fashion", "Study & Dorm", "Home & Living", "Other"];
@@ -882,10 +987,11 @@
     const I18N = {
       am: {
         tagline: "ዲጂታል-ቀዳሚ የንግድ መድረክ",
+        pinnedTitle: "📌 የተመረጡ (Pinned)", pinnedHint: "ቀስ እያለ ይንቀሳቀሳል",
         heroTitle: "መጻሕፍት፣ ዲጂታል ምርቶች እና የተመረጡ ዕቃዎች",
         heroSub: "በግዢ ወይም በኪራይ በአፑ ውስጥ ያንብቡ፣ ዲጂታል ፋይሎችን ያውርዱ ወይም የራስዎን የሻጭ ገጽ ከፍተው ይሽጡ።",
         statItems: "ምርቶች", statPay: "ፈጣን ክፍያ", statShare: "ለሻጮች 90%",
-        ctaDigital: "📚 ዲጂታል እና መጻሕፍት", ctaSeller: "💼 ገጽዎን ይክፈቱ (ሻጭ)",
+        ctaDigital: "📚 ዲጂታል እና መጻሕፍት", ctaSeller: "💼 የሻጭ Dashboard",
         tabAll: "ሁሉም", tabDigital: "ዲጂታል / መጻሕፍት", tabPhysical: "አካላዊ ዕቃዎች",
         searchPh: "🔎 መጽሐፍ፣ ኮርስ፣ ቴምፕሌት ወይም ዕቃ ይፈልጉ...",
         sortFeatured: "✨ ተመራጭ", sortNewest: "🔥 አዲስ", sortPriceAsc: "ዋጋ ↑", sortPriceDesc: "ዋጋ ↓",
@@ -903,13 +1009,20 @@
         personalInfoTitle: "የግል መረጃ (ለፈጣን ግብይት)", fullNameLbl: "ሙሉ ስም", cityLbl: "ከተማ / አድራሻ", saveInfoBtn: "መረጃ አስቀምጥ",
         supportTitle: "የደንበኞች ድጋፍ", supportSub: "ስለ ትዕዛዝ፣ ዲጂታል ፋይል ወይም የሻጭ ገጽ እገዛ ከፈለጉ በቴሌግራም ያግኙን።",
         supportBtn: "💬 የደንበኞች ድጋፍ (Telegram Support)",
+        sellerAuthTitle: "ወደ ሻጭ Dashboard ይግቡ",
+        sellerAuthSub: "ለደህንነትዎ ሁልጊዜ ወደ ሻጭ ገጽ ሲገቡ በተመዘገቡበት መረጃ Sign In ያድርጉ።",
+        signInTab: "🔑 Sign In (ግባ)", registerTab: "✨ አዲስ ሻጭ (Register)",
+        loginIdLbl: "ስልክ ቁጥር ወይም @Username *", passwordLbl: "የይለፍ ቃል (Password / PIN) *",
+        signInBtn: "Sign In (ግባ)", createSellerBtn: "የሻጭ አካውንት ክፈት",
+        loggedInAs: "የገቡበት ሻጭ", signOutBtn: "🚪 ውጣ (Sign Out)",
+        yourSellerLinkTitle: "🔗 የእርስዎ የሻጭ ገጽ ሊንክ (Seller Link)",
+        copyBtn: "📋 Copy", linkCopied: "🔗 ሊንኩ ኮፒ ተደርጓል!", acctCopied: "📋 ቁጥሩ ኮፒ ተደርጓል!",
         availBalLbl: "ቀሪ ሂሳብ (AVAILABLE BALANCE)", availBalShort: "ቀሪ ሂሳብ",
         earnedLbl: "ጠቅላላ (90%)", withdrawnLbl: "የወጣ ብር", salesCountLbl: "ሽያጮች",
-        withdrawBtn: "💸 ገንዘብ አውጣ", addFileBtn: "+ Add File / ዕቃ", viewMyPageBtn: "👁️ ገጼን እይ", shareMyPageBtn: "🔗 የገጼን ሊንክ Copy",
+        withdrawBtn: "💸 ገንዘብ አውጣ", addFileBtn: "+ Add File / ዕቃ", viewMyPageBtn: "👁️ ገጼን እይ",
         sdProducts: "📂 ምርቶቼ", sdSales: "📈 ሽያጮቼ", sdWithdraw: "💸 Withdraw", sdPage: "🏪 ገጼ (Page)",
         myProductsTitle: "የእኔ ምርቶች / ፋይሎች", addNewBtn: "+ አዲስ", mySalesTitle: "የተሸጡ ምርቶች ታሪክ (90% ድርሻ)",
-        wdHistoryTitle: "የገንዘብ ማውጫ ታሪክ", sellerPageSetupTitle: "🏪 የራስዎን የሻጭ ገጽ (Page) ያዘጋጁ",
-        sellerPageSetupSub: "ደንበኞች ስምዎን ሲነኩ ወይም ሊንክዎን ሲከፍቱ ሁሉንም ምርቶችዎን በአንድ ገጽ ያያሉ።",
+        wdHistoryTitle: "የገንዘብ ማውጫ ታሪክ", sellerPageSetupTitle: "🏪 የራስዎን የሻጭ ገጽ (Page) ያስተካክሉ",
         spNameLbl: "የገጹ / የሱቁ ስም *", spHandleLbl: "Username (@handle) *", spCategoryLbl: "ዋና ዘርፍ",
         spBioLbl: "ስለ ገጽዎ አጭር መግለጫ (Bio)", spAvatarLbl: "የገጹ ሎጎ / ፕሮፋይል ፎቶ (አማራጭ)", savePageBtn: "ገጼን አስቀምጥ",
         navStore: "ገበያ", navRequest: "ጠይቅ", navLibrary: "ቤተ-መጻሕፍት", navProfile: "ፕሮፋይል",
@@ -917,7 +1030,7 @@
         wdModalTitle: "💸 ገንዘብ ማውጫ (Withdraw)", wdAmtLbl: "የሚያወጡት መጠን (ETB) *", wdMethodLbl: "የመቀበያ ዘዴ *",
         wdAcctLbl: "የአካውንት / ስልክ ቁጥር *", wdHolderLbl: "የአካውንቱ ባለቤት ስም *", wdSubmitBtn: "የገንዘብ ማውጫ ጥያቄ ላክ",
         notifTitle: "ማሳወቂያዎች",
-        peSellerNote: "💼 ሲሸጥ 10% የአሪፎን ኮሚሽን ቀርቶ 90% በቀጥታ ወደ «My Account» ቀሪ ሂሳብዎ ይገባል።",
+        peSellerNote: "💼 ሲሸጥ 10% የአሪፎን ኮሚሽን ቀርቶ 90% በቀጥታ ወደ ቀሪ ሂሳብዎ ይገባል።",
         peNameLbl: "የምርቱ / የመጽሐፉ ርዕስ *", peTypeLbl: "ዓይነት *", peCatLbl: "ምድብ (Category) *",
         pePriceDiv: "የዋጋ እና ኪራይ አማራጭ", pePriceLbl: "የሙሉ ግዢ ዋጋ (ETB) *", peAllowRentLbl: "⏳ ኪራይ (Rent) አማራጭ ይኑረው",
         peRentPriceLbl: "የኪራይ ዋጋ (ETB)", peRentDaysLbl: "የኪራይ ቀናት (Days)", peImgLbl: "Cover Page ፎቶ ይምረጡ (እስከ 3 ፎቶ)",
@@ -925,14 +1038,19 @@
         peBookTxtLbl: "📖 በአፑ ውስጥ የሚነበብ ጽሑፍ (ራሱ በገጽ ይከፋፍለዋል)", peNoteLbl: "የመዳረሻ ማስታወሻ (Access Note)",
         peSellerDiv: "ስለ ሻጩ እና መግለጫ", peDescLbl: "ሙሉ መግለጫ (Description) *", saveProdBtn: "ምርቱን አስቀምጥ",
         savingProd: "⏳ ምርቱን በማስቀመጥ ላይ...",
-        currency: "ብር", soldWord: "ተሽጧል", aboutItem: "📖 ስለ ምርቱ", fullBuy: "ሙሉ ግዢ", rentDaysWord: "ቀን ኪራይ", pagesWord: "ገጾች"
+        currency: "ብር", soldWord: "ተሽጧል", aboutItem: "📖 ስለ ምርቱ", fullBuy: "ሙሉ ግዢ", rentDaysWord: "ቀን ኪራይ", pagesWord: "ገጾች",
+        visitPage: "ገጹን እይ →", copyProdLink: "🔗 የምርቱን ሊንክ Copy", prodSelfLink: "የምርቱ ቀጥታ ሊንክ (Self Link)",
+        noUnlocked: "እስካሁን የተከፈተ ዲጂታል ምርት የለዎትም።", noOrders: "ምንም ትዕዛዝ የለዎትም።", noRequests: "ምንም ጥያቄ አልላኩም።",
+        noProductsYet: "ገና ምንም ምርት አላስገቡም።", noSalesYet: "ገና ምንም ሽያጭ የለም።", noWithdrawsYet: "ምንም የገንዘብ ማውጫ ታሪክ የለም።",
+        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም — የመጀመሪያው ይሁኑ!", postReview: "አስተያየት ላክ"
       },
       en: {
         tagline: "Digital-First Commerce",
+        pinnedTitle: "📌 Pinned Picks", pinnedHint: "Auto-scroll",
         heroTitle: "Books, Digital Products & Curated Goods",
         heroSub: "Read directly inside the app via Buy or Rent, download digital files, or launch your own creator page.",
         statItems: "Products", statPay: "Fast Pay", statShare: "90% to Sellers",
-        ctaDigital: "📚 Digital & Books", ctaSeller: "💼 Open Seller Page",
+        ctaDigital: "📚 Digital & Books", ctaSeller: "💼 Seller Dashboard",
         tabAll: "All", tabDigital: "Digital / Books", tabPhysical: "Physical",
         searchPh: "🔎 Search books, courses, templates, or goods...",
         sortFeatured: "✨ Featured", sortNewest: "🔥 Newest", sortPriceAsc: "Price ↑", sortPriceDesc: "Price ↓",
@@ -950,13 +1068,20 @@
         personalInfoTitle: "Personal Info (Faster Checkout)", fullNameLbl: "Full Name", cityLbl: "City / Address", saveInfoBtn: "Save Info",
         supportTitle: "Customer Support", supportSub: "Need help with an order, digital access, or your seller page? Message us on Telegram.",
         supportBtn: "💬 Contact Support (Telegram)",
+        sellerAuthTitle: "Sign In to Seller Dashboard",
+        sellerAuthSub: "For security, sign in with your registered seller credentials each time you open the app.",
+        signInTab: "🔑 Sign In", registerTab: "✨ Register Seller",
+        loginIdLbl: "Phone Number or @Username *", passwordLbl: "Password / PIN *",
+        signInBtn: "Sign In", createSellerBtn: "Create Seller Account",
+        loggedInAs: "Signed in as", signOutBtn: "🚪 Sign Out",
+        yourSellerLinkTitle: "🔗 Your Seller Page Link",
+        copyBtn: "📋 Copy", linkCopied: "🔗 Link copied!", acctCopied: "📋 Account number copied!",
         availBalLbl: "AVAILABLE BALANCE", availBalShort: "Available Balance",
         earnedLbl: "Total (90%)", withdrawnLbl: "Withdrawn", salesCountLbl: "Sales",
-        withdrawBtn: "💸 Withdraw", addFileBtn: "+ Add File / Item", viewMyPageBtn: "👁️ View My Page", shareMyPageBtn: "🔗 Copy Page Link",
+        withdrawBtn: "💸 Withdraw", addFileBtn: "+ Add File / Item", viewMyPageBtn: "👁️ View Page",
         sdProducts: "📂 Products", sdSales: "📈 Sales", sdWithdraw: "💸 Withdraw", sdPage: "🏪 My Page",
         myProductsTitle: "My Products / Files", addNewBtn: "+ Add New", mySalesTitle: "Sales History (90% Share)",
         wdHistoryTitle: "Withdrawal History", sellerPageSetupTitle: "🏪 Customize Your Seller Page",
-        sellerPageSetupSub: "When buyers tap your name or open your link, they see all your products on one dedicated page.",
         spNameLbl: "Shop / Creator Name *", spHandleLbl: "Username (@handle) *", spCategoryLbl: "Main Focus",
         spBioLbl: "Short Bio / Description", spAvatarLbl: "Page Logo / Avatar (Optional)", savePageBtn: "Save My Page",
         navStore: "Store", navRequest: "Request", navLibrary: "Library", navProfile: "Profile",
@@ -972,40 +1097,91 @@
         peBookTxtLbl: "📖 In-App Book Text (Auto-split into readable pages)", peNoteLbl: "Access Note (After purchase)",
         peSellerDiv: "Creator & Description", peDescLbl: "Full Description *", saveProdBtn: "Save Product",
         savingProd: "⏳ Saving product...",
-        currency: "ETB", soldWord: "sold", aboutItem: "📖 View Details", fullBuy: "Buy", rentDaysWord: "d Rent", pagesWord: "pages"
+        currency: "ETB", soldWord: "sold", aboutItem: "📖 View Details", fullBuy: "Buy", rentDaysWord: "d Rent", pagesWord: "pages",
+        visitPage: "Visit Page →", copyProdLink: "🔗 Copy Product Link", prodSelfLink: "Direct Product Link (Self ID)",
+        noUnlocked: "No unlocked digital items yet.", noOrders: "No orders yet.", noRequests: "No requests yet.",
+        noProductsYet: "No products added yet.", noSalesYet: "No sales yet.", noWithdrawsYet: "No withdrawals yet.",
+        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet — be the first!", postReview: "Post Review"
       }
     };
 
     const state = {
       lang: localStorage.getItem("arifon_lang") || "am",
       theme: localStorage.getItem("arifon_theme") || "light",
+      currentView: "home",
+      activeDetailId: null,
+      activePublicSellerId: null,
+      // Seller Session is stored in sessionStorage ONLY -> requires Sign In on every fresh app open!
+      activeSellerId: sessionStorage.getItem("arifon_seller_session") || null,
       typeFilter: "ALL", category: "All", sort: "featured",
       products: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {},
-      wallets: {}, withdrawals: {}, sellerPages: {}, notifications: {}, knownNotifs: new Set(),
+      wallets: {}, withdrawals: {}, sellerPages: {}, sellerAccounts: {}, notifications: {}, knownNotifs: new Set(),
       userProfile: JSON.parse(localStorage.getItem("arifon_profile") || "{}"),
       settings: {
         telebirrNum: "0948944979", telebirrName: "Sora Taju",
         cbeNum: "1000649943188", cbeName: "Sora Taju",
-        supportTg: "sorataju1", banner: ""
+        botLink: "", supportTg: "sorataju1", banner: ""
       },
       chkProduct: null, chkPlan: "BUY", chkPayMethod: "Telebirr", chkReceiptBase64: "",
       readerPages: [], readerPageIdx: 0, readerFontSize: 16, readerTheme: "light", readerMode: "page", readerBookId: "",
-      editingAsSeller: false, tempProdImgs: [], tempSrcImg: "", tempSellerAvatar: ""
+      editingAsSeller: false, tempProdImgs: [], tempSrcImg: "", tempSellerAvatar: "",
+      pinScrollPaused: false
     };
 
     const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.am[key] || key;
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const fmtETB = (n) => `${Number(n || 0).toLocaleString()} ${t("currency")}`;
-    const normalizeUrl = (u) => {
-      const s = (u || "").trim();
-      if (!s) return "";
-      return /^https?:\/\//i.test(s) ? s : `https://${s}`;
-    };
+    const normalizeUrl = (u) => { const s = (u || "").trim(); if (!s) return ""; return /^https?:\/\//i.test(s) ? s : `https://${s}`; };
 
     function toast(msg) {
       const el = document.getElementById("toast");
       el.innerText = msg; el.style.display = "block";
-      clearTimeout(window._t); window._t = setTimeout(() => el.style.display = "none", 3200);
+      clearTimeout(window._t); window._t = setTimeout(() => el.style.display = "none", 3000);
+    }
+
+    // Reliable Clipboard Copy (Works inside Android Telegram WebView too!)
+    function copyText(text, successMsg) {
+      const done = () => toast(successMsg || t("linkCopied"));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try { document.execCommand("copy"); cb(); } catch (_) { toast(text); }
+      document.body.removeChild(ta);
+    }
+
+    // Build Direct Shareable Links (Supports Telegram Bot Mini App Link if configured, or Web URL)
+    function buildProductLink(pid) {
+      const bot = (state.settings.botLink || "").trim().replace(/\/+$/, "");
+      if (bot) return `${bot}?startapp=p_${encodeURIComponent(pid)}`;
+      return `${location.origin}${location.pathname}?p=${encodeURIComponent(pid)}`;
+    }
+    function buildSellerLink(sellerId) {
+      const bot = (state.settings.botLink || "").trim().replace(/\/+$/, "");
+      if (bot) return `${bot}?startapp=s_${encodeURIComponent(sellerId)}`;
+      return `${location.origin}${location.pathname}?seller=${encodeURIComponent(sellerId)}`;
+    }
+
+    // Password Hashing (SHA-256 with fallback)
+    async function hashSecret(str) {
+      const raw = "ARIFON_SALT_2026::" + String(str || "");
+      try {
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (_) {}
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return "fb_" + (h >>> 0).toString(16);
     }
 
     function compressImg(file, maxDim = 540) {
@@ -1035,8 +1211,7 @@
       const clean = text.trim();
       if (clean.includes("===PAGE===")) return clean.split("===PAGE===").map(s => s.trim()).filter(Boolean);
       const paragraphs = clean.split(/\n+/);
-      const pages = [];
-      let current = "";
+      const pages = []; let current = "";
       for (const p of paragraphs) {
         if ((current.length + p.length + 2) > charsPerPage && current.length > 200) {
           pages.push(current.trim()); current = p + "\n\n";
@@ -1055,20 +1230,12 @@
     }
     async function fbPut(path, data) {
       const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      if (!r.ok) {
-        let msg = `HTTP ${r.status}`;
-        try { const e = await r.json(); if (e?.error) msg = e.error; } catch (_) {}
-        throw new Error(msg);
-      }
+      if (!r.ok) { let m = `HTTP ${r.status}`; try { const e = await r.json(); if (e?.error) m = e.error; } catch (_) {} throw new Error(m); }
       return r.json();
     }
     async function fbPatch(path, data) {
       const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      if (!r.ok) {
-        let msg = `HTTP ${r.status}`;
-        try { const e = await r.json(); if (e?.error) msg = e.error; } catch (_) {}
-        throw new Error(msg);
-      }
+      if (!r.ok) { let m = `HTTP ${r.status}`; try { const e = await r.json(); if (e?.error) m = e.error; } catch (_) {} throw new Error(m); }
       return r.json();
     }
 
@@ -1079,15 +1246,21 @@
     }
     async function fetchNotifs(isPoll = false) {
       try {
-        const data = await fbGet(`notifications/${myKey}`);
+        const targets = [myBuyerKey];
+        if (state.activeSellerId && safeKey(state.activeSellerId) !== myBuyerKey) targets.push(safeKey(state.activeSellerId));
+        const merged = {};
+        for (const k of targets) {
+          const d = await fbGet(`notifications/${k}`);
+          Object.entries(d).forEach(([id, n]) => { if (n) merged[id] = { ...n, _box: k }; });
+        }
         if (isPoll) {
-          Object.values(data).forEach(n => {
+          Object.values(merged).forEach(n => {
             if (n && !n.read && !state.knownNotifs.has(n.id)) { toast(`🔔 ${n.title}`); loadAllData(); }
           });
         }
-        state.notifications = data;
-        Object.keys(data).forEach(k => state.knownNotifs.add(k));
-        const unread = Object.values(data).filter(n => n && !n.read).length;
+        state.notifications = merged;
+        Object.keys(merged).forEach(k => state.knownNotifs.add(k));
+        const unread = Object.values(merged).filter(n => n && !n.read).length;
         const b = document.getElementById("notifCount");
         b.innerText = unread > 99 ? "99+" : unread;
         b.style.display = unread > 0 ? "inline-flex" : "none";
@@ -1103,13 +1276,22 @@
       document.getElementById("notifModal").style.display = "block";
     }
     async function markAllRead() {
-      const patch = {};
-      Object.values(state.notifications).forEach(n => { if (n && !n.read) { n.read = true; patch[`${n.id}/read`] = true; } });
-      if (Object.keys(patch).length) await fbPatch(`notifications/${myKey}`, patch).catch(()=>{});
+      const byBox = {};
+      Object.values(state.notifications).forEach(n => {
+        if (n && !n.read) {
+          n.read = true;
+          const b = n._box || myBuyerKey;
+          if (!byBox[b]) byBox[b] = {};
+          byBox[b][`${n.id}/read`] = true;
+        }
+      });
+      for (const [box, patch] of Object.entries(byBox)) {
+        await fbPatch(`notifications/${box}`, patch).catch(()=>{});
+      }
       fetchNotifs(false); openNotificationsModal();
     }
 
-    // ---------- Theme & Full I18N ----------
+    // ---------- Theme & Full Working Language Switcher ----------
     const SUN = `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
     const MOON = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
     function applyUI() {
@@ -1119,23 +1301,30 @@
       document.getElementById("langBtn").innerText = state.lang === "am" ? "EN" : "አማ";
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const k = el.getAttribute("data-i18n");
-        if (I18N[state.lang][k]) el.innerText = I18N[state.lang][k];
+        if (I18N[state.lang] && I18N[state.lang][k]) el.innerText = I18N[state.lang][k];
       });
       document.querySelectorAll("[data-i18n-ph]").forEach(el => {
         const k = el.getAttribute("data-i18n-ph");
-        if (I18N[state.lang][k]) el.placeholder = I18N[state.lang][k];
+        if (I18N[state.lang] && I18N[state.lang][k]) el.placeholder = I18N[state.lang][k];
       });
     }
     function toggleTheme() { state.theme = state.theme === "dark" ? "light" : "dark"; localStorage.setItem("arifon_theme", state.theme); applyUI(); }
     function toggleLang() {
       state.lang = state.lang === "am" ? "en" : "am";
       localStorage.setItem("arifon_lang", state.lang);
-      applyUI(); renderCatalog(); renderProfile(); renderMyLibraryAndOrders();
-      toast(state.lang === "am" ? "አማርኛ ተመርጧል" : "English Selected");
+      applyUI();
+      renderPinnedStrip();
+      renderCatalog();
+      renderProfile();
+      renderMyLibraryAndOrders();
+      if (state.currentView === "detail" && state.activeDetailId) openProductDetail(state.activeDetailId);
+      if (state.currentView === "seller-page" && state.activePublicSellerId) openPublicSellerPage(state.activePublicSellerId);
+      toast(state.lang === "am" ? "አማርኛ ተመርጧል" : "Switched to English");
     }
 
     function switchView(name) {
       if (name === "admin" && !isAdmin) return;
+      state.currentView = name;
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${name}`)?.classList.add("active");
@@ -1153,18 +1342,19 @@
     }
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
-    // ---------- Load All Data ----------
+    // ---------- Load Data ----------
     async function loadAllData() {
       try {
         const calls = [
           fbGet("products"), fbGet("orders"), fbGet("sourcing"),
           fbGet("reviews"), fbGet("settings"), fbGet("wallets"),
-          fbGet("withdrawals"), fbGet("seller_pages"), fetchNotifs(false)
+          fbGet("withdrawals"), fbGet("seller_pages"), fbGet("seller_accounts"),
+          fetchNotifs(false)
         ];
         if (isAdmin) calls.push(fbGet("digital_vault"), fbGet("tickets"));
-        const [p, o, s, rv, set, w, wd, sp, _n, dv, tk] = await Promise.all(calls);
+        const [p, o, s, rv, set, w, wd, sp, sa, _n, dv, tk] = await Promise.all(calls);
         state.products = p; state.orders = o; state.sourcing = s; state.reviews = rv;
-        state.wallets = w; state.withdrawals = wd; state.sellerPages = sp;
+        state.wallets = w; state.withdrawals = wd; state.sellerPages = sp; state.sellerAccounts = sa;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (isAdmin) { state.digitalVault = dv; state.tickets = tk; }
       } catch (e) { toast("❌ Connection error"); }
@@ -1175,8 +1365,52 @@
       const b = document.getElementById("announcementBanner");
       if (state.settings.banner) { b.innerText = state.settings.banner; b.style.display = "block"; } else b.style.display = "none";
 
+      renderPinnedStrip();
       renderCategoryPills(); renderCatalog(); renderMyLibraryAndOrders(); renderProfile();
       if (isAdmin) renderAdminAll();
+    }
+
+    // ---------- COMPACT AUTO-SCROLLING PINNED PRODUCTS STRIP ----------
+    function renderPinnedStrip() {
+      const pinned = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && p.pinned);
+      const sec = document.getElementById("pinnedSection");
+      const track = document.getElementById("pinnedTrack");
+      if (!pinned.length) { sec.style.display = "none"; return; }
+      sec.style.display = "block";
+      // Duplicate items if 2+ so smooth loop feels seamless
+      const items = pinned.length >= 2 ? [...pinned, ...pinned] : pinned;
+      track.innerHTML = items.map(p => {
+        const cover = (p.images && p.images[0]) || p.coverUrl || "https://via.placeholder.com/200x160/EEF2F8/2453D4?text=ARIFON";
+        return `
+          <div class="pin-card" onclick="openProductDetail('${esc(p.id)}')">
+            <div class="pin-img-wrap">
+              <span class="pin-tag">📌 PIN</span>
+              <img class="pin-img" src="${esc(cover)}" loading="lazy" />
+            </div>
+            <div class="pin-body">
+              <div class="pin-title">${esc(p.name)}</div>
+              <div class="pin-price mono">${fmtETB(p.price)}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function startPinnedAutoScroll() {
+      const track = document.getElementById("pinnedTrack");
+      if (!track) return;
+      const pause = () => { state.pinScrollPaused = true; clearTimeout(window._pinResume); window._pinResume = setTimeout(() => { state.pinScrollPaused = false; }, 2200); };
+      track.addEventListener("touchstart", pause, { passive: true });
+      track.addEventListener("mousedown", pause);
+      track.addEventListener("wheel", pause, { passive: true });
+
+      setInterval(() => {
+        if (state.pinScrollPaused || state.currentView !== "home") return;
+        if (track.scrollWidth <= track.clientWidth + 4) return;
+        track.scrollLeft += 1;
+        if (track.scrollLeft >= track.scrollWidth / 2) {
+          track.scrollLeft = 0;
+        }
+      }, 35); // Slow, gentle continuous auto-scroll
     }
 
     // ---------- Storefront ----------
@@ -1212,7 +1446,7 @@
       const rt = getAvgRating(p.id);
       const pageTag = p.pageCount > 0 ? `📖 ${p.pageCount} ${t("pagesWord")}` : esc(p.category);
       const hasRent = p.allowRent && Number(p.rentPrice) > 0;
-      const sellerId = p.sellerId || String(ADMIN_ID);
+      const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
       const creatorLabel = sp?.handle || p.creator || "@arifon";
       const isVerified = sp?.verified || p.verified;
@@ -1247,12 +1481,12 @@
       if (state.typeFilter === "DIGITAL") list = list.filter(p => p.type !== "PHYSICAL");
       else if (state.typeFilter === "PHYSICAL") list = list.filter(p => p.type === "PHYSICAL");
       if (state.category !== "All") list = list.filter(p => p.category === state.category);
-      if (q) list = list.filter(p => (p.name||"").toLowerCase().includes(q) || (p.description||"").toLowerCase().includes(q) || (p.creator||"").toLowerCase().includes(q));
+      if (q) list = list.filter(p => (p.name||"").toLowerCase().includes(q) || (p.description||"").toLowerCase().includes(q) || (p.creator||"").toLowerCase().includes(q) || (p.id||"").toLowerCase().includes(q));
 
       if (state.sort === "price_asc") list.sort((a,b) => Number(a.price) - Number(b.price));
       else if (state.sort === "price_desc") list.sort((a,b) => Number(b.price) - Number(a.price));
       else if (state.sort === "latest") list.sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
-      else list.sort((a,b) => (Number(b.soldCount||0) - Number(a.soldCount||0)) || (b.createdAt||"").localeCompare(a.createdAt||""));
+      else list.sort((a,b) => (b.pinned?1:0)-(a.pinned?1:0) || (Number(b.soldCount||0) - Number(a.soldCount||0)) || (b.createdAt||"").localeCompare(a.createdAt||""));
 
       const el = document.getElementById("productList");
       const empty = document.getElementById("emptyCatalog");
@@ -1261,15 +1495,17 @@
       el.innerHTML = list.map(p => renderProductCardHTML(p)).join("");
     }
 
-    // ---------- PUBLIC SELLER / CREATOR PAGE ----------
+    // ---------- PUBLIC SELLER PAGE (WITH DIRECT SHAREABLE LINK) ----------
     function openPublicSellerPage(sellerId) {
+      state.activePublicSellerId = sellerId;
       const sKey = safeKey(sellerId);
       const sp = state.sellerPages[sKey] || {};
-      const sellerProds = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && String(p.sellerId || ADMIN_ID) === String(sellerId));
+      const sellerProds = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && String(p.sellerId || "ARIFON_ADMIN") === String(sellerId));
       const totalSold = sellerProds.reduce((sum, p) => sum + Number(p.soldCount || 0), 0);
       const displayName = sp.name || sellerProds[0]?.creator || "ARIFON Creator";
       const handle = sp.handle || sellerProds[0]?.creator || "@creator";
       const isVerified = sp.verified || sellerProds.some(p => p.verified);
+      const sellerUrl = buildSellerLink(sellerId);
 
       document.getElementById("publicSellerContent").innerHTML = `
         <div class="seller-banner">
@@ -1282,36 +1518,32 @@
               <div style="font-size:0.78rem; color:rgba(255,255,255,0.82); font-weight:600;">${esc(handle)} ${sp.category ? `• ${esc(sp.category)}` : ''}</div>
             </div>
           </div>
-          ${sp.bio ? `<p style="font-size:0.82rem; color:rgba(255,255,255,0.9); margin-bottom:14px; line-height:1.5;">${esc(sp.bio)}</p>` : ''}
-          <div style="display:flex; gap:8px; align-items:center;">
+          ${sp.bio ? `<p style="font-size:0.82rem; color:rgba(255,255,255,0.9); margin-bottom:12px; line-height:1.5;">${esc(sp.bio)}</p>` : ''}
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span class="badge" style="background:rgba(255,255,255,0.18); color:#fff;">📦 ${sellerProds.length} ${t("statItems")}</span>
             <span class="badge" style="background:rgba(255,255,255,0.18); color:#A7F3D0;">✓ ${totalSold} ${t("soldWord")}</span>
-            <button class="btn btn-soft btn-sm" style="margin-left:auto; background:rgba(255,255,255,0.2); color:#fff; border:none;" onclick="copySellerPageLink('${esc(sellerId)}')">🔗 Share</button>
+            <button class="btn btn-soft btn-sm" style="margin-left:auto; background:rgba(255,255,255,0.22); color:#fff; border:none;" onclick="copyText('${esc(sellerUrl)}', t('linkCopied'))">🔗 Copy Seller Link</button>
           </div>
         </div>
         <div class="book-list">
-          ${sellerProds.length ? sellerProds.map(p => renderProductCardHTML(p)).join("") : `<div class="card" style="text-align:center; color:var(--muted);">No published products on this page yet.</div>`}
+          ${sellerProds.length ? sellerProds.map(p => renderProductCardHTML(p)).join("") : `<div class="card" style="text-align:center; color:var(--muted);">${t("noProductsYet")}</div>`}
         </div>
       `;
       switchView("seller-page");
     }
 
-    function copySellerPageLink(sellerId) {
-      const url = `${location.origin}${location.pathname}?seller=${encodeURIComponent(sellerId)}`;
-      navigator.clipboard?.writeText(url);
-      toast(state.lang === "am" ? "🔗 የገጽዎ ሊንክ ኮፒ ተደርጓል!" : "🔗 Seller page link copied!");
-    }
-
-    // ---------- PRODUCT DETAIL PAGE ----------
+    // ---------- PRODUCT DETAIL PAGE (WITH SELF ID & DIRECT SELF LINK) ----------
     function openProductDetail(pid) {
       const p = state.products[pid]; if (!p) return;
+      state.activeDetailId = pid;
       const imgs = (p.images && p.images.length) ? p.images : (p.coverUrl ? [p.coverUrl] : ["https://via.placeholder.com/400x400/EEF2F8/2453D4?text=ARIFON"]);
       const rt = getAvgRating(pid);
       const hasRent = p.allowRent && Number(p.rentPrice) > 0;
-      const sellerId = p.sellerId || String(ADMIN_ID);
+      const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
       const creatorLabel = sp?.handle || p.creator || "@arifon";
       const isVerified = sp?.verified || p.verified;
+      const selfUrl = buildProductLink(pid);
       const revs = Object.values(state.reviews[pid] || {}).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
 
       document.getElementById("productDetailContent").innerHTML = `
@@ -1334,20 +1566,29 @@
         </div>
 
         <div style="display:flex; gap:8px; margin-bottom:14px;">
-          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="shareItem('${esc(p.name)}')">🔗 Share</button>
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="copyText('${esc(selfUrl)}', t('linkCopied'))">${t("copyProdLink")}</button>
           <button class="btn btn-soft btn-sm" style="flex:1;" onclick="openTicketModal('${esc(p.id)}')">🚩 Report</button>
         </div>
 
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
             <span class="badge badge-blue">${esc(p.category)} ${p.pageCount > 0 ? `• ${p.pageCount} ${t("pagesWord")}` : ''}</span>
-            <span class="mono" style="font-weight:800; color:var(--primary);">${fmtETB(p.price)}</span>
+            <span class="badge mono">ID: ${esc(p.id)}</span>
           </div>
           <h2 style="font-size:1.22rem; margin-bottom:6px;">${esc(p.name)}</h2>
           <div style="font-size:0.8rem; color:var(--muted); padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
             <span style="color:var(--amber);">★</span> <b>${rt.avg}</b> / 5 · ${rt.count} reviews
           </div>
           <div style="font-size:0.86rem; white-space:pre-wrap; line-height:1.7;">${esc(p.description)}</div>
+
+          <!-- Direct Product Self-Link Box -->
+          <div style="margin-top:14px;">
+            <div style="font-size:0.68rem; font-weight:800; color:var(--muted); text-transform:uppercase;">${t("prodSelfLink")}</div>
+            <div class="link-copy-box">
+              <input type="text" readonly value="${esc(selfUrl)}" />
+              <button class="btn btn-primary btn-sm" onclick="copyText('${esc(selfUrl)}', t('linkCopied'))">${t("copyBtn")}</button>
+            </div>
+          </div>
 
           <div class="seller-grid">
             <div class="seller-stat-card">
@@ -1356,14 +1597,14 @@
             </div>
             <div class="seller-stat-card">
               <div class="seller-stat-lbl">SALES</div>
-              <div class="seller-stat-val">${Number(p.soldCount||0)} Sold</div>
+              <div class="seller-stat-val">${Number(p.soldCount||0)} ${t("soldWord")}</div>
             </div>
             <div class="seller-stat-card" style="grid-column:span 2; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="openPublicSellerPage('${esc(sellerId)}')">
               <div>
                 <div class="seller-stat-lbl">CREATOR / SELLER PAGE</div>
                 <div class="seller-stat-val" style="color:var(--primary);">${esc(sp?.name || creatorLabel)} ${isVerified ? '✓' : ''}</div>
               </div>
-              <span class="badge badge-blue">Visit Page →</span>
+              <span class="badge badge-blue">${t("visitPage")}</span>
             </div>
           </div>
         </div>
@@ -1377,21 +1618,21 @@
 
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <h3 style="font-size:0.98rem;">What Buyers Say</h3>
+            <h3 style="font-size:0.98rem;">${t("reviewsTitle")}</h3>
             <span class="badge badge-warn">★ ${rt.avg} / 5.0</span>
           </div>
           ${revs.length ? revs.map(r => `
             <div style="padding:9px 0; border-bottom:1px solid var(--border); font-size:0.8rem;">
               <div style="display:flex; justify-content:space-between;"><b>${esc(r.userName)}</b><span style="color:var(--amber);">${'★'.repeat(Number(r.rating||5))}</span></div>
               <div style="color:var(--muted); margin-top:3px;">${esc(r.comment)}</div>
-            </div>`).join("") : `<p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">No reviews yet — be the first!</p>`}
+            </div>`).join("") : `<p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">${t("noReviews")}</p>`}
 
           <form onsubmit="submitReview(event, '${esc(p.id)}')" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
             <div style="display:flex; gap:6px; margin-bottom:8px;">
               <select id="revStars" style="width:110px;"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
-              <input type="text" id="revText" placeholder="Write a review..." required />
+              <input type="text" id="revText" placeholder="..." required />
             </div>
-            <button type="submit" class="btn btn-soft btn-sm">Post Review</button>
+            <button type="submit" class="btn btn-soft btn-sm">${t("postReview")}</button>
           </form>
         </div>
       `;
@@ -1409,13 +1650,8 @@
         toast("✅ Review posted!"); openProductDetail(pid);
       } catch (err) { toast("❌ Error: " + err.message); }
     }
-    function shareItem(name) {
-      const txt = `ARIFON — ${name}`;
-      if (navigator.share) navigator.share({ title: name, text: txt, url: location.href }).catch(()=>{});
-      else { navigator.clipboard?.writeText(`${txt} ${location.href}`); toast("🔗 Link copied!"); }
-    }
 
-    // ---------- SECURE CHECKOUT (Telebirr | CBE) ----------
+    // ---------- SECURE CHECKOUT ----------
     function openCheckout(pid, plan = "BUY") {
       const p = state.products[pid]; if (!p) return;
       state.chkProduct = p;
@@ -1464,17 +1700,12 @@
         document.getElementById("chkAcctOwner").innerText = state.settings.cbeName;
       }
     }
-    function copyCurrentAccount() {
-      const num = document.getElementById("chkAcctNum").innerText;
-      navigator.clipboard?.writeText(num);
-      toast(`📋 Copied: ${num}`);
-    }
     async function handleChkReceipt(e) {
       const f = e.target.files[0]; if (!f) return;
       try {
         state.chkReceiptBase64 = await compressImg(f, 560);
         const img = document.getElementById("chkReceiptPreview"); img.src = state.chkReceiptBase64; img.style.display = "block";
-      } catch (err) { toast("❌ Cannot read image"); }
+      } catch (err) { toast("❌ Image error"); }
     }
 
     async function submitSecureCheckout(e) {
@@ -1493,7 +1724,7 @@
 
       const order = {
         id: oid, productId: p.id, productName: p.name, productType: p.type,
-        sellerId: p.sellerId || String(ADMIN_ID),
+        sellerId: p.sellerId || "ARIFON_ADMIN",
         planType: state.chkPlan, rentDays: isRent ? Number(p.rentDays || 10) : 0,
         total, platformCommission: commission, sellerNet, cost: Number(p.cost || 0),
         customerId: String(currentUser.id),
@@ -1516,7 +1747,7 @@
 
         sendNotif(ADMIN_ID, `New Payment: ${oid}`, `${p.name} • ${fmtETB(total)} (${order.paymentMethod})`);
         closeModal("checkoutModal");
-        toast("✅ Payment proof sent! Waiting for Admin approval.");
+        toast("✅ Payment proof sent!");
         switchView("orders");
         switchMyTab("tab-orders", document.querySelectorAll("#myOrdersTabs .seg-btn")[1]);
       } catch (err) {
@@ -1524,9 +1755,9 @@
       } finally { btn.disabled = false; btn.innerText = "🔒 Complete Payment"; }
     }
 
-    // ---------- LIBRARY & IN-APP READER ----------
+    // ---------- LIBRARY & READER ----------
     function switchMyTab(id, btn) {
-      ["tab-library", "tab-orders", "tab-sourcing"].forEach(t => document.getElementById(t).style.display = t===id?"block":"none");
+      ["tab-library", "tab-orders", "tab-sourcing"].forEach(x => document.getElementById(x).style.display = x===id?"block":"none");
       document.querySelectorAll("#myOrdersTabs .seg-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }
@@ -1552,7 +1783,7 @@
                 ${o.digitalUrl ? `<a class="btn btn-accent btn-sm" href="${esc(o.digitalUrl)}" target="_blank">🔗 Open / Download</a>` : ''}
               </div>` : `<p style="font-size:0.78rem; color:var(--danger);">Rental period expired.</p>`}
           </div>`;
-      }).join("") : `<div class="card" style="text-align:center; padding:26px; color:var(--muted); font-size:0.84rem;">No unlocked digital items yet.</div>`;
+      }).join("") : `<div class="card" style="text-align:center; padding:26px; color:var(--muted); font-size:0.84rem;">${t("noUnlocked")}</div>`;
 
       document.getElementById("tab-orders").innerHTML = myOrders.length ? myOrders.map(o => `
         <div class="card">
@@ -1563,18 +1794,18 @@
           <div style="font-size:0.84rem; font-weight:700;">${esc(o.productName)}</div>
           <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">${fmtETB(o.total)} • ${esc(o.paymentMethod)}</div>
           ${o.rejectReason ? `<div style="background:var(--danger-soft); color:var(--danger); padding:8px; border-radius:9px; font-size:0.76rem; margin-top:7px;">Reason: ${esc(o.rejectReason)}</div>` : ''}
-        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">No orders yet.</div>`;
+        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">${t("noOrders")}</div>`;
 
       document.getElementById("tab-sourcing").innerHTML = mySrc.length ? mySrc.map(s => `
         <div class="card">
           <div style="display:flex; justify-content:space-between;"><strong>${esc(s.itemName)}</strong><span class="badge badge-warn">${esc(s.status)}</span></div>
           <div style="font-size:0.77rem; color:var(--muted); margin-top:4px;">${esc(s.id)} • ${esc(s.location)}</div>
           ${s.quotedPrice > 0 ? `<div style="background:var(--accent-soft); padding:9px; border-radius:10px; font-size:0.8rem; margin-top:8px;"><b>Quote:</b> ${fmtETB(s.quotedPrice)}<br/>${esc(s.quoteNote||'')}</div>` : ''}
-        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">No requests yet.</div>`;
+        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">${t("noRequests")}</div>`;
     }
 
     async function openBookReader(orderId, prodId, title) {
-      toast("Opening book...");
+      toast("Opening...");
       try {
         const vault = await fbGet(`digital_vault/${prodId}`);
         if (!vault || !vault.bookText) return toast("Book text not found.");
@@ -1584,7 +1815,7 @@
         state.readerPageIdx = Math.min(savedIdx, Math.max(0, state.readerPages.length - 1));
         document.getElementById("readerTitle").innerText = title;
         switchView("reader"); renderReader();
-      } catch (err) { toast("❌ Failed to open book."); }
+      } catch (err) { toast("❌ Failed to open."); }
     }
     function renderReader() {
       const body = document.getElementById("readerBody");
@@ -1602,28 +1833,119 @@
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function turnPage(delta) {
-      const next = state.readerPageIdx + delta;
-      if (next < 0 || next >= state.readerPages.length) return toast(next < 0 ? "First page" : "Last page");
-      state.readerPageIdx = next; renderReader();
-    }
-    function setReaderMode(mode) {
-      state.readerMode = mode;
-      document.getElementById("modePageBtn").classList.toggle("active", mode === "page");
-      document.getElementById("modeScrollBtn").classList.toggle("active", mode === "scroll");
-      renderReader();
-    }
+    function turnPage(d) { const n = state.readerPageIdx + d; if (n < 0 || n >= state.readerPages.length) return; state.readerPageIdx = n; renderReader(); }
+    function setReaderMode(m) { state.readerMode = m; document.getElementById("modePageBtn").classList.toggle("active", m==="page"); document.getElementById("modeScrollBtn").classList.toggle("active", m==="scroll"); renderReader(); }
     function changeReaderFont(d) { state.readerFontSize = Math.min(24, Math.max(13, state.readerFontSize + d)); renderReader(); }
-    function cycleReaderTheme() {
-      const order = ["light", "sepia", "dark-read"];
-      state.readerTheme = order[(order.indexOf(state.readerTheme) + 1) % order.length];
-      renderReader();
-    }
+    function cycleReaderTheme() { const o = ["light","sepia","dark-read"]; state.readerTheme = o[(o.indexOf(state.readerTheme)+1)%o.length]; renderReader(); }
     function exitReader() { switchView("orders"); }
 
-    // ---------- PROFILE & FULL SELLER DASHBOARD ----------
+    // ---------- SELLER AUTHENTICATION (ISOLATED ACCOUNTS, SIGN IN REQUIRED EACH SESSION) ----------
+    function switchSellerAuthMode(mode, btn) {
+      document.querySelectorAll("#sellerAuthTabs .seg-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("sellerLoginForm").style.display = mode === "login" ? "block" : "none";
+      document.getElementById("sellerRegisterForm").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("slLoginErr").style.display = "none";
+      document.getElementById("slRegErr").style.display = "none";
+    }
+
+    async function handleSellerRegister(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("slRegErr"); errBox.style.display = "none";
+      const btn = document.getElementById("slRegBtn");
+      btn.disabled = true; btn.innerText = "⏳ Creating...";
+
+      try {
+        const shopName = document.getElementById("srShopName").value.trim();
+        let handle = document.getElementById("srHandle").value.trim().toLowerCase();
+        if (!handle.startsWith("@")) handle = "@" + handle;
+        const phone = document.getElementById("srSellerPhone").value.trim();
+        const pass = document.getElementById("srSellerPass").value;
+        const bio = document.getElementById("srSellerBio").value.trim();
+
+        // Check uniqueness against latest Firebase seller_accounts
+        const latestAccounts = await fbGet("seller_accounts");
+        state.sellerAccounts = latestAccounts;
+        const duplicate = Object.values(latestAccounts).find(a => a && (a.phone === phone || (a.handle || "").toLowerCase() === handle));
+        if (duplicate) {
+          throw new Error(state.lang === "am" ? "ይህ ስልክ ቁጥር ወይም @Username ቀድሞ ተመዝግቧል። እባክዎ Sign In ያድርጉ።" : "Phone or @handle already registered. Please Sign In.");
+        }
+
+        const sellerId = `SLR-${Date.now().toString().slice(-6)}`;
+        const passHash = await hashSecret(pass);
+
+        const account = { sellerId, shopName, handle, phone, passHash, createdAt: new Date().toISOString() };
+        const page = { sellerId, name: shopName, handle, category: "", bio, avatar: "", verified: isAdmin, updatedAt: new Date().toISOString() };
+        const wallet = { sellerId, balance: 0, totalEarned: 0, totalWithdrawn: 0, salesCount: 0, updatedAt: new Date().toISOString() };
+
+        await Promise.all([
+          fbPut(`seller_accounts/${sellerId}`, account),
+          fbPut(`seller_pages/${sellerId}`, page),
+          fbPut(`wallets/${sellerId}`, wallet)
+        ]);
+
+        state.sellerAccounts[sellerId] = account;
+        state.sellerPages[sellerId] = page;
+        state.wallets[sellerId] = wallet;
+
+        // Log into this brand new isolated seller session
+        state.activeSellerId = sellerId;
+        sessionStorage.setItem("arifon_seller_session", sellerId);
+        document.getElementById("sellerRegisterForm").reset();
+        toast("✅ Seller account created & signed in!");
+        renderProfile();
+        fetchNotifs(false);
+      } catch (err) {
+        errBox.innerText = `❌ ${err.message}`; errBox.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.innerText = t("createSellerBtn");
+      }
+    }
+
+    async function handleSellerLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("slLoginErr"); errBox.style.display = "none";
+      const btn = document.getElementById("slLoginBtn");
+      btn.disabled = true; btn.innerText = "⏳ Checking...";
+
+      try {
+        const loginRaw = document.getElementById("slLoginId").value.trim().toLowerCase();
+        const loginHandle = loginRaw.startsWith("@") ? loginRaw : "@" + loginRaw;
+        const pass = document.getElementById("slLoginPass").value;
+        const passHash = await hashSecret(pass);
+
+        const latestAccounts = await fbGet("seller_accounts");
+        state.sellerAccounts = latestAccounts;
+        const matched = Object.values(latestAccounts).find(a =>
+          a && (a.phone === loginRaw || (a.handle || "").toLowerCase() === loginRaw || (a.handle || "").toLowerCase() === loginHandle) && a.passHash === passHash
+        );
+        if (!matched) {
+          throw new Error(state.lang === "am" ? "ስልክ/@Username ወይም የይለፍ ቃል የተሳሳተ ነው።" : "Invalid phone/@username or password.");
+        }
+
+        state.activeSellerId = matched.sellerId;
+        sessionStorage.setItem("arifon_seller_session", matched.sellerId);
+        document.getElementById("sellerLoginForm").reset();
+        toast(`✅ Welcome, ${matched.shopName}!`);
+        renderProfile();
+        fetchNotifs(false);
+      } catch (err) {
+        errBox.innerText = `❌ ${err.message}`; errBox.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.innerText = t("signInBtn");
+      }
+    }
+
+    function handleSellerLogout() {
+      state.activeSellerId = null;
+      sessionStorage.removeItem("arifon_seller_session");
+      toast(state.lang === "am" ? "ከሻጭ ገጽ ወጥተዋል።" : "Signed out of Seller Dashboard.");
+      renderProfile();
+    }
+
+    // ---------- PROFILE & ISOLATED SELLER DASHBOARD ----------
     function switchProfileTab(id, btn) {
-      ["prof-general", "prof-seller"].forEach(t => document.getElementById(t).style.display = t === id ? "block" : "none");
+      ["prof-general", "prof-seller"].forEach(x => document.getElementById(x).style.display = x === id ? "block" : "none");
       document.querySelectorAll("#profileTabs .seg-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }
@@ -1635,14 +1957,13 @@
     }
 
     function renderProfile() {
+      // 1. General Buyer Profile (Strictly NO Seller Data or Admin Bank Accounts)
       const uid = String(currentUser.id);
       const myOrders = Object.values(state.orders).filter(o => o && String(o.customerId) === uid);
       const owned = myOrders.filter(o => o.accessGranted).length;
-      const myPage = state.sellerPages[myKey] || {};
       const name = state.userProfile.name || currentUser.first_name || "Customer";
 
-      const av = document.getElementById("profAvatar");
-      av.innerHTML = myPage.avatar ? `<img src="${esc(myPage.avatar)}" style="width:100%;height:100%;object-fit:cover;" />` : esc(name.charAt(0).toUpperCase());
+      document.getElementById("profAvatar").innerHTML = esc(name.charAt(0).toUpperCase());
       document.getElementById("profNameDisplay").innerText = name;
       document.getElementById("profMetaDisplay").innerText = `${currentUser.username ? '@'+currentUser.username+' • ' : ''}ID: ${currentUser.id}`;
       document.getElementById("profOwnedCount").innerText = owned;
@@ -1652,29 +1973,53 @@
       document.getElementById("profEditCity").value = state.userProfile.city || "";
       document.getElementById("supportTgLink").href = `https://t.me/${esc(state.settings.supportTg || 'sorataju1')}`;
 
-      // Seller Wallet
-      const wallet = state.wallets[myKey] || { balance: 0, totalEarned: 0, totalWithdrawn: 0, salesCount: 0 };
+      // 2. Seller Gate vs Authenticated Isolated Seller Dashboard
+      const sid = state.activeSellerId;
+      const gate = document.getElementById("sellerAuthGate");
+      const dash = document.getElementById("sellerDashboardBox");
+
+      if (!sid) {
+        gate.style.display = "block";
+        dash.style.display = "none";
+        return;
+      }
+
+      gate.style.display = "none";
+      dash.style.display = "block";
+
+      const sKey = safeKey(sid);
+      const sp = state.sellerPages[sKey] || {};
+      const wallet = state.wallets[sKey] || { balance: 0, totalEarned: 0, totalWithdrawn: 0, salesCount: 0 };
+
+      document.getElementById("activeSellerHeader").innerText = `${sp.name || sid} (${sp.handle || sid})`;
       document.getElementById("sellerBalanceVal").innerText = fmtETB(wallet.balance || 0);
       document.getElementById("sellerTotalEarned").innerText = fmtETB(wallet.totalEarned || 0);
       document.getElementById("sellerTotalWithdrawn").innerText = fmtETB(wallet.totalWithdrawn || 0);
       document.getElementById("sellerSalesCount").innerText = Number(wallet.salesCount || 0);
+      document.getElementById("sellerLinkInput").value = buildSellerLink(sid);
 
-      // Seller Products
-      const myProds = Object.values(state.products).filter(p => p && !p.archived && String(p.sellerId) === uid);
-      document.getElementById("sellerMyProductsList").innerHTML = myProds.length ? myProds.map(p => `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border);">
-          <div style="min-width:0;">
-            <strong style="font-size:0.84rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</strong>
-            <div style="font-size:0.72rem; color:var(--muted);">${fmtETB(p.price)} • ${p.soldCount||0} ${t("soldWord")} • ${esc(p.status)}</div>
+      // Strictly THIS seller's products ONLY
+      const myProds = Object.values(state.products).filter(p => p && !p.archived && String(p.sellerId) === String(sid));
+      document.getElementById("sellerMyProductsList").innerHTML = myProds.length ? myProds.map(p => {
+        const pLink = buildProductLink(p.id);
+        return `
+        <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="min-width:0;">
+              <strong style="font-size:0.84rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</strong>
+              <div style="font-size:0.72rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)} • ${p.soldCount||0} ${t("soldWord")}</div>
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button class="btn btn-soft btn-sm" onclick="copyText('${esc(pLink)}', t('linkCopied'))" title="Copy Product Link">🔗</button>
+              <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', true)">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">✕</button>
+            </div>
           </div>
-          <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', true)">Edit</button>
-            <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Delete</button>
-          </div>
-        </div>`).join("") : `<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:12px;">No products added yet.</p>`;
+        </div>`;
+      }).join("") : `<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:12px;">${t("noProductsYet")}</p>`;
 
-      // Seller Sales History
-      const mySales = Object.values(state.orders).filter(o => o && String(o.sellerId) === uid).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+      // Strictly THIS seller's sales ONLY
+      const mySales = Object.values(state.orders).filter(o => o && String(o.sellerId) === String(sid)).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       document.getElementById("sellerSalesList").innerHTML = mySales.length ? mySales.map(o => {
         const comm = Number(o.platformCommission ?? Math.round((o.total||0)*PLATFORM_FEE_RATE));
         const net = Number(o.sellerNet ?? ((o.total||0) - comm));
@@ -1688,10 +2033,10 @@
               Buyer: ${esc(o.customerName)} • Total: ${fmtETB(o.total)} • 10% Fee: ${fmtETB(comm)} • <b style="color:var(--accent);">Net: +${fmtETB(net)}</b>
             </div>
           </div>`;
-      }).join("") : `<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:12px;">No sales yet.</p>`;
+      }).join("") : `<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:12px;">${t("noSalesYet")}</p>`;
 
-      // Seller Withdrawals
-      const myWds = Object.values(state.withdrawals).filter(w => w && String(w.sellerId) === uid).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+      // Strictly THIS seller's withdrawals ONLY
+      const myWds = Object.values(state.withdrawals).filter(w => w && String(w.sellerId) === String(sid)).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       document.getElementById("sellerWithdrawHistory").innerHTML = myWds.length ? myWds.map(w => `
         <div style="padding:9px 0; border-bottom:1px solid var(--border); font-size:0.78rem;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1700,84 +2045,79 @@
           </div>
           <div style="color:var(--muted); margin-top:3px;">${esc(w.account)} (${esc(w.holder)}) • ${(w.createdAt||'').slice(0,10)}</div>
           ${w.rejectReason ? `<div style="color:var(--danger); margin-top:2px;">Reason: ${esc(w.rejectReason)} (Refunded)</div>` : ''}
-        </div>`).join("") : `<p style="font-size:0.78rem; color:var(--muted); text-align:center; padding:8px;">No withdrawals yet.</p>`;
+        </div>`).join("") : `<p style="font-size:0.78rem; color:var(--muted); text-align:center; padding:8px;">${t("noWithdrawsYet")}</p>`;
 
-      // Seller Page Setup Form
-      document.getElementById("spName").value = myPage.name || name;
-      document.getElementById("spHandle").value = myPage.handle || (currentUser.username ? `@${currentUser.username}` : "");
-      document.getElementById("spCategory").value = myPage.category || "";
-      document.getElementById("spBio").value = myPage.bio || "";
-      if (myPage.avatar) {
-        const prev = document.getElementById("spAvatarPreview");
-        prev.src = myPage.avatar; prev.style.display = "block";
-      }
+      // Populate THIS seller's page settings ONLY
+      document.getElementById("spName").value = sp.name || "";
+      document.getElementById("spHandle").value = sp.handle || "";
+      document.getElementById("spCategory").value = sp.category || "";
+      document.getElementById("spBio").value = sp.bio || "";
+      const prev = document.getElementById("spAvatarPreview");
+      if (sp.avatar) { prev.src = sp.avatar; prev.style.display = "block"; } else { prev.style.display = "none"; }
     }
 
     function saveUserProfile(e) {
       e.preventDefault();
       state.userProfile = { name: document.getElementById("profEditName").value.trim(), phone: document.getElementById("profEditPhone").value.trim(), city: document.getElementById("profEditCity").value.trim() };
       localStorage.setItem("arifon_profile", JSON.stringify(state.userProfile));
-      toast("✅ Profile saved!"); renderProfile();
+      toast("✅ Saved!"); renderProfile();
     }
 
     async function handleSellerAvatar(e) {
       const f = e.target.files[0]; if (!f) return;
-      try {
-        state.tempSellerAvatar = await compressImg(f, 320);
-        const prev = document.getElementById("spAvatarPreview");
-        prev.src = state.tempSellerAvatar; prev.style.display = "block";
-      } catch (_) { toast("❌ Image error"); }
+      try { state.tempSellerAvatar = await compressImg(f, 320); const p = document.getElementById("spAvatarPreview"); p.src = state.tempSellerAvatar; p.style.display = "block"; } catch (_) {}
     }
 
     async function saveSellerPage(e) {
       e.preventDefault();
+      if (!state.activeSellerId) return;
       const btn = document.getElementById("spSaveBtn");
-      const errBox = document.getElementById("spErrBox");
-      errBox.style.display = "none";
+      const errBox = document.getElementById("spErrBox"); errBox.style.display = "none";
       btn.disabled = true; btn.innerText = "⏳ Saving...";
       try {
-        const existing = state.sellerPages[myKey] || {};
+        const sKey = safeKey(state.activeSellerId);
+        const existing = state.sellerPages[sKey] || {};
         let handle = document.getElementById("spHandle").value.trim();
         if (handle && !handle.startsWith("@")) handle = "@" + handle;
         const page = {
-          sellerId: String(currentUser.id),
+          sellerId: state.activeSellerId,
           name: document.getElementById("spName").value.trim(),
           handle,
           category: document.getElementById("spCategory").value.trim(),
           bio: document.getElementById("spBio").value.trim(),
           avatar: state.tempSellerAvatar || existing.avatar || "",
-          verified: existing.verified || isAdmin,
+          verified: existing.verified || false,
           updatedAt: new Date().toISOString()
         };
-        await fbPut(`seller_pages/${myKey}`, page);
-        state.sellerPages[myKey] = page;
+        await fbPut(`seller_pages/${sKey}`, page);
+        state.sellerPages[sKey] = page;
+        state.tempSellerAvatar = "";
         toast("✅ Seller Page saved!");
         renderProfile(); renderCatalog();
-      } catch (err) {
-        errBox.innerText = `❌ Error: ${err.message}`; errBox.style.display = "block";
-      } finally {
-        btn.disabled = false; btn.innerText = t("savePageBtn");
-      }
+      } catch (err) { errBox.innerText = `❌ ${err.message}`; errBox.style.display = "block"; }
+      finally { btn.disabled = false; btn.innerText = t("savePageBtn"); }
     }
 
-    // ---------- WITHDRAWAL FLOW ----------
+    // ---------- WITHDRAWAL (SCOPED TO ACTIVE SELLER) ----------
     function openWithdrawModal() {
-      const wallet = state.wallets[myKey] || { balance: 0 };
+      if (!state.activeSellerId) return;
+      const sKey = safeKey(state.activeSellerId);
+      const wallet = state.wallets[sKey] || { balance: 0 };
       const bal = Number(wallet.balance || 0);
       document.getElementById("withdrawForm").reset();
       document.getElementById("wdErrBox").style.display = "none";
       document.getElementById("wdAvailBalance").innerText = fmtETB(bal);
       document.getElementById("wdAmount").max = bal;
-      document.getElementById("wdHolder").value = state.userProfile.name || currentUser.first_name || "";
-      document.getElementById("wdAccount").value = state.userProfile.phone || "";
       document.getElementById("withdrawModal").style.display = "block";
     }
     async function submitWithdrawal(e) {
       e.preventDefault();
+      if (!state.activeSellerId) return;
       const errBox = document.getElementById("wdErrBox"); errBox.style.display = "none";
       const btn = document.getElementById("wdSubmitBtn");
+      const sKey = safeKey(state.activeSellerId);
       const amount = Number(document.getElementById("wdAmount").value);
-      const wallet = state.wallets[myKey] || { balance: 0 };
+      const wallet = state.wallets[sKey] || { balance: 0 };
       const currentBal = Number(wallet.balance || 0);
 
       if (!amount || amount <= 0 || amount > currentBal) {
@@ -1786,8 +2126,8 @@
       btn.disabled = true; btn.innerText = "⏳ Sending...";
       const wid = `WD-${Date.now().toString().slice(-6)}`;
       const wd = {
-        id: wid, sellerId: String(currentUser.id), sellerWalletKey: myKey,
-        sellerName: state.sellerPages[myKey]?.name || state.userProfile.name || currentUser.first_name || "Seller",
+        id: wid, sellerId: state.activeSellerId, sellerWalletKey: sKey,
+        sellerName: state.sellerPages[sKey]?.name || state.activeSellerId,
         amount, method: document.getElementById("wdMethod").value,
         account: document.getElementById("wdAccount").value.trim(),
         holder: document.getElementById("wdHolder").value.trim(),
@@ -1795,28 +2135,22 @@
       };
       try {
         const newBal = currentBal - amount;
-        await fbPatch(`wallets/${myKey}`, { balance: newBal, updatedAt: new Date().toISOString() });
+        await fbPatch(`wallets/${sKey}`, { balance: newBal, updatedAt: new Date().toISOString() });
         await fbPut(`withdrawals/${wid}`, wd);
-        if (!state.wallets[myKey]) state.wallets[myKey] = { balance: 0, totalEarned: 0, totalWithdrawn: 0 };
-        state.wallets[myKey].balance = newBal; state.withdrawals[wid] = wd;
+        if (!state.wallets[sKey]) state.wallets[sKey] = { balance: 0, totalEarned: 0, totalWithdrawn: 0 };
+        state.wallets[sKey].balance = newBal; state.withdrawals[wid] = wd;
         sendNotif(ADMIN_ID, `💸 Withdraw: ${wid}`, `${wd.sellerName} — ${fmtETB(amount)} (${wd.method}: ${wd.account})`);
         closeModal("withdrawModal"); toast("✅ Withdrawal requested!");
         renderProfile(); if (isAdmin) renderAdminAll();
-      } catch (err) {
-        errBox.innerText = `❌ Error: ${err.message}`; errBox.style.display = "block";
-      } finally { btn.disabled = false; btn.innerText = t("wdSubmitBtn"); }
+      } catch (err) { errBox.innerText = `❌ ${err.message}`; errBox.style.display = "block"; }
+      finally { btn.disabled = false; btn.innerText = t("wdSubmitBtn"); }
     }
 
     // ---------- Sourcing & Ticket ----------
-    async function handleSrcPhoto(e) {
-      const f = e.target.files[0]; if (!f) return;
-      state.tempSrcImg = await compressImg(f, 520);
-      const img = document.getElementById("srPhotoPreview"); img.src = state.tempSrcImg; img.style.display = "block";
-    }
+    async function handleSrcPhoto(e) { const f = e.target.files[0]; if (!f) return; state.tempSrcImg = await compressImg(f, 520); const img = document.getElementById("srPhotoPreview"); img.src = state.tempSrcImg; img.style.display = "block"; }
     async function submitSourcing(e) {
       e.preventDefault();
-      const btn = document.getElementById("srSubmitBtn");
-      btn.disabled = true; btn.innerText = "⏳ Sending...";
+      const btn = document.getElementById("srSubmitBtn"); btn.disabled = true; btn.innerText = "⏳ Sending...";
       try {
         const sid = `SRC-${Date.now().toString().slice(-6)}`;
         const req = {
@@ -1850,7 +2184,6 @@
       document.querySelectorAll("#adminTabs .seg-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(id).style.display = "block"; btn.classList.add("active");
     }
-
     function renderAdminAll() {
       if (!isAdmin) return;
       const orders = Object.values(state.orders).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
@@ -1912,7 +2245,7 @@
           </div>
           ${w.status === "Pending" ? `
           <div style="display:flex; gap:7px;">
-            <button class="btn btn-soft btn-sm" onclick="navigator.clipboard?.writeText('${esc(w.account)}');toast('Copied!');">📋 Copy</button>
+            <button class="btn btn-soft btn-sm" onclick="copyText('${esc(w.account)}', t('acctCopied'))">📋 Copy</button>
             <button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveWithdrawal('${esc(w.id)}')">✓ Paid</button>
             <button class="btn btn-danger btn-sm" onclick="adminRejectWithdrawal('${esc(w.id)}')">✕ Reject</button>
           </div>` : ''}
@@ -1927,22 +2260,27 @@
             <span class="badge ${sp.verified?'badge-green':'badge-warn'}">${sp.verified ? '✓ Verified' : 'Unverified'}</span>
           </div>
           <div style="font-size:0.76rem; color:var(--muted); margin-bottom:9px;">
-            Balance: <b class="mono">${fmtETB(w.balance||0)}</b> • Earned: <b class="mono">${fmtETB(w.totalEarned||0)}</b>
+            ID: <span class="mono">${esc(sp.sellerId)}</span> • Balance: <b class="mono">${fmtETB(w.balance||0)}</b>
           </div>
-          <div style="display:flex; gap:7px;">
-            <button class="btn btn-soft btn-sm" onclick="openPublicSellerPage('${esc(sp.sellerId)}')">👁️ View Page</button>
-            <button class="btn btn-primary btn-sm" onclick="toggleVerifySeller('${esc(sp.sellerId)}', ${!sp.verified})">${sp.verified ? 'Remove Verified' : '✓ Verify Seller'}</button>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button class="btn btn-soft btn-sm" onclick="openPublicSellerPage('${esc(sp.sellerId)}')">👁️ Page</button>
+            <button class="btn btn-soft btn-sm" onclick="copyText('${esc(buildSellerLink(sp.sellerId))}', t('linkCopied'))">🔗 Link</button>
+            <button class="btn btn-primary btn-sm" onclick="toggleVerifySeller('${esc(sp.sellerId)}', ${!sp.verified})">${sp.verified ? 'Unverify' : '✓ Verify'}</button>
           </div>
         </div>`;
-      }).join("") : `<div class="card" style="text-align:center; color:var(--muted);">No seller pages created yet.</div>`;
+      }).join("") : `<div class="card" style="text-align:center; color:var(--muted);">No seller pages yet.</div>`;
 
       document.getElementById("adminProductsList").innerHTML = prods.map(p => `
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <strong>${esc(p.name)}</strong> ${p.verified ? '<span style="color:var(--primary);">✓</span>' : ''}
-            <div style="font-size:0.74rem; color:var(--muted);">${fmtETB(p.price)} • ${esc(p.creator||'@arifon')} • Sold: ${p.soldCount||0}</div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:7px;">
+            <div style="min-width:0;">
+              <strong>${p.pinned ? '📌 ' : ''}${esc(p.name)}</strong> ${p.verified ? '<span style="color:var(--primary);">✓</span>' : ''}
+              <div style="font-size:0.73rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)} • Sold: ${p.soldCount||0}</div>
+            </div>
           </div>
-          <div style="display:flex; gap:5px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn ${p.pinned?'btn-amber':'btn-soft'} btn-sm" onclick="togglePinProduct('${esc(p.id)}', ${!p.pinned})">${p.pinned ? '📌 Pinned' : 'Pin'}</button>
+            <button class="btn btn-soft btn-sm" onclick="copyText('${esc(buildProductLink(p.id))}', t('linkCopied'))">🔗 Link</button>
             <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', false)">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Archive</button>
           </div>
@@ -1958,10 +2296,19 @@
       document.getElementById("setTelebirrName").value = state.settings.telebirrName;
       document.getElementById("setCbeNum").value = state.settings.cbeNum;
       document.getElementById("setCbeName").value = state.settings.cbeName;
+      document.getElementById("setBotLink").value = state.settings.botLink || "";
       document.getElementById("setSupportTg").value = state.settings.supportTg;
       document.getElementById("setBanner").value = state.settings.banner || "";
     }
 
+    async function togglePinProduct(pid, pinned) {
+      try {
+        await fbPatch(`products/${pid}`, { pinned });
+        if (state.products[pid]) state.products[pid].pinned = pinned;
+        toast(pinned ? "📌 Pinned to top bar!" : "Unpinned.");
+        renderPinnedStrip(); renderCatalog(); renderAdminAll();
+      } catch (err) { toast("❌ Error: " + err.message); }
+    }
     async function toggleVerifySeller(sellerId, verified) {
       try {
         const sKey = safeKey(sellerId);
@@ -2003,7 +2350,7 @@
           };
           await fbPut(`wallets/${sKey}`, updatedW);
           state.wallets[sKey] = updatedW;
-          if (String(o.sellerId) !== String(ADMIN_ID)) {
+          if (String(o.sellerId) !== "ARIFON_ADMIN") {
             sendNotif(o.sellerId, `💰 New Sale (+${fmtETB(sellerNet)})`, `${o.productName} sold! 90% credited to your balance.`);
           }
         }
@@ -2066,7 +2413,7 @@
       } catch (err) { toast("❌ Error: " + err.message); }
     }
 
-    // ---------- PRODUCT / FILE EDITOR (LOADING + ERROR + AUTO URL FIX) ----------
+    // ---------- PRODUCT / FILE EDITOR ----------
     function toggleProductTypeFields() {
       const tType = document.getElementById("peType").value;
       document.getElementById("peDigitalBox").style.display = tType === "PHYSICAL" ? "none" : "block";
@@ -2079,7 +2426,7 @@
       const prev = document.getElementById("peNetPreview");
       if (price > 0) {
         const fee = Math.round(price * PLATFORM_FEE_RATE);
-        prev.innerText = `💰 10% (${fmtETB(fee)}) ARIFON • 90% (${fmtETB(price - fee)}) Seller Balance`;
+        prev.innerText = `💰 10% (${fmtETB(fee)}) ARIFON • 90% (${fmtETB(price - fee)}) Seller`;
         prev.style.display = "block";
       } else prev.style.display = "none";
     }
@@ -2093,19 +2440,20 @@
     }
 
     async function openProductEditor(id = null, asSeller = false) {
-      state.editingAsSeller = asSeller && !isAdmin;
+      if (asSeller && !state.activeSellerId) { toast("Please Sign In first."); return; }
+      state.editingAsSeller = asSeller;
       document.getElementById("peForm").reset();
       document.getElementById("peId").value = id || "";
       document.getElementById("peErrorBox").style.display = "none";
       document.getElementById("peSaveBtn").disabled = false;
       document.getElementById("peSaveBtn").innerText = t("saveProdBtn");
-      document.getElementById("peTitle").innerText = id ? "Edit Product" : (state.editingAsSeller ? t("addFileBtn") : "+ Add Product");
-      document.getElementById("peSellerNotice").style.display = state.editingAsSeller ? "block" : "none";
-      document.getElementById("peVerifiedWrap").style.display = isAdmin ? "flex" : "none";
-      document.getElementById("peCostWrap").style.display = isAdmin ? "block" : "none";
+      document.getElementById("peTitle").innerText = id ? "Edit Product" : (asSeller ? t("addFileBtn") : "+ Add Product");
+      document.getElementById("peSellerNotice").style.display = asSeller ? "block" : "none";
+      document.getElementById("peAdminFlags").style.display = (!asSeller && isAdmin) ? "flex" : "none";
+      document.getElementById("peCostWrap").style.display = (!asSeller && isAdmin) ? "block" : "none";
 
-      const myPage = state.sellerPages[myKey];
-      document.getElementById("peCreator").value = myPage?.handle || (currentUser.username ? `@${currentUser.username}` : (state.userProfile.name || currentUser.first_name || "@seller"));
+      const sellerPage = asSeller ? state.sellerPages[safeKey(state.activeSellerId)] : null;
+      document.getElementById("peCreator").value = sellerPage?.handle || "@arifon";
 
       state.tempProdImgs = []; document.getElementById("peImgRow").innerHTML = "";
       toggleProductTypeFields(); toggleRentFields(); updateCommissionPreview();
@@ -2132,6 +2480,7 @@
         document.getElementById("peCreator").value = p.creator || "@arifon";
         document.getElementById("peStatus").value = p.status || "PUBLISHED";
         document.getElementById("peVerified").checked = p.verified !== false;
+        document.getElementById("pePinned").checked = !!p.pinned;
         document.getElementById("peDesc").value = p.description || "";
         state.tempProdImgs = p.images || [];
         document.getElementById("peImgRow").innerHTML = state.tempProdImgs.map(s => `<img src="${s}" style="width:58px;height:78px;object-fit:cover;border-radius:8px;"/>`).join("");
@@ -2143,8 +2492,7 @@
     async function saveProduct(e) {
       e.preventDefault();
       const btn = document.getElementById("peSaveBtn");
-      const errBox = document.getElementById("peErrorBox");
-      errBox.style.display = "none";
+      const errBox = document.getElementById("peErrorBox"); errBox.style.display = "none";
       btn.disabled = true; btn.innerText = t("savingProd");
 
       try {
@@ -2153,21 +2501,23 @@
         const type = document.getElementById("peType").value;
         const bookText = document.getElementById("peBookText").value.trim();
         const pageCount = bookText ? splitTextToPages(bookText, 1350).length : 0;
+        const ownerSellerId = existing?.sellerId || (state.editingAsSeller ? state.activeSellerId : "ARIFON_ADMIN");
 
         const prod = {
           id,
-          sellerId: existing?.sellerId || String(currentUser.id),
+          sellerId: ownerSellerId,
           name: document.getElementById("peName").value.trim(),
           type, category: document.getElementById("peCat").value,
           price: Number(document.getElementById("pePrice").value) || 0,
-          cost: isAdmin ? (Number(document.getElementById("peCost").value) || 0) : 0,
+          cost: (!state.editingAsSeller && isAdmin) ? (Number(document.getElementById("peCost").value) || 0) : 0,
           allowRent: document.getElementById("peAllowRent").checked,
           rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
           rentDays: Number(document.getElementById("peRentDays").value) || 10,
           coverUrl: normalizeUrl(document.getElementById("peCoverUrl").value),
           images: state.tempProdImgs, pageCount,
           creator: document.getElementById("peCreator").value.trim() || "@arifon",
-          verified: isAdmin ? document.getElementById("peVerified").checked : (existing?.verified || !!state.sellerPages[myKey]?.verified),
+          verified: (!state.editingAsSeller && isAdmin) ? document.getElementById("peVerified").checked : (existing?.verified || !!state.sellerPages[safeKey(ownerSellerId)]?.verified),
+          pinned: (!state.editingAsSeller && isAdmin) ? document.getElementById("pePinned").checked : (existing?.pinned || false),
           status: document.getElementById("peStatus").value,
           description: document.getElementById("peDesc").value.trim(),
           soldCount: existing?.soldCount || 0, archived: false,
@@ -2178,33 +2528,16 @@
         state.products[id] = prod;
 
         if (type !== "PHYSICAL") {
-          const vault = {
-            url: normalizeUrl(document.getElementById("peDigitalUrl").value),
-            note: document.getElementById("peDigitalNote").value.trim(),
-            bookText
-          };
+          const vault = { url: normalizeUrl(document.getElementById("peDigitalUrl").value), note: document.getElementById("peDigitalNote").value.trim(), bookText };
           await fbPut(`digital_vault/${id}`, vault);
           state.digitalVault[id] = vault;
         }
 
-        // Auto-create starter seller page if seller doesn't have one yet
-        if (!state.sellerPages[myKey]) {
-          const autoPage = {
-            sellerId: String(currentUser.id),
-            name: state.userProfile.name || currentUser.first_name || prod.creator,
-            handle: prod.creator.startsWith("@") ? prod.creator : `@${prod.creator}`,
-            category: prod.category, bio: "", avatar: "", verified: isAdmin,
-            updatedAt: new Date().toISOString()
-          };
-          fbPut(`seller_pages/${myKey}`, autoPage).catch(()=>{});
-          state.sellerPages[myKey] = autoPage;
-        }
-
-        if (!isAdmin) sendNotif(ADMIN_ID, `📂 New Seller Product: ${prod.name}`, `By ${prod.creator} (${fmtETB(prod.price)})`);
+        if (state.editingAsSeller) sendNotif(ADMIN_ID, `📂 New Seller Product: ${prod.name}`, `By ${prod.creator} (${fmtETB(prod.price)})`);
 
         closeModal("productEditorModal");
-        toast(`✅ Saved! ${pageCount > 0 ? `(${pageCount} ${t("pagesWord")})` : ''}`);
-        renderCatalog(); renderProfile(); if (isAdmin) renderAdminAll();
+        toast(`✅ Saved! ID: ${id}`);
+        renderPinnedStrip(); renderCatalog(); renderProfile(); if (isAdmin) renderAdminAll();
       } catch (err) {
         errBox.innerText = `❌ Error: ${err.message || "Check connection or Firebase Rules"}`;
         errBox.style.display = "block";
@@ -2219,7 +2552,7 @@
       try {
         await fbPatch(`products/${id}`, { archived: true, status: "PAUSED" });
         state.products[id].archived = true;
-        toast("Removed."); renderCatalog(); renderProfile(); if (isAdmin) renderAdminAll();
+        toast("Removed."); renderPinnedStrip(); renderCatalog(); renderProfile(); if (isAdmin) renderAdminAll();
       } catch (err) { toast("❌ Error: " + err.message); }
     }
 
@@ -2247,21 +2580,21 @@
 
     async function saveSettings(e) {
       e.preventDefault();
-      const btn = document.getElementById("setSaveBtn");
-      btn.disabled = true; btn.innerText = "⏳ Saving...";
+      const btn = document.getElementById("setSaveBtn"); btn.disabled = true; btn.innerText = "⏳ Saving...";
       try {
         const s = {
           telebirrNum: document.getElementById("setTelebirrNum").value.trim(),
           telebirrName: document.getElementById("setTelebirrName").value.trim(),
           cbeNum: document.getElementById("setCbeNum").value.trim(),
           cbeName: document.getElementById("setCbeName").value.trim(),
+          botLink: document.getElementById("setBotLink").value.trim(),
           supportTg: document.getElementById("setSupportTg").value.trim().replace(/^@/,""),
           banner: document.getElementById("setBanner").value.trim()
         };
         await fbPut("settings", s); state.settings = s;
         toast("✅ Settings saved!"); loadAllData();
       } catch (err) { toast("❌ Error: " + err.message); }
-      finally { btn.disabled = false; btn.innerText = "Save Settings"; }
+      finally { btn.disabled = false; btn.innerText = "መቼቶችን አስቀምጥ"; }
     }
 
     function exportFinanceCSV() {
@@ -2276,9 +2609,15 @@
       a.download = `arifon-sales-commission-${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
 
+    // ---------- Deep Links (Self Product Link ?p= & Seller Page Link ?seller=) ----------
     function handleDeepLinks() {
-      const sp = new URLSearchParams(location.search).get("seller") || (tg?.initDataUnsafe?.start_param?.startsWith("s_") ? tg.initDataUnsafe.start_param.slice(2) : "");
-      if (sp) openPublicSellerPage(sp);
+      const qs = new URLSearchParams(location.search);
+      const startParam = tg?.initDataUnsafe?.start_param || "";
+      const pid = qs.get("p") || (startParam.startsWith("p_") ? startParam.slice(2) : "");
+      const sid = qs.get("seller") || (startParam.startsWith("s_") ? startParam.slice(2) : "");
+
+      if (pid && state.products[pid]) { openProductDetail(pid); return; }
+      if (sid) { openPublicSellerPage(sid); return; }
     }
 
     window.addEventListener("click", e => {
@@ -2292,6 +2631,7 @@
       if (isAdmin) document.getElementById("headerAdminBtn").style.display = "inline-flex";
       await loadAllData();
       handleDeepLinks();
+      startPinnedAutoScroll();
       setInterval(() => fetchNotifs(true), 15000);
     })();
   </script>
