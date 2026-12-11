@@ -126,6 +126,13 @@
     .hero-stat b { display: block; font-size: 0.88rem; }
     .hero-stat span { font-size: 0.64rem; color: rgba(255,255,255,0.78); }
 
+    /* Wallet Hero Card (Seller Balance) */
+    .wallet-card {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #065F46 100%);
+      color: #fff; border-radius: 22px; padding: 18px; margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+    }
+
     /* Inputs & Buttons */
     input, select, textarea {
       width: 100%; padding: 11px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border);
@@ -142,6 +149,7 @@
       text-decoration: none; transition: transform 0.14s, opacity 0.14s;
     }
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.62; cursor: not-allowed; transform: none; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-dark { background: #111827; color: #fff; }
     body[data-theme="dark"] .btn-dark { background: #F8FAFC; color: #0F172A; }
@@ -151,7 +159,7 @@
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
     .btn-sm { padding: 7px 11px; font-size: 0.74rem; width: auto; border-radius: 10px; }
 
-    /* Custom Pills (Replaces Ugly Android Black Select Box) */
+    /* Custom Pills (Replaces Android Black Select Box) */
     .segmented {
       display: flex; gap: 4px; background: var(--surface-soft); padding: 4px;
       border-radius: 14px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none;
@@ -284,6 +292,13 @@
     .stat-val { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
     .stat-lbl { font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
 
+    /* Inline Error Box */
+    .err-box {
+      display: none; background: var(--danger-soft); color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+      padding: 10px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; margin-bottom: 10px;
+    }
+
     /* Bottom Navigation */
     .tab-bar {
       position: fixed; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px;
@@ -320,6 +335,7 @@
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 0.78rem; font-weight: 700; z-index: 99999; display: none; box-shadow: var(--shadow-md);
+      max-width: 92vw; text-align: center;
     }
     .divider { font-size: 0.72rem; font-weight: 800; color: var(--primary); text-transform: uppercase; margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--border); }
   </style>
@@ -339,7 +355,7 @@
         </svg>
         <div>
           <div class="brand-title">ARIFON</div>
-          <div class="brand-sub" data-i18n="tagline">ዲጂታል-ቀዳሚ የንግድ መድረክ</div>
+          <div class="brand-sub">ዲጂታል-ቀዳሚ የንግድ መድረክ</div>
         </div>
       </div>
 
@@ -362,24 +378,24 @@
     <section id="view-home" class="view active">
       <div class="hero">
         <div class="hero-tag">⚡ ARIFON • Digital & Curated Store</div>
-        <h2 data-i18n="heroTitle">መጻሕፍት፣ ዲጂታል ምርቶች እና የተመረጡ ዕቃዎች</h2>
-        <p data-i18n="heroSub">በግዢ ወይም በኪራይ በአፑ ውስጥ ያንብቡ፣ ዲጂታል ፋይሎችን ያውርዱ ወይም የተረጋገጡ አካላዊ ዕቃዎችን ይዘዙ።</p>
+        <h2>መጻሕፍት፣ ዲጂታል ምርቶች እና የተመረጡ ዕቃዎች</h2>
+        <p>በግዢ ወይም በኪራይ በአፑ ውስጥ ያንብቡ፣ ዲጂታል ፋይሎችን ያውርዱ ወይም የተረጋገጡ አካላዊ ዕቃዎችን ይዘዙ።</p>
         <div class="hero-stats">
           <div class="hero-stat"><b id="statTotalItems">0</b><span>ምርቶች</span></div>
           <div class="hero-stat"><b>Telebirr / CBE</b><span>ፈጣን ክፍያ</span></div>
-          <div class="hero-stat"><b>In-App</b><span>ቀጥታ ንባብ</span></div>
+          <div class="hero-stat"><b>10% Fee</b><span>ለሻጮች 90%</span></div>
         </div>
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-accent btn-sm" style="flex:1;" onclick="setTypeFilter('DIGITAL')" data-i18n="ctaDigital">📚 ዲጂታል እና መጻሕፍት</button>
-          <button class="btn btn-soft btn-sm" style="flex:1; background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.22);" onclick="switchView('sourcing')" data-i18n="ctaSourcing">🔎 የሌለ ዕቃ ጠይቅ</button>
+          <button class="btn btn-accent btn-sm" style="flex:1;" onclick="setTypeFilter('DIGITAL')">📚 ዲጂታል እና መጻሕፍት</button>
+          <button class="btn btn-soft btn-sm" style="flex:1; background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.22);" onclick="switchView('profile'); switchProfileTab('prof-seller', document.querySelectorAll('#profileTabs .seg-btn')[1]);">💼 ሻጭ ይሁኑ</button>
         </div>
       </div>
 
       <!-- Type Switcher -->
       <div class="segmented" id="typeTabs">
-        <button class="seg-btn active" onclick="setTypeFilter('ALL', this)" data-i18n="tabAll">ሁሉም</button>
-        <button class="seg-btn" onclick="setTypeFilter('DIGITAL', this)" data-i18n="tabDigital">ዲጂታል / መጻሕፍት</button>
-        <button class="seg-btn" onclick="setTypeFilter('PHYSICAL', this)" data-i18n="tabPhysical">አካላዊ ዕቃዎች</button>
+        <button class="seg-btn active" onclick="setTypeFilter('ALL', this)">ሁሉም</button>
+        <button class="seg-btn" onclick="setTypeFilter('DIGITAL', this)">ዲጂታል / መጻሕፍት</button>
+        <button class="seg-btn" onclick="setTypeFilter('PHYSICAL', this)">አካላዊ ዕቃዎች</button>
       </div>
 
       <!-- Search -->
@@ -387,7 +403,7 @@
         <input type="text" id="searchInput" placeholder="🔎 መጽሐፍ፣ ኮርስ፣ ቴምፕሌት ወይም ዕቃ ይፈልጉ..." oninput="renderCatalog()" />
       </div>
 
-      <!-- Clean Custom Sort Pills (NO Black Native Android Select Box!) -->
+      <!-- Clean Custom Sort Pills -->
       <div class="pills" id="sortPills" style="padding-bottom:6px;">
         <button class="pill sort-pill active" onclick="setSort('featured', this)">✨ ተመራጭ</button>
         <button class="pill sort-pill" onclick="setSort('latest', this)">🔥 አዲስ</button>
@@ -408,7 +424,7 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: FULL PRODUCT DETAIL PAGE (YE-BUNA STYLE) ==================== -->
+    <!-- ==================== VIEW 2: FULL PRODUCT DETAIL PAGE ==================== -->
     <section id="view-detail" class="view">
       <button class="btn btn-soft btn-sm" style="margin-bottom:12px;" onclick="switchView('home')">← ወደ ገበያው ተመለስ</button>
       <div id="productDetailContent"></div>
@@ -423,9 +439,9 @@
           <div id="readerPageInfo" class="mono" style="font-size:0.68rem; color:var(--muted);">ገጽ 1 / 1</div>
         </div>
         <div style="display:flex; gap:4px;">
-          <button class="pill-btn icon" onclick="changeReaderFont(-1)" title="A-">A-</button>
-          <button class="pill-btn icon" onclick="changeReaderFont(1)" title="A+">A+</button>
-          <button class="pill-btn icon" onclick="cycleReaderTheme()" title="Theme">◐</button>
+          <button class="pill-btn icon" onclick="changeReaderFont(-1)">A-</button>
+          <button class="pill-btn icon" onclick="changeReaderFont(1)">A+</button>
+          <button class="pill-btn icon" onclick="cycleReaderTheme()">◐</button>
         </div>
       </div>
 
@@ -463,7 +479,7 @@
             <input type="file" id="srPhoto" accept="image/*" onchange="handleSrcPhoto(event)" />
             <img id="srPhotoPreview" style="display:none; width:100%; max-height:150px; object-fit:cover; border-radius:12px; margin-top:8px;" />
           </div>
-          <button type="submit" class="btn btn-primary">ጥያቄውን ላክ</button>
+          <button type="submit" id="srSubmitBtn" class="btn btn-primary">ጥያቄውን ላክ</button>
         </form>
       </div>
     </section>
@@ -479,7 +495,7 @@
       </div>
 
       <div class="segmented" id="myOrdersTabs">
-        <button class="seg-btn active" onclick="switchMyTab('tab-library', this)">📖 የእኔ ዲጂታል (Library)</button>
+        <button class="seg-btn active" onclick="switchMyTab('tab-library', this)">📖 የእኔ ዲጂታል</button>
         <button class="seg-btn" onclick="switchMyTab('tab-orders', this)">📦 ትዕዛዞቼ</button>
         <button class="seg-btn" onclick="switchMyTab('tab-sourcing', this)">🔎 ጥያቄዎቼ</button>
       </div>
@@ -489,7 +505,7 @@
       <div id="tab-sourcing" style="display:none;"></div>
     </section>
 
-    <!-- ==================== VIEW 6: UPGRADED PROFILE ==================== -->
+    <!-- ==================== VIEW 6: PROFILE + SELLER DASHBOARD (ADD FILE & BALANCE/WITHDRAW) ==================== -->
     <section id="view-profile" class="view">
       <div class="card" style="display:flex; align-items:center; gap:14px;">
         <div id="profAvatar" style="width:54px; height:54px; border-radius:18px; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:800; flex-shrink:0;">A</div>
@@ -499,30 +515,81 @@
         </div>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-box"><div class="stat-val" id="profOwnedCount">0</div><div class="stat-lbl">የእኔ ዲጂታል</div></div>
-        <div class="stat-box"><div class="stat-val" id="profOrdersCount">0</div><div class="stat-lbl">ጠቅላላ ትዕዛዞች</div></div>
+      <div class="segmented" id="profileTabs">
+        <button class="seg-btn active" onclick="switchProfileTab('prof-general', this)">👤 የእኔ መረጃ</button>
+        <button class="seg-btn" onclick="switchProfileTab('prof-seller', this)">💼 My Account (ሻጭ)</button>
       </div>
 
-      <div class="card">
-        <h3 style="font-size:0.95rem; margin-bottom:10px;">የግል መረጃ (ለፈጣን ግብይት)</h3>
-        <form onsubmit="saveUserProfile(event)">
-          <div class="grid-2">
-            <div class="form-group"><label>ሙሉ ስም</label><input type="text" id="profEditName" required /></div>
-            <div class="form-group"><label>ስልክ ቁጥር</label><input type="tel" id="profEditPhone" placeholder="09 / 07..." /></div>
-          </div>
-          <div class="form-group"><label>ከተማ / አድራሻ</label><input type="text" id="profEditCity" placeholder="Addis Ababa / Wolkite..." /></div>
-          <button type="submit" class="btn btn-primary btn-sm">መረጃ አስቀምጥ</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h3 style="font-size:0.95rem; margin-bottom:8px;">የክፍያ አካውንቶች እና ድጋፍ</h3>
-        <div style="background:var(--surface-soft); padding:12px; border-radius:12px; font-size:0.8rem; line-height:1.75; margin-bottom:12px;">
-          <b>⚡ Telebirr:</b> <span class="mono" id="profTelebirr"></span><br/>
-          <b>🏦 CBE Bank:</b> <span class="mono" id="profCbe"></span>
+      <!-- TAB A: General User Profile -->
+      <div id="prof-general">
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val" id="profOwnedCount">0</div><div class="stat-lbl">የእኔ ዲጂታል</div></div>
+          <div class="stat-box"><div class="stat-val" id="profOrdersCount">0</div><div class="stat-lbl">ጠቅላላ ትዕዛዞች</div></div>
         </div>
-        <a id="supportTgLink" class="btn btn-dark" href="#" target="_blank">💬 የደንበኞች ድጋፍ (Telegram Support)</a>
+
+        <div class="card">
+          <h3 style="font-size:0.95rem; margin-bottom:10px;">የግል መረጃ (ለፈጣን ግብይት)</h3>
+          <form onsubmit="saveUserProfile(event)">
+            <div class="grid-2">
+              <div class="form-group"><label>ሙሉ ስም</label><input type="text" id="profEditName" required /></div>
+              <div class="form-group"><label>ስልክ ቁጥር</label><input type="tel" id="profEditPhone" placeholder="09 / 07..." /></div>
+            </div>
+            <div class="form-group"><label>ከተማ / አድራሻ</label><input type="text" id="profEditCity" placeholder="Addis Ababa / Wolkite..." /></div>
+            <button type="submit" class="btn btn-primary btn-sm">መረጃ አስቀምጥ</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:0.95rem; margin-bottom:8px;">የክፍያ አካውንቶች እና ድጋፍ</h3>
+          <div style="background:var(--surface-soft); padding:12px; border-radius:12px; font-size:0.8rem; line-height:1.75; margin-bottom:12px;">
+            <b>⚡ Telebirr:</b> <span class="mono" id="profTelebirr"></span><br/>
+            <b>🏦 CBE Bank:</b> <span class="mono" id="profCbe"></span>
+          </div>
+          <a id="supportTgLink" class="btn btn-dark" href="#" target="_blank">💬 የደንበኞች ድጋፍ (Telegram Support)</a>
+        </div>
+      </div>
+
+      <!-- TAB B: Seller Account (Wallet Balance, 10% Commission Split, Withdraw, Add File) -->
+      <div id="prof-seller" style="display:none;">
+        <div class="wallet-card">
+          <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:12px;">
+            <div>
+              <div style="font-size:0.72rem; color:rgba(255,255,255,0.75); font-weight:700;">ቀሪ ሂሳብ (AVAILABLE BALANCE)</div>
+              <div id="sellerBalanceVal" class="mono" style="font-size:1.7rem; font-weight:800; margin-top:2px;">0 ብር</div>
+            </div>
+            <span class="badge" style="background:rgba(255,255,255,0.16); color:#A7F3D0;">90% ድርሻ</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; font-size:0.74rem;">
+            <div style="background:rgba(255,255,255,0.1); padding:8px 10px; border-radius:10px;">
+              <div style="color:rgba(255,255,255,0.7);">ጠቅላላ የተገኘ (90%)</div>
+              <b id="sellerTotalEarned" class="mono" style="font-size:0.92rem;">0 ብር</b>
+            </div>
+            <div style="background:rgba(255,255,255,0.1); padding:8px 10px; border-radius:10px;">
+              <div style="color:rgba(255,255,255,0.7);">የወጣ ብር (Withdrawn)</div>
+              <b id="sellerTotalWithdrawn" class="mono" style="font-size:0.92rem;">0 ብር</b>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-accent btn-sm" style="flex:1;" onclick="openWithdrawModal()">💸 ገንዘብ አውጣ (Withdraw)</button>
+            <button class="btn btn-soft btn-sm" style="flex:1; background:rgba(255,255,255,0.15); color:#fff; border-color:rgba(255,255,255,0.22);" onclick="openProductEditor(null, true)">+ Add File / ምርት</button>
+          </div>
+          <div style="font-size:0.68rem; color:rgba(255,255,255,0.75); margin-top:10px;">
+            ℹ️ ከእያንዳንዱ የተሸጠ ምርት 10% የአሪፎን አገልግሎት ኮሚሽን ቀርቶ 90% በቀጥታ ወደ ቀሪ ሂሳብዎ ይገባል።
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="font-size:0.94rem;">📂 የእኔ ምርቶች / ፋይሎች</h3>
+            <button class="btn btn-primary btn-sm" onclick="openProductEditor(null, true)">+ አዲስ ጨምር</button>
+          </div>
+          <div id="sellerMyProductsList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:0.94rem; margin-bottom:10px;">💸 የገንዘብ ማውጫ ታሪክ (Withdrawals)</h3>
+          <div id="sellerWithdrawHistory"></div>
+        </div>
       </div>
     </section>
 
@@ -531,7 +598,7 @@
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:var(--primary);">
         <div>
           <h2 style="font-size:1.02rem; color:var(--primary);">ARIFON Admin Console</h2>
-          <small style="color:var(--muted);">Approve Payments • Manage Books/Links • Margins</small>
+          <small style="color:var(--muted);">Approve Payments • 10% Commission • Withdrawals</small>
         </div>
         <button class="btn btn-soft btn-sm" onclick="loadAllData()">Sync</button>
       </div>
@@ -539,6 +606,7 @@
       <div class="segmented" id="adminTabs">
         <button class="seg-btn active" onclick="switchAdminTab('adm-overview', this)">Overview</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-orders', this)">Orders & Pay</button>
+        <button class="seg-btn" onclick="switchAdminTab('adm-withdrawals', this)">💸 Withdrawals</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-products', this)">Products</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-sourcing', this)">Sourcing</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-settings', this)">Settings</button>
@@ -553,9 +621,10 @@
       </div>
 
       <div id="adm-orders" class="adm-pane" style="display:none;"><div id="adminOrdersList"></div></div>
+      <div id="adm-withdrawals" class="adm-pane" style="display:none;"><div id="adminWithdrawalsList"></div></div>
 
       <div id="adm-products" class="adm-pane" style="display:none;">
-        <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openProductEditor()">+ አዲስ ምርት / መጽሐፍ ጨምር</button>
+        <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openProductEditor(null, false)">+ አዲስ ምርት / መጽሐፍ ጨምር</button>
         <div id="adminProductsList"></div>
       </div>
 
@@ -575,10 +644,10 @@
             </div>
             <div class="form-group"><label>Support Telegram Username (ያለ @)</label><input type="text" id="setSupportTg" /></div>
             <div class="form-group"><label>የላይኛው ማስታወቂያ (Banner)</label><input type="text" id="setBanner" placeholder="ባዶ ከተዉት ይጠፋል" /></div>
-            <button type="submit" class="btn btn-primary">መቼቶችን አስቀምጥ</button>
+            <button type="submit" id="setSaveBtn" class="btn btn-primary">መቼቶችን አስቀምጥ</button>
           </form>
         </div>
-        <button class="btn btn-accent" style="margin-bottom:12px;" onclick="exportFinanceCSV()">📊 Export Sales CSV</button>
+        <button class="btn btn-accent" style="margin-bottom:12px;" onclick="exportFinanceCSV()">📊 Export Sales & Commission CSV</button>
       </div>
     </section>
   </main>
@@ -604,13 +673,12 @@
   </nav>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- YE-BUNA STYLE SECURE CHECKOUT MODAL (Telebirr | CBE + Rent/Buy + Screenshot) -->
+  <!-- SECURE CHECKOUT MODAL (Telebirr | CBE + Rent/Buy + Screenshot) -->
   <div id="checkoutModal" class="modal">
     <div class="modal-sheet">
       <button class="close-btn" onclick="closeModal('checkoutModal')">✕</button>
       <h3 style="font-size:1.12rem; margin-bottom:10px;">⚡ Secure Checkout</h3>
 
-      <!-- Optional Buy vs Rent Switcher -->
       <div id="chkPlanToggle" class="pay-toggle-wrap" style="display:none;">
         <button type="button" class="pay-toggle-btn active" id="chkPlanBuy" onclick="selectCheckoutPlan('BUY')">💎 ሙሉ ግዢ</button>
         <button type="button" class="pay-toggle-btn" id="chkPlanRent" onclick="selectCheckoutPlan('RENT')">⏳ ኪራይ</button>
@@ -659,8 +727,27 @@
           <img id="chkReceiptPreview" style="display:none; width:100%; max-height:150px; object-fit:contain; border-radius:12px; margin-top:8px; background:var(--surface-soft);" />
         </div>
 
+        <div id="chkErrBox" class="err-box"></div>
         <button type="submit" id="chkSubmitBtn" class="btn btn-dark" style="padding:14px; border-radius:14px;">🔒 Complete Payment</button>
-        <div style="text-align:center; font-size:0.7rem; color:var(--muted); margin-top:8px;">🔒 Verified Manual Checkout • ARIFON</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WITHDRAW MODAL (FOR SELLERS) -->
+  <div id="withdrawModal" class="modal">
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('withdrawModal')">✕</button>
+      <h3 style="margin-bottom:8px;">💸 ገንዘብ ማውጫ (Withdraw)</h3>
+      <div style="background:var(--accent-soft); color:var(--accent); padding:10px 12px; border-radius:12px; font-size:0.8rem; font-weight:700; margin-bottom:12px;">
+        ያለዎት ቀሪ ሂሳብ: <span id="wdAvailBalance" class="mono">0 ብር</span>
+      </div>
+      <form id="withdrawForm" onsubmit="submitWithdrawal(event)">
+        <div class="form-group"><label>የሚያወጡት መጠን (ETB) *</label><input type="number" id="wdAmount" min="1" required placeholder="e.g. 500" /></div>
+        <div class="form-group"><label>የመቀበያ ዘዴ *</label><select id="wdMethod"><option value="Telebirr">⚡ Telebirr</option><option value="CBE">🏦 CBE Bank</option></select></div>
+        <div class="form-group"><label>የአካውንት / ስልክ ቁጥር *</label><input type="text" id="wdAccount" required placeholder="09... ወይም 1000..." /></div>
+        <div class="form-group"><label>የአካውንቱ ባለቤት ስም *</label><input type="text" id="wdHolder" required placeholder="ሙሉ ስም" /></div>
+        <div id="wdErrBox" class="err-box"></div>
+        <button type="submit" id="wdSubmitBtn" class="btn btn-accent">የገንዘብ ማውጫ ጥያቄ ላክ</button>
       </form>
     </div>
   </div>
@@ -682,11 +769,14 @@
     </div>
   </div>
 
-  <!-- Product Editor Modal (Cover Page, Link, In-App Book Text, Rent + Buy, Seller Verified) -->
+  <!-- PRODUCT / FILE EDITOR MODAL (Admin + Seller) -->
   <div id="productEditorModal" class="modal">
     <div class="modal-sheet">
       <button class="close-btn" onclick="closeModal('productEditorModal')">✕</button>
-      <h3 id="peTitle" style="margin-bottom:12px;">አዲስ ምርት / መጽሐፍ ጨምር</h3>
+      <h3 id="peTitle" style="margin-bottom:8px;">አዲስ ምርት / ፋይል ጨምር</h3>
+      <div id="peSellerNotice" style="display:none; background:var(--primary-soft); color:var(--primary); padding:9px 11px; border-radius:11px; font-size:0.75rem; font-weight:700; margin-bottom:10px;">
+        💼 ሲሸጥ 10% የአሪፎን ኮሚሽን ቀርቶ 90% በቀጥታ ወደ «My Account» ቀሪ ሂሳብዎ ይገባል።
+      </div>
       <form id="peForm" onsubmit="saveProduct(event)">
         <input type="hidden" id="peId" />
         <div class="form-group"><label>የምርቱ / የመጽሐፉ ርዕስ *</label><input type="text" id="peName" required /></div>
@@ -695,11 +785,13 @@
           <div class="form-group"><label>ምድብ (Category) *</label><select id="peCat"></select></div>
         </div>
 
-        <div class="divider">የዋጋ እና ኪራይ አማራጭ (እንደ ሻጩ ፍላጎት)</div>
+        <div class="divider">የዋጋ እና ኪራይ አማራጭ</div>
         <div class="grid-2">
-          <div class="form-group"><label>የሙሉ ግዢ ዋጋ (ETB) *</label><input type="number" id="pePrice" required /></div>
-          <div class="form-group"><label>የውስጥ ወጪ (Cost ETB)</label><input type="number" id="peCost" value="0" /></div>
+          <div class="form-group"><label>የሙሉ ግዢ ዋጋ (ETB) *</label><input type="number" id="pePrice" required oninput="updateCommissionPreview()" /></div>
+          <div class="form-group" id="peCostWrap"><label>የውስጥ ወጪ (Cost ETB)</label><input type="number" id="peCost" value="0" /></div>
         </div>
+        <div id="peNetPreview" style="font-size:0.74rem; color:var(--accent); font-weight:700; margin:-6px 0 10px; display:none;"></div>
+
         <div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--amber-soft); padding:9px 11px; border-radius:11px;">
           <input type="checkbox" id="peAllowRent" style="width:auto;" onchange="toggleRentFields()" />
           <label for="peAllowRent" style="margin:0; color:var(--ink);">⏳ ኪራይ (Rent) አማራጭ ይኑረው</label>
@@ -711,20 +803,20 @@
 
         <div class="divider">Cover Page እና ፎቶዎች</div>
         <div class="form-group">
-          <label>Cover Page ፎቶ ይምረጡ (እስከ 3 ፎቶ) *</label>
+          <label>Cover Page ፎቶ ይምረጡ (እስከ 3 ፎቶ)</label>
           <input type="file" id="peImages" accept="image/*" multiple onchange="handleProdImages(event)" />
           <div id="peImgRow" style="display:flex; gap:6px; margin-top:7px;"></div>
         </div>
         <div class="form-group"><label>ወይም Cover Image URL (አማራጭ)</label><input type="url" id="peCoverUrl" placeholder="https://..." /></div>
 
         <div id="peDigitalBox">
-          <div class="divider">ዲጂታል ይዘት (ቀጥታ ንባብ ወይም ሊንክ)</div>
+          <div class="divider">ዲጂታል ይዘት (ሊንክ ወይም ቀጥታ ንባብ)</div>
           <div class="form-group">
-            <label>የምርቱ ሊንክ (Product / Download Link)</label>
+            <label>የምርቱ ሊንክ (Google Drive / Telegram / File Link)</label>
             <input type="url" id="peDigitalUrl" placeholder="https://drive.google.com/... ወይም t.me/..." />
           </div>
           <div class="form-group">
-            <label>📖 በአፑ ውስጥ የሚነበብ ጽሑፍ (PDF ሳያስፈልግ ራሱ በገጽ ይከፋፍለዋል)</label>
+            <label>📖 በአፑ ውስጥ የሚነበብ ጽሑፍ (ራሱ በገጽ ይከፋፍለዋል)</label>
             <textarea id="peBookText" rows="5" placeholder="የመጽሐፉን ወይም የማስታወሻውን ጽሑፍ እዚህ Paste ያድርጉ..."></textarea>
           </div>
           <div class="form-group"><label>የመዳረሻ ማስታወሻ (Access Note)</label><input type="text" id="peDigitalNote" placeholder="ለምሳሌ፡ ሊንኩን ነክተው ያውርዱ" /></div>
@@ -732,15 +824,18 @@
 
         <div class="divider">ስለ ሻጩ / ደራሲው እና መግለጫ</div>
         <div class="grid-2">
-          <div class="form-group"><label>የሻጭ / ደራሲ ስም (@handle)</label><input type="text" id="peCreator" placeholder="@arifon ወይም ስም" value="@arifon" /></div>
+          <div class="form-group"><label>የሻጭ / ደራሲ ስም (@handle)</label><input type="text" id="peCreator" placeholder="@username" /></div>
           <div class="form-group"><label>ሁኔታ</label><select id="peStatus"><option value="PUBLISHED">Published</option><option value="PAUSED">Paused</option></select></div>
         </div>
-        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <div id="peVerifiedWrap" class="form-group" style="display:flex; align-items:center; gap:8px;">
           <input type="checkbox" id="peVerified" style="width:auto;" checked />
           <label for="peVerified" style="margin:0;">✓ Verified Seller / Creator ባጅ ይታይ</label>
         </div>
-        <div class="form-group"><label>ሙሉ መግለጫ (Description) *</label><textarea id="peDesc" rows="4" required></textarea></div>
-        <button type="submit" class="btn btn-primary">ምርቱን አስቀምጥ</button>
+        <div class="form-group"><label>ሙሉ መግለጫ (Description) *</label><textarea id="peDesc" rows="3" required></textarea></div>
+
+        <!-- Inline Error Display -->
+        <div id="peErrorBox" class="err-box"></div>
+        <button type="submit" id="peSaveBtn" class="btn btn-primary">ምርቱን አስቀምጥ</button>
       </form>
     </div>
   </div>
@@ -750,11 +845,12 @@
 
   <script>
     // =========================================================================
-    // ARIFON V2 — BOOKSTORE UI, IN-APP PAGED READER, YE-BUNA DETAIL & CHECKOUT
-    // Connected to Firebase: /arifon
+    // ARIFON V2.1 — BOOKSTORE UI, IN-APP READER, SELLER WALLET (10% FEE) & WITHDRAWALS
+    // Firebase Node: /arifon
     // =========================================================================
     const DB_BASE = "https://sora-link-90ffc-default-rtdb.firebaseio.com/arifon";
     const ADMIN_ID = 8356035160;
+    const PLATFORM_FEE_RATE = 0.10; // 10% ARIFON commission per product sold
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
@@ -773,6 +869,7 @@
     };
     const isAdmin = Number(currentUser.id) === ADMIN_ID;
     const safeKey = (s) => String(s || "unknown").replace(/[.#$\[\]\/]/g, "_");
+    const myWalletKey = safeKey(currentUser.id);
 
     const DIGITAL_CATS = ["E-books", "Study Notes", "Courses", "Templates", "Software", "Services"];
     const PHYSICAL_CATS = ["Electronics", "Fashion", "Study & Dorm", "Home & Living", "Other"];
@@ -789,6 +886,8 @@
       sourcing: {},
       reviews: {},
       tickets: {},
+      wallets: {},
+      withdrawals: {},
       notifications: {},
       knownNotifs: new Set(),
       userProfile: JSON.parse(localStorage.getItem("arifon_profile") || "{}"),
@@ -797,21 +896,13 @@
         cbeNum: "1000649943188", cbeName: "Sora Taju",
         supportTg: "sorataju1", banner: ""
       },
-      // Checkout state
-      chkProduct: null,
-      chkPlan: "BUY", // BUY | RENT
-      chkPayMethod: "Telebirr",
-      chkReceiptBase64: "",
-      // Reader state
-      readerPages: [],
-      readerPageIdx: 0,
-      readerFontSize: 16,
-      readerTheme: "light", // light | sepia | dark-read
-      readerMode: "page",   // page | scroll
-      readerBookId: "",
-      // Temp uploads
-      tempProdImgs: [],
-      tempSrcImg: ""
+      // Checkout
+      chkProduct: null, chkPlan: "BUY", chkPayMethod: "Telebirr", chkReceiptBase64: "",
+      // Reader
+      readerPages: [], readerPageIdx: 0, readerFontSize: 16, readerTheme: "light", readerMode: "page", readerBookId: "",
+      // Editor
+      editingAsSeller: false,
+      tempProdImgs: [], tempSrcImg: ""
     };
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -819,10 +910,10 @@
     function toast(msg) {
       const t = document.getElementById("toast");
       t.innerText = msg; t.style.display = "block";
-      clearTimeout(window._t); window._t = setTimeout(() => t.style.display = "none", 2800);
+      clearTimeout(window._t); window._t = setTimeout(() => t.style.display = "none", 3200);
     }
 
-    function compressImg(file, maxDim = 600) {
+    function compressImg(file, maxDim = 560) {
       return new Promise((res, rej) => {
         const r = new FileReader();
         r.onload = (e) => {
@@ -834,15 +925,16 @@
             else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
             c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
-            res(c.toDataURL("image/jpeg", 0.72));
+            res(c.toDataURL("image/jpeg", 0.70));
           };
-          img.onerror = rej; img.src = e.target.result;
+          img.onerror = () => rej(new Error("Image load failed"));
+          img.src = e.target.result;
         };
+        r.onerror = () => rej(new Error("File read failed"));
         r.readAsDataURL(file);
       });
     }
 
-    // ---------- Auto-Pagination Engine for In-App Book Reader ----------
     function splitTextToPages(text, charsPerPage = 1350) {
       if (!text || !text.trim()) return [];
       const clean = text.trim();
@@ -862,10 +954,39 @@
       return pages.length ? pages : [clean];
     }
 
-    // ---------- Firebase Helpers ----------
-    async function fbGet(path) { const r = await fetch(`${DB_BASE}/${path}.json`); const d = await r.json(); return (d && !d.error) ? d : {}; }
-    async function fbPut(path, data) { const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PUT", body: JSON.stringify(data) }); if (!r.ok) throw new Error("Save failed"); }
-    async function fbPatch(path, data) { const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PATCH", body: JSON.stringify(data) }); if (!r.ok) throw new Error("Update failed"); }
+    // ---------- Firebase Helpers with Strict Error Reporting ----------
+    async function fbGet(path) {
+      const r = await fetch(`${DB_BASE}/${path}.json`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      return (d && !d.error) ? d : {};
+    }
+    async function fbPut(path, data) {
+      const r = await fetch(`${DB_BASE}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) {
+        let msg = `HTTP ${r.status}`;
+        try { const errObj = await r.json(); if (errObj?.error) msg = errObj.error; } catch (_) {}
+        throw new Error(msg);
+      }
+      return r.json();
+    }
+    async function fbPatch(path, data) {
+      const r = await fetch(`${DB_BASE}/${path}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) {
+        let msg = `HTTP ${r.status}`;
+        try { const errObj = await r.json(); if (errObj?.error) msg = errObj.error; } catch (_) {}
+        throw new Error(msg);
+      }
+      return r.json();
+    }
 
     async function sendNotif(targetId, title, message) {
       const k = safeKey(targetId);
@@ -873,18 +994,20 @@
       await fbPut(`notifications/${k}/${id}`, { id, title, message, read: false, createdAt: new Date().toISOString() }).catch(()=>{});
     }
     async function fetchNotifs(isPoll = false) {
-      const data = await fbGet(`notifications/${safeKey(currentUser.id)}`);
-      if (isPoll) {
-        Object.values(data).forEach(n => {
-          if (n && !n.read && !state.knownNotifs.has(n.id)) { toast(`🔔 ${n.title}`); loadAllData(); }
-        });
-      }
-      state.notifications = data;
-      Object.keys(data).forEach(k => state.knownNotifs.add(k));
-      const unread = Object.values(data).filter(n => n && !n.read).length;
-      const b = document.getElementById("notifCount");
-      b.innerText = unread > 99 ? "99+" : unread;
-      b.style.display = unread > 0 ? "inline-flex" : "none";
+      try {
+        const data = await fbGet(`notifications/${myWalletKey}`);
+        if (isPoll) {
+          Object.values(data).forEach(n => {
+            if (n && !n.read && !state.knownNotifs.has(n.id)) { toast(`🔔 ${n.title}`); loadAllData(); }
+          });
+        }
+        state.notifications = data;
+        Object.keys(data).forEach(k => state.knownNotifs.add(k));
+        const unread = Object.values(data).filter(n => n && !n.read).length;
+        const b = document.getElementById("notifCount");
+        b.innerText = unread > 99 ? "99+" : unread;
+        b.style.display = unread > 0 ? "inline-flex" : "none";
+      } catch (_) {}
     }
     function openNotificationsModal() {
       const list = Object.values(state.notifications).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
@@ -898,11 +1021,11 @@
     async function markAllRead() {
       const patch = {};
       Object.values(state.notifications).forEach(n => { if (n && !n.read) { n.read = true; patch[`${n.id}/read`] = true; } });
-      if (Object.keys(patch).length) await fbPatch(`notifications/${safeKey(currentUser.id)}`, patch).catch(()=>{});
+      if (Object.keys(patch).length) await fbPatch(`notifications/${myWalletKey}`, patch).catch(()=>{});
       fetchNotifs(false); openNotificationsModal();
     }
 
-    // ---------- Theme & Language ----------
+    // ---------- Theme & Navigation ----------
     const SUN = `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
     const MOON = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
     function applyUI() {
@@ -931,13 +1054,19 @@
     // ---------- Load Data ----------
     async function loadAllData() {
       try {
-        const calls = [fbGet("products"), fbGet("orders"), fbGet("sourcing"), fbGet("reviews"), fbGet("settings"), fetchNotifs(false)];
+        const calls = [
+          fbGet("products"), fbGet("orders"), fbGet("sourcing"),
+          fbGet("reviews"), fbGet("settings"),
+          fbGet("wallets"), fbGet("withdrawals"),
+          fetchNotifs(false)
+        ];
         if (isAdmin) calls.push(fbGet("digital_vault"), fbGet("tickets"));
-        const [p, o, s, rv, set, _n, dv, tk] = await Promise.all(calls);
+        const [p, o, s, rv, set, w, wd, _n, dv, tk] = await Promise.all(calls);
         state.products = p; state.orders = o; state.sourcing = s; state.reviews = rv;
+        state.wallets = w; state.withdrawals = wd;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (isAdmin) { state.digitalVault = dv; state.tickets = tk; }
-      } catch (e) { toast("Connection error."); }
+      } catch (e) { toast("❌ ዳታ መጫን አልተቻለም (Connection error)"); }
 
       document.getElementById("catalogLoader").style.display = "none";
       const pubCount = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED").length;
@@ -949,7 +1078,7 @@
       if (isAdmin) renderAdminAll();
     }
 
-    // ---------- Storefront (Bookstore Card Layout + Custom Sort Pills) ----------
+    // ---------- Storefront ----------
     function setTypeFilter(t, btn) {
       state.typeFilter = t; state.category = "All";
       document.querySelectorAll("#typeTabs .seg-btn").forEach(b => b.classList.remove("active"));
@@ -1025,7 +1154,7 @@
       }).join("");
     }
 
-    // ---------- YE-BUNA STYLE FULL PRODUCT DETAIL PAGE ----------
+    // ---------- FULL PRODUCT DETAIL PAGE ----------
     function openProductDetail(pid) {
       const p = state.products[pid]; if (!p) return;
       const imgs = (p.images && p.images.length) ? p.images : (p.coverUrl ? [p.coverUrl] : ["https://via.placeholder.com/400x400/EEF2F8/2453D4?text=ARIFON"]);
@@ -1068,7 +1197,6 @@
           </div>
           <div style="font-size:0.86rem; white-space:pre-wrap; line-height:1.7;">${esc(p.description)}</div>
 
-          <!-- Seller Verification & Sales Cards (Ye-Buna Style) -->
           <div class="seller-grid">
             <div class="seller-stat-card">
               <div class="seller-stat-lbl">STATUS</div>
@@ -1092,7 +1220,6 @@
           </div>
         </div>
 
-        <!-- Reviews Section -->
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h3 style="font-size:0.98rem;">What Buyers Say</h3>
@@ -1118,12 +1245,14 @@
 
     async function submitReview(e, pid) {
       e.preventDefault();
-      const rid = `REV-${Date.now()}`;
-      const rev = { id: rid, userName: state.userProfile.name || currentUser.first_name || "Buyer", rating: Number(document.getElementById("revStars").value), comment: document.getElementById("revText").value.trim(), createdAt: new Date().toISOString() };
-      await fbPut(`reviews/${pid}/${rid}`, rev);
-      if (!state.reviews[pid]) state.reviews[pid] = {};
-      state.reviews[pid][rid] = rev;
-      toast("አስተያየትዎ ተልኳል!"); openProductDetail(pid);
+      try {
+        const rid = `REV-${Date.now()}`;
+        const rev = { id: rid, userName: state.userProfile.name || currentUser.first_name || "Buyer", rating: Number(document.getElementById("revStars").value), comment: document.getElementById("revText").value.trim(), createdAt: new Date().toISOString() };
+        await fbPut(`reviews/${pid}/${rid}`, rev);
+        if (!state.reviews[pid]) state.reviews[pid] = {};
+        state.reviews[pid][rid] = rev;
+        toast("አስተያየትዎ ተልኳል!"); openProductDetail(pid);
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
     }
     function shareItem(name) {
       const txt = `ARIFON — ${name}`;
@@ -1131,7 +1260,7 @@
       else { navigator.clipboard?.writeText(`${txt} ${location.href}`); toast("ሊንኩ ኮፒ ተደርጓል!"); }
     }
 
-    // ---------- YE-BUNA STYLE SECURE CHECKOUT (Telebirr | CBE) ----------
+    // ---------- SECURE CHECKOUT (Telebirr | CBE) ----------
     function openCheckout(pid, plan = "BUY") {
       const p = state.products[pid]; if (!p) return;
       state.chkProduct = p;
@@ -1141,6 +1270,7 @@
 
       document.getElementById("secureCheckoutForm").reset();
       document.getElementById("chkReceiptPreview").style.display = "none";
+      document.getElementById("chkErrBox").style.display = "none";
       document.getElementById("chkName").value = state.userProfile.name || currentUser.first_name || "";
       document.getElementById("chkPhone").value = state.userProfile.phone || "";
       document.getElementById("chkCity").value = state.userProfile.city || "";
@@ -1158,7 +1288,6 @@
       selectPayMethod("Telebirr");
       document.getElementById("checkoutModal").style.display = "block";
     }
-
     function selectCheckoutPlan(plan) {
       state.chkPlan = plan;
       document.getElementById("chkPlanBuy").classList.toggle("active", plan === "BUY");
@@ -1166,7 +1295,6 @@
       const price = plan === "RENT" ? Number(state.chkProduct.rentPrice) : Number(state.chkProduct.price);
       document.getElementById("chkTotalAmount").innerText = `${price.toLocaleString()}.00 ETB`;
     }
-
     function selectPayMethod(method) {
       state.chkPayMethod = method;
       document.getElementById("payBtnTelebirr").classList.toggle("active", method === "Telebirr");
@@ -1181,38 +1309,43 @@
         document.getElementById("chkAcctOwner").innerText = state.settings.cbeName;
       }
     }
-
     function copyCurrentAccount() {
       const num = document.getElementById("chkAcctNum").innerText;
       navigator.clipboard?.writeText(num);
       toast(`ቁጥሩ (${num}) ኮፒ ተደርጓል!`);
     }
-
     async function handleChkReceipt(e) {
       const f = e.target.files[0]; if (!f) return;
-      state.chkReceiptBase64 = await compressImg(f, 560);
-      const img = document.getElementById("chkReceiptPreview"); img.src = state.chkReceiptBase64; img.style.display = "block";
+      try {
+        state.chkReceiptBase64 = await compressImg(f, 560);
+        const img = document.getElementById("chkReceiptPreview"); img.src = state.chkReceiptBase64; img.style.display = "block";
+      } catch (err) { toast("❌ ፎቶውን ማንበብ አልተቻለም።"); }
     }
 
     async function submitSecureCheckout(e) {
       e.preventDefault();
-      if (!state.chkReceiptBase64) return toast("እባክዎ የክፍያ ደረሰኝ ፎቶ (Screenshot) ያስገቡ።");
+      const errBox = document.getElementById("chkErrBox");
+      errBox.style.display = "none";
+      if (!state.chkReceiptBase64) {
+        errBox.innerText = "❌ እባክዎ የክፍያ ደረሰኝ ፎቶ (Screenshot) ያስገቡ።";
+        errBox.style.display = "block";
+        return;
+      }
       const btn = document.getElementById("chkSubmitBtn");
-      btn.disabled = true; btn.innerText = "በመላክ ላይ...";
+      btn.disabled = true; btn.innerText = "⏳ ክፍያውን በመላክ ላይ...";
 
       const p = state.chkProduct;
       const isRent = state.chkPlan === "RENT";
       const total = isRent ? Number(p.rentPrice) : Number(p.price);
+      const commission = Math.round(total * PLATFORM_FEE_RATE); // 10% ARIFON commission
+      const sellerNet = total - commission; // 90% to Seller balance
       const oid = `ARF-${Date.now().toString().slice(-6)}`;
 
       const order = {
-        id: oid,
-        productId: p.id,
-        productName: p.name,
-        productType: p.type,
-        planType: state.chkPlan, // BUY | RENT
-        rentDays: isRent ? Number(p.rentDays || 10) : 0,
-        total,
+        id: oid, productId: p.id, productName: p.name, productType: p.type,
+        sellerId: p.sellerId || String(ADMIN_ID),
+        planType: state.chkPlan, rentDays: isRent ? Number(p.rentDays || 10) : 0,
+        total, platformCommission: commission, sellerNet,
         cost: Number(p.cost || 0),
         customerId: String(currentUser.id),
         customerName: document.getElementById("chkName").value.trim(),
@@ -1221,32 +1354,32 @@
         paymentMethod: state.chkPayMethod,
         paymentRef: document.getElementById("chkRef").value.trim(),
         paymentReceipt: state.chkReceiptBase64,
-        paymentStatus: "Pending", // Pending | Approved | Rejected
-        accessGranted: false,
-        expiresAt: "",
-        digitalUrl: "",
-        digitalNote: "",
-        hasInAppBook: false,
+        paymentStatus: "Pending", accessGranted: false, walletCredited: false,
+        expiresAt: "", digitalUrl: "", digitalNote: "", hasInAppBook: false,
         createdAt: new Date().toISOString()
       };
 
       try {
         await fbPut(`orders/${oid}`, order);
         state.orders[oid] = order;
-        // Save customer name/phone for next time
         state.userProfile = { name: order.customerName, phone: order.phone, city: order.city };
         localStorage.setItem("arifon_profile", JSON.stringify(state.userProfile));
 
         sendNotif(ADMIN_ID, `አዲስ ክፍያ: ${oid}`, `${p.name} (${isRent?'ኪራይ':'ግዢ'}) • ${fmtETB(total)}\n${order.customerName} (${order.paymentMethod})`);
         closeModal("checkoutModal");
-        toast("ደረሰኙ ተልኳል! አድሚን ሲያረጋግጥ ይከፈትልዎታል።");
+        toast("✅ ደረሰኙ ተልኳል! አድሚን ሲያረጋግጥ ይከፈትልዎታል።");
         switchView("orders");
         switchMyTab("tab-orders", document.querySelectorAll("#myOrdersTabs .seg-btn")[1]);
-      } catch (err) { toast("ስህተት ተፈጥሯል። ደግመው ይሞክሩ።"); }
-      finally { btn.disabled = false; btn.innerText = "🔒 Complete Payment"; }
+      } catch (err) {
+        errBox.innerText = `❌ ስህተት ተፈጥሯል: ${err.message}`;
+        errBox.style.display = "block";
+        toast("❌ ስህተት ተፈጥሯል። ደግመው ይሞክሩ።");
+      } finally {
+        btn.disabled = false; btn.innerText = "🔒 Complete Payment";
+      }
     }
 
-    // ---------- MY LIBRARY & IN-APP BOOK READER ----------
+    // ---------- MY LIBRARY & IN-APP READER ----------
     function switchMyTab(id, btn) {
       ["tab-library", "tab-orders", "tab-sourcing"].forEach(t => document.getElementById(t).style.display = t===id?"block":"none");
       document.querySelectorAll("#myOrdersTabs .seg-btn").forEach(b => b.classList.remove("active"));
@@ -1298,17 +1431,18 @@
 
     async function openBookReader(orderId, prodId, title) {
       toast("መጽሐፉን በመክፈት ላይ...");
-      const vault = await fbGet(`digital_vault/${prodId}`);
-      if (!vault || !vault.bookText) return toast("የንባብ ጽሑፍ አልተገኘም።");
-      state.readerBookId = prodId;
-      state.readerPages = splitTextToPages(vault.bookText, 1350);
-      const savedIdx = Number(localStorage.getItem(`arifon_page_${prodId}`) || 0);
-      state.readerPageIdx = Math.min(savedIdx, Math.max(0, state.readerPages.length - 1));
-      document.getElementById("readerTitle").innerText = title;
-      switchView("reader");
-      renderReader();
+      try {
+        const vault = await fbGet(`digital_vault/${prodId}`);
+        if (!vault || !vault.bookText) return toast("የንባብ ጽሑፍ አልተገኘም።");
+        state.readerBookId = prodId;
+        state.readerPages = splitTextToPages(vault.bookText, 1350);
+        const savedIdx = Number(localStorage.getItem(`arifon_page_${prodId}`) || 0);
+        state.readerPageIdx = Math.min(savedIdx, Math.max(0, state.readerPages.length - 1));
+        document.getElementById("readerTitle").innerText = title;
+        switchView("reader");
+        renderReader();
+      } catch (err) { toast("❌ መጽሐፉን መክፈት አልተቻለም።"); }
     }
-
     function renderReader() {
       const body = document.getElementById("readerBody");
       body.style.fontSize = `${state.readerFontSize}px`;
@@ -1344,12 +1478,19 @@
     }
     function exitReader() { switchView("orders"); }
 
-    // ---------- Profile & Sourcing ----------
+    // ---------- PROFILE & SELLER DASHBOARD (MY ACCOUNT, BALANCE, WITHDRAW, ADD FILE) ----------
+    function switchProfileTab(id, btn) {
+      ["prof-general", "prof-seller"].forEach(t => document.getElementById(t).style.display = t === id ? "block" : "none");
+      document.querySelectorAll("#profileTabs .seg-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
     function renderProfile() {
       const uid = String(currentUser.id);
       const myOrders = Object.values(state.orders).filter(o => o && String(o.customerId) === uid);
       const owned = myOrders.filter(o => o.accessGranted).length;
       const name = state.userProfile.name || currentUser.first_name || "Customer";
+
       document.getElementById("profAvatar").innerText = name.charAt(0).toUpperCase();
       document.getElementById("profNameDisplay").innerText = name;
       document.getElementById("profMetaDisplay").innerText = `${currentUser.username ? '@'+currentUser.username+' • ' : ''}ID: ${currentUser.id}`;
@@ -1361,14 +1502,113 @@
       document.getElementById("profTelebirr").innerText = `${state.settings.telebirrNum} (${state.settings.telebirrName})`;
       document.getElementById("profCbe").innerText = `${state.settings.cbeNum} (${state.settings.cbeName})`;
       document.getElementById("supportTgLink").href = `https://t.me/${esc(state.settings.supportTg || 'sorataju1')}`;
+
+      // Seller Wallet & Products
+      const wallet = state.wallets[myWalletKey] || { balance: 0, totalEarned: 0, totalWithdrawn: 0 };
+      document.getElementById("sellerBalanceVal").innerText = fmtETB(wallet.balance || 0);
+      document.getElementById("sellerTotalEarned").innerText = fmtETB(wallet.totalEarned || 0);
+      document.getElementById("sellerTotalWithdrawn").innerText = fmtETB(wallet.totalWithdrawn || 0);
+
+      const myProds = Object.values(state.products).filter(p => p && !p.archived && String(p.sellerId) === uid);
+      document.getElementById("sellerMyProductsList").innerHTML = myProds.length ? myProds.map(p => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border);">
+          <div style="min-width:0;">
+            <strong style="font-size:0.84rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</strong>
+            <div style="font-size:0.72rem; color:var(--muted);">${fmtETB(p.price)} • Sold: ${p.soldCount||0} • ${esc(p.status)}</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', true)">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Delete</button>
+          </div>
+        </div>`).join("") : `<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:12px;">ገና ምንም ፋይል ወይም ምርት አላስገቡም። ከላይ «+ አዲስ ጨምር» ይንኩ።</p>`;
+
+      const myWds = Object.values(state.withdrawals).filter(w => w && String(w.sellerId) === uid).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+      document.getElementById("sellerWithdrawHistory").innerHTML = myWds.length ? myWds.map(w => `
+        <div style="padding:9px 0; border-bottom:1px solid var(--border); font-size:0.78rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b class="mono">${fmtETB(w.amount)} (${esc(w.method)})</b>
+            <span class="badge ${w.status==='Paid'?'badge-green':(w.status==='Rejected'?'badge-red':'badge-warn')}">${esc(w.status)}</span>
+          </div>
+          <div style="color:var(--muted); margin-top:3px;">${esc(w.account)} (${esc(w.holder)}) • ${(w.createdAt||'').slice(0,10)}</div>
+          ${w.rejectReason ? `<div style="color:var(--danger); margin-top:2px;">ምክንያት: ${esc(w.rejectReason)} (ሂሳቡ ተመልሷል)</div>` : ''}
+        </div>`).join("") : `<p style="font-size:0.78rem; color:var(--muted); text-align:center; padding:8px;">ምንም የገንዘብ ማውጫ ታሪክ የለም።</p>`;
     }
+
     function saveUserProfile(e) {
       e.preventDefault();
       state.userProfile = { name: document.getElementById("profEditName").value.trim(), phone: document.getElementById("profEditPhone").value.trim(), city: document.getElementById("profEditCity").value.trim() };
       localStorage.setItem("arifon_profile", JSON.stringify(state.userProfile));
-      toast("ፕሮፋይልዎ ተቀምጧል!"); renderProfile();
+      toast("✅ ፕሮፋይልዎ ተቀምጧል!"); renderProfile();
     }
 
+    // ---------- SELLER WITHDRAWAL FLOW ----------
+    function openWithdrawModal() {
+      const wallet = state.wallets[myWalletKey] || { balance: 0 };
+      const bal = Number(wallet.balance || 0);
+      document.getElementById("withdrawForm").reset();
+      document.getElementById("wdErrBox").style.display = "none";
+      document.getElementById("wdAvailBalance").innerText = fmtETB(bal);
+      document.getElementById("wdAmount").max = bal;
+      document.getElementById("wdHolder").value = state.userProfile.name || currentUser.first_name || "";
+      document.getElementById("wdAccount").value = state.userProfile.phone || "";
+      document.getElementById("withdrawModal").style.display = "block";
+    }
+
+    async function submitWithdrawal(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("wdErrBox");
+      errBox.style.display = "none";
+      const btn = document.getElementById("wdSubmitBtn");
+
+      const amount = Number(document.getElementById("wdAmount").value);
+      const wallet = state.wallets[myWalletKey] || { balance: 0, totalEarned: 0, totalWithdrawn: 0 };
+      const currentBal = Number(wallet.balance || 0);
+
+      if (!amount || amount <= 0 || amount > currentBal) {
+        errBox.innerText = `❌ ከቀሪ ሂሳብዎ (${fmtETB(currentBal)}) በላይ ማውጣት አይችሉም።`;
+        errBox.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true; btn.innerText = "⏳ ጥያቄውን በመላክ ላይ...";
+      const wid = `WD-${Date.now().toString().slice(-6)}`;
+      const wd = {
+        id: wid,
+        sellerId: String(currentUser.id),
+        sellerWalletKey: myWalletKey,
+        sellerName: state.userProfile.name || currentUser.first_name || "Seller",
+        amount,
+        method: document.getElementById("wdMethod").value,
+        account: document.getElementById("wdAccount").value.trim(),
+        holder: document.getElementById("wdHolder").value.trim(),
+        status: "Pending",
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        // Deduct from seller available balance immediately to prevent double-withdraw
+        const newBal = currentBal - amount;
+        await fbPatch(`wallets/${myWalletKey}`, { balance: newBal, updatedAt: new Date().toISOString() });
+        await fbPut(`withdrawals/${wid}`, wd);
+
+        if (!state.wallets[myWalletKey]) state.wallets[myWalletKey] = { balance: 0, totalEarned: 0, totalWithdrawn: 0 };
+        state.wallets[myWalletKey].balance = newBal;
+        state.withdrawals[wid] = wd;
+
+        sendNotif(ADMIN_ID, `💸 Withdraw ጥያቄ: ${wid}`, `${wd.sellerName} — ${fmtETB(amount)} (${wd.method}: ${wd.account})`);
+        closeModal("withdrawModal");
+        toast(`✅ የ${fmtETB(amount)} ማውጫ ጥያቄ ተልኳል!`);
+        renderProfile();
+        if (isAdmin) renderAdminAll();
+      } catch (err) {
+        errBox.innerText = `❌ ስህተት ተፈጥሯል: ${err.message}`;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.innerText = "የገንዘብ ማውጫ ጥያቄ ላክ";
+      }
+    }
+
+    // ---------- Sourcing & Ticket ----------
     async function handleSrcPhoto(e) {
       const f = e.target.files[0]; if (!f) return;
       state.tempSrcImg = await compressImg(f, 520);
@@ -1376,78 +1616,116 @@
     }
     async function submitSourcing(e) {
       e.preventDefault();
-      const sid = `SRC-${Date.now().toString().slice(-6)}`;
-      const req = {
-        id: sid, customerId: String(currentUser.id), customerName: state.userProfile.name || currentUser.first_name,
-        itemName: document.getElementById("srName").value.trim(), description: document.getElementById("srDesc").value.trim(),
-        budget: Number(document.getElementById("srBudget").value) || 0, location: document.getElementById("srLocation").value.trim(),
-        phone: document.getElementById("srPhone").value.trim(), telegramUsername: document.getElementById("srTg").value.trim().replace(/^@/,""),
-        photo: state.tempSrcImg || "", status: "New Request", quotedPrice: 0, quoteNote: "", createdAt: new Date().toISOString()
-      };
-      await fbPut(`sourcing/${sid}`, req); state.sourcing[sid] = req;
-      sendNotif(ADMIN_ID, `አዲስ የዕቃ ጥያቄ: ${sid}`, `${req.itemName} • ${req.phone}`);
-      document.getElementById("sourcingForm").reset(); document.getElementById("srPhotoPreview").style.display = "none"; state.tempSrcImg = "";
-      toast("ጥያቄዎ ተልኳል!"); switchView("orders");
+      const btn = document.getElementById("srSubmitBtn");
+      btn.disabled = true; btn.innerText = "⏳ በመላክ ላይ...";
+      try {
+        const sid = `SRC-${Date.now().toString().slice(-6)}`;
+        const req = {
+          id: sid, customerId: String(currentUser.id), customerName: state.userProfile.name || currentUser.first_name,
+          itemName: document.getElementById("srName").value.trim(), description: document.getElementById("srDesc").value.trim(),
+          budget: Number(document.getElementById("srBudget").value) || 0, location: document.getElementById("srLocation").value.trim(),
+          phone: document.getElementById("srPhone").value.trim(), telegramUsername: document.getElementById("srTg").value.trim().replace(/^@/,""),
+          photo: state.tempSrcImg || "", status: "New Request", quotedPrice: 0, quoteNote: "", createdAt: new Date().toISOString()
+        };
+        await fbPut(`sourcing/${sid}`, req); state.sourcing[sid] = req;
+        sendNotif(ADMIN_ID, `አዲስ የዕቃ ጥያቄ: ${sid}`, `${req.itemName} • ${req.phone}`);
+        document.getElementById("sourcingForm").reset(); document.getElementById("srPhotoPreview").style.display = "none"; state.tempSrcImg = "";
+        toast("✅ ጥያቄዎ ተልኳል!"); switchView("orders");
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
+      finally { btn.disabled = false; btn.innerText = "ጥያቄውን ላክ"; }
     }
     function openTicketModal(refId) { document.getElementById("tkRefId").value = refId; document.getElementById("tkMsg").value = ""; document.getElementById("ticketModal").style.display = "block"; }
     async function submitTicket(e) {
       e.preventDefault();
-      const tid = `TCK-${Date.now().toString().slice(-6)}`;
-      await fbPut(`tickets/${tid}`, { id: tid, refId: document.getElementById("tkRefId").value, type: document.getElementById("tkType").value, message: document.getElementById("tkMsg").value.trim(), customerName: currentUser.first_name, status: "Open", createdAt: new Date().toISOString() });
-      sendNotif(ADMIN_ID, `Report/Ticket: ${tid}`, document.getElementById("tkMsg").value.trim());
-      closeModal("ticketModal"); toast("መልእክትዎ ተልኳል!");
+      try {
+        const tid = `TCK-${Date.now().toString().slice(-6)}`;
+        await fbPut(`tickets/${tid}`, { id: tid, refId: document.getElementById("tkRefId").value, type: document.getElementById("tkType").value, message: document.getElementById("tkMsg").value.trim(), customerName: currentUser.first_name, status: "Open", createdAt: new Date().toISOString() });
+        sendNotif(ADMIN_ID, `Report/Ticket: ${tid}`, document.getElementById("tkMsg").value.trim());
+        closeModal("ticketModal"); toast("✅ መልእክትዎ ተልኳል!");
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
     }
 
-    // ---------- ADMIN OPERATIONS (ONE-TAP APPROVE / REJECT) ----------
+    // ---------- ADMIN OPERATIONS (APPROVE + 10% COMMISSION + WITHDRAWALS) ----------
     function switchAdminTab(id, btn) {
       document.querySelectorAll(".adm-pane").forEach(p => p.style.display = "none");
       document.querySelectorAll("#adminTabs .seg-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(id).style.display = "block"; btn.classList.add("active");
     }
+
     function renderAdminAll() {
       if (!isAdmin) return;
       const orders = Object.values(state.orders).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       const prods = Object.values(state.products).filter(p => p && !p.archived);
       const srcs = Object.values(state.sourcing).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       const tks = Object.values(state.tickets).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+      const wds = Object.values(state.withdrawals).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
 
       const approved = orders.filter(o => o.paymentStatus === "Approved");
       const rev = approved.reduce((s,o) => s + Number(o.total||0), 0);
+      const totalComm = approved.reduce((s,o) => s + Number(o.platformCommission ?? Math.round((o.total||0) * PLATFORM_FEE_RATE)), 0);
       const pending = orders.filter(o => o.paymentStatus === "Pending").length;
+      const pendingWd = wds.filter(w => w.status === "Pending").length;
 
       document.getElementById("adminKpis").innerHTML = `
         <div class="stat-box"><div class="stat-val" style="color:var(--amber);">${pending}</div><div class="stat-lbl">Pending Verify</div></div>
-        <div class="stat-box"><div class="stat-val">${approved.length}</div><div class="stat-lbl">Approved Sales</div></div>
-        <div class="stat-box" style="grid-column:span 2;"><div class="stat-val mono" style="color:var(--accent);">${fmtETB(rev)}</div><div class="stat-lbl">Total Verified Revenue</div></div>`;
+        <div class="stat-box"><div class="stat-val" style="color:var(--danger);">${pendingWd}</div><div class="stat-lbl">Withdraw Requests</div></div>
+        <div class="stat-box"><div class="stat-val mono">${fmtETB(rev)}</div><div class="stat-lbl">Gross Sales</div></div>
+        <div class="stat-box"><div class="stat-val mono" style="color:var(--accent);">${fmtETB(totalComm)}</div><div class="stat-lbl">ARIFON 10% Fee</div></div>`;
 
       document.getElementById("adminTicketsList").innerHTML = tks.length ? tks.slice(0,8).map(t => `
         <div style="background:var(--surface-soft); padding:9px; border-radius:10px; margin-bottom:7px; font-size:0.78rem;">
           <b>${esc(t.type)} (${esc(t.refId)})</b> — ${esc(t.customerName)}<br/><span style="color:var(--muted);">${esc(t.message)}</span>
         </div>`).join("") : `<p style="font-size:0.78rem; color:var(--muted);">No tickets.</p>`;
 
-      document.getElementById("adminOrdersList").innerHTML = orders.map(o => `
+      document.getElementById("adminOrdersList").innerHTML = orders.map(o => {
+        const comm = Number(o.platformCommission ?? Math.round((o.total||0)*PLATFORM_FEE_RATE));
+        const net = Number(o.sellerNet ?? ((o.total||0) - comm));
+        return `
         <div class="card">
           <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
             <strong class="mono">${esc(o.id)}</strong>
             <span class="badge ${o.paymentStatus==='Approved'?'badge-green':(o.paymentStatus==='Rejected'?'badge-red':'badge-warn')}">${esc(o.paymentStatus)}</span>
           </div>
           <div style="font-size:0.82rem; font-weight:700;">${esc(o.productName)} (${o.planType==='RENT'?`${o.rentDays} ቀን ኪራይ`:'ሙሉ ግዢ'})</div>
-          <div style="font-size:0.76rem; color:var(--muted); margin:4px 0 8px;">
-            ${esc(o.customerName)} (${esc(o.phone)}) • <b>${fmtETB(o.total)}</b> via ${esc(o.paymentMethod)}
-            ${o.paymentRef ? ` • Ref: <code class="mono">${esc(o.paymentRef)}</code>` : ''}
+          <div style="font-size:0.75rem; color:var(--muted); margin:4px 0 8px;">
+            ${esc(o.customerName)} (${esc(o.phone)}) • <b>${fmtETB(o.total)}</b> via ${esc(o.paymentMethod)}<br/>
+            10% ARIFON: <b style="color:var(--primary);">${fmtETB(comm)}</b> | 90% Seller: <b style="color:var(--accent);">${fmtETB(net)}</b>
+            ${o.paymentRef ? `<br/>Ref: <code class="mono">${esc(o.paymentRef)}</code>` : ''}
           </div>
           ${o.paymentReceipt ? `<img src="${o.paymentReceipt}" style="width:100%; max-height:200px; object-fit:contain; border-radius:12px; background:var(--surface-soft); margin-bottom:10px;" />` : ''}
           <div style="display:flex; gap:8px;">
-            ${o.paymentStatus !== "Approved" ? `<button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveOrder('${esc(o.id)}')">✓ Approve & Unlock</button>` : ''}
+            ${o.paymentStatus !== "Approved" ? `<button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveOrder('${esc(o.id)}')">✓ Approve & Credit 90%</button>` : ''}
             ${o.paymentStatus !== "Rejected" ? `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="adminRejectOrder('${esc(o.id)}')">✕ Reject</button>` : ''}
           </div>
-        </div>`).join("") || `<p style="text-align:center; color:var(--muted);">No orders yet.</p>`;
+        </div>`;
+      }).join("") || `<p style="text-align:center; color:var(--muted);">No orders yet.</p>`;
+
+      document.getElementById("adminWithdrawalsList").innerHTML = wds.length ? wds.map(w => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+            <strong class="mono">${esc(w.id)} — ${fmtETB(w.amount)}</strong>
+            <span class="badge ${w.status==='Paid'?'badge-green':(w.status==='Rejected'?'badge-red':'badge-warn')}">${esc(w.status)}</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:9px;">
+            Seller: <b>${esc(w.sellerName)}</b><br/>
+            ${esc(w.method)}: <code class="mono" style="color:var(--ink); font-weight:800;">${esc(w.account)}</code> (${esc(w.holder)})
+          </div>
+          ${w.status === "Pending" ? `
+          <div style="display:flex; gap:7px;">
+            <button class="btn btn-soft btn-sm" onclick="navigator.clipboard?.writeText('${esc(w.account)}');toast('ቁጥሩ ኮፒ ተደርጓል!');">📋 Copy</button>
+            <button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveWithdrawal('${esc(w.id)}')">✓ Paid (ከፍያለሁ)</button>
+            <button class="btn btn-danger btn-sm" onclick="adminRejectWithdrawal('${esc(w.id)}')">✕ Reject</button>
+          </div>` : ''}
+        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">No withdrawal requests yet.</div>`;
 
       document.getElementById("adminProductsList").innerHTML = prods.map(p => `
         <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div><strong>${esc(p.name)}</strong><div style="font-size:0.74rem; color:var(--muted);">${fmtETB(p.price)} ${p.allowRent?`| ኪራይ ${fmtETB(p.rentPrice)}`:''} • Sold: ${p.soldCount||0}</div></div>
+          <div>
+            <strong>${esc(p.name)}</strong> ${p.verified ? '<span style="color:var(--primary);">✓</span>' : ''}
+            <div style="font-size:0.74rem; color:var(--muted);">${fmtETB(p.price)} • ${esc(p.creator||'@arifon')} • Sold: ${p.soldCount||0}</div>
+          </div>
           <div style="display:flex; gap:5px;">
-            <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}')">Edit</button>
+            <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', false)">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Archive</button>
           </div>
         </div>`).join("") || `<p style="text-align:center; color:var(--muted);">ምንም ምርት የለም።</p>`;
@@ -1468,43 +1746,102 @@
 
     async function adminApproveOrder(oid) {
       const o = state.orders[oid]; if (!o) return;
-      const vault = state.digitalVault[o.productId] || {};
-      const exp = o.planType === "RENT" ? new Date(Date.now() + Number(o.rentDays || 10) * 86400000).toISOString() : "";
-      const patch = {
-        paymentStatus: "Approved",
-        accessGranted: true,
-        expiresAt: exp,
-        digitalUrl: vault.url || "",
-        digitalNote: vault.note || "",
-        hasInAppBook: !!(vault.bookText && vault.bookText.trim()),
-        rejectReason: ""
-      };
-      await fbPatch(`orders/${oid}`, patch);
-      Object.assign(state.orders[oid], patch);
+      try {
+        const vault = state.digitalVault[o.productId] || {};
+        const exp = o.planType === "RENT" ? new Date(Date.now() + Number(o.rentDays || 10) * 86400000).toISOString() : "";
+        const total = Number(o.total || 0);
+        const commission = Number(o.platformCommission ?? Math.round(total * PLATFORM_FEE_RATE));
+        const sellerNet = Number(o.sellerNet ?? (total - commission));
 
-      // Increment real soldCount on product
-      const prod = state.products[o.productId];
-      if (prod) {
-        const newSold = Number(prod.soldCount || 0) + 1;
-        prod.soldCount = newSold;
-        await fbPatch(`products/${o.productId}`, { soldCount: newSold }).catch(()=>{});
-      }
+        const patch = {
+          paymentStatus: "Approved", accessGranted: true, expiresAt: exp,
+          digitalUrl: vault.url || "", digitalNote: vault.note || "",
+          hasInAppBook: !!(vault.bookText && vault.bookText.trim()),
+          platformCommission: commission, sellerNet, walletCredited: true, rejectReason: ""
+        };
+        await fbPatch(`orders/${oid}`, patch);
 
-      sendNotif(o.customerId, `✅ ክፍያዎ ጸድቋል (${oid})`, `«${o.productName}» አሁን «ቤተ-መጻሕፍት» ውስጥ ተከፍቶልዎታል!`);
-      toast("ጸድቋል! ለገዢው ተከፍቷል።"); renderAdminAll(); renderCatalog();
+        // Credit Seller Wallet (90%) once per approved order
+        if (!o.walletCredited && o.sellerId) {
+          const sKey = safeKey(o.sellerId);
+          const curW = await fbGet(`wallets/${sKey}`);
+          const updatedW = {
+            sellerId: String(o.sellerId),
+            balance: Number(curW.balance || 0) + sellerNet,
+            totalEarned: Number(curW.totalEarned || 0) + sellerNet,
+            totalWithdrawn: Number(curW.totalWithdrawn || 0),
+            totalCommissionPaid: Number(curW.totalCommissionPaid || 0) + commission,
+            salesCount: Number(curW.salesCount || 0) + 1,
+            updatedAt: new Date().toISOString()
+          };
+          await fbPut(`wallets/${sKey}`, updatedW);
+          state.wallets[sKey] = updatedW;
+          if (String(o.sellerId) !== String(ADMIN_ID)) {
+            sendNotif(o.sellerId, `💰 አዲስ ሽያጭ (+${fmtETB(sellerNet)})`, `«${o.productName}» ተሽጧል!\n10% ኮሚሽን (${fmtETB(commission)}) ቀርቶ ${fmtETB(sellerNet)} ወደ ቀሪ ሂሳብዎ ገብቷል።`);
+          }
+        }
+
+        Object.assign(state.orders[oid], patch);
+
+        const prod = state.products[o.productId];
+        if (prod) {
+          const newSold = Number(prod.soldCount || 0) + 1;
+          prod.soldCount = newSold;
+          await fbPatch(`products/${o.productId}`, { soldCount: newSold }).catch(()=>{});
+        }
+
+        sendNotif(o.customerId, `✅ ክፍያዎ ጸድቋል (${oid})`, `«${o.productName}» አሁን «ቤተ-መጻሕፍት» ውስጥ ተከፍቶልዎታል!`);
+        toast(`✅ ጸድቋል! 90% (${fmtETB(sellerNet)}) ለሻጩ ገብቷል።`);
+        renderAdminAll(); renderCatalog(); renderProfile();
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
     }
 
     async function adminRejectOrder(oid) {
-      const reason = prompt("የመሰረዣ/Reject ምክንያት ይጻፉ (ለምሳሌ፡ ደረሰኙ ግልጽ አይደለም):");
+      const reason = prompt("የመሰረዣ/Reject ምክንያት ይጻፉ:");
       if (reason === null) return;
-      const patch = { paymentStatus: "Rejected", accessGranted: false, rejectReason: reason || "Payment not verified" };
-      await fbPatch(`orders/${oid}`, patch);
-      Object.assign(state.orders[oid], patch);
-      sendNotif(state.orders[oid].customerId, `❌ ክፍያ አልጸደቀም (${oid})`, `ምክንያት: ${patch.rejectReason}`);
-      toast("Order Rejected."); renderAdminAll();
+      try {
+        const patch = { paymentStatus: "Rejected", accessGranted: false, rejectReason: reason || "Payment not verified" };
+        await fbPatch(`orders/${oid}`, patch);
+        Object.assign(state.orders[oid], patch);
+        sendNotif(state.orders[oid].customerId, `❌ ክፍያ አልጸደቀም (${oid})`, `ምክንያት: ${patch.rejectReason}`);
+        toast("Order Rejected."); renderAdminAll();
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
     }
 
-    // ---------- Product Editor ----------
+    async function adminApproveWithdrawal(wid) {
+      const w = state.withdrawals[wid]; if (!w || w.status !== "Pending") return;
+      if (!confirm(`${fmtETB(w.amount)} ወደ ${w.account} (${w.holder}) ከፍለው ጨርሰዋል?`)) return;
+      try {
+        await fbPatch(`withdrawals/${wid}`, { status: "Paid", paidAt: new Date().toISOString() });
+        const curW = await fbGet(`wallets/${w.sellerWalletKey}`);
+        const newWithdrawn = Number(curW.totalWithdrawn || 0) + Number(w.amount || 0);
+        await fbPatch(`wallets/${w.sellerWalletKey}`, { totalWithdrawn: newWithdrawn });
+        state.withdrawals[wid].status = "Paid";
+        if (state.wallets[w.sellerWalletKey]) state.wallets[w.sellerWalletKey].totalWithdrawn = newWithdrawn;
+        sendNotif(w.sellerId, `✅ ገንዘብ ተልኳል (${wid})`, `${fmtETB(w.amount)} ወደ ${w.method} (${w.account}) ተላልፏል።`);
+        toast("✅ Paid ተብሎ ተመዝግቧል!"); renderAdminAll(); renderProfile();
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
+    }
+
+    async function adminRejectWithdrawal(wid) {
+      const w = state.withdrawals[wid]; if (!w || w.status !== "Pending") return;
+      const reason = prompt("የመመለሻ/Reject ምክንያት ይጻፉ:");
+      if (reason === null) return;
+      try {
+        // Refund back to seller wallet balance
+        const curW = await fbGet(`wallets/${w.sellerWalletKey}`);
+        const refundedBal = Number(curW.balance || 0) + Number(w.amount || 0);
+        await fbPatch(`wallets/${w.sellerWalletKey}`, { balance: refundedBal });
+        await fbPatch(`withdrawals/${wid}`, { status: "Rejected", rejectReason: reason || "Invalid account details" });
+        state.withdrawals[wid].status = "Rejected";
+        state.withdrawals[wid].rejectReason = reason || "Invalid account details";
+        if (state.wallets[w.sellerWalletKey]) state.wallets[w.sellerWalletKey].balance = refundedBal;
+        sendNotif(w.sellerId, `❌ Withdraw ተመልሷል (${wid})`, `${fmtETB(w.amount)} ወደ ቀሪ ሂሳብዎ ተመልሷል። ምክንያት: ${reason || '-'}`);
+        toast("ተመልሷል (ሂሳቡ ወደ ሻጩ ተመልሷል)።"); renderAdminAll(); renderProfile();
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
+    }
+
+    // ---------- PRODUCT / FILE EDITOR (WITH LOADING STATE & CLEAR ERROR HANDLING) ----------
     function toggleProductTypeFields() {
       const t = document.getElementById("peType").value;
       document.getElementById("peDigitalBox").style.display = t === "PHYSICAL" ? "none" : "block";
@@ -1514,21 +1851,47 @@
     function toggleRentFields() {
       document.getElementById("peRentBox").style.display = document.getElementById("peAllowRent").checked ? "grid" : "none";
     }
+    function updateCommissionPreview() {
+      const price = Number(document.getElementById("pePrice").value || 0);
+      const prev = document.getElementById("peNetPreview");
+      if (price > 0) {
+        const fee = Math.round(price * PLATFORM_FEE_RATE);
+        prev.innerText = `💰 ሲሸጥ: 10% (${fmtETB(fee)}) ለአሪፎን • 90% (${fmtETB(price - fee)}) ወደ ሻጭ ሂሳብ`;
+        prev.style.display = "block";
+      } else prev.style.display = "none";
+    }
     async function handleProdImages(e) {
       const files = Array.from(e.target.files || []).slice(0, 3);
       state.tempProdImgs = [];
-      for (const f of files) state.tempProdImgs.push(await compressImg(f, 580));
-      document.getElementById("peImgRow").innerHTML = state.tempProdImgs.map(s => `<img src="${s}" style="width:58px;height:78px;object-fit:cover;border-radius:8px;"/>`).join("");
+      try {
+        for (const f of files) state.tempProdImgs.push(await compressImg(f, 540));
+        document.getElementById("peImgRow").innerHTML = state.tempProdImgs.map(s => `<img src="${s}" style="width:58px;height:78px;object-fit:cover;border-radius:8px;"/>`).join("");
+      } catch (err) { toast("❌ ፎቶውን ማዘጋጀት አልተቻለም።"); }
     }
-    function openProductEditor(id = null) {
+
+    async function openProductEditor(id = null, asSeller = false) {
+      state.editingAsSeller = asSeller && !isAdmin;
       document.getElementById("peForm").reset();
       document.getElementById("peId").value = id || "";
-      document.getElementById("peTitle").innerText = id ? "ምርት አስተካክል" : "አዲስ ምርት / መጽሐፍ ጨምር";
+      document.getElementById("peErrorBox").style.display = "none";
+      document.getElementById("peSaveBtn").disabled = false;
+      document.getElementById("peSaveBtn").innerText = "ምርቱን አስቀምጥ";
+      document.getElementById("peTitle").innerText = id ? "ምርት አስተካክል" : (state.editingAsSeller ? "አዲስ ፋይል / ምርት ጨምር" : "አዲስ ምርት / መጽሐፍ ጨምር");
+      document.getElementById("peSellerNotice").style.display = state.editingAsSeller ? "block" : "none";
+      document.getElementById("peVerifiedWrap").style.display = isAdmin ? "flex" : "none";
+      document.getElementById("peCostWrap").style.display = isAdmin ? "block" : "none";
+      document.getElementById("peCreator").value = currentUser.username ? `@${currentUser.username}` : (state.userProfile.name || currentUser.first_name || "@seller");
+
       state.tempProdImgs = []; document.getElementById("peImgRow").innerHTML = "";
-      toggleProductTypeFields(); toggleRentFields();
+      toggleProductTypeFields(); toggleRentFields(); updateCommissionPreview();
 
       if (id && state.products[id]) {
-        const p = state.products[id]; const v = state.digitalVault[id] || {};
+        const p = state.products[id];
+        let v = state.digitalVault[id];
+        if (!v && p.type !== "PHYSICAL") {
+          try { v = await fbGet(`digital_vault/${id}`); } catch (_) { v = {}; }
+        }
+        v = v || {};
         document.getElementById("peName").value = p.name || "";
         document.getElementById("peType").value = p.type || "DIGITAL";
         toggleProductTypeFields();
@@ -1549,51 +1912,92 @@
         document.getElementById("peDesc").value = p.description || "";
         state.tempProdImgs = p.images || [];
         document.getElementById("peImgRow").innerHTML = state.tempProdImgs.map(s => `<img src="${s}" style="width:58px;height:78px;object-fit:cover;border-radius:8px;"/>`).join("");
+        updateCommissionPreview();
       }
       document.getElementById("productEditorModal").style.display = "block";
     }
 
     async function saveProduct(e) {
       e.preventDefault();
-      const id = document.getElementById("peId").value || `PRD-${Date.now().toString().slice(-6)}`;
-      const type = document.getElementById("peType").value;
-      const bookText = document.getElementById("peBookText").value.trim();
-      const pageCount = bookText ? splitTextToPages(bookText, 1350).length : 0;
+      const btn = document.getElementById("peSaveBtn");
+      const errBox = document.getElementById("peErrorBox");
+      errBox.style.display = "none";
 
-      const prod = {
-        id, name: document.getElementById("peName").value.trim(), type,
-        category: document.getElementById("peCat").value,
-        price: Number(document.getElementById("pePrice").value) || 0,
-        cost: Number(document.getElementById("peCost").value) || 0,
-        allowRent: document.getElementById("peAllowRent").checked,
-        rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
-        rentDays: Number(document.getElementById("peRentDays").value) || 10,
-        coverUrl: document.getElementById("peCoverUrl").value.trim(),
-        images: state.tempProdImgs,
-        pageCount,
-        creator: document.getElementById("peCreator").value.trim() || "@arifon",
-        verified: document.getElementById("peVerified").checked,
-        status: document.getElementById("peStatus").value,
-        description: document.getElementById("peDesc").value.trim(),
-        soldCount: state.products[id]?.soldCount || 0,
-        archived: false,
-        createdAt: state.products[id]?.createdAt || new Date().toISOString()
-      };
-      await fbPut(`products/${id}`, prod);
-      state.products[id] = prod;
+      btn.disabled = true;
+      btn.innerText = "⏳ ምርቱን በማስቀመጥ ላይ...";
 
-      if (type !== "PHYSICAL") {
-        const vault = { url: document.getElementById("peDigitalUrl").value.trim(), note: document.getElementById("peDigitalNote").value.trim(), bookText };
-        await fbPut(`digital_vault/${id}`, vault);
-        state.digitalVault[id] = vault;
+      try {
+        const id = document.getElementById("peId").value || `PRD-${Date.now().toString().slice(-6)}`;
+        const existing = state.products[id];
+        const type = document.getElementById("peType").value;
+        const bookText = document.getElementById("peBookText").value.trim();
+        const pageCount = bookText ? splitTextToPages(bookText, 1350).length : 0;
+
+        const prod = {
+          id,
+          sellerId: existing?.sellerId || String(currentUser.id),
+          name: document.getElementById("peName").value.trim(),
+          type,
+          category: document.getElementById("peCat").value,
+          price: Number(document.getElementById("pePrice").value) || 0,
+          cost: isAdmin ? (Number(document.getElementById("peCost").value) || 0) : 0,
+          allowRent: document.getElementById("peAllowRent").checked,
+          rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
+          rentDays: Number(document.getElementById("peRentDays").value) || 10,
+          coverUrl: document.getElementById("peCoverUrl").value.trim(),
+          images: state.tempProdImgs,
+          pageCount,
+          creator: document.getElementById("peCreator").value.trim() || "@arifon",
+          verified: isAdmin ? document.getElementById("peVerified").checked : (existing?.verified || false),
+          status: document.getElementById("peStatus").value,
+          description: document.getElementById("peDesc").value.trim(),
+          soldCount: existing?.soldCount || 0,
+          archived: false,
+          createdAt: existing?.createdAt || new Date().toISOString()
+        };
+
+        await fbPut(`products/${id}`, prod);
+        state.products[id] = prod;
+
+        if (type !== "PHYSICAL") {
+          const vault = {
+            url: document.getElementById("peDigitalUrl").value.trim(),
+            note: document.getElementById("peDigitalNote").value.trim(),
+            bookText
+          };
+          await fbPut(`digital_vault/${id}`, vault);
+          state.digitalVault[id] = vault;
+        }
+
+        if (!isAdmin) {
+          sendNotif(ADMIN_ID, `📂 አዲስ የሻጭ ምርት: ${prod.name}`, `በ ${prod.creator} ተጨምሯል (${fmtETB(prod.price)})`);
+        }
+
+        closeModal("productEditorModal");
+        toast(`✅ ምርቱ በተሳካ ሁኔታ ተቀምጧል! ${pageCount > 0 ? `(${pageCount} ገጾች)` : ''}`);
+        renderCatalog();
+        renderProfile();
+        if (isAdmin) renderAdminAll();
+      } catch (err) {
+        console.error("Save product error:", err);
+        errBox.innerText = `❌ ስህተት ተፈጥሯል (Error): ${err.message || "ኢንተርኔት ወይም የፋይል መጠን ያረጋግጡ"}`;
+        errBox.style.display = "block";
+        toast("❌ ምርቱን ማስቀመጥ አልተቻለም!");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "ምርቱን አስቀምጥ";
       }
-      closeModal("productEditorModal"); toast(`ተቀምጧል! ${pageCount > 0 ? `(${pageCount} ገጾች ተከፋፍለዋል)` : ''}`);
-      renderCatalog(); renderAdminAll();
     }
+
     async function archiveProduct(id) {
-      if (!confirm("Archive product?")) return;
-      await fbPatch(`products/${id}`, { archived: true, status: "PAUSED" });
-      state.products[id].archived = true; renderCatalog(); renderAdminAll();
+      if (!confirm("ይህን ምርት ማጥፋት/Archive ይፈልጋሉ?")) return;
+      try {
+        await fbPatch(`products/${id}`, { archived: true, status: "PAUSED" });
+        state.products[id].archived = true;
+        toast("ምርቱ ተነስቷል።");
+        renderCatalog(); renderProfile();
+        if (isAdmin) renderAdminAll();
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
     }
 
     function openAdminSourcing(sid) {
@@ -1610,35 +2014,47 @@
     }
     async function saveAdminSourcing(e, sid) {
       e.preventDefault();
-      const patch = { status: document.getElementById("asStatus").value, quotedPrice: Number(document.getElementById("asQuote").value)||0, quoteNote: document.getElementById("asNote").value.trim() };
-      await fbPatch(`sourcing/${sid}`, patch); Object.assign(state.sourcing[sid], patch);
-      sendNotif(state.sourcing[sid].customerId, `የጥያቄ መልስ (${sid})`, `${state.sourcing[sid].itemName}: ${fmtETB(patch.quotedPrice)} — ${patch.quoteNote}`);
-      closeModal("adminSourcingModal"); toast("ተልኳል!"); renderAdminAll();
+      try {
+        const patch = { status: document.getElementById("asStatus").value, quotedPrice: Number(document.getElementById("asQuote").value)||0, quoteNote: document.getElementById("asNote").value.trim() };
+        await fbPatch(`sourcing/${sid}`, patch); Object.assign(state.sourcing[sid], patch);
+        sendNotif(state.sourcing[sid].customerId, `የጥያቄ መልስ (${sid})`, `${state.sourcing[sid].itemName}: ${fmtETB(patch.quotedPrice)} — ${patch.quoteNote}`);
+        closeModal("adminSourcingModal"); toast("✅ ተልኳል!"); renderAdminAll();
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
     }
 
     async function saveSettings(e) {
       e.preventDefault();
-      const s = {
-        telebirrNum: document.getElementById("setTelebirrNum").value.trim(),
-        telebirrName: document.getElementById("setTelebirrName").value.trim(),
-        cbeNum: document.getElementById("setCbeNum").value.trim(),
-        cbeName: document.getElementById("setCbeName").value.trim(),
-        supportTg: document.getElementById("setSupportTg").value.trim().replace(/^@/,""),
-        banner: document.getElementById("setBanner").value.trim()
-      };
-      await fbPut("settings", s); state.settings = s; toast("መቼቶች ተቀምጠዋል!"); loadAllData();
+      const btn = document.getElementById("setSaveBtn");
+      btn.disabled = true; btn.innerText = "⏳ በማስቀመጥ ላይ...";
+      try {
+        const s = {
+          telebirrNum: document.getElementById("setTelebirrNum").value.trim(),
+          telebirrName: document.getElementById("setTelebirrName").value.trim(),
+          cbeNum: document.getElementById("setCbeNum").value.trim(),
+          cbeName: document.getElementById("setCbeName").value.trim(),
+          supportTg: document.getElementById("setSupportTg").value.trim().replace(/^@/,""),
+          banner: document.getElementById("setBanner").value.trim()
+        };
+        await fbPut("settings", s); state.settings = s;
+        toast("✅ መቼቶች ተቀምጠዋል!"); loadAllData();
+      } catch (err) { toast("❌ ስህተት: " + err.message); }
+      finally { btn.disabled = false; btn.innerText = "መቼቶችን አስቀምጥ"; }
     }
 
     function exportFinanceCSV() {
-      const rows = [["OrderID","Product","Plan","Customer","Phone","Method","Status","TotalETB","Date"]];
-      Object.values(state.orders).filter(Boolean).forEach(o => rows.push([o.id, `"${(o.productName||'').replace(/"/g,'""')}"`, o.planType, `"${o.customerName||''}"`, o.phone, o.paymentMethod, o.paymentStatus, o.total, (o.createdAt||'').slice(0,10)]));
+      const rows = [["OrderID","Product","Plan","Customer","Phone","Method","Status","TotalETB","Arifon10Pct","Seller90Pct","Date"]];
+      Object.values(state.orders).filter(Boolean).forEach(o => {
+        const comm = Number(o.platformCommission ?? Math.round((o.total||0)*PLATFORM_FEE_RATE));
+        const net = Number(o.sellerNet ?? ((o.total||0) - comm));
+        rows.push([o.id, `"${(o.productName||'').replace(/"/g,'""')}"`, o.planType, `"${o.customerName||''}"`, o.phone, o.paymentMethod, o.paymentStatus, o.total, comm, net, (o.createdAt||'').slice(0,10)]);
+      });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([rows.map(r=>r.join(",")).join("\n")], { type: "text/csv" }));
-      a.download = `arifon-sales-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+      a.download = `arifon-sales-commission-${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
 
     window.addEventListener("click", e => {
-      ["checkoutModal","notifModal","ticketModal","productEditorModal","adminSourcingModal"].forEach(id => {
+      ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal"].forEach(id => {
         if (e.target === document.getElementById(id)) closeModal(id);
       });
     });
