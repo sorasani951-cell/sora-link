@@ -3,30 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ARIFON — Digital-First Commerce</title>
+  <title>ARIFON — Digital-First Commerce & Reader</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #F5F8FC;
+      --bg: #F5F7FB;
       --surface: #FFFFFF;
       --surface-soft: #EEF2F8;
       --border: rgba(17, 24, 39, 0.09);
       --primary: #2453D4;
-      --primary-soft: rgba(36, 83, 212, 0.11);
+      --primary-soft: rgba(36, 83, 212, 0.10);
       --accent: #20B486;
       --accent-soft: rgba(32, 180, 134, 0.13);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.13);
+      --purple: #6D28D9;
+      --purple-soft: rgba(109, 40, 217, 0.11);
       --ink: #111827;
       --muted: #6B7280;
       --danger: #DC2626;
       --danger-soft: rgba(220, 38, 38, 0.12);
-      --warn: #D97706;
-      --warn-soft: rgba(217, 119, 6, 0.13);
-      --shadow-sm: 0 2px 10px rgba(17, 24, 39, 0.05);
-      --shadow-md: 0 10px 28px rgba(17, 24, 39, 0.09);
-      --radius: 18px;
-      --radius-sm: 12px;
+      --shadow-sm: 0 3px 12px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 12px 30px rgba(17, 24, 39, 0.10);
+      --radius: 20px;
+      --radius-sm: 13px;
     }
 
     body[data-theme="dark"] {
@@ -35,17 +37,19 @@
       --surface-soft: #1E293B;
       --border: rgba(255, 255, 255, 0.09);
       --primary: #3B82F6;
-      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-soft: rgba(59, 130, 246, 0.18);
       --accent: #10B981;
-      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --purple: #A78BFA;
+      --purple-soft: rgba(167, 139, 250, 0.16);
       --ink: #F8FAFC;
       --muted: #94A3B8;
       --danger: #F87171;
       --danger-soft: rgba(248, 113, 113, 0.16);
-      --warn: #FBBF24;
-      --warn-soft: rgba(251, 191, 36, 0.16);
-      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.5);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -53,25 +57,24 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg); color: var(--ink); min-height: 100vh;
       padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-      line-height: 1.48; transition: background 0.25s, color 0.25s;
+      line-height: 1.5; transition: background 0.25s, color 0.25s;
     }
     h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.02em; }
     .mono { font-family: 'JetBrains Mono', monospace; }
-
     .ico { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
     .ico-sm { width: 15px; height: 15px; }
 
     /* Header */
     header {
       position: sticky; top: 0; z-index: 100;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border); padding: 10px 14px;
     }
     .header-inner { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; }
-    .brand-title { font-size: 1.08rem; font-weight: 700; line-height: 1.1; }
-    .brand-sub { font-size: 0.68rem; color: var(--muted); font-weight: 500; }
+    .brand-title { font-size: 1.06rem; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 0.67rem; color: var(--muted); font-weight: 600; }
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .pill-btn {
       position: relative; height: 34px; padding: 0 11px; border-radius: 999px;
@@ -82,11 +85,10 @@
     .pill-btn.admin { display: none; background: var(--primary-soft); color: var(--primary); border-color: transparent; }
     .dot-badge {
       position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
-      border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.62rem; font-weight: 800;
+      border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.61rem; font-weight: 800;
       display: none; align-items: center; justify-content: center; border: 2px solid var(--surface);
     }
 
-    /* Layout & Views */
     .container { max-width: 720px; margin: 0 auto; padding: 14px; }
     .view { display: none; }
     .view.active { display: block; animation: fadeUp 0.22s ease; }
@@ -94,24 +96,37 @@
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
     }
+
+    /* Upgraded Landing Hero */
     .hero {
-      background: linear-gradient(135deg, #1E3A8A 0%, #2453D4 55%, #0F172A 100%);
-      color: #fff; border-radius: 22px; padding: 18px; margin-bottom: 14px; position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #172554 0%, #2453D4 58%, #0F172A 100%);
+      color: #fff; border-radius: 24px; padding: 20px 18px; margin-bottom: 14px; position: relative; overflow: hidden;
+      box-shadow: 0 12px 28px rgba(36, 83, 212, 0.22);
     }
     .hero::after {
-      content: ""; position: absolute; width: 180px; height: 180px; right: -40px; top: -50px;
+      content: ""; position: absolute; width: 200px; height: 200px; right: -45px; top: -55px;
       border-radius: 50%; background: radial-gradient(circle, rgba(32, 180, 134, 0.45), transparent 70%); pointer-events: none;
     }
     .hero-tag {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 0.69rem; font-weight: 700;
-      padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #A7F3D0; margin-bottom: 8px;
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.69rem; font-weight: 700;
+      padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #A7F3D0; margin-bottom: 9px;
     }
-    .hero h2 { font-size: 1.2rem; margin-bottom: 5px; position: relative; }
-    .hero p { font-size: 0.8rem; color: rgba(255,255,255,0.86); margin-bottom: 13px; position: relative; }
+    .hero h2 { font-size: 1.24rem; margin-bottom: 6px; position: relative; line-height: 1.25; }
+    .hero p { font-size: 0.8rem; color: rgba(255,255,255,0.86); margin-bottom: 14px; position: relative; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 14px; position: relative;
+    }
+    .hero-stat {
+      background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px; padding: 8px; text-align: center;
+    }
+    .hero-stat b { display: block; font-size: 0.88rem; }
+    .hero-stat span { font-size: 0.64rem; color: rgba(255,255,255,0.78); }
 
-    /* Controls & Inputs */
+    /* Inputs & Buttons */
     input, select, textarea {
       width: 100%; padding: 11px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border);
       background: var(--surface-soft); color: var(--ink); font-size: 0.86rem; font-family: inherit; outline: none;
@@ -122,21 +137,24 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .btn {
-      border: none; padding: 11px 15px; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 700;
+      border: none; padding: 12px 15px; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 700;
       cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       text-decoration: none; transition: transform 0.14s, opacity 0.14s;
     }
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-dark { background: #111827; color: #fff; }
+    body[data-theme="dark"] .btn-dark { background: #F8FAFC; color: #0F172A; }
     .btn-accent { background: var(--accent); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
     .btn-soft { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
     .btn-sm { padding: 7px 11px; font-size: 0.74rem; width: auto; border-radius: 10px; }
 
-    /* Segmented & Pills */
+    /* Custom Pills (Replaces Ugly Android Black Select Box) */
     .segmented {
       display: flex; gap: 4px; background: var(--surface-soft); padding: 4px;
-      border-radius: 14px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none;
+      border-radius: 14px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none;
     }
     .segmented::-webkit-scrollbar { display: none; }
     .seg-btn {
@@ -145,51 +163,132 @@
     }
     .seg-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
 
-    .pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+    .pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
     .pills::-webkit-scrollbar { display: none; }
     .pill {
       padding: 7px 13px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
-      color: var(--muted); font-size: 0.76rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+      color: var(--muted); font-size: 0.75rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
     }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sort-pill.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 
-    /* Product Grid */
-    .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
-    @media (min-width: 600px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
-    .prod-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      overflow: hidden; cursor: pointer; display: flex; flex-direction: column; box-shadow: var(--shadow-sm);
+    /* Bookstore-Style Rich Horizontal Product Cards */
+    .book-list { display: flex; flex-direction: column; gap: 13px; }
+    .book-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 13px; box-shadow: var(--shadow-sm); display: grid;
+      grid-template-columns: 112px 1fr; gap: 13px; align-items: start;
+      transition: transform 0.15s;
     }
-    .prod-img-wrap { position: relative; height: 138px; background: var(--surface-soft); }
-    .prod-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .prod-type-chip {
-      position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 999px;
-      font-size: 0.64rem; font-weight: 800; backdrop-filter: blur(8px);
+    .book-card:active { transform: scale(0.99); }
+    .book-cover-wrap {
+      position: relative; width: 112px; height: 158px; border-radius: 14px;
+      overflow: hidden; background: var(--surface-soft); box-shadow: 0 6px 16px rgba(17,24,39,0.12);
+      cursor: pointer;
     }
-    .chip-digital { background: rgba(36, 83, 212, 0.88); color: #fff; }
-    .chip-physical { background: rgba(17, 24, 39, 0.78); color: #A7F3D0; }
-    .prod-body { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-    .prod-title { font-size: 0.84rem; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .prod-meta { font-size: 0.71rem; color: var(--muted); }
-    .prod-price { font-size: 0.92rem; font-weight: 800; color: var(--primary); margin-top: auto; padding-top: 4px; }
+    .book-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .book-type-dot {
+      position: absolute; top: 6px; left: 6px; padding: 2px 7px; border-radius: 999px;
+      font-size: 0.6rem; font-weight: 800; background: rgba(17, 24, 39, 0.78); color: #fff;
+    }
+    .book-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .book-meta-pill {
+      display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+      padding: 3px 9px; border-radius: 8px; font-size: 0.67rem; font-weight: 700;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .book-title { font-size: 0.98rem; font-weight: 800; line-height: 1.25; cursor: pointer; }
+    .book-desc {
+      font-size: 0.76rem; color: var(--muted); line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .book-creator {
+      display: flex; align-items: center; gap: 6px; font-size: 0.73rem; color: var(--muted); font-weight: 600;
+    }
+    .verified-tick { color: var(--primary); font-weight: 900; }
+    .book-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 4px; }
+    .price-pill-btn {
+      border: 1px solid var(--border); border-radius: 12px; padding: 8px 6px;
+      text-align: center; cursor: pointer; font-size: 0.72rem; font-weight: 800; line-height: 1.25;
+      background: var(--surface-soft); color: var(--ink);
+    }
+    .price-pill-btn.rent { background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 35%, transparent); color: var(--amber); }
+    .price-pill-btn.buy { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--primary); }
+
+    /* Ye-Buna Style Full Product Detail View */
+    .detail-cover-box {
+      position: relative; width: 100%; border-radius: 22px; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+    }
+    .detail-cover-img { width: 100%; max-height: 360px; object-fit: contain; background: var(--surface-soft); display: block; }
+    .detail-float-left {
+      position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 999px;
+      background: var(--purple); color: #fff; font-size: 0.72rem; font-weight: 800;
+    }
+    .detail-float-right {
+      position: absolute; top: 12px; right: 12px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(17, 24, 39, 0.78); color: #fff; font-size: 0.72rem; font-weight: 700;
+    }
+    .seller-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .seller-stat-card {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
+    }
+    .seller-stat-lbl { font-size: 0.66rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .seller-stat-val { font-size: 0.9rem; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 5px; }
+
+    /* Ye-Buna Style Checkout Payment Toggle */
+    .pay-toggle-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface-soft); padding: 5px; border-radius: 14px; margin-bottom: 12px;
+    }
+    .pay-toggle-btn {
+      padding: 11px; border-radius: 11px; border: 1.5px solid transparent; background: transparent;
+      color: var(--muted); font-size: 0.84rem; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .pay-toggle-btn.active {
+      background: var(--surface); color: var(--ink); border-color: var(--primary); box-shadow: var(--shadow-sm);
+    }
+    .acct-copy-card {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Built-in In-App Book Reader */
+    .reader-bar {
+      position: sticky; top: 0; z-index: 120; background: var(--surface);
+      border-bottom: 1px solid var(--border); padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .reader-page {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px 18px; min-height: 62vh; white-space: pre-wrap;
+      line-height: 1.85; user-select: none; -webkit-user-select: none;
+      box-shadow: var(--shadow-sm);
+    }
+    .reader-page.sepia { background: #FBF4E4; color: #3D2B1F; border-color: #E7D8B9; }
+    .reader-page.dark-read { background: #0F172A; color: #E2E8F0; border-color: #1E293B; }
 
     /* Badges & Stats */
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; background: var(--surface-soft); color: var(--ink); }
     .badge-blue { background: var(--primary-soft); color: var(--primary); }
     .badge-green { background: var(--accent-soft); color: var(--accent); }
-    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); }
     .badge-red { background: var(--danger-soft); color: var(--danger); }
-
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
     .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 12px; text-align: center; }
-    .stat-val { font-size: 1.12rem; font-weight: 800; color: var(--primary); }
+    .stat-val { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
     .stat-lbl { font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
 
     /* Bottom Navigation */
     .tab-bar {
       position: fixed; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px;
       max-width: 696px; margin: 0 auto; height: 64px;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
       backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border); border-radius: 22px;
       display: flex; justify-content: space-around; align-items: center; padding: 4px 6px;
@@ -205,26 +304,22 @@
     /* Modals & Toast */
     .modal {
       display: none; position: fixed; inset: 0; z-index: 10000;
-      background: rgba(11, 17, 32, 0.62); backdrop-filter: blur(6px);
-      overflow-y: auto; padding: 18px 12px;
+      background: rgba(11, 17, 32, 0.65); backdrop-filter: blur(8px);
+      overflow-y: auto; padding: 16px 12px;
     }
     .modal-sheet {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
-      max-width: 500px; margin: 10px auto; padding: 20px 16px; position: relative; box-shadow: var(--shadow-md);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      max-width: 490px; margin: 8px auto; padding: 20px 16px; position: relative; box-shadow: var(--shadow-md);
     }
     .close-btn {
-      position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%;
+      position: absolute; top: 13px; right: 13px; width: 32px; height: 32px; border-radius: 50%;
       border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .toast {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      background: #0F172A; color: #fff; padding: 10px 16px; border-radius: 999px;
+      background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 0.78rem; font-weight: 700; z-index: 99999; display: none; box-shadow: var(--shadow-md);
-    }
-    .banner-strip {
-      background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-      padding: 9px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-bottom: 12px; display: none;
     }
     .divider { font-size: 0.72rem; font-weight: 800; color: var(--primary); text-transform: uppercase; margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--border); }
   </style>
@@ -233,11 +328,10 @@
   <div id="toast" class="toast"></div>
 
   <!-- HEADER -->
-  <header>
+  <header id="mainHeader">
     <div class="header-inner">
       <div class="brand" onclick="switchView('home')">
-        <!-- ARIFON Merged Geometric Logo SVG -->
-        <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
           <rect width="64" height="64" rx="14" fill="var(--primary-soft)"/>
           <path d="M32 10L11 50H21.5L26 41L32 30L38 41L42.5 50H53L32 10Z" fill="#2453D4"/>
           <path d="M35.5 19L47 46H43L33.5 23L35.5 19Z" fill="#FFFFFF"/>
@@ -245,7 +339,7 @@
         </svg>
         <div>
           <div class="brand-title">ARIFON</div>
-          <div class="brand-sub" data-i18n="tagline">Digital-First Commerce</div>
+          <div class="brand-sub" data-i18n="tagline">ዲጂታል-ቀዳሚ የንግድ መድረክ</div>
         </div>
       </div>
 
@@ -262,121 +356,132 @@
   </header>
 
   <main class="container">
-    <div id="announcementBanner" class="banner-strip"></div>
+    <div id="announcementBanner" style="display:none; background:var(--accent-soft); color:var(--accent); padding:9px 12px; border-radius:12px; font-size:0.78rem; font-weight:700; margin-bottom:12px;"></div>
 
-    <!-- VIEW 1: HOME / STOREFRONT -->
+    <!-- ==================== VIEW 1: LANDING / STOREFRONT ==================== -->
     <section id="view-home" class="view active">
       <div class="hero">
-        <div class="hero-tag">ARIFON • Ethiopia</div>
-        <h2 data-i18n="heroTitle">ዲጂታል ምርቶች እና የተመረጡ ዕቃዎች በአንድ ቦታ</h2>
-        <p data-i18n="heroSub">ኢ-መጽሐፍት፣ ኮርሶች፣ ቴምፕሌቶች፣ ሶፍትዌሮች እና የተረጋገጡ አካላዊ ዕቃዎችን በቀላሉ ይዘዙ።</p>
+        <div class="hero-tag">⚡ ARIFON • Digital & Curated Store</div>
+        <h2 data-i18n="heroTitle">መጻሕፍት፣ ዲጂታል ምርቶች እና የተመረጡ ዕቃዎች</h2>
+        <p data-i18n="heroSub">በግዢ ወይም በኪራይ በአፑ ውስጥ ያንብቡ፣ ዲጂታል ፋይሎችን ያውርዱ ወይም የተረጋገጡ አካላዊ ዕቃዎችን ይዘዙ።</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><b id="statTotalItems">0</b><span>ምርቶች</span></div>
+          <div class="hero-stat"><b>Telebirr / CBE</b><span>ፈጣን ክፍያ</span></div>
+          <div class="hero-stat"><b>In-App</b><span>ቀጥታ ንባብ</span></div>
+        </div>
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-accent btn-sm" style="flex:1;" onclick="setTypeFilter('DIGITAL')" data-i18n="ctaDigital">ዲጂታል ምርቶች</button>
-          <button class="btn btn-soft btn-sm" style="flex:1; background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.2);" onclick="switchView('sourcing')" data-i18n="ctaSourcing">የሌለ ዕቃ ይጠይቁ</button>
+          <button class="btn btn-accent btn-sm" style="flex:1;" onclick="setTypeFilter('DIGITAL')" data-i18n="ctaDigital">📚 ዲጂታል እና መጻሕፍት</button>
+          <button class="btn btn-soft btn-sm" style="flex:1; background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.22);" onclick="switchView('sourcing')" data-i18n="ctaSourcing">🔎 የሌለ ዕቃ ጠይቅ</button>
         </div>
       </div>
 
+      <!-- Type Switcher -->
       <div class="segmented" id="typeTabs">
         <button class="seg-btn active" onclick="setTypeFilter('ALL', this)" data-i18n="tabAll">ሁሉም</button>
-        <button class="seg-btn" onclick="setTypeFilter('DIGITAL', this)" data-i18n="tabDigital">ዲጂታል</button>
+        <button class="seg-btn" onclick="setTypeFilter('DIGITAL', this)" data-i18n="tabDigital">ዲጂታል / መጻሕፍት</button>
         <button class="seg-btn" onclick="setTypeFilter('PHYSICAL', this)" data-i18n="tabPhysical">አካላዊ ዕቃዎች</button>
       </div>
 
-      <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <input type="text" id="searchInput" placeholder="ምርት፣ ኮርስ ወይም ዕቃ ይፈልጉ..." oninput="renderCatalog()" />
-        <select id="sortSelect" style="width:118px; flex-shrink:0;" onchange="renderCatalog()">
-          <option value="featured">Featured</option>
-          <option value="latest">Newest</option>
-          <option value="price_asc">Price ↑</option>
-          <option value="price_desc">Price ↓</option>
-        </select>
+      <!-- Search -->
+      <div style="margin-bottom:9px;">
+        <input type="text" id="searchInput" placeholder="🔎 መጽሐፍ፣ ኮርስ፣ ቴምፕሌት ወይም ዕቃ ይፈልጉ..." oninput="renderCatalog()" />
       </div>
 
+      <!-- Clean Custom Sort Pills (NO Black Native Android Select Box!) -->
+      <div class="pills" id="sortPills" style="padding-bottom:6px;">
+        <button class="pill sort-pill active" onclick="setSort('featured', this)">✨ ተመራጭ</button>
+        <button class="pill sort-pill" onclick="setSort('latest', this)">🔥 አዲስ</button>
+        <button class="pill sort-pill" onclick="setSort('price_asc', this)">ዋጋ ↑</button>
+        <button class="pill sort-pill" onclick="setSort('price_desc', this)">ዋጋ ↓</button>
+      </div>
+
+      <!-- Category Pills -->
       <div class="pills" id="categoryPills"></div>
-      <div id="catalogLoader" style="text-align:center; padding:26px; color:var(--muted); font-size:0.84rem;">Loading ARIFON catalog...</div>
-      <div id="productGrid" class="product-grid"></div>
 
-      <div id="emptyCatalog" class="card" style="display:none; text-align:center; padding:24px;">
-        <h3 style="font-size:0.96rem; margin-bottom:6px;" data-i18n="emptyTitle">የፈለጉት ምርት አልተገኘም</h3>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;" data-i18n="emptySub">የሚፈልጉትን ዕቃ በCustom Sourcing ይጠይቁን — ፈልገን ዋጋ እንልክልዎታለን።</p>
-        <button class="btn btn-primary btn-sm" onclick="switchView('sourcing')" data-i18n="ctaSourcing">የሌለ ዕቃ ይጠይቁ</button>
+      <div id="catalogLoader" style="text-align:center; padding:26px; color:var(--muted); font-size:0.84rem;">ምርቶችን በመጫን ላይ...</div>
+      <div id="productList" class="book-list"></div>
+
+      <div id="emptyCatalog" class="card" style="display:none; text-align:center; padding:26px;">
+        <h3 style="font-size:0.98rem; margin-bottom:6px;">የፈለጉት ምርት አልተገኘም</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">በCustom Sourcing ይጠይቁን — ፈልገን ዋጋ እንልክልዎታለን።</p>
+        <button class="btn btn-primary btn-sm" onclick="switchView('sourcing')">የሌለ ዕቃ ይጠይቁ</button>
       </div>
     </section>
 
-    <!-- VIEW 2: CART & CHECKOUT -->
-    <section id="view-cart" class="view">
-      <div class="card">
-        <h2 style="font-size:1.04rem; margin-bottom:4px;" data-i18n="cartTitle">የግብይት ቅርጫት (Cart)</h2>
-        <p style="font-size:0.76rem; color:var(--muted);">Digital items unlock after payment verification; physical items are confirmed before dispatch.</p>
-      </div>
-      <div id="cartItemsList"></div>
-      <div id="checkoutBox" class="card" style="display:none;">
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <input type="text" id="promoInput" placeholder="Discount code (optional)" />
-          <button class="btn btn-soft btn-sm" onclick="applyPromoCode()">Apply</button>
+    <!-- ==================== VIEW 2: FULL PRODUCT DETAIL PAGE (YE-BUNA STYLE) ==================== -->
+    <section id="view-detail" class="view">
+      <button class="btn btn-soft btn-sm" style="margin-bottom:12px;" onclick="switchView('home')">← ወደ ገበያው ተመለስ</button>
+      <div id="productDetailContent"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: BUILT-IN IN-APP TEXT READER ==================== -->
+    <section id="view-reader" class="view">
+      <div class="reader-bar" style="border-radius:16px; margin-bottom:12px; border:1px solid var(--border);">
+        <button class="btn btn-soft btn-sm" onclick="exitReader()">← ዝጋ</button>
+        <div style="text-align:center; min-width:0; flex:1;">
+          <div id="readerTitle" style="font-size:0.82rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Book</div>
+          <div id="readerPageInfo" class="mono" style="font-size:0.68rem; color:var(--muted);">ገጽ 1 / 1</div>
         </div>
-        <div id="cartTotals" style="background:var(--surface-soft); padding:12px; border-radius:12px; font-size:0.84rem; margin-bottom:14px;"></div>
+        <div style="display:flex; gap:4px;">
+          <button class="pill-btn icon" onclick="changeReaderFont(-1)" title="A-">A-</button>
+          <button class="pill-btn icon" onclick="changeReaderFont(1)" title="A+">A+</button>
+          <button class="pill-btn icon" onclick="cycleReaderTheme()" title="Theme">◐</button>
+        </div>
+      </div>
 
-        <form id="checkoutForm" onsubmit="submitCheckout(event)">
-          <div class="grid-2">
-            <div class="form-group"><label>Full Name *</label><input type="text" id="coName" required /></div>
-            <div class="form-group"><label>Phone Number *</label><input type="tel" id="coPhone" placeholder="09XXXXXXXX" required /></div>
-          </div>
-          <div id="physicalAddressFields">
-            <div class="grid-2">
-              <div class="form-group"><label>City / Campus *</label><input type="text" id="coCity" placeholder="Addis Ababa / Wolkite..." /></div>
-              <div class="form-group"><label>Fulfilment</label>
-                <select id="coDeliveryType"><option value="Delivery">Delivery</option><option value="Pickup">Pickup</option></select>
-              </div>
-            </div>
-            <div class="form-group"><label>Delivery Address Details</label><input type="text" id="coAddress" placeholder="Sub-city, landmark, dorm..." /></div>
-          </div>
-          <div class="form-group"><label>Order Notes (Optional)</label><textarea id="coNote" rows="2" placeholder="Any notes for ARIFON team..."></textarea></div>
-          <button type="submit" id="checkoutBtn" class="btn btn-primary">Place Pending Order</button>
-        </form>
+      <div class="segmented" style="margin-bottom:10px;">
+        <button class="seg-btn active" id="modePageBtn" onclick="setReaderMode('page')">📄 በገጽ (Paged)</button>
+        <button class="seg-btn" id="modeScrollBtn" onclick="setReaderMode('scroll')">📜 በScroll (Continuous)</button>
+      </div>
+
+      <div id="readerBody" class="reader-page"></div>
+
+      <div id="readerPagerControls" style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px;">
+        <button class="btn btn-soft" style="flex:1;" onclick="turnPage(-1)">← ቀዳሚ ገጽ</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="turnPage(1)">ቀጣይ ገጽ →</button>
       </div>
     </section>
 
-    <!-- VIEW 3: CUSTOM SOURCING -->
+    <!-- ==================== VIEW 4: CUSTOM SOURCING ==================== -->
     <section id="view-sourcing" class="view">
       <div class="card">
-        <h2 style="font-size:1.05rem; margin-bottom:5px;" data-i18n="srcTitle">ልዩ የዕቃ ጥያቄ (Custom Sourcing)</h2>
-        <p style="font-size:0.79rem; color:var(--muted); margin-bottom:14px;" data-i18n="srcSub">በዝርዝሩ ውስጥ የሌለ ዕቃ ይፈልጋሉ? ዝርዝሩን ይላኩልን — አቅራቢዎችን አወዳድረን ዋጋ እና የመድረሻ ጊዜ እንልክልዎታለን።</p>
+        <h2 style="font-size:1.06rem; margin-bottom:5px;">ልዩ የዕቃ ጥያቄ (Custom Sourcing)</h2>
+        <p style="font-size:0.79rem; color:var(--muted); margin-bottom:14px;">በዝርዝሩ ውስጥ የሌለ መጽሐፍ ወይም አካላዊ ዕቃ ይፈልጋሉ? ዝርዝሩን ይላኩልን — ፈልገን ዋጋ እንልክልዎታለን።</p>
         <form id="sourcingForm" onsubmit="submitSourcing(event)">
-          <div class="form-group"><label>Item Name *</label><input type="text" id="srName" placeholder="e.g. HP Laptop Charger, Study Desk Lamp..." required /></div>
-          <div class="form-group"><label>Specifications / Brand / Details *</label><textarea id="srDesc" rows="3" placeholder="Color, model, size, condition..." required></textarea></div>
+          <div class="form-group"><label>የዕቃው / የመጽሐፉ ስም *</label><input type="text" id="srName" required /></div>
+          <div class="form-group"><label>ዝርዝር መግለጫ (Brand, Specs) *</label><textarea id="srDesc" rows="3" required></textarea></div>
           <div class="grid-2">
-            <div class="form-group"><label>Budget (ETB - Optional)</label><input type="number" id="srBudget" placeholder="e.g. 3500" /></div>
-            <div class="form-group"><label>Location *</label><input type="text" id="srLocation" placeholder="City / Campus" required /></div>
+            <div class="form-group"><label>በጀት (ETB - አማራጭ)</label><input type="number" id="srBudget" placeholder="e.g. 2500" /></div>
+            <div class="form-group"><label>አድራሻ *</label><input type="text" id="srLocation" placeholder="Addis / Wolkite..." required /></div>
           </div>
           <div class="grid-2">
-            <div class="form-group"><label>Phone Number *</label><input type="tel" id="srPhone" placeholder="09XXXXXXXX" required /></div>
+            <div class="form-group"><label>ስልክ ቁጥር *</label><input type="tel" id="srPhone" placeholder="09XXXXXXXX" required /></div>
             <div class="form-group"><label>Telegram Username</label><input type="text" id="srTg" placeholder="@username" /></div>
           </div>
           <div class="form-group">
-            <label>Reference Photo (Optional)</label>
+            <label>ፎቶ (አማራጭ)</label>
             <input type="file" id="srPhoto" accept="image/*" onchange="handleSrcPhoto(event)" />
             <img id="srPhotoPreview" style="display:none; width:100%; max-height:150px; object-fit:cover; border-radius:12px; margin-top:8px;" />
           </div>
-          <button type="submit" id="srBtn" class="btn btn-primary">Submit Sourcing Request</button>
+          <button type="submit" class="btn btn-primary">ጥያቄውን ላክ</button>
         </form>
       </div>
     </section>
 
-    <!-- VIEW 4: MY LIBRARY & ORDERS -->
+    <!-- ==================== VIEW 5: MY LIBRARY & ORDERS ==================== -->
     <section id="view-orders" class="view">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <h2 style="font-size:1.02rem;" data-i18n="ordersTitle">የእኔ ግዢዎች እና ትዕዛዞች</h2>
-          <p style="font-size:0.74rem; color:var(--muted);">Digital downloads, orders & sourcing quotes</p>
+          <h2 style="font-size:1.04rem;">📚 የእኔ ቤተ-መጻሕፍት እና ትዕዛዞች</h2>
+          <p style="font-size:0.74rem; color:var(--muted);">የገዟቸው/የተከራዩዋቸው መጻሕፍት፣ ሊንኮች እና ትዕዛዞች</p>
         </div>
         <button class="btn btn-soft btn-sm" onclick="loadAllData()">Refresh</button>
       </div>
 
       <div class="segmented" id="myOrdersTabs">
-        <button class="seg-btn active" onclick="switchMyTab('tab-library', this)">Digital Library</button>
-        <button class="seg-btn" onclick="switchMyTab('tab-orders', this)">My Orders</button>
-        <button class="seg-btn" onclick="switchMyTab('tab-sourcing', this)">Sourcing</button>
+        <button class="seg-btn active" onclick="switchMyTab('tab-library', this)">📖 የእኔ ዲጂታል (Library)</button>
+        <button class="seg-btn" onclick="switchMyTab('tab-orders', this)">📦 ትዕዛዞቼ</button>
+        <button class="seg-btn" onclick="switchMyTab('tab-sourcing', this)">🔎 ጥያቄዎቼ</button>
       </div>
 
       <div id="tab-library"></div>
@@ -384,51 +489,65 @@
       <div id="tab-sourcing" style="display:none;"></div>
     </section>
 
-    <!-- VIEW 5: PROFILE & SUPPORT -->
+    <!-- ==================== VIEW 6: UPGRADED PROFILE ==================== -->
     <section id="view-profile" class="view">
-      <div class="card">
-        <h3 style="font-size:0.98rem; margin-bottom:6px;">Account Identity</h3>
-        <div id="profileInfo" style="font-size:0.82rem; color:var(--muted); line-height:1.7;"></div>
-      </div>
-      <div class="card">
-        <h3 style="font-size:0.98rem; margin-bottom:8px;">Payment Instructions</h3>
-        <div id="paymentInstructionsBox" style="background:var(--surface-soft); padding:12px; border-radius:12px; font-size:0.82rem; line-height:1.75; white-space:pre-wrap;"></div>
-      </div>
-      <div class="card">
-        <h3 style="font-size:0.98rem; margin-bottom:8px;">How ARIFON Works & Support</h3>
-        <div style="font-size:0.8rem; color:var(--muted); line-height:1.65; margin-bottom:12px;">
-          1. Order digital or curated physical items.<br/>
-          2. Send payment via the configured local accounts & submit proof.<br/>
-          3. Once Admin verifies payment, digital items unlock in <b>Digital Library</b> and physical orders are dispatched.
+      <div class="card" style="display:flex; align-items:center; gap:14px;">
+        <div id="profAvatar" style="width:54px; height:54px; border-radius:18px; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:800; flex-shrink:0;">A</div>
+        <div style="min-width:0; flex:1;">
+          <h3 id="profNameDisplay" style="font-size:1.04rem;">Customer</h3>
+          <div id="profMetaDisplay" style="font-size:0.76rem; color:var(--muted);"></div>
         </div>
-        <a id="supportTgLink" class="btn btn-primary" href="#" target="_blank">Chat with ARIFON Support</a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="profOwnedCount">0</div><div class="stat-lbl">የእኔ ዲጂታል</div></div>
+        <div class="stat-box"><div class="stat-val" id="profOrdersCount">0</div><div class="stat-lbl">ጠቅላላ ትዕዛዞች</div></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.95rem; margin-bottom:10px;">የግል መረጃ (ለፈጣን ግብይት)</h3>
+        <form onsubmit="saveUserProfile(event)">
+          <div class="grid-2">
+            <div class="form-group"><label>ሙሉ ስም</label><input type="text" id="profEditName" required /></div>
+            <div class="form-group"><label>ስልክ ቁጥር</label><input type="tel" id="profEditPhone" placeholder="09 / 07..." /></div>
+          </div>
+          <div class="form-group"><label>ከተማ / አድራሻ</label><input type="text" id="profEditCity" placeholder="Addis Ababa / Wolkite..." /></div>
+          <button type="submit" class="btn btn-primary btn-sm">መረጃ አስቀምጥ</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.95rem; margin-bottom:8px;">የክፍያ አካውንቶች እና ድጋፍ</h3>
+        <div style="background:var(--surface-soft); padding:12px; border-radius:12px; font-size:0.8rem; line-height:1.75; margin-bottom:12px;">
+          <b>⚡ Telebirr:</b> <span class="mono" id="profTelebirr"></span><br/>
+          <b>🏦 CBE Bank:</b> <span class="mono" id="profCbe"></span>
+        </div>
+        <a id="supportTgLink" class="btn btn-dark" href="#" target="_blank">💬 የደንበኞች ድጋፍ (Telegram Support)</a>
       </div>
     </section>
 
-    <!-- VIEW 6: ADMIN CONTROL CENTER -->
+    <!-- ==================== VIEW 7: ADMIN CONSOLE ==================== -->
     <section id="view-admin" class="view">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:var(--primary);">
         <div>
           <h2 style="font-size:1.02rem; color:var(--primary);">ARIFON Admin Console</h2>
-          <small style="color:var(--muted);">Curated Catalog • Payments • Digital Vault • Margins</small>
+          <small style="color:var(--muted);">Approve Payments • Manage Books/Links • Margins</small>
         </div>
         <button class="btn btn-soft btn-sm" onclick="loadAllData()">Sync</button>
       </div>
 
       <div class="segmented" id="adminTabs">
         <button class="seg-btn active" onclick="switchAdminTab('adm-overview', this)">Overview</button>
-        <button class="seg-btn" onclick="switchAdminTab('adm-orders', this)">Orders</button>
+        <button class="seg-btn" onclick="switchAdminTab('adm-orders', this)">Orders & Pay</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-products', this)">Products</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-sourcing', this)">Sourcing</button>
-        <button class="seg-btn" onclick="switchAdminTab('adm-suppliers', this)">Suppliers</button>
-        <button class="seg-btn" onclick="switchAdminTab('adm-finance', this)">Finance</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-settings', this)">Settings</button>
       </div>
 
       <div id="adm-overview" class="adm-pane">
         <div class="stats-grid" id="adminKpis"></div>
         <div class="card">
-          <h3 style="font-size:0.9rem; margin-bottom:8px;">Support Tickets</h3>
+          <h3 style="font-size:0.9rem; margin-bottom:8px;">Recent Reports / Tickets</h3>
           <div id="adminTicketsList"></div>
         </div>
       </div>
@@ -436,180 +555,203 @@
       <div id="adm-orders" class="adm-pane" style="display:none;"><div id="adminOrdersList"></div></div>
 
       <div id="adm-products" class="adm-pane" style="display:none;">
-        <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openProductEditor()">+ Add New Product</button>
+        <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openProductEditor()">+ አዲስ ምርት / መጽሐፍ ጨምር</button>
         <div id="adminProductsList"></div>
       </div>
 
       <div id="adm-sourcing" class="adm-pane" style="display:none;"><div id="adminSourcingList"></div></div>
 
-      <div id="adm-suppliers" class="adm-pane" style="display:none;">
-        <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openSupplierModal()">+ Add Private Supplier</button>
-        <div id="adminSuppliersList"></div>
-      </div>
-
-      <div id="adm-finance" class="adm-pane" style="display:none;">
-        <div class="stats-grid" id="adminFinanceKpis"></div>
-        <button class="btn btn-accent" style="margin-bottom:12px;" onclick="exportFinanceCSV()">Export Financial Report (CSV)</button>
-        <div class="card">
-          <h3 style="font-size:0.9rem; margin-bottom:8px;">Promo / Discount Codes</h3>
-          <form onsubmit="createPromoCode(event)" style="display:grid; grid-template-columns:1fr 1fr auto; gap:7px; margin-bottom:10px;">
-            <input type="text" id="newPromoCode" placeholder="CODE (e.g. ARIF10)" required />
-            <input type="number" id="newPromoPct" placeholder="% Off (e.g. 10)" min="1" max="90" required />
-            <button type="submit" class="btn btn-primary btn-sm">Add</button>
-          </form>
-          <div id="adminPromosList"></div>
-        </div>
-      </div>
-
       <div id="adm-settings" class="adm-pane" style="display:none;">
         <div class="card">
-          <h3 style="font-size:0.92rem; margin-bottom:10px;">Platform Settings</h3>
+          <h3 style="font-size:0.94rem; margin-bottom:10px;">የክፍያ አካውንቶች እና መቼቶች</h3>
           <form onsubmit="saveSettings(event)">
-            <div class="form-group"><label>Support Telegram Username (without @)</label><input type="text" id="setSupportTg" /></div>
-            <div class="form-group"><label>Announcement Banner (leave empty to hide)</label><input type="text" id="setBanner" placeholder="e.g. Welcome to ARIFON Launch!" /></div>
-            <div class="form-group"><label>Payment Instructions (Shown to Customers)</label><textarea id="setPayInfo" rows="4"></textarea></div>
-            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <div class="grid-2">
+              <div class="form-group"><label>Telebirr ቁጥር</label><input type="text" id="setTelebirrNum" /></div>
+              <div class="form-group"><label>Telebirr ስም</label><input type="text" id="setTelebirrName" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>CBE አካውንት ቁጥር</label><input type="text" id="setCbeNum" /></div>
+              <div class="form-group"><label>CBE ስም</label><input type="text" id="setCbeName" /></div>
+            </div>
+            <div class="form-group"><label>Support Telegram Username (ያለ @)</label><input type="text" id="setSupportTg" /></div>
+            <div class="form-group"><label>የላይኛው ማስታወቂያ (Banner)</label><input type="text" id="setBanner" placeholder="ባዶ ከተዉት ይጠፋል" /></div>
+            <button type="submit" class="btn btn-primary">መቼቶችን አስቀምጥ</button>
           </form>
         </div>
-        <div class="card">
-          <h3 style="font-size:0.92rem; margin-bottom:8px;">Admin Audit Log (Recent 20)</h3>
-          <div id="adminAuditList" style="font-size:0.75rem; color:var(--muted);"></div>
-        </div>
+        <button class="btn btn-accent" style="margin-bottom:12px;" onclick="exportFinanceCSV()">📊 Export Sales CSV</button>
       </div>
     </section>
   </main>
 
   <!-- BOTTOM NAVIGATION -->
-  <nav class="tab-bar">
+  <nav class="tab-bar" id="mainTabBar">
     <button class="tab-btn active" id="nav-home" onclick="switchView('home')">
       <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span>Store</span>
-    </button>
-    <button class="tab-btn" id="nav-cart" onclick="switchView('cart')">
-      <svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-      <span>Cart</span>
-      <span class="dot-badge" id="cartBadge" style="top:4px; right:14px;">0</span>
+      <span>ገበያ</span>
     </button>
     <button class="tab-btn" id="nav-sourcing" onclick="switchView('sourcing')">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-      <span>Request</span>
+      <span>ጠይቅ</span>
     </button>
     <button class="tab-btn" id="nav-orders" onclick="switchView('orders')">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-      <span>Library</span>
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>ቤተ-መጻሕፍት</span>
     </button>
     <button class="tab-btn" id="nav-profile" onclick="switchView('profile')">
       <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Profile</span>
+      <span>ፕሮፋይል</span>
     </button>
   </nav>
 
-  <!-- MODALS -->
-  <div id="productModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('productModal')">✕</button><div id="productModalBody"></div></div></div>
-  <div id="notifModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('notifModal')">✕</button><div style="display:flex; justify-content:space-between; align-items:center; padding-right:36px; margin-bottom:12px;"><h3>Notifications</h3><button class="btn btn-soft btn-sm" onclick="markAllRead()">Mark all read</button></div><div id="notifListBox" style="max-height:60vh; overflow-y:auto;"></div></div></div>
-
-  <div id="paymentModal" class="modal">
+  <!-- ==================== MODALS ==================== -->
+  <!-- YE-BUNA STYLE SECURE CHECKOUT MODAL (Telebirr | CBE + Rent/Buy + Screenshot) -->
+  <div id="checkoutModal" class="modal">
     <div class="modal-sheet">
-      <button class="close-btn" onclick="closeModal('paymentModal')">✕</button>
-      <h3 style="margin-bottom:8px;">Submit Payment Proof</h3>
-      <div id="payModalInstructions" style="background:var(--surface-soft); padding:10px; border-radius:12px; font-size:0.78rem; margin-bottom:12px; white-space:pre-wrap;"></div>
-      <form onsubmit="submitPaymentProof(event)">
-        <input type="hidden" id="payOrderId" />
-        <div class="form-group"><label>Payment Method</label><select id="payMethod"><option>Telebirr</option><option>CBE Bank Transfer</option><option>Other Local Bank</option></select></div>
-        <div class="form-group"><label>Transaction Reference *</label><input type="text" id="payRef" placeholder="e.g. FT2612... or Telebirr Ref" required /></div>
-        <div class="form-group"><label>Receipt Screenshot (Optional)</label><input type="file" id="payFile" accept="image/*" onchange="handlePayFile(event)" /><img id="payFilePreview" style="display:none; width:100%; max-height:150px; object-fit:contain; border-radius:10px; margin-top:8px;" /></div>
-        <button type="submit" class="btn btn-primary">Send for Verification</button>
+      <button class="close-btn" onclick="closeModal('checkoutModal')">✕</button>
+      <h3 style="font-size:1.12rem; margin-bottom:10px;">⚡ Secure Checkout</h3>
+
+      <!-- Optional Buy vs Rent Switcher -->
+      <div id="chkPlanToggle" class="pay-toggle-wrap" style="display:none;">
+        <button type="button" class="pay-toggle-btn active" id="chkPlanBuy" onclick="selectCheckoutPlan('BUY')">💎 ሙሉ ግዢ</button>
+        <button type="button" class="pay-toggle-btn" id="chkPlanRent" onclick="selectCheckoutPlan('RENT')">⏳ ኪራይ</button>
+      </div>
+
+      <div style="background:var(--danger-soft); color:var(--ink); padding:10px 12px; border-radius:12px; font-size:0.75rem; line-height:1.45; margin-bottom:12px;">
+        ℹ️ ከከፈሉ በኋላ የደረሰኝ ፎቶ (Screenshot) እዚህ ይላኩ። አድሚን እንዳረጋገጠ ምርቱ ወዲያውኑ «<b>ቤተ-መጻሕፍት</b>» ውስጥ ይከፈትልዎታል።
+      </div>
+
+      <div style="background:var(--primary-soft); padding:12px 14px; border-radius:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <span style="font-size:0.84rem; font-weight:700; color:var(--muted);">Total Amount</span>
+        <strong id="chkTotalAmount" class="mono" style="font-size:1.15rem; color:var(--primary);">0 ETB</strong>
+      </div>
+
+      <form id="secureCheckoutForm" onsubmit="submitSecureCheckout(event)">
+        <div class="grid-2">
+          <div class="form-group"><label>FULL NAME *</label><input type="text" id="chkName" placeholder="Abebe" required /></div>
+          <div class="form-group"><label>PHONE NUMBER *</label><input type="tel" id="chkPhone" placeholder="09 or 07..." required /></div>
+        </div>
+        <div id="chkPhysicalBox" style="display:none;">
+          <div class="form-group"><label>DELIVERY LOCATION *</label><input type="text" id="chkCity" placeholder="Addis Ababa / Wolkite..." /></div>
+        </div>
+
+        <label style="display:block; font-size:0.74rem; font-weight:800; color:var(--muted); margin-bottom:6px;">PAYMENT METHOD</label>
+        <div class="pay-toggle-wrap">
+          <button type="button" class="pay-toggle-btn active" id="payBtnTelebirr" onclick="selectPayMethod('Telebirr')">⚡ Telebirr</button>
+          <button type="button" class="pay-toggle-btn" id="payBtnCbe" onclick="selectPayMethod('CBE')">🏦 CBE</button>
+        </div>
+
+        <div class="acct-copy-card">
+          <div>
+            <div id="chkAcctLabel" style="font-size:0.72rem; color:var(--muted); font-weight:700;">Telebirr</div>
+            <div id="chkAcctNum" class="mono" style="font-size:1.02rem; font-weight:800;">0948944979</div>
+            <div id="chkAcctOwner" style="font-size:0.72rem; color:var(--muted);">Sora Taju</div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="copyCurrentAccount()">📋 Copy</button>
+        </div>
+
+        <div class="form-group">
+          <label>TRANSACTION REF / የግብይት ቁጥር (አማራጭ)</label>
+          <input type="text" id="chkRef" placeholder="e.g. FT26... or Telebirr Ref" />
+        </div>
+        <div class="form-group">
+          <label>PAYMENT SCREENSHOT / የክፍያ ደረሰኝ ፎቶ *</label>
+          <input type="file" id="chkReceipt" accept="image/*" required onchange="handleChkReceipt(event)" />
+          <img id="chkReceiptPreview" style="display:none; width:100%; max-height:150px; object-fit:contain; border-radius:12px; margin-top:8px; background:var(--surface-soft);" />
+        </div>
+
+        <button type="submit" id="chkSubmitBtn" class="btn btn-dark" style="padding:14px; border-radius:14px;">🔒 Complete Payment</button>
+        <div style="text-align:center; font-size:0.7rem; color:var(--muted); margin-top:8px;">🔒 Verified Manual Checkout • ARIFON</div>
       </form>
     </div>
   </div>
 
+  <!-- Notifications Modal -->
+  <div id="notifModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('notifModal')">✕</button><div style="display:flex; justify-content:space-between; align-items:center; padding-right:36px; margin-bottom:12px;"><h3>Notifications</h3><button class="btn btn-soft btn-sm" onclick="markAllRead()">Mark read</button></div><div id="notifListBox" style="max-height:60vh; overflow-y:auto;"></div></div></div>
+
+  <!-- Report / Ticket Modal -->
   <div id="ticketModal" class="modal">
     <div class="modal-sheet">
       <button class="close-btn" onclick="closeModal('ticketModal')">✕</button>
-      <h3 style="margin-bottom:10px;">Order Support</h3>
+      <h3 style="margin-bottom:10px;">🚩 Report / Support</h3>
       <form onsubmit="submitTicket(event)">
-        <input type="hidden" id="tkOrderId" />
-        <div class="form-group"><label>Issue</label><select id="tkType"><option>Digital Access Issue</option><option>Payment Verification</option><option>Delivery Update</option><option>Refund Request</option></select></div>
-        <div class="form-group"><label>Message *</label><textarea id="tkMsg" rows="3" required></textarea></div>
-        <button type="submit" class="btn btn-primary">Send Ticket</button>
+        <input type="hidden" id="tkRefId" />
+        <div class="form-group"><label>ጉዳይ</label><select id="tkType"><option>Payment / Access Issue</option><option>Report Product</option><option>Delivery Question</option></select></div>
+        <div class="form-group"><label>መልእክት *</label><textarea id="tkMsg" rows="3" required></textarea></div>
+        <button type="submit" class="btn btn-primary">ላክ</button>
       </form>
     </div>
   </div>
 
+  <!-- Product Editor Modal (Cover Page, Link, In-App Book Text, Rent + Buy, Seller Verified) -->
   <div id="productEditorModal" class="modal">
     <div class="modal-sheet">
       <button class="close-btn" onclick="closeModal('productEditorModal')">✕</button>
-      <h3 id="peTitle" style="margin-bottom:12px;">Add Product</h3>
+      <h3 id="peTitle" style="margin-bottom:12px;">አዲስ ምርት / መጽሐፍ ጨምር</h3>
       <form id="peForm" onsubmit="saveProduct(event)">
         <input type="hidden" id="peId" />
-        <div class="form-group"><label>Product Title *</label><input type="text" id="peName" required /></div>
+        <div class="form-group"><label>የምርቱ / የመጽሐፉ ርዕስ *</label><input type="text" id="peName" required /></div>
         <div class="grid-2">
-          <div class="form-group"><label>Product Type *</label><select id="peType" onchange="toggleProductTypeFields()"><option value="DIGITAL">Digital Product</option><option value="PHYSICAL">Physical Product</option><option value="SERVICE">Digital Service</option></select></div>
-          <div class="form-group"><label>Category *</label><select id="peCat"></select></div>
-        </div>
-        <div class="grid-2">
-          <div class="form-group"><label>Selling Price (ETB) *</label><input type="number" id="pePrice" required /></div>
-          <div class="form-group"><label>Internal Cost (ETB)</label><input type="number" id="peCost" value="0" /></div>
-        </div>
-        <div class="grid-2">
-          <div class="form-group"><label>Status</label><select id="peStatus"><option value="PUBLISHED">Published</option><option value="PAUSED">Paused</option><option value="OUT_OF_STOCK">Out of Stock</option></select></div>
-          <div class="form-group"><label>Featured?</label><select id="peFeatured"><option value="false">No</option><option value="true">Yes (Featured)</option></select></div>
+          <div class="form-group"><label>ዓይነት *</label><select id="peType" onchange="toggleProductTypeFields()"><option value="DIGITAL">Digital / E-Book</option><option value="PHYSICAL">Physical Product</option><option value="SERVICE">Digital Service</option></select></div>
+          <div class="form-group"><label>ምድብ (Category) *</label><select id="peCat"></select></div>
         </div>
 
-        <div id="peDigitalBox">
-          <div class="divider">Digital Delivery (Private Vault)</div>
-          <div class="grid-2">
-            <div class="form-group"><label>File Format</label><input type="text" id="peFormat" placeholder="PDF / ZIP / Notion / MP4" /></div>
-            <div class="form-group"><label>File Size</label><input type="text" id="peSize" placeholder="e.g. 24 MB" /></div>
-          </div>
-          <div class="form-group"><label>Private Download / Access URL *</label><input type="url" id="peDigitalUrl" placeholder="https://drive.google.com/..." /></div>
-          <div class="form-group"><label>Access Instructions (Visible after payment)</label><textarea id="peDigitalNote" rows="2" placeholder="Download link or channel access steps..."></textarea></div>
+        <div class="divider">የዋጋ እና ኪራይ አማራጭ (እንደ ሻጩ ፍላጎት)</div>
+        <div class="grid-2">
+          <div class="form-group"><label>የሙሉ ግዢ ዋጋ (ETB) *</label><input type="number" id="pePrice" required /></div>
+          <div class="form-group"><label>የውስጥ ወጪ (Cost ETB)</label><input type="number" id="peCost" value="0" /></div>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--amber-soft); padding:9px 11px; border-radius:11px;">
+          <input type="checkbox" id="peAllowRent" style="width:auto;" onchange="toggleRentFields()" />
+          <label for="peAllowRent" style="margin:0; color:var(--ink);">⏳ ኪራይ (Rent) አማራጭ ይኑረው</label>
+        </div>
+        <div id="peRentBox" class="grid-2" style="display:none;">
+          <div class="form-group"><label>የኪራይ ዋጋ (ETB)</label><input type="number" id="peRentPrice" placeholder="e.g. 149" /></div>
+          <div class="form-group"><label>የኪራይ ቀናት (Days)</label><input type="number" id="peRentDays" value="10" min="1" /></div>
         </div>
 
-        <div id="pePhysicalBox" style="display:none;">
-          <div class="divider">Physical Fulfilment</div>
-          <div class="grid-2">
-            <div class="form-group"><label>Sourcing Type</label><select id="peSourcingType"><option value="INSTOCK">In Stock</option><option value="SUPPLIER_CONFIRMED">Requires Supplier Confirmation</option><option value="REQUEST_ONLY">Request Only</option></select></div>
-            <div class="form-group"><label>Stock Qty</label><input type="number" id="peStock" value="5" min="0" /></div>
-          </div>
-          <div class="form-group"><label>Delivery / Pickup Notes</label><input type="text" id="peDelInfo" placeholder="1-2 days in Addis / Campus pickup" /></div>
-        </div>
-
-        <div class="form-group"><label>Description *</label><textarea id="peDesc" rows="3" required></textarea></div>
+        <div class="divider">Cover Page እና ፎቶዎች</div>
         <div class="form-group">
-          <label>Product Images (up to 3)</label>
+          <label>Cover Page ፎቶ ይምረጡ (እስከ 3 ፎቶ) *</label>
           <input type="file" id="peImages" accept="image/*" multiple onchange="handleProdImages(event)" />
           <div id="peImgRow" style="display:flex; gap:6px; margin-top:7px;"></div>
         </div>
-        <button type="submit" class="btn btn-primary">Save Product</button>
-      </form>
-    </div>
-  </div>
+        <div class="form-group"><label>ወይም Cover Image URL (አማራጭ)</label><input type="url" id="peCoverUrl" placeholder="https://..." /></div>
 
-  <div id="adminOrderModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('adminOrderModal')">✕</button><div id="adminOrderBody"></div></div></div>
-  <div id="adminSourcingModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('adminSourcingModal')">✕</button><div id="adminSourcingBody"></div></div></div>
-
-  <div id="supplierModal" class="modal">
-    <div class="modal-sheet">
-      <button class="close-btn" onclick="closeModal('supplierModal')">✕</button>
-      <h3 style="margin-bottom:12px;">Private Supplier Record</h3>
-      <form id="supForm" onsubmit="saveSupplier(event)">
-        <input type="hidden" id="supId" />
-        <div class="form-group"><label>Supplier Name *</label><input type="text" id="supName" required /></div>
-        <div class="grid-2">
-          <div class="form-group"><label>Phone / Telegram *</label><input type="text" id="supContact" required /></div>
-          <div class="form-group"><label>Location</label><input type="text" id="supLoc" /></div>
+        <div id="peDigitalBox">
+          <div class="divider">ዲጂታል ይዘት (ቀጥታ ንባብ ወይም ሊንክ)</div>
+          <div class="form-group">
+            <label>የምርቱ ሊንክ (Product / Download Link)</label>
+            <input type="url" id="peDigitalUrl" placeholder="https://drive.google.com/... ወይም t.me/..." />
+          </div>
+          <div class="form-group">
+            <label>📖 በአፑ ውስጥ የሚነበብ ጽሑፍ (PDF ሳያስፈልግ ራሱ በገጽ ይከፋፍለዋል)</label>
+            <textarea id="peBookText" rows="5" placeholder="የመጽሐፉን ወይም የማስታወሻውን ጽሑፍ እዚህ Paste ያድርጉ..."></textarea>
+          </div>
+          <div class="form-group"><label>የመዳረሻ ማስታወሻ (Access Note)</label><input type="text" id="peDigitalNote" placeholder="ለምሳሌ፡ ሊንኩን ነክተው ያውርዱ" /></div>
         </div>
-        <div class="form-group"><label>Categories & Reliability Notes</label><textarea id="supNotes" rows="3"></textarea></div>
-        <button type="submit" class="btn btn-primary">Save Private Supplier</button>
+
+        <div class="divider">ስለ ሻጩ / ደራሲው እና መግለጫ</div>
+        <div class="grid-2">
+          <div class="form-group"><label>የሻጭ / ደራሲ ስም (@handle)</label><input type="text" id="peCreator" placeholder="@arifon ወይም ስም" value="@arifon" /></div>
+          <div class="form-group"><label>ሁኔታ</label><select id="peStatus"><option value="PUBLISHED">Published</option><option value="PAUSED">Paused</option></select></div>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="peVerified" style="width:auto;" checked />
+          <label for="peVerified" style="margin:0;">✓ Verified Seller / Creator ባጅ ይታይ</label>
+        </div>
+        <div class="form-group"><label>ሙሉ መግለጫ (Description) *</label><textarea id="peDesc" rows="4" required></textarea></div>
+        <button type="submit" class="btn btn-primary">ምርቱን አስቀምጥ</button>
       </form>
     </div>
   </div>
+
+  <!-- Admin Sourcing Modal -->
+  <div id="adminSourcingModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('adminSourcingModal')">✕</button><div id="adminSourcingBody"></div></div></div>
 
   <script>
     // =========================================================================
-    // ARIFON — SINGLE-FILE TELEGRAM MINI APP + FIREBASE REALTIME DATABASE
-    // Uses isolated /arifon node on your existing Firebase project
+    // ARIFON V2 — BOOKSTORE UI, IN-APP PAGED READER, YE-BUNA DETAIL & CHECKOUT
+    // Connected to Firebase: /arifon
     // =========================================================================
     const DB_BASE = "https://sora-link-90ffc-default-rtdb.firebaseio.com/arifon";
     const ADMIN_ID = 8356035160;
@@ -626,53 +768,61 @@
     const tgUser = tg?.initDataUnsafe?.user || null;
     const currentUser = tgUser || {
       id: adminParam === String(ADMIN_ID) ? ADMIN_ID : localId,
-      first_name: adminParam === String(ADMIN_ID) ? "ARIFON Admin" : "Guest Customer",
+      first_name: adminParam === String(ADMIN_ID) ? "ARIFON Admin" : "Customer",
       username: adminParam === String(ADMIN_ID) ? "sorataju1" : ""
     };
     const isAdmin = Number(currentUser.id) === ADMIN_ID;
     const safeKey = (s) => String(s || "unknown").replace(/[.#$\[\]\/]/g, "_");
 
-    const DIGITAL_CATS = ["E-books", "Study Notes", "Templates", "Graphics", "Software & Tools", "Digital Services"];
-    const PHYSICAL_CATS = ["Electronics", "Study & Dorm", "Fashion", "Home & Living", "Other"];
-    const ALL_CATS = ["All", ...DIGITAL_CATS, ...PHYSICAL_CATS];
-    const ORDER_STATUSES = ["Pending", "Awaiting Payment", "Payment Under Review", "Paid / Confirmed", "Processing", "Ready / Dispatched", "Completed", "Cancelled", "Refunded"];
+    const DIGITAL_CATS = ["E-books", "Study Notes", "Courses", "Templates", "Software", "Services"];
+    const PHYSICAL_CATS = ["Electronics", "Fashion", "Study & Dorm", "Home & Living", "Other"];
 
     const state = {
       lang: localStorage.getItem("arifon_lang") || "am",
       theme: localStorage.getItem("arifon_theme") || "light",
       typeFilter: "ALL",
       category: "All",
-      cart: JSON.parse(localStorage.getItem("arifon_cart") || "[]"),
-      appliedPromo: null,
+      sort: "featured",
       products: {},
       digitalVault: {},
       orders: {},
       sourcing: {},
-      suppliers: {},
+      reviews: {},
       tickets: {},
-      promos: {},
       notifications: {},
       knownNotifs: new Set(),
-      auditLogs: {},
+      userProfile: JSON.parse(localStorage.getItem("arifon_profile") || "{}"),
       settings: {
-        supportTg: "sorataju1",
-        banner: "",
-        paymentInfo: "Telebirr: 0948944979 (Sora Taju)\nCBE Bank: 1000649943188 (Sora Taju)\n\nNote: Payment is confirmed only after Admin verifies your transaction reference."
+        telebirrNum: "0948944979", telebirrName: "Sora Taju",
+        cbeNum: "1000649943188", cbeName: "Sora Taju",
+        supportTg: "sorataju1", banner: ""
       },
+      // Checkout state
+      chkProduct: null,
+      chkPlan: "BUY", // BUY | RENT
+      chkPayMethod: "Telebirr",
+      chkReceiptBase64: "",
+      // Reader state
+      readerPages: [],
+      readerPageIdx: 0,
+      readerFontSize: 16,
+      readerTheme: "light", // light | sepia | dark-read
+      readerMode: "page",   // page | scroll
+      readerBookId: "",
+      // Temp uploads
       tempProdImgs: [],
-      tempPayImg: "",
       tempSrcImg: ""
     };
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    const fmtETB = (santimOrBirr) => `${Number(santimOrBirr || 0).toLocaleString()} ETB`;
+    const fmtETB = (n) => `${Number(n || 0).toLocaleString()} ብር`;
     function toast(msg) {
       const t = document.getElementById("toast");
       t.innerText = msg; t.style.display = "block";
       clearTimeout(window._t); window._t = setTimeout(() => t.style.display = "none", 2800);
     }
 
-    function compressImg(file, maxDim = 560) {
+    function compressImg(file, maxDim = 600) {
       return new Promise((res, rej) => {
         const r = new FileReader();
         r.onload = (e) => {
@@ -684,7 +834,7 @@
             else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
             c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
-            res(c.toDataURL("image/jpeg", 0.7));
+            res(c.toDataURL("image/jpeg", 0.72));
           };
           img.onerror = rej; img.src = e.target.result;
         };
@@ -692,104 +842,41 @@
       });
     }
 
-    // ---------- I18N & Theme ----------
-    const I18N = {
-      am: {
-        tagline: "ዲጂታል-ቀዳሚ የንግድ መድረክ",
-        heroTitle: "ዲጂታል ምርቶች እና የተመረጡ ዕቃዎች በአንድ ቦታ",
-        heroSub: "ኢ-መጽሐፍት፣ ኮርሶች፣ ቴምፕሌቶች፣ ሶፍትዌሮች እና የተረጋገጡ አካላዊ ዕቃዎችን በቀላሉ ይዘዙ።",
-        ctaDigital: "ዲጂታል ምርቶች",
-        ctaSourcing: "የሌለ ዕቃ ይጠይቁ",
-        tabAll: "ሁሉም", tabDigital: "ዲጂታል", tabPhysical: "አካላዊ ዕቃዎች",
-        emptyTitle: "የፈለጉት ምርት አልተገኘም",
-        emptySub: "የሚፈልጉትን ዕቃ በCustom Sourcing ይጠይቁን — ፈልገን ዋጋ እንልክልዎታለን።",
-        cartTitle: "የግብይት ቅርጫት (Cart)",
-        srcTitle: "ልዩ የዕቃ ጥያቄ (Custom Sourcing)",
-        srcSub: "በዝርዝሩ ውስጥ የሌለ ዕቃ ይፈልጋሉ? ዝርዝሩን ይላኩልን — አቅራቢዎችን አወዳድረን ዋጋ እንልክልዎታለን።",
-        ordersTitle: "የእኔ ግዢዎች እና ትዕዛዞች"
-      },
-      en: {
-        tagline: "Digital-First Commerce",
-        heroTitle: "Digital Products & Curated Goods in One Trusted Place",
-        heroSub: "Discover e-books, study notes, templates, software, and verified physical items.",
-        ctaDigital: "Explore Digital",
-        ctaSourcing: "Request Any Item",
-        tabAll: "All", tabDigital: "Digital", tabPhysical: "Physical",
-        emptyTitle: "No matching products found",
-        emptySub: "Submit a Custom Sourcing request and ARIFON will find verified suppliers and quote you.",
-        cartTitle: "Your Cart",
-        srcTitle: "Custom Sourcing Request",
-        srcSub: "Need something not listed? Send the details and we will source and quote it for you.",
-        ordersTitle: "My Library & Orders"
+    // ---------- Auto-Pagination Engine for In-App Book Reader ----------
+    function splitTextToPages(text, charsPerPage = 1350) {
+      if (!text || !text.trim()) return [];
+      const clean = text.trim();
+      if (clean.includes("===PAGE===")) return clean.split("===PAGE===").map(s => s.trim()).filter(Boolean);
+      const paragraphs = clean.split(/\n+/);
+      const pages = [];
+      let current = "";
+      for (const p of paragraphs) {
+        if ((current.length + p.length + 2) > charsPerPage && current.length > 200) {
+          pages.push(current.trim());
+          current = p + "\n\n";
+        } else {
+          current += p + "\n\n";
+        }
       }
-    };
-
-    const SUN = `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
-    const MOON = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-
-    function applyUI() {
-      document.body.setAttribute("data-theme", state.theme);
-      document.getElementById("themeBtn").innerHTML = state.theme === "dark" ? SUN : MOON;
-      document.getElementById("langBtn").innerText = state.lang === "am" ? "EN" : "አማ";
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const k = el.getAttribute("data-i18n");
-        if (I18N[state.lang][k]) el.innerText = I18N[state.lang][k];
-      });
-    }
-    function toggleTheme() { state.theme = state.theme === "dark" ? "light" : "dark"; localStorage.setItem("arifon_theme", state.theme); applyUI(); }
-    function toggleLang() { state.lang = state.lang === "am" ? "en" : "am"; localStorage.setItem("arifon_lang", state.lang); applyUI(); }
-
-    function switchView(name) {
-      if (name === "admin" && !isAdmin) return;
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(`view-${name}`)?.classList.add("active");
-      document.getElementById(`nav-${name}`)?.classList.add("active");
-      if (name === "cart") renderCart();
-      if (name === "orders") renderMyLibraryAndOrders();
-      if (name === "profile") renderProfile();
-      if (name === "admin" && isAdmin) renderAdminAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    function closeModal(id) { document.getElementById(id).style.display = "none"; }
-
-    // ---------- Firebase Helpers & Audit Log ----------
-    async function fbGet(path) {
-      const r = await fetch(`${DB_BASE}/${path}.json`);
-      const d = await r.json();
-      return (d && !d.error) ? d : {};
-    }
-    async function fbPut(path, data) {
-      const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PUT", body: JSON.stringify(data) });
-      if (!r.ok) throw new Error("Save failed");
-    }
-    async function fbPatch(path, data) {
-      const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PATCH", body: JSON.stringify(data) });
-      if (!r.ok) throw new Error("Update failed");
-    }
-    async function logAudit(action, entity, details) {
-      if (!isAdmin) return;
-      const id = `AUD-${Date.now()}`;
-      const entry = { id, actor: currentUser.first_name, action, entity, details, createdAt: new Date().toISOString() };
-      state.auditLogs[id] = entry;
-      fbPut(`audit_logs/${id}`, entry).catch(() => {});
+      if (current.trim()) pages.push(current.trim());
+      return pages.length ? pages : [clean];
     }
 
-    // ---------- Notifications ----------
-    async function sendNotif(targetId, title, message, type, refId) {
+    // ---------- Firebase Helpers ----------
+    async function fbGet(path) { const r = await fetch(`${DB_BASE}/${path}.json`); const d = await r.json(); return (d && !d.error) ? d : {}; }
+    async function fbPut(path, data) { const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PUT", body: JSON.stringify(data) }); if (!r.ok) throw new Error("Save failed"); }
+    async function fbPatch(path, data) { const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PATCH", body: JSON.stringify(data) }); if (!r.ok) throw new Error("Update failed"); }
+
+    async function sendNotif(targetId, title, message) {
       const k = safeKey(targetId);
       const id = `NTF-${Date.now()}-${Math.floor(Math.random()*999)}`;
-      const n = { id, targetId: k, title, message, type, refId, read: false, createdAt: new Date().toISOString() };
-      await fbPut(`notifications/${k}/${id}`, n).catch(() => {});
+      await fbPut(`notifications/${k}/${id}`, { id, title, message, read: false, createdAt: new Date().toISOString() }).catch(()=>{});
     }
     async function fetchNotifs(isPoll = false) {
       const data = await fbGet(`notifications/${safeKey(currentUser.id)}`);
       if (isPoll) {
         Object.values(data).forEach(n => {
-          if (n && !n.read && !state.knownNotifs.has(n.id)) {
-            toast(`🔔 ${n.title}`);
-            loadAllData();
-          }
+          if (n && !n.read && !state.knownNotifs.has(n.id)) { toast(`🔔 ${n.title}`); loadAllData(); }
         });
       }
       state.notifications = data;
@@ -802,13 +889,10 @@
     function openNotificationsModal() {
       const list = Object.values(state.notifications).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       document.getElementById("notifListBox").innerHTML = list.length ? list.map(n => `
-        <div class="card" style="margin-bottom:8px; padding:11px; border-color:${n.read ? 'var(--border)' : 'var(--primary)'};">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-            <strong style="font-size:0.83rem;">${n.read ? '' : '● '}${esc(n.title)}</strong>
-            <small style="color:var(--muted); font-size:0.68rem;">${(n.createdAt||'').slice(0,10)}</small>
-          </div>
-          <div style="font-size:0.78rem; color:var(--muted); white-space:pre-wrap;">${esc(n.message)}</div>
-        </div>`).join("") : `<p style="text-align:center; color:var(--muted); padding:20px; font-size:0.83rem;">No notifications yet.</p>`;
+        <div class="card" style="padding:11px; margin-bottom:8px; border-color:${n.read?'var(--border)':'var(--primary)'};">
+          <strong style="font-size:0.84rem;">${n.read?'':'● '}${esc(n.title)}</strong>
+          <div style="font-size:0.77rem; color:var(--muted); margin-top:4px; white-space:pre-wrap;">${esc(n.message)}</div>
+        </div>`).join("") : `<p style="text-align:center; color:var(--muted); padding:20px;">ምንም ማሳወቂያ የለም።</p>`;
       document.getElementById("notifModal").style.display = "block";
     }
     async function markAllRead() {
@@ -818,302 +902,353 @@
       fetchNotifs(false); openNotificationsModal();
     }
 
-    // ---------- Data Loader ----------
+    // ---------- Theme & Language ----------
+    const SUN = `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+    const MOON = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    function applyUI() {
+      document.body.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").innerHTML = state.theme === "dark" ? SUN : MOON;
+      document.getElementById("langBtn").innerText = state.lang === "am" ? "EN" : "አማ";
+    }
+    function toggleTheme() { state.theme = state.theme === "dark" ? "light" : "dark"; localStorage.setItem("arifon_theme", state.theme); applyUI(); }
+    function toggleLang() { state.lang = state.lang === "am" ? "en" : "am"; localStorage.setItem("arifon_lang", state.lang); applyUI(); toast(state.lang === "am" ? "አማርኛ ተመርጧል" : "English Selected"); }
+
+    function switchView(name) {
+      if (name === "admin" && !isAdmin) return;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`view-${name}`)?.classList.add("active");
+      document.getElementById(`nav-${name}`)?.classList.add("active");
+      document.getElementById("mainHeader").style.display = name === "reader" ? "none" : "block";
+      document.getElementById("mainTabBar").style.display = name === "reader" ? "none" : "flex";
+      if (name === "orders") renderMyLibraryAndOrders();
+      if (name === "profile") renderProfile();
+      if (name === "admin" && isAdmin) renderAdminAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    // ---------- Load Data ----------
     async function loadAllData() {
       try {
-        const calls = [
-          fbGet("products"), fbGet("orders"), fbGet("sourcing"),
-          fbGet("promos"), fbGet("settings"), fetchNotifs(false)
-        ];
-        if (isAdmin) {
-          calls.push(fbGet("digital_vault"), fbGet("suppliers"), fbGet("tickets"), fbGet("audit_logs"));
-        }
-        const [p, o, s, pr, set, _n, dv, sup, tk, aud] = await Promise.all(calls);
-        state.products = p; state.orders = o; state.sourcing = s; state.promos = pr;
+        const calls = [fbGet("products"), fbGet("orders"), fbGet("sourcing"), fbGet("reviews"), fbGet("settings"), fetchNotifs(false)];
+        if (isAdmin) calls.push(fbGet("digital_vault"), fbGet("tickets"));
+        const [p, o, s, rv, set, _n, dv, tk] = await Promise.all(calls);
+        state.products = p; state.orders = o; state.sourcing = s; state.reviews = rv;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
-        if (isAdmin) { state.digitalVault = dv; state.suppliers = sup; state.tickets = tk; state.auditLogs = aud; }
-      } catch (e) { toast("Connection error. Tap Refresh."); }
+        if (isAdmin) { state.digitalVault = dv; state.tickets = tk; }
+      } catch (e) { toast("Connection error."); }
 
       document.getElementById("catalogLoader").style.display = "none";
-      const banner = document.getElementById("announcementBanner");
-      if (state.settings.banner) { banner.innerText = state.settings.banner; banner.style.display = "block"; }
-      else banner.style.display = "none";
+      const pubCount = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED").length;
+      document.getElementById("statTotalItems").innerText = pubCount;
+      const b = document.getElementById("announcementBanner");
+      if (state.settings.banner) { b.innerText = state.settings.banner; b.style.display = "block"; } else b.style.display = "none";
 
-      renderCategoryPills(); renderCatalog(); updateCartBadge();
-      renderMyLibraryAndOrders(); renderProfile();
+      renderCategoryPills(); renderCatalog(); renderMyLibraryAndOrders(); renderProfile();
       if (isAdmin) renderAdminAll();
     }
 
-    // ---------- Storefront ----------
-    function setTypeFilter(type, btn) {
-      state.typeFilter = type; state.category = "All";
+    // ---------- Storefront (Bookstore Card Layout + Custom Sort Pills) ----------
+    function setTypeFilter(t, btn) {
+      state.typeFilter = t; state.category = "All";
       document.querySelectorAll("#typeTabs .seg-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
-      else {
-        const idx = type === "DIGITAL" ? 1 : (type === "PHYSICAL" ? 2 : 0);
-        document.querySelectorAll("#typeTabs .seg-btn")[idx]?.classList.add("active");
-      }
+      else document.querySelectorAll("#typeTabs .seg-btn")[t==="DIGITAL"?1:(t==="PHYSICAL"?2:0)]?.classList.add("active");
       renderCategoryPills(); renderCatalog();
+    }
+    function setSort(val, btn) {
+      state.sort = val;
+      document.querySelectorAll("#sortPills .sort-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCatalog();
     }
     function renderCategoryPills() {
       const cats = state.typeFilter === "DIGITAL" ? ["All", ...DIGITAL_CATS]
-        : (state.typeFilter === "PHYSICAL" ? ["All", ...PHYSICAL_CATS] : ALL_CATS);
+        : (state.typeFilter === "PHYSICAL" ? ["All", ...PHYSICAL_CATS] : ["All", ...DIGITAL_CATS, ...PHYSICAL_CATS]);
       document.getElementById("categoryPills").innerHTML = cats.map(c =>
-        `<button class="pill ${state.category === c ? 'active' : ''}" onclick="state.category='${esc(c)}';renderCategoryPills();renderCatalog();">${esc(c)}</button>`
+        `<button class="pill ${state.category===c?'active':''}" onclick="state.category='${esc(c)}';renderCategoryPills();renderCatalog();">${esc(c)}</button>`
       ).join("");
     }
+    function getAvgRating(pid) {
+      const list = Object.values(state.reviews[pid] || {}).filter(Boolean);
+      if (!list.length) return { avg: "0", count: 0 };
+      const sum = list.reduce((a, r) => a + Number(r.rating || 5), 0);
+      return { avg: (sum / list.length).toFixed(1), count: list.length };
+    }
+
     function renderCatalog() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const sort = document.getElementById("sortSelect").value;
       let list = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED");
-
-      if (state.typeFilter === "DIGITAL") list = list.filter(p => p.type === "DIGITAL" || p.type === "SERVICE");
+      if (state.typeFilter === "DIGITAL") list = list.filter(p => p.type !== "PHYSICAL");
       else if (state.typeFilter === "PHYSICAL") list = list.filter(p => p.type === "PHYSICAL");
       if (state.category !== "All") list = list.filter(p => p.category === state.category);
-      if (q) list = list.filter(p => (p.name||"").toLowerCase().includes(q) || (p.description||"").toLowerCase().includes(q) || (p.category||"").toLowerCase().includes(q));
+      if (q) list = list.filter(p => (p.name||"").toLowerCase().includes(q) || (p.description||"").toLowerCase().includes(q) || (p.creator||"").toLowerCase().includes(q));
 
-      if (sort === "price_asc") list.sort((a,b) => Number(a.price) - Number(b.price));
-      else if (sort === "price_desc") list.sort((a,b) => Number(b.price) - Number(a.price));
-      else if (sort === "latest") list.sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
-      else list.sort((a,b) => (b.featured?1:0) - (a.featured?1:0) || (b.createdAt||"").localeCompare(a.createdAt||""));
+      if (state.sort === "price_asc") list.sort((a,b) => Number(a.price) - Number(b.price));
+      else if (state.sort === "price_desc") list.sort((a,b) => Number(b.price) - Number(a.price));
+      else if (state.sort === "latest") list.sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+      else list.sort((a,b) => (Number(b.soldCount||0) - Number(a.soldCount||0)) || (b.createdAt||"").localeCompare(a.createdAt||""));
 
-      const grid = document.getElementById("productGrid");
+      const el = document.getElementById("productList");
       const empty = document.getElementById("emptyCatalog");
-      if (!list.length) { grid.innerHTML = ""; empty.style.display = "block"; return; }
+      if (!list.length) { el.innerHTML = ""; empty.style.display = "block"; return; }
       empty.style.display = "none";
 
-      grid.innerHTML = list.map(p => {
-        const img = (p.images && p.images[0]) || "https://via.placeholder.com/400x300/EEF2F8/2453D4?text=ARIFON";
-        const isDig = p.type !== "PHYSICAL";
+      el.innerHTML = list.map(p => {
+        const cover = (p.images && p.images[0]) || p.coverUrl || "https://via.placeholder.com/300x420/EEF2F8/2453D4?text=ARIFON";
+        const rt = getAvgRating(p.id);
+        const pageTag = p.pageCount > 0 ? `📖 ${p.pageCount} ገጾች` : esc(p.category);
+        const hasRent = p.allowRent && Number(p.rentPrice) > 0;
         return `
-          <div class="prod-card" onclick="openProductDetail('${esc(p.id)}')">
-            <div class="prod-img-wrap">
-              <span class="prod-type-chip ${isDig ? 'chip-digital' : 'chip-physical'}">${isDig ? (p.type === 'SERVICE' ? 'Service' : 'Digital') : 'Physical'}</span>
-              <img class="prod-img" src="${img}" loading="lazy" />
+          <div class="book-card">
+            <div class="book-cover-wrap" onclick="openProductDetail('${esc(p.id)}')">
+              <span class="book-type-dot">${p.type==='PHYSICAL'?'📦 ዕቃ':'⚡ ዲጂታል'}</span>
+              <img class="book-cover" src="${esc(cover)}" loading="lazy" />
             </div>
-            <div class="prod-body">
-              <div class="prod-title">${esc(p.name)}</div>
-              <div class="prod-meta">${esc(p.category)}</div>
-              <div class="prod-price mono">${fmtETB(p.price)}</div>
+            <div class="book-info">
+              <div class="book-meta-pill">${pageTag} • ${Number(p.soldCount||0)} ተሽጧል</div>
+              <div class="book-title" onclick="openProductDetail('${esc(p.id)}')">${esc(p.name)}</div>
+              <div class="book-desc">${esc(p.description)}</div>
+              <div class="book-creator">
+                <span>👤 ${esc(p.creator || '@arifon')}</span>
+                ${p.verified ? `<span class="verified-tick" title="Verified">✓</span>` : ''}
+                ${rt.count > 0 ? `<span style="color:var(--amber);">★ ${rt.avg}</span>` : ''}
+              </div>
+              <button class="btn btn-primary btn-sm" style="width:100%; margin-top:4px; padding:8px;" onclick="openProductDetail('${esc(p.id)}')">📖 ስለ ምርቱ</button>
+              <div class="book-actions-row" style="grid-template-columns:${hasRent ? '1fr 1fr' : '1fr'};">
+                ${hasRent ? `<button class="price-pill-btn rent" onclick="openCheckout('${esc(p.id)}', 'RENT')">⏳ ${fmtETB(p.rentPrice)}<br/><small>(${p.rentDays||10} ቀን ኪራይ)</small></button>` : ''}
+                <button class="price-pill-btn buy" onclick="openCheckout('${esc(p.id)}', 'BUY')">💎 ${fmtETB(p.price)}<br/><small>(ሙሉ ግዢ)</small></button>
+              </div>
             </div>
           </div>`;
       }).join("");
     }
 
-    function openProductDetail(id) {
-      const p = state.products[id]; if (!p) return;
-      const imgs = (p.images && p.images.length) ? p.images : ["https://via.placeholder.com/400x260/EEF2F8/2453D4?text=ARIFON"];
-      const isDig = p.type !== "PHYSICAL";
-      const isReqOnly = p.type === "PHYSICAL" && p.sourcingType === "REQUEST_ONLY";
-      const metaBadges = isDig
-        ? `<span class="badge badge-blue">${esc(p.format || 'Digital File')}</span> ${p.fileSize ? `<span class="badge">${esc(p.fileSize)}</span>` : ''}`
-        : `<span class="badge ${p.sourcingType==='INSTOCK'?'badge-green':'badge-warn'}">${p.sourcingType==='INSTOCK' ? `In Stock (${p.stock||0})` : (isReqOnly ? 'Request Only' : 'Supplier Confirmation Req.')}</span>`;
-
-      document.getElementById("productModalBody").innerHTML = `
-        <div style="display:flex; gap:8px; overflow-x:auto; margin-bottom:12px;">
-          ${imgs.map(s => `<img src="${s}" style="width:100%; min-width:100%; height:220px; object-fit:cover; border-radius:14px;" />`).join("")}
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
-          <span class="badge badge-blue">${esc(p.type)}</span>${metaBadges}
-        </div>
-        <h2 style="font-size:1.12rem; margin-bottom:4px;">${esc(p.name)}</h2>
-        <div class="mono" style="font-size:1.18rem; font-weight:800; color:var(--primary); margin-bottom:10px;">${fmtETB(p.price)}</div>
-        <div style="background:var(--surface-soft); padding:12px; border-radius:12px; font-size:0.83rem; white-space:pre-wrap; margin-bottom:12px;">${esc(p.description)}</div>
-        ${!isDig && p.deliveryInfo ? `<p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;"><b>Delivery:</b> ${esc(p.deliveryInfo)}</p>` : ''}
-        ${isReqOnly
-          ? `<button class="btn btn-primary" onclick="closeModal('productModal');document.getElementById('srName').value='${esc(p.name)}';switchView('sourcing');">Request This Item</button>`
-          : `<div style="display:flex; gap:8px;">
-              <button class="btn btn-primary" onclick="addToCart('${esc(p.id)}', true)">Buy Now</button>
-              <button class="btn btn-soft" onclick="addToCart('${esc(p.id)}', false)">Add to Cart</button>
-            </div>`
-        }`;
-      document.getElementById("productModal").style.display = "block";
-    }
-
-    // ---------- Cart & Checkout ----------
-    function saveCart() { localStorage.setItem("arifon_cart", JSON.stringify(state.cart)); updateCartBadge(); }
-    function updateCartBadge() {
-      const count = state.cart.reduce((s, i) => s + i.qty, 0);
-      const b = document.getElementById("cartBadge");
-      b.innerText = count; b.style.display = count > 0 ? "inline-flex" : "none";
-    }
-    function addToCart(pid, goCheckout) {
+    // ---------- YE-BUNA STYLE FULL PRODUCT DETAIL PAGE ----------
+    function openProductDetail(pid) {
       const p = state.products[pid]; if (!p) return;
-      const existing = state.cart.find(i => i.productId === pid);
-      if (existing) {
-        if (p.type === "PHYSICAL") existing.qty += 1;
-        else toast("Digital item is already in your cart.");
-      } else {
-        state.cart.push({ productId: pid, qty: 1 });
-      }
-      saveCart(); closeModal("productModal");
-      if (goCheckout) switchView("cart");
-      else toast("Added to cart!");
-    }
-    function changeCartQty(pid, delta) {
-      const item = state.cart.find(i => i.productId === pid); if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) state.cart = state.cart.filter(i => i.productId !== pid);
-      saveCart(); renderCart();
-    }
-    function applyPromoCode() {
-      const code = (document.getElementById("promoInput").value || "").trim().toUpperCase();
-      const promo = Object.values(state.promos).find(p => p && p.active && p.code === code);
-      if (!promo) { state.appliedPromo = null; toast("Invalid or inactive code."); }
-      else { state.appliedPromo = promo; toast(`Promo ${promo.code} (-${promo.percent}%) applied!`); }
-      renderCart();
-    }
+      const imgs = (p.images && p.images.length) ? p.images : (p.coverUrl ? [p.coverUrl] : ["https://via.placeholder.com/400x400/EEF2F8/2453D4?text=ARIFON"]);
+      const rt = getAvgRating(pid);
+      const hasRent = p.allowRent && Number(p.rentPrice) > 0;
+      const revs = Object.values(state.reviews[pid] || {}).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
 
-    function renderCart() {
-      const listEl = document.getElementById("cartItemsList");
-      const box = document.getElementById("checkoutBox");
-      // Filter out archived/unpublished products
-      state.cart = state.cart.filter(i => state.products[i.productId] && state.products[i.productId].status === "PUBLISHED");
-      saveCart();
+      document.getElementById("productDetailContent").innerHTML = `
+        <div class="detail-cover-box">
+          <span class="detail-float-left">${p.type==='PHYSICAL' ? '📦 PHYSICAL' : '⚡ DIGITAL'}</span>
+          <span class="detail-float-right">• ${Number(p.soldCount||0)} sold</span>
+          <img id="detailMainImg" class="detail-cover-img" src="${esc(imgs[0])}" />
+        </div>
+        ${imgs.length > 1 ? `<div style="display:flex; gap:8px; overflow-x:auto; margin-bottom:12px;">
+          ${imgs.map(src => `<img src="${esc(src)}" onclick="document.getElementById('detailMainImg').src='${esc(src)}'" style="width:68px; height:68px; object-fit:cover; border-radius:12px; border:2px solid var(--border); cursor:pointer;" />`).join("")}
+        </div>` : ''}
 
-      if (!state.cart.length) {
-        listEl.innerHTML = `<div class="card" style="text-align:center; padding:26px; color:var(--muted); font-size:0.85rem;">Your cart is empty.</div>`;
-        box.style.display = "none"; return;
-      }
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-dark" style="padding:14px; font-size:0.92rem; border-radius:16px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">
+            💎 ${p.type==='PHYSICAL'?'አሁን ይዘዙ':'ሙሉ ግዢ'} — ${fmtETB(p.price)}
+          </button>
+          ${hasRent ? `<button class="btn btn-amber" style="padding:13px; border-radius:16px;" onclick="openCheckout('${esc(p.id)}', 'RENT')">
+            ⏳ ለ ${p.rentDays||10} ቀን ይከራዩ — ${fmtETB(p.rentPrice)}
+          </button>` : ''}
+        </div>
 
-      let subtotal = 0, hasPhysical = false;
-      listEl.innerHTML = state.cart.map(ci => {
-        const p = state.products[ci.productId];
-        const line = Number(p.price) * ci.qty; subtotal += line;
-        if (p.type === "PHYSICAL") hasPhysical = true;
-        return `
-          <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <div>
-              <strong style="font-size:0.86rem;">${esc(p.name)}</strong>
-              <div style="font-size:0.75rem; color:var(--muted);">${esc(p.type)} • <span class="mono">${fmtETB(p.price)}</span></div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="shareItem('${esc(p.name)}')">🔗 Share</button>
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="openTicketModal('${esc(p.id)}')">🚩 Report</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="badge badge-blue">${esc(p.category)} ${p.pageCount > 0 ? `• ${p.pageCount} ገጾች` : ''}</span>
+            <span class="mono" style="font-weight:800; color:var(--primary);">${fmtETB(p.price)}</span>
+          </div>
+          <h2 style="font-size:1.22rem; margin-bottom:6px;">${esc(p.name)}</h2>
+          <div style="font-size:0.8rem; color:var(--muted); padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
+            <span style="color:var(--amber);">★</span> <b>${rt.avg}</b> / 5 · ${rt.count} reviews
+          </div>
+          <div style="font-size:0.86rem; white-space:pre-wrap; line-height:1.7;">${esc(p.description)}</div>
+
+          <!-- Seller Verification & Sales Cards (Ye-Buna Style) -->
+          <div class="seller-grid">
+            <div class="seller-stat-card">
+              <div class="seller-stat-lbl">STATUS</div>
+              <div class="seller-stat-val" style="color:${p.verified?'var(--accent)':'var(--muted)'};">${p.verified ? '✓ Verified' : 'Standard'}</div>
             </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              ${p.type === "PHYSICAL" ? `<button class="btn btn-soft btn-sm" onclick="changeCartQty('${esc(p.id)}', -1)">-</button><span class="mono" style="font-size:0.84rem; font-weight:700;">${ci.qty}</span><button class="btn btn-soft btn-sm" onclick="changeCartQty('${esc(p.id)}', 1)">+</button>` : `<button class="btn btn-danger btn-sm" onclick="changeCartQty('${esc(p.id)}', -1)">Remove</button>`}
+            <div class="seller-stat-card">
+              <div class="seller-stat-lbl">SALES</div>
+              <div class="seller-stat-val">${Number(p.soldCount||0)} Sold</div>
             </div>
-          </div>`;
-      }).join("");
+            <div class="seller-stat-card" style="grid-column:span 2;">
+              <div class="seller-stat-lbl">CREATOR / SELLER</div>
+              <div class="seller-stat-val" style="color:var(--primary);">${esc(p.creator || '@arifon')} ${p.verified ? '✓' : ''}</div>
+            </div>
+          </div>
+        </div>
 
-      const discount = state.appliedPromo ? Math.round(subtotal * (Number(state.appliedPromo.percent) / 100)) : 0;
-      const total = Math.max(0, subtotal - discount);
+        <div class="card" style="background:var(--accent-soft); border-color:transparent;">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--accent); line-height:1.9;">
+            🔒 Secure Telebirr & CBE Checkout<br/>
+            💬 24/7 ARIFON Telegram Support
+          </div>
+        </div>
 
-      document.getElementById("cartTotals").innerHTML = `
-        <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><b class="mono">${fmtETB(subtotal)}</b></div>
-        ${discount > 0 ? `<div style="display:flex; justify-content:space-between; color:var(--accent);"><span>Discount (${esc(state.appliedPromo.code)})</span><b class="mono">-${fmtETB(discount)}</b></div>` : ''}
-        <div style="display:flex; justify-content:space-between; margin-top:6px; padding-top:6px; border-top:1px solid var(--border); font-size:0.95rem;"><span>Total</span><b class="mono" style="color:var(--primary);">${fmtETB(total)}</b></div>`;
+        <!-- Reviews Section -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="font-size:0.98rem;">What Buyers Say</h3>
+            <span class="badge badge-warn">★ ${rt.avg} / 5.0</span>
+          </div>
+          ${revs.length ? revs.map(r => `
+            <div style="padding:9px 0; border-bottom:1px solid var(--border); font-size:0.8rem;">
+              <div style="display:flex; justify-content:space-between;"><b>${esc(r.userName)}</b><span style="color:var(--amber);">${'★'.repeat(Number(r.rating||5))}</span></div>
+              <div style="color:var(--muted); margin-top:3px;">${esc(r.comment)}</div>
+            </div>`).join("") : `<p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">ገና አስተያየት አልተሰጠም — የመጀመሪያው ይሁኑ!</p>`}
 
-      document.getElementById("physicalAddressFields").style.display = hasPhysical ? "block" : "none";
-      document.getElementById("coCity").required = hasPhysical;
-      if (!document.getElementById("coName").value && currentUser.first_name) document.getElementById("coName").value = currentUser.first_name;
-      box.style.display = "block";
+          <form onsubmit="submitReview(event, '${esc(p.id)}')" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <select id="revStars" style="width:110px;"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
+              <input type="text" id="revText" placeholder="አስተያየትዎን ይጻፉ..." required />
+            </div>
+            <button type="submit" class="btn btn-soft btn-sm">አስተያየት ላክ</button>
+          </form>
+        </div>
+      `;
+      switchView("detail");
     }
 
-    async function submitCheckout(e) {
+    async function submitReview(e, pid) {
       e.preventDefault();
-      if (!state.cart.length) return;
-      const btn = document.getElementById("checkoutBtn");
-      btn.disabled = true; btn.innerText = "Creating Order...";
+      const rid = `REV-${Date.now()}`;
+      const rev = { id: rid, userName: state.userProfile.name || currentUser.first_name || "Buyer", rating: Number(document.getElementById("revStars").value), comment: document.getElementById("revText").value.trim(), createdAt: new Date().toISOString() };
+      await fbPut(`reviews/${pid}/${rid}`, rev);
+      if (!state.reviews[pid]) state.reviews[pid] = {};
+      state.reviews[pid][rid] = rev;
+      toast("አስተያየትዎ ተልኳል!"); openProductDetail(pid);
+    }
+    function shareItem(name) {
+      const txt = `ARIFON — ${name}`;
+      if (navigator.share) navigator.share({ title: name, text: txt, url: location.href }).catch(()=>{});
+      else { navigator.clipboard?.writeText(`${txt} ${location.href}`); toast("ሊንኩ ኮፒ ተደርጓል!"); }
+    }
 
-      // Revalidate prices from latest loaded catalog
-      let subtotal = 0, totalCost = 0;
-      const items = state.cart.map(ci => {
-        const p = state.products[ci.productId];
-        subtotal += Number(p.price) * ci.qty;
-        totalCost += Number(p.cost || 0) * ci.qty;
-        return {
-          productId: p.id, title: p.name, type: p.type, qty: ci.qty,
-          unitPrice: Number(p.price), unitCost: Number(p.cost || 0),
-          fulfilmentStatus: p.type === "PHYSICAL" ? "Pending Confirmation" : "Locked (Awaiting Payment)",
-          digitalAccessGranted: false, digitalUrl: "", digitalNote: ""
-        };
-      });
-      const discount = state.appliedPromo ? Math.round(subtotal * (Number(state.appliedPromo.percent) / 100)) : 0;
-      const total = Math.max(0, subtotal - discount);
+    // ---------- YE-BUNA STYLE SECURE CHECKOUT (Telebirr | CBE) ----------
+    function openCheckout(pid, plan = "BUY") {
+      const p = state.products[pid]; if (!p) return;
+      state.chkProduct = p;
+      state.chkPlan = (plan === "RENT" && p.allowRent) ? "RENT" : "BUY";
+      state.chkPayMethod = "Telebirr";
+      state.chkReceiptBase64 = "";
+
+      document.getElementById("secureCheckoutForm").reset();
+      document.getElementById("chkReceiptPreview").style.display = "none";
+      document.getElementById("chkName").value = state.userProfile.name || currentUser.first_name || "";
+      document.getElementById("chkPhone").value = state.userProfile.phone || "";
+      document.getElementById("chkCity").value = state.userProfile.city || "";
+
+      const hasRent = p.allowRent && Number(p.rentPrice) > 0;
+      document.getElementById("chkPlanToggle").style.display = hasRent ? "grid" : "none";
+      if (hasRent) {
+        document.getElementById("chkPlanBuy").innerText = `💎 ሙሉ ግዢ (${p.price} ብር)`;
+        document.getElementById("chkPlanRent").innerText = `⏳ ${p.rentDays||10} ቀን ኪራይ (${p.rentPrice} ብር)`;
+      }
+      document.getElementById("chkPhysicalBox").style.display = p.type === "PHYSICAL" ? "block" : "none";
+      document.getElementById("chkCity").required = p.type === "PHYSICAL";
+
+      selectCheckoutPlan(state.chkPlan);
+      selectPayMethod("Telebirr");
+      document.getElementById("checkoutModal").style.display = "block";
+    }
+
+    function selectCheckoutPlan(plan) {
+      state.chkPlan = plan;
+      document.getElementById("chkPlanBuy").classList.toggle("active", plan === "BUY");
+      document.getElementById("chkPlanRent").classList.toggle("active", plan === "RENT");
+      const price = plan === "RENT" ? Number(state.chkProduct.rentPrice) : Number(state.chkProduct.price);
+      document.getElementById("chkTotalAmount").innerText = `${price.toLocaleString()}.00 ETB`;
+    }
+
+    function selectPayMethod(method) {
+      state.chkPayMethod = method;
+      document.getElementById("payBtnTelebirr").classList.toggle("active", method === "Telebirr");
+      document.getElementById("payBtnCbe").classList.toggle("active", method === "CBE");
+      if (method === "Telebirr") {
+        document.getElementById("chkAcctLabel").innerText = "⚡ Telebirr Account";
+        document.getElementById("chkAcctNum").innerText = state.settings.telebirrNum;
+        document.getElementById("chkAcctOwner").innerText = state.settings.telebirrName;
+      } else {
+        document.getElementById("chkAcctLabel").innerText = "🏦 CBE (ንግድ ባንክ)";
+        document.getElementById("chkAcctNum").innerText = state.settings.cbeNum;
+        document.getElementById("chkAcctOwner").innerText = state.settings.cbeName;
+      }
+    }
+
+    function copyCurrentAccount() {
+      const num = document.getElementById("chkAcctNum").innerText;
+      navigator.clipboard?.writeText(num);
+      toast(`ቁጥሩ (${num}) ኮፒ ተደርጓል!`);
+    }
+
+    async function handleChkReceipt(e) {
+      const f = e.target.files[0]; if (!f) return;
+      state.chkReceiptBase64 = await compressImg(f, 560);
+      const img = document.getElementById("chkReceiptPreview"); img.src = state.chkReceiptBase64; img.style.display = "block";
+    }
+
+    async function submitSecureCheckout(e) {
+      e.preventDefault();
+      if (!state.chkReceiptBase64) return toast("እባክዎ የክፍያ ደረሰኝ ፎቶ (Screenshot) ያስገቡ።");
+      const btn = document.getElementById("chkSubmitBtn");
+      btn.disabled = true; btn.innerText = "በመላክ ላይ...";
+
+      const p = state.chkProduct;
+      const isRent = state.chkPlan === "RENT";
+      const total = isRent ? Number(p.rentPrice) : Number(p.price);
       const oid = `ARF-${Date.now().toString().slice(-6)}`;
 
       const order = {
         id: oid,
+        productId: p.id,
+        productName: p.name,
+        productType: p.type,
+        planType: state.chkPlan, // BUY | RENT
+        rentDays: isRent ? Number(p.rentDays || 10) : 0,
+        total,
+        cost: Number(p.cost || 0),
         customerId: String(currentUser.id),
-        customerName: document.getElementById("coName").value.trim(),
-        phone: document.getElementById("coPhone").value.trim(),
-        telegramUsername: currentUser.username || "",
-        city: document.getElementById("coCity").value.trim(),
-        deliveryType: document.getElementById("coDeliveryType").value,
-        address: document.getElementById("coAddress").value.trim(),
-        customerNote: document.getElementById("coNote").value.trim(),
-        items, subtotal, discount, promoCode: state.appliedPromo?.code || "", total,
-        supplierCost: totalCost, deliveryCost: 0, refundAmount: 0,
-        orderStatus: "Awaiting Payment",
-        paymentStatus: "Unpaid",
+        customerName: document.getElementById("chkName").value.trim(),
+        phone: document.getElementById("chkPhone").value.trim(),
+        city: document.getElementById("chkCity").value.trim(),
+        paymentMethod: state.chkPayMethod,
+        paymentRef: document.getElementById("chkRef").value.trim(),
+        paymentReceipt: state.chkReceiptBase64,
+        paymentStatus: "Pending", // Pending | Approved | Rejected
+        accessGranted: false,
+        expiresAt: "",
+        digitalUrl: "",
+        digitalNote: "",
+        hasInAppBook: false,
         createdAt: new Date().toISOString()
       };
 
       try {
         await fbPut(`orders/${oid}`, order);
         state.orders[oid] = order;
-        state.cart = []; state.appliedPromo = null; saveCart();
-        sendNotif(ADMIN_ID, `New Order: ${oid}`, `${order.customerName} (${order.phone}) • ${fmtETB(total)}`, "orders", oid);
-        toast(`Order ${oid} created! Please submit payment.`);
+        // Save customer name/phone for next time
+        state.userProfile = { name: order.customerName, phone: order.phone, city: order.city };
+        localStorage.setItem("arifon_profile", JSON.stringify(state.userProfile));
+
+        sendNotif(ADMIN_ID, `አዲስ ክፍያ: ${oid}`, `${p.name} (${isRent?'ኪራይ':'ግዢ'}) • ${fmtETB(total)}\n${order.customerName} (${order.paymentMethod})`);
+        closeModal("checkoutModal");
+        toast("ደረሰኙ ተልኳል! አድሚን ሲያረጋግጥ ይከፈትልዎታል።");
         switchView("orders");
         switchMyTab("tab-orders", document.querySelectorAll("#myOrdersTabs .seg-btn")[1]);
-      } catch (err) { toast("Failed to create order."); }
-      finally { btn.disabled = false; btn.innerText = "Place Pending Order"; }
+      } catch (err) { toast("ስህተት ተፈጥሯል። ደግመው ይሞክሩ።"); }
+      finally { btn.disabled = false; btn.innerText = "🔒 Complete Payment"; }
     }
 
-    // ---------- Custom Sourcing ----------
-    async function handleSrcPhoto(e) {
-      const f = e.target.files[0]; if (!f) return;
-      state.tempSrcImg = await compressImg(f, 520);
-      const img = document.getElementById("srPhotoPreview"); img.src = state.tempSrcImg; img.style.display = "block";
-    }
-    async function submitSourcing(e) {
-      e.preventDefault();
-      const sid = `SRC-${Date.now().toString().slice(-6)}`;
-      const req = {
-        id: sid, customerId: String(currentUser.id), customerName: currentUser.first_name || "Customer",
-        itemName: document.getElementById("srName").value.trim(),
-        description: document.getElementById("srDesc").value.trim(),
-        budget: Number(document.getElementById("srBudget").value) || 0,
-        location: document.getElementById("srLocation").value.trim(),
-        phone: document.getElementById("srPhone").value.trim(),
-        telegramUsername: document.getElementById("srTg").value.trim().replace(/^@/, ""),
-        photo: state.tempSrcImg || "",
-        status: "New Request", quotedPrice: 0, internalCost: 0, deliveryEstimate: "", quoteNote: "",
-        createdAt: new Date().toISOString()
-      };
-      await fbPut(`sourcing/${sid}`, req);
-      state.sourcing[sid] = req;
-      sendNotif(ADMIN_ID, `New Sourcing Request: ${sid}`, `${req.itemName} • Budget: ${fmtETB(req.budget)}`, "sourcing", sid);
-      document.getElementById("sourcingForm").reset();
-      document.getElementById("srPhotoPreview").style.display = "none"; state.tempSrcImg = "";
-      toast(`Request ${sid} submitted!`);
-      switchView("orders");
-      switchMyTab("tab-sourcing", document.querySelectorAll("#myOrdersTabs .seg-btn")[2]);
-    }
-
-    async function approveSourcingQuote(sid) {
-      const s = state.sourcing[sid]; if (!s || s.quotedPrice <= 0) return;
-      const oid = `ARF-${Date.now().toString().slice(-6)}`;
-      const order = {
-        id: oid, customerId: s.customerId, customerName: s.customerName, phone: s.phone,
-        telegramUsername: s.telegramUsername || "", city: s.location, deliveryType: "Delivery", address: s.location,
-        customerNote: `Converted from Sourcing ${sid}`,
-        items: [{ productId: sid, title: s.itemName, type: "PHYSICAL", qty: 1, unitPrice: s.quotedPrice, unitCost: s.internalCost || 0, fulfilmentStatus: "Supplier Confirmed" }],
-        subtotal: s.quotedPrice, discount: 0, total: s.quotedPrice,
-        supplierCost: s.internalCost || 0, deliveryCost: 0, refundAmount: 0,
-        orderStatus: "Awaiting Payment", paymentStatus: "Unpaid", sourcingId: sid,
-        createdAt: new Date().toISOString()
-      };
-      await fbPut(`orders/${oid}`, order);
-      await fbPatch(`sourcing/${sid}`, { status: "Converted to Order", convertedOrderId: oid });
-      state.orders[oid] = order; state.sourcing[sid].status = "Converted to Order";
-      sendNotif(ADMIN_ID, `Quote Approved (${sid})`, `Converted to Order ${oid} • ${fmtETB(s.quotedPrice)}`, "orders", oid);
-      toast(`Quote approved! Order ${oid} created.`);
-      renderMyLibraryAndOrders();
-    }
-
-    // ---------- My Library & Orders ----------
+    // ---------- MY LIBRARY & IN-APP BOOK READER ----------
     function switchMyTab(id, btn) {
-      ["tab-library", "tab-orders", "tab-sourcing"].forEach(t => document.getElementById(t).style.display = t === id ? "block" : "none");
+      ["tab-library", "tab-orders", "tab-sourcing"].forEach(t => document.getElementById(t).style.display = t===id?"block":"none");
       document.querySelectorAll("#myOrdersTabs .seg-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }
@@ -1123,274 +1258,275 @@
       const myOrders = Object.values(state.orders).filter(o => o && String(o.customerId) === uid).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       const mySrc = Object.values(state.sourcing).filter(s => s && String(s.customerId) === uid).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
 
-      // 1. Digital Library (Entitlements)
-      const entitlements = [];
-      myOrders.forEach(o => (o.items || []).forEach(it => {
-        if (it.type !== "PHYSICAL") entitlements.push({ orderId: o.id, payStatus: o.paymentStatus, ...it });
-      }));
-      document.getElementById("tab-library").innerHTML = entitlements.length ? entitlements.map(e => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong style="font-size:0.88rem;">${esc(e.title)}</strong>
-            <span class="badge ${e.digitalAccessGranted ? 'badge-green' : 'badge-warn'}">${e.digitalAccessGranted ? 'Unlocked ✓' : 'Locked'}</span>
-          </div>
-          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">Order ${esc(e.orderId)} • Payment: ${esc(e.payStatus)}</div>
-          ${e.digitalAccessGranted && e.digitalUrl
-            ? `${e.digitalNote ? `<div style="background:var(--surface-soft); padding:9px; border-radius:10px; font-size:0.78rem; margin-bottom:9px;">${esc(e.digitalNote)}</div>` : ''}
-               <a class="btn btn-accent btn-sm" href="${esc(e.digitalUrl)}" target="_blank">Open / Download Digital Product</a>`
-            : `<p style="font-size:0.77rem; color:var(--muted);">Access unlocks automatically once Admin verifies your payment.</p>`}
-        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted); font-size:0.84rem;">No digital purchases yet.</div>`;
+      const unlocked = myOrders.filter(o => o.productType !== "PHYSICAL" && o.accessGranted);
+      document.getElementById("tab-library").innerHTML = unlocked.length ? unlocked.map(o => {
+        const isExpired = o.planType === "RENT" && o.expiresAt && new Date() > new Date(o.expiresAt);
+        const daysLeft = o.planType === "RENT" && o.expiresAt ? Math.max(0, Math.ceil((new Date(o.expiresAt) - new Date()) / 86400000)) : null;
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <strong>${esc(o.productName)}</strong>
+              <span class="badge ${isExpired?'badge-red':'badge-green'}">${isExpired ? 'ጊዜው አልቋል' : (o.planType==='RENT' ? `ቀሪ ${daysLeft} ቀን` : 'ሙሉ መዳረሻ ✓')}</span>
+            </div>
+            ${!isExpired ? `
+              ${o.digitalNote ? `<div style="font-size:0.78rem; color:var(--muted); margin-bottom:9px;">${esc(o.digitalNote)}</div>` : ''}
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${o.hasInAppBook ? `<button class="btn btn-primary btn-sm" onclick="openBookReader('${esc(o.id)}', '${esc(o.productId)}', '${esc(o.productName)}')">📖 በአፑ ውስጥ አንብብ</button>` : ''}
+                ${o.digitalUrl ? `<a class="btn btn-accent btn-sm" href="${esc(o.digitalUrl)}" target="_blank">🔗 ሊንኩን ክፈት / አውርድ</a>` : ''}
+              </div>` : `<p style="font-size:0.78rem; color:var(--danger);">የኪራይ ጊዜዎ አልቋል። እንደገና ለማንበብ ይከራዩ ወይም ይግዙ።</p>`}
+          </div>`;
+      }).join("") : `<div class="card" style="text-align:center; padding:26px; color:var(--muted); font-size:0.84rem;">እስካሁን የተከፈተ ዲጂታል ምርት/መጽሐፍ የለዎትም።</div>`;
 
-      // 2. My Orders
       document.getElementById("tab-orders").innerHTML = myOrders.length ? myOrders.map(o => `
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong class="mono" style="font-size:0.86rem;">${esc(o.id)}</strong>
-            <span class="badge badge-blue">${esc(o.orderStatus)}</span>
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+            <strong class="mono" style="font-size:0.84rem;">${esc(o.id)}</strong>
+            <span class="badge ${o.paymentStatus==='Approved'?'badge-green':(o.paymentStatus==='Rejected'?'badge-red':'badge-warn')}">${esc(o.paymentStatus)}</span>
           </div>
-          <div style="font-size:0.8rem; margin-bottom:6px;">${(o.items||[]).map(i => `${esc(i.title)} (x${i.qty})`).join(", ")}</div>
-          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
-            Total: <b class="mono" style="color:var(--ink);">${fmtETB(o.total)}</b> • Payment: <b>${esc(o.paymentStatus)}</b>
-            ${o.paymentRef ? ` • Ref: <code class="mono">${esc(o.paymentRef)}</code>` : ''}
-          </div>
-          ${o.customerVisibleNote ? `<div style="background:var(--primary-soft); padding:8px 10px; border-radius:10px; font-size:0.77rem; margin-bottom:9px;">${esc(o.customerVisibleNote)}</div>` : ''}
-          <div style="display:flex; gap:7px; flex-wrap:wrap;">
-            ${o.paymentStatus !== "Verified" && o.orderStatus !== "Cancelled" ? `<button class="btn btn-primary btn-sm" onclick="openPaymentModal('${esc(o.id)}')">Submit Payment Proof</button>` : ''}
-            <button class="btn btn-soft btn-sm" onclick="openTicketModal('${esc(o.id)}')">Support</button>
-          </div>
-        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted); font-size:0.84rem;">No orders yet.</div>`;
+          <div style="font-size:0.84rem; font-weight:700;">${esc(o.productName)} (${o.planType==='RENT'?`${o.rentDays} ቀን ኪራይ`:'ግዢ'})</div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">${fmtETB(o.total)} • ${esc(o.paymentMethod)}</div>
+          ${o.rejectReason ? `<div style="background:var(--danger-soft); color:var(--danger); padding:8px; border-radius:9px; font-size:0.76rem; margin-top:7px;">ምክንያት: ${esc(o.rejectReason)}</div>` : ''}
+        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">ምንም ትዕዛዝ የለዎትም።</div>`;
 
-      // 3. My Sourcing Requests
       document.getElementById("tab-sourcing").innerHTML = mySrc.length ? mySrc.map(s => `
         <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-            <strong>${esc(s.itemName)}</strong>
-            <span class="badge badge-warn">${esc(s.status)}</span>
-          </div>
-          <div style="font-size:0.77rem; color:var(--muted);">${esc(s.id)} • ${esc(s.location)}</div>
-          ${s.quotedPrice > 0 ? `<div style="background:var(--accent-soft); padding:10px; border-radius:12px; font-size:0.8rem; margin-top:8px;">
-            <b>ARIFON Quote:</b> <span class="mono">${fmtETB(s.quotedPrice)}</span> ${s.deliveryEstimate ? `• ETA: ${esc(s.deliveryEstimate)}` : ''}<br/>
-            ${esc(s.quoteNote || '')}
-          </div>` : ''}
-          ${s.status === "Quote Sent" ? `<button class="btn btn-accent btn-sm" style="margin-top:9px;" onclick="approveSourcingQuote('${esc(s.id)}')">Approve Quote & Create Order</button>` : ''}
-        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted); font-size:0.84rem;">No sourcing requests yet.</div>`;
+          <div style="display:flex; justify-content:space-between;"><strong>${esc(s.itemName)}</strong><span class="badge badge-warn">${esc(s.status)}</span></div>
+          <div style="font-size:0.77rem; color:var(--muted); margin-top:4px;">${esc(s.id)} • ${esc(s.location)}</div>
+          ${s.quotedPrice > 0 ? `<div style="background:var(--accent-soft); padding:9px; border-radius:10px; font-size:0.8rem; margin-top:8px;"><b>የአሪፎን ዋጋ:</b> ${fmtETB(s.quotedPrice)}<br/>${esc(s.quoteNote||'')}</div>` : ''}
+        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">ምንም ጥያቄ አልላኩም።</div>`;
     }
 
-    // ---------- Payment Proof & Support Ticket ----------
-    function openPaymentModal(oid) {
-      document.getElementById("payOrderId").value = oid;
-      document.getElementById("payModalInstructions").innerText = state.settings.paymentInfo;
-      document.getElementById("payRef").value = "";
-      document.getElementById("payFile").value = "";
-      document.getElementById("payFilePreview").style.display = "none";
-      state.tempPayImg = "";
-      document.getElementById("paymentModal").style.display = "block";
+    async function openBookReader(orderId, prodId, title) {
+      toast("መጽሐፉን በመክፈት ላይ...");
+      const vault = await fbGet(`digital_vault/${prodId}`);
+      if (!vault || !vault.bookText) return toast("የንባብ ጽሑፍ አልተገኘም።");
+      state.readerBookId = prodId;
+      state.readerPages = splitTextToPages(vault.bookText, 1350);
+      const savedIdx = Number(localStorage.getItem(`arifon_page_${prodId}`) || 0);
+      state.readerPageIdx = Math.min(savedIdx, Math.max(0, state.readerPages.length - 1));
+      document.getElementById("readerTitle").innerText = title;
+      switchView("reader");
+      renderReader();
     }
-    async function handlePayFile(e) {
-      const f = e.target.files[0]; if (!f) return;
-      state.tempPayImg = await compressImg(f, 520);
-      const img = document.getElementById("payFilePreview"); img.src = state.tempPayImg; img.style.display = "block";
+
+    function renderReader() {
+      const body = document.getElementById("readerBody");
+      body.style.fontSize = `${state.readerFontSize}px`;
+      body.className = `reader-page ${state.readerTheme === 'light' ? '' : state.readerTheme}`;
+      if (state.readerMode === "page") {
+        body.innerText = state.readerPages[state.readerPageIdx] || "";
+        document.getElementById("readerPageInfo").innerText = `ገጽ ${state.readerPageIdx + 1} / ${state.readerPages.length}`;
+        document.getElementById("readerPagerControls").style.display = "flex";
+        localStorage.setItem(`arifon_page_${state.readerBookId}`, state.readerPageIdx);
+      } else {
+        body.innerHTML = state.readerPages.map((pg, i) => `<div style="margin-bottom:24px; padding-bottom:18px; border-bottom:1px dashed var(--border);"><div class="mono" style="font-size:0.7rem; color:var(--muted); margin-bottom:8px;">— ገጽ ${i+1} —</div>${esc(pg)}</div>`).join("");
+        document.getElementById("readerPageInfo").innerText = `ጠቅላላ ${state.readerPages.length} ገጾች (Scroll)`;
+        document.getElementById("readerPagerControls").style.display = "none";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    async function submitPaymentProof(e) {
+    function turnPage(delta) {
+      const next = state.readerPageIdx + delta;
+      if (next < 0 || next >= state.readerPages.length) return toast(next < 0 ? "የመጀመሪያ ገጽ ላይ ነዎት" : "የመጨረሻ ገጽ ላይ ደርሰዋል");
+      state.readerPageIdx = next; renderReader();
+    }
+    function setReaderMode(mode) {
+      state.readerMode = mode;
+      document.getElementById("modePageBtn").classList.toggle("active", mode === "page");
+      document.getElementById("modeScrollBtn").classList.toggle("active", mode === "scroll");
+      renderReader();
+    }
+    function changeReaderFont(d) { state.readerFontSize = Math.min(24, Math.max(13, state.readerFontSize + d)); renderReader(); }
+    function cycleReaderTheme() {
+      const order = ["light", "sepia", "dark-read"];
+      state.readerTheme = order[(order.indexOf(state.readerTheme) + 1) % order.length];
+      renderReader();
+    }
+    function exitReader() { switchView("orders"); }
+
+    // ---------- Profile & Sourcing ----------
+    function renderProfile() {
+      const uid = String(currentUser.id);
+      const myOrders = Object.values(state.orders).filter(o => o && String(o.customerId) === uid);
+      const owned = myOrders.filter(o => o.accessGranted).length;
+      const name = state.userProfile.name || currentUser.first_name || "Customer";
+      document.getElementById("profAvatar").innerText = name.charAt(0).toUpperCase();
+      document.getElementById("profNameDisplay").innerText = name;
+      document.getElementById("profMetaDisplay").innerText = `${currentUser.username ? '@'+currentUser.username+' • ' : ''}ID: ${currentUser.id}`;
+      document.getElementById("profOwnedCount").innerText = owned;
+      document.getElementById("profOrdersCount").innerText = myOrders.length;
+      document.getElementById("profEditName").value = name;
+      document.getElementById("profEditPhone").value = state.userProfile.phone || "";
+      document.getElementById("profEditCity").value = state.userProfile.city || "";
+      document.getElementById("profTelebirr").innerText = `${state.settings.telebirrNum} (${state.settings.telebirrName})`;
+      document.getElementById("profCbe").innerText = `${state.settings.cbeNum} (${state.settings.cbeName})`;
+      document.getElementById("supportTgLink").href = `https://t.me/${esc(state.settings.supportTg || 'sorataju1')}`;
+    }
+    function saveUserProfile(e) {
       e.preventDefault();
-      const oid = document.getElementById("payOrderId").value;
-      const patch = {
-        paymentMethod: document.getElementById("payMethod").value,
-        paymentRef: document.getElementById("payRef").value.trim(),
-        paymentReceipt: state.tempPayImg || "",
-        paymentStatus: "Under Review",
-        orderStatus: "Payment Under Review"
-      };
-      await fbPatch(`orders/${oid}`, patch);
-      Object.assign(state.orders[oid], patch);
-      sendNotif(ADMIN_ID, `Payment Proof: ${oid}`, `Method: ${patch.paymentMethod} • Ref: ${patch.paymentRef}`, "orders", oid);
-      closeModal("paymentModal"); toast("Payment proof submitted!"); renderMyLibraryAndOrders();
+      state.userProfile = { name: document.getElementById("profEditName").value.trim(), phone: document.getElementById("profEditPhone").value.trim(), city: document.getElementById("profEditCity").value.trim() };
+      localStorage.setItem("arifon_profile", JSON.stringify(state.userProfile));
+      toast("ፕሮፋይልዎ ተቀምጧል!"); renderProfile();
     }
-    function openTicketModal(oid) { document.getElementById("tkOrderId").value = oid; document.getElementById("tkMsg").value = ""; document.getElementById("ticketModal").style.display = "block"; }
+
+    async function handleSrcPhoto(e) {
+      const f = e.target.files[0]; if (!f) return;
+      state.tempSrcImg = await compressImg(f, 520);
+      const img = document.getElementById("srPhotoPreview"); img.src = state.tempSrcImg; img.style.display = "block";
+    }
+    async function submitSourcing(e) {
+      e.preventDefault();
+      const sid = `SRC-${Date.now().toString().slice(-6)}`;
+      const req = {
+        id: sid, customerId: String(currentUser.id), customerName: state.userProfile.name || currentUser.first_name,
+        itemName: document.getElementById("srName").value.trim(), description: document.getElementById("srDesc").value.trim(),
+        budget: Number(document.getElementById("srBudget").value) || 0, location: document.getElementById("srLocation").value.trim(),
+        phone: document.getElementById("srPhone").value.trim(), telegramUsername: document.getElementById("srTg").value.trim().replace(/^@/,""),
+        photo: state.tempSrcImg || "", status: "New Request", quotedPrice: 0, quoteNote: "", createdAt: new Date().toISOString()
+      };
+      await fbPut(`sourcing/${sid}`, req); state.sourcing[sid] = req;
+      sendNotif(ADMIN_ID, `አዲስ የዕቃ ጥያቄ: ${sid}`, `${req.itemName} • ${req.phone}`);
+      document.getElementById("sourcingForm").reset(); document.getElementById("srPhotoPreview").style.display = "none"; state.tempSrcImg = "";
+      toast("ጥያቄዎ ተልኳል!"); switchView("orders");
+    }
+    function openTicketModal(refId) { document.getElementById("tkRefId").value = refId; document.getElementById("tkMsg").value = ""; document.getElementById("ticketModal").style.display = "block"; }
     async function submitTicket(e) {
       e.preventDefault();
       const tid = `TCK-${Date.now().toString().slice(-6)}`;
-      const tk = { id: tid, orderId: document.getElementById("tkOrderId").value, type: document.getElementById("tkType").value, message: document.getElementById("tkMsg").value.trim(), customerId: String(currentUser.id), customerName: currentUser.first_name, status: "Open", createdAt: new Date().toISOString() };
-      await fbPut(`tickets/${tid}`, tk);
-      sendNotif(ADMIN_ID, `Support Ticket: ${tid}`, `${tk.type} (${tk.orderId}): ${tk.message}`, "tickets", tid);
-      closeModal("ticketModal"); toast("Support ticket sent!");
+      await fbPut(`tickets/${tid}`, { id: tid, refId: document.getElementById("tkRefId").value, type: document.getElementById("tkType").value, message: document.getElementById("tkMsg").value.trim(), customerName: currentUser.first_name, status: "Open", createdAt: new Date().toISOString() });
+      sendNotif(ADMIN_ID, `Report/Ticket: ${tid}`, document.getElementById("tkMsg").value.trim());
+      closeModal("ticketModal"); toast("መልእክትዎ ተልኳል!");
     }
 
-    function renderProfile() {
-      document.getElementById("profileInfo").innerHTML = `<b>Name:</b> ${esc(currentUser.first_name)}<br/><b>ID:</b> <span class="mono">${esc(currentUser.id)}</span>${currentUser.username ? `<br/><b>Telegram:</b> @${esc(currentUser.username)}` : ''}`;
-      document.getElementById("paymentInstructionsBox").innerText = state.settings.paymentInfo;
-      document.getElementById("supportTgLink").href = `https://t.me/${esc(state.settings.supportTg || 'sorataju1')}`;
-    }
-
-    // ---------- ADMIN OPERATIONS ----------
+    // ---------- ADMIN OPERATIONS (ONE-TAP APPROVE / REJECT) ----------
     function switchAdminTab(id, btn) {
       document.querySelectorAll(".adm-pane").forEach(p => p.style.display = "none");
       document.querySelectorAll("#adminTabs .seg-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(id).style.display = "block"; btn.classList.add("active");
     }
-
     function renderAdminAll() {
       if (!isAdmin) return;
       const orders = Object.values(state.orders).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       const prods = Object.values(state.products).filter(p => p && !p.archived);
       const srcs = Object.values(state.sourcing).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
-      const sups = Object.values(state.suppliers).filter(s => s && !s.archived);
       const tks = Object.values(state.tickets).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
 
-      const paidOrders = orders.filter(o => o.paymentStatus === "Verified");
-      const gross = paidOrders.reduce((s, o) => s + Number(o.total || 0), 0);
-      const costs = paidOrders.reduce((s, o) => s + Number(o.supplierCost || 0) + Number(o.deliveryCost || 0) + Number(o.refundAmount || 0), 0);
-      const net = gross - costs;
-      const pendingPay = orders.filter(o => o.paymentStatus === "Under Review").length;
+      const approved = orders.filter(o => o.paymentStatus === "Approved");
+      const rev = approved.reduce((s,o) => s + Number(o.total||0), 0);
+      const pending = orders.filter(o => o.paymentStatus === "Pending").length;
 
       document.getElementById("adminKpis").innerHTML = `
-        <div class="stat-box"><div class="stat-val">${orders.length}</div><div class="stat-lbl">Total Orders</div></div>
-        <div class="stat-box"><div class="stat-val" style="color:var(--warn);">${pendingPay}</div><div class="stat-lbl">Verify Payment</div></div>
-        <div class="stat-box"><div class="stat-val mono">${fmtETB(gross)}</div><div class="stat-lbl">Realized Sales</div></div>
-        <div class="stat-box"><div class="stat-val mono" style="color:var(--accent);">${fmtETB(net)}</div><div class="stat-lbl">Net Margin</div></div>`;
+        <div class="stat-box"><div class="stat-val" style="color:var(--amber);">${pending}</div><div class="stat-lbl">Pending Verify</div></div>
+        <div class="stat-box"><div class="stat-val">${approved.length}</div><div class="stat-lbl">Approved Sales</div></div>
+        <div class="stat-box" style="grid-column:span 2;"><div class="stat-val mono" style="color:var(--accent);">${fmtETB(rev)}</div><div class="stat-lbl">Total Verified Revenue</div></div>`;
 
-      document.getElementById("adminTicketsList").innerHTML = tks.length ? tks.slice(0, 8).map(t => `
-        <div style="background:var(--surface-soft); padding:10px; border-radius:10px; margin-bottom:8px; font-size:0.79rem;">
-          <div style="display:flex; justify-content:space-between;"><b>${esc(t.type)} (${esc(t.orderId)})</b><span class="badge ${t.status==='Open'?'badge-red':'badge-green'}">${esc(t.status)}</span></div>
-          <div style="color:var(--muted); margin:4px 0;">${esc(t.customerName)}: ${esc(t.message)}</div>
-          ${t.status === "Open" ? `<button class="btn btn-soft btn-sm" onclick="resolveTicket('${esc(t.id)}')">Mark Resolved</button>` : ''}
-        </div>`).join("") : `<p style="font-size:0.8rem; color:var(--muted);">No tickets.</p>`;
+      document.getElementById("adminTicketsList").innerHTML = tks.length ? tks.slice(0,8).map(t => `
+        <div style="background:var(--surface-soft); padding:9px; border-radius:10px; margin-bottom:7px; font-size:0.78rem;">
+          <b>${esc(t.type)} (${esc(t.refId)})</b> — ${esc(t.customerName)}<br/><span style="color:var(--muted);">${esc(t.message)}</span>
+        </div>`).join("") : `<p style="font-size:0.78rem; color:var(--muted);">No tickets.</p>`;
 
       document.getElementById("adminOrdersList").innerHTML = orders.map(o => `
         <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
             <strong class="mono">${esc(o.id)}</strong>
-            <span class="badge ${o.paymentStatus==='Verified'?'badge-green':'badge-warn'}">${esc(o.paymentStatus)}</span>
+            <span class="badge ${o.paymentStatus==='Approved'?'badge-green':(o.paymentStatus==='Rejected'?'badge-red':'badge-warn')}">${esc(o.paymentStatus)}</span>
           </div>
-          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
-            ${esc(o.customerName)} (${esc(o.phone)}) • <b class="mono">${fmtETB(o.total)}</b> • Status: <b>${esc(o.orderStatus)}</b>
+          <div style="font-size:0.82rem; font-weight:700;">${esc(o.productName)} (${o.planType==='RENT'?`${o.rentDays} ቀን ኪራይ`:'ሙሉ ግዢ'})</div>
+          <div style="font-size:0.76rem; color:var(--muted); margin:4px 0 8px;">
+            ${esc(o.customerName)} (${esc(o.phone)}) • <b>${fmtETB(o.total)}</b> via ${esc(o.paymentMethod)}
+            ${o.paymentRef ? ` • Ref: <code class="mono">${esc(o.paymentRef)}</code>` : ''}
           </div>
-          <button class="btn btn-primary btn-sm" onclick="openAdminOrder('${esc(o.id)}')">Manage / Verify / Unlock Digital</button>
-        </div>`).join("") || `<p style="text-align:center; color:var(--muted);">No orders.</p>`;
+          ${o.paymentReceipt ? `<img src="${o.paymentReceipt}" style="width:100%; max-height:200px; object-fit:contain; border-radius:12px; background:var(--surface-soft); margin-bottom:10px;" />` : ''}
+          <div style="display:flex; gap:8px;">
+            ${o.paymentStatus !== "Approved" ? `<button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveOrder('${esc(o.id)}')">✓ Approve & Unlock</button>` : ''}
+            ${o.paymentStatus !== "Rejected" ? `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="adminRejectOrder('${esc(o.id)}')">✕ Reject</button>` : ''}
+          </div>
+        </div>`).join("") || `<p style="text-align:center; color:var(--muted);">No orders yet.</p>`;
 
       document.getElementById("adminProductsList").innerHTML = prods.map(p => `
         <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div><strong>${esc(p.name)}</strong><div style="font-size:0.75rem; color:var(--muted);">${esc(p.type)} • ${fmtETB(p.price)} • ${esc(p.status)}</div></div>
+          <div><strong>${esc(p.name)}</strong><div style="font-size:0.74rem; color:var(--muted);">${fmtETB(p.price)} ${p.allowRent?`| ኪራይ ${fmtETB(p.rentPrice)}`:''} • Sold: ${p.soldCount||0}</div></div>
           <div style="display:flex; gap:5px;">
             <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}')">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Archive</button>
           </div>
-        </div>`).join("") || `<p style="text-align:center; color:var(--muted);">No products yet.</p>`;
+        </div>`).join("") || `<p style="text-align:center; color:var(--muted);">ምንም ምርት የለም።</p>`;
 
       document.getElementById("adminSourcingList").innerHTML = srcs.map(s => `
         <div class="card">
-          <div style="display:flex; justify-content:space-between;"><strong>${esc(s.itemName)}</strong><span class="badge badge-warn">${esc(s.status)}</span></div>
-          <div style="font-size:0.77rem; color:var(--muted); margin:5px 0;">${esc(s.customerName)} (${esc(s.phone)}) • Budget: ${fmtETB(s.budget)} • ${esc(s.location)}</div>
-          <button class="btn btn-primary btn-sm" onclick="openAdminSourcing('${esc(s.id)}')">Review & Send Quote</button>
+          <strong>${esc(s.itemName)}</strong> (${esc(s.status)})<div style="font-size:0.76rem; color:var(--muted); margin:4px 0;">${esc(s.customerName)} (${esc(s.phone)}) • ${esc(s.location)}</div>
+          <button class="btn btn-primary btn-sm" onclick="openAdminSourcing('${esc(s.id)}')">Send Quote</button>
         </div>`).join("") || `<p style="text-align:center; color:var(--muted);">No sourcing requests.</p>`;
 
-      document.getElementById("adminSuppliersList").innerHTML = sups.map(s => `
-        <div class="card"><strong>${esc(s.name)}</strong><div style="font-size:0.78rem; color:var(--muted); margin:4px 0;">${esc(s.contact)} • ${esc(s.location||'-')}</div><div style="font-size:0.76rem;">${esc(s.notes||'')}</div></div>
-      `).join("") || `<p style="text-align:center; color:var(--muted);">No private suppliers saved.</p>`;
-
-      document.getElementById("adminFinanceKpis").innerHTML = `
-        <div class="stat-box"><div class="stat-val mono">${fmtETB(gross)}</div><div class="stat-lbl">Gross Paid Sales</div></div>
-        <div class="stat-box"><div class="stat-val mono">${fmtETB(costs)}</div><div class="stat-lbl">Costs & Refunds</div></div>
-        <div class="stat-box" style="grid-column:span 2;"><div class="stat-val mono" style="color:var(--accent);">${fmtETB(net)}</div><div class="stat-lbl">Realized Net Margin</div></div>`;
-
-      document.getElementById("adminPromosList").innerHTML = Object.values(state.promos).filter(Boolean).map(p => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:0.8rem;">
-          <span><b class="mono">${esc(p.code)}</b> (-${p.percent}%)</span>
-          <button class="btn btn-soft btn-sm" onclick="togglePromo('${esc(p.code)}', ${!p.active})">${p.active ? 'Disable' : 'Enable'}</button>
-        </div>`).join("") || `<p style="font-size:0.78rem; color:var(--muted);">No promo codes.</p>`;
-
-      document.getElementById("setSupportTg").value = state.settings.supportTg || "";
+      document.getElementById("setTelebirrNum").value = state.settings.telebirrNum;
+      document.getElementById("setTelebirrName").value = state.settings.telebirrName;
+      document.getElementById("setCbeNum").value = state.settings.cbeNum;
+      document.getElementById("setCbeName").value = state.settings.cbeName;
+      document.getElementById("setSupportTg").value = state.settings.supportTg;
       document.getElementById("setBanner").value = state.settings.banner || "";
-      document.getElementById("setPayInfo").value = state.settings.paymentInfo || "";
-
-      const logs = Object.values(state.auditLogs).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||"")).slice(0, 20);
-      document.getElementById("adminAuditList").innerHTML = logs.map(l => `<div style="padding:5px 0; border-bottom:1px solid var(--border);"><b>${esc(l.action)}</b> (${esc(l.entity)}) — ${esc(l.details)} <span style="opacity:0.7;">[${(l.createdAt||'').slice(0,16)}]</span></div>`).join("") || "No audit logs yet.";
     }
 
-    function openAdminOrder(oid) {
+    async function adminApproveOrder(oid) {
       const o = state.orders[oid]; if (!o) return;
-      const hasDig = (o.items || []).some(i => i.type !== "PHYSICAL");
-      document.getElementById("adminOrderBody").innerHTML = `
-        <h3 class="mono" style="margin-bottom:6px;">${esc(oid)}</h3>
-        <div style="font-size:0.79rem; color:var(--muted); margin-bottom:10px;">
-          ${esc(o.customerName)} • ${esc(o.phone)} ${o.city ? `• ${esc(o.city)}` : ''}<br/>
-          Total: <b>${fmtETB(o.total)}</b> • Ref: <code class="mono">${esc(o.paymentRef || 'None')}</code>
-        </div>
-        ${o.paymentReceipt ? `<img src="${o.paymentReceipt}" style="width:100%; max-height:170px; object-fit:contain; border-radius:10px; background:var(--surface-soft); margin-bottom:10px;" />` : ''}
-        <form onsubmit="saveAdminOrder(event, '${esc(oid)}')">
-          <div class="grid-2">
-            <div class="form-group"><label>Payment Status</label><select id="aoPay"><option ${o.paymentStatus==='Unpaid'?'selected':''}>Unpaid</option><option ${o.paymentStatus==='Under Review'?'selected':''}>Under Review</option><option ${o.paymentStatus==='Verified'?'selected':''}>Verified</option><option ${o.paymentStatus==='Rejected'?'selected':''}>Rejected</option></select></div>
-            <div class="form-group"><label>Order Status</label><select id="aoStatus">${ORDER_STATUSES.map(s=>`<option ${o.orderStatus===s?'selected':''}>${s}</option>`).join("")}</select></div>
-          </div>
-          <div class="grid-2">
-            <div class="form-group"><label>Supplier Cost (ETB)</label><input type="number" id="aoCost" value="${o.supplierCost||0}" /></div>
-            <div class="form-group"><label>Delivery / Refund (ETB)</label><input type="number" id="aoRefund" value="${o.refundAmount||0}" /></div>
-          </div>
-          ${hasDig ? `<div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--accent-soft); padding:10px; border-radius:10px;">
-            <input type="checkbox" id="aoUnlockDig" style="width:auto;" ${(o.items||[]).some(i=>i.digitalAccessGranted)?'checked':''} />
-            <label for="aoUnlockDig" style="margin:0; color:var(--ink);">Grant Digital Access (Copies links from Private Vault)</label>
-          </div>` : ''}
-          <div class="form-group"><label>Note to Customer (Visible)</label><textarea id="aoCustNote" rows="2">${esc(o.customerVisibleNote||'')}</textarea></div>
-          <button type="submit" class="btn btn-primary">Save & Notify Customer</button>
-        </form>`;
-      document.getElementById("adminOrderModal").style.display = "block";
-    }
-
-    async function saveAdminOrder(e, oid) {
-      e.preventDefault();
-      const o = state.orders[oid];
-      const payStatus = document.getElementById("aoPay").value;
-      const orderStatus = document.getElementById("aoStatus").value;
-      const unlockDig = document.getElementById("aoUnlockDig")?.checked || false;
-
-      const updatedItems = (o.items || []).map(it => {
-        if (it.type !== "PHYSICAL") {
-          const vault = state.digitalVault[it.productId] || {};
-          return {
-            ...it,
-            digitalAccessGranted: unlockDig,
-            digitalUrl: unlockDig ? (vault.url || "") : "",
-            digitalNote: unlockDig ? (vault.note || "") : "",
-            fulfilmentStatus: unlockDig ? "Access Granted" : "Locked"
-          };
-        }
-        return it;
-      });
-
+      const vault = state.digitalVault[o.productId] || {};
+      const exp = o.planType === "RENT" ? new Date(Date.now() + Number(o.rentDays || 10) * 86400000).toISOString() : "";
       const patch = {
-        paymentStatus: payStatus, orderStatus,
-        supplierCost: Number(document.getElementById("aoCost").value) || 0,
-        refundAmount: Number(document.getElementById("aoRefund").value) || 0,
-        customerVisibleNote: document.getElementById("aoCustNote").value.trim(),
-        items: updatedItems, updatedAt: new Date().toISOString()
+        paymentStatus: "Approved",
+        accessGranted: true,
+        expiresAt: exp,
+        digitalUrl: vault.url || "",
+        digitalNote: vault.note || "",
+        hasInAppBook: !!(vault.bookText && vault.bookText.trim()),
+        rejectReason: ""
       };
       await fbPatch(`orders/${oid}`, patch);
       Object.assign(state.orders[oid], patch);
-      logAudit("UPDATE_ORDER", oid, `Pay:${payStatus}, Status:${orderStatus}, DigitalUnlock:${unlockDig}`);
-      sendNotif(o.customerId, `Order Update: ${oid}`, `Status: ${orderStatus} • Payment: ${payStatus}${unlockDig ? '\nYour digital product is now unlocked in Digital Library!' : ''}`, "orders", oid);
-      closeModal("adminOrderModal"); toast("Order updated!"); renderAdminAll();
+
+      // Increment real soldCount on product
+      const prod = state.products[o.productId];
+      if (prod) {
+        const newSold = Number(prod.soldCount || 0) + 1;
+        prod.soldCount = newSold;
+        await fbPatch(`products/${o.productId}`, { soldCount: newSold }).catch(()=>{});
+      }
+
+      sendNotif(o.customerId, `✅ ክፍያዎ ጸድቋል (${oid})`, `«${o.productName}» አሁን «ቤተ-መጻሕፍት» ውስጥ ተከፍቶልዎታል!`);
+      toast("ጸድቋል! ለገዢው ተከፍቷል።"); renderAdminAll(); renderCatalog();
     }
 
-    // ---------- Product CRUD (With Separate Private Digital Vault) ----------
+    async function adminRejectOrder(oid) {
+      const reason = prompt("የመሰረዣ/Reject ምክንያት ይጻፉ (ለምሳሌ፡ ደረሰኙ ግልጽ አይደለም):");
+      if (reason === null) return;
+      const patch = { paymentStatus: "Rejected", accessGranted: false, rejectReason: reason || "Payment not verified" };
+      await fbPatch(`orders/${oid}`, patch);
+      Object.assign(state.orders[oid], patch);
+      sendNotif(state.orders[oid].customerId, `❌ ክፍያ አልጸደቀም (${oid})`, `ምክንያት: ${patch.rejectReason}`);
+      toast("Order Rejected."); renderAdminAll();
+    }
+
+    // ---------- Product Editor ----------
     function toggleProductTypeFields() {
       const t = document.getElementById("peType").value;
       document.getElementById("peDigitalBox").style.display = t === "PHYSICAL" ? "none" : "block";
-      document.getElementById("pePhysicalBox").style.display = t === "PHYSICAL" ? "block" : "none";
       const cats = t === "PHYSICAL" ? PHYSICAL_CATS : DIGITAL_CATS;
       document.getElementById("peCat").innerHTML = cats.map(c => `<option>${c}</option>`).join("");
+    }
+    function toggleRentFields() {
+      document.getElementById("peRentBox").style.display = document.getElementById("peAllowRent").checked ? "grid" : "none";
     }
     async function handleProdImages(e) {
       const files = Array.from(e.target.files || []).slice(0, 3);
       state.tempProdImgs = [];
-      for (const f of files) state.tempProdImgs.push(await compressImg(f, 560));
-      document.getElementById("peImgRow").innerHTML = state.tempProdImgs.map(s => `<img src="${s}" style="width:58px;height:58px;object-fit:cover;border-radius:8px;"/>`).join("");
+      for (const f of files) state.tempProdImgs.push(await compressImg(f, 580));
+      document.getElementById("peImgRow").innerHTML = state.tempProdImgs.map(s => `<img src="${s}" style="width:58px;height:78px;object-fit:cover;border-radius:8px;"/>`).join("");
     }
     function openProductEditor(id = null) {
       document.getElementById("peForm").reset();
       document.getElementById("peId").value = id || "";
-      document.getElementById("peTitle").innerText = id ? "Edit Product" : "Add Product";
+      document.getElementById("peTitle").innerText = id ? "ምርት አስተካክል" : "አዲስ ምርት / መጽሐፍ ጨምር";
       state.tempProdImgs = []; document.getElementById("peImgRow").innerHTML = "";
-      toggleProductTypeFields();
+      toggleProductTypeFields(); toggleRentFields();
+
       if (id && state.products[id]) {
         const p = state.products[id]; const v = state.digitalVault[id] || {};
         document.getElementById("peName").value = p.name || "";
@@ -1399,138 +1535,110 @@
         document.getElementById("peCat").value = p.category || "";
         document.getElementById("pePrice").value = p.price || 0;
         document.getElementById("peCost").value = p.cost || 0;
-        document.getElementById("peStatus").value = p.status || "PUBLISHED";
-        document.getElementById("peFeatured").value = String(!!p.featured);
-        document.getElementById("peFormat").value = p.format || "";
-        document.getElementById("peSize").value = p.fileSize || "";
+        document.getElementById("peAllowRent").checked = !!p.allowRent;
+        toggleRentFields();
+        document.getElementById("peRentPrice").value = p.rentPrice || "";
+        document.getElementById("peRentDays").value = p.rentDays || 10;
+        document.getElementById("peCoverUrl").value = p.coverUrl || "";
         document.getElementById("peDigitalUrl").value = v.url || "";
+        document.getElementById("peBookText").value = v.bookText || "";
         document.getElementById("peDigitalNote").value = v.note || "";
-        document.getElementById("peSourcingType").value = p.sourcingType || "INSTOCK";
-        document.getElementById("peStock").value = p.stock ?? 5;
-        document.getElementById("peDelInfo").value = p.deliveryInfo || "";
+        document.getElementById("peCreator").value = p.creator || "@arifon";
+        document.getElementById("peStatus").value = p.status || "PUBLISHED";
+        document.getElementById("peVerified").checked = p.verified !== false;
         document.getElementById("peDesc").value = p.description || "";
         state.tempProdImgs = p.images || [];
-        document.getElementById("peImgRow").innerHTML = state.tempProdImgs.map(s => `<img src="${s}" style="width:58px;height:58px;object-fit:cover;border-radius:8px;"/>`).join("");
+        document.getElementById("peImgRow").innerHTML = state.tempProdImgs.map(s => `<img src="${s}" style="width:58px;height:78px;object-fit:cover;border-radius:8px;"/>`).join("");
       }
       document.getElementById("productEditorModal").style.display = "block";
     }
+
     async function saveProduct(e) {
       e.preventDefault();
       const id = document.getElementById("peId").value || `PRD-${Date.now().toString().slice(-6)}`;
       const type = document.getElementById("peType").value;
+      const bookText = document.getElementById("peBookText").value.trim();
+      const pageCount = bookText ? splitTextToPages(bookText, 1350).length : 0;
+
       const prod = {
         id, name: document.getElementById("peName").value.trim(), type,
         category: document.getElementById("peCat").value,
         price: Number(document.getElementById("pePrice").value) || 0,
         cost: Number(document.getElementById("peCost").value) || 0,
+        allowRent: document.getElementById("peAllowRent").checked,
+        rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
+        rentDays: Number(document.getElementById("peRentDays").value) || 10,
+        coverUrl: document.getElementById("peCoverUrl").value.trim(),
+        images: state.tempProdImgs,
+        pageCount,
+        creator: document.getElementById("peCreator").value.trim() || "@arifon",
+        verified: document.getElementById("peVerified").checked,
         status: document.getElementById("peStatus").value,
-        featured: document.getElementById("peFeatured").value === "true",
-        format: document.getElementById("peFormat").value.trim(),
-        fileSize: document.getElementById("peSize").value.trim(),
-        sourcingType: document.getElementById("peSourcingType").value,
-        stock: Number(document.getElementById("peStock").value) || 0,
-        deliveryInfo: document.getElementById("peDelInfo").value.trim(),
         description: document.getElementById("peDesc").value.trim(),
-        images: state.tempProdImgs, archived: false,
+        soldCount: state.products[id]?.soldCount || 0,
+        archived: false,
         createdAt: state.products[id]?.createdAt || new Date().toISOString()
       };
       await fbPut(`products/${id}`, prod);
       state.products[id] = prod;
+
       if (type !== "PHYSICAL") {
-        const vault = { url: document.getElementById("peDigitalUrl").value.trim(), note: document.getElementById("peDigitalNote").value.trim() };
+        const vault = { url: document.getElementById("peDigitalUrl").value.trim(), note: document.getElementById("peDigitalNote").value.trim(), bookText };
         await fbPut(`digital_vault/${id}`, vault);
         state.digitalVault[id] = vault;
       }
-      logAudit("SAVE_PRODUCT", id, `${prod.name} (${fmtETB(prod.price)})`);
-      closeModal("productEditorModal"); toast("Product saved!"); renderCatalog(); renderAdminAll();
-    }
-    async function archiveProduct(id) {
-      if (!confirm("Archive this product?")) return;
-      await fbPatch(`products/${id}`, { archived: true, status: "PAUSED" });
-      state.products[id].archived = true; logAudit("ARCHIVE_PRODUCT", id, "Archived");
+      closeModal("productEditorModal"); toast(`ተቀምጧል! ${pageCount > 0 ? `(${pageCount} ገጾች ተከፋፍለዋል)` : ''}`);
       renderCatalog(); renderAdminAll();
     }
+    async function archiveProduct(id) {
+      if (!confirm("Archive product?")) return;
+      await fbPatch(`products/${id}`, { archived: true, status: "PAUSED" });
+      state.products[id].archived = true; renderCatalog(); renderAdminAll();
+    }
 
-    // ---------- Admin Sourcing, Suppliers, Promos & Settings ----------
     function openAdminSourcing(sid) {
       const s = state.sourcing[sid]; if (!s) return;
       document.getElementById("adminSourcingBody").innerHTML = `
-        <h3 style="margin-bottom:6px;">${esc(s.itemName)} (${esc(sid)})</h3>
-        <p style="font-size:0.79rem; color:var(--muted); margin-bottom:10px;">${esc(s.description)}<br/>Customer: ${esc(s.customerName)} (${esc(s.phone)}) • Budget: ${fmtETB(s.budget)}</p>
-        ${s.photo ? `<img src="${s.photo}" style="width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-bottom:10px;" />` : ''}
+        <h3 style="margin-bottom:8px;">${esc(s.itemName)}</h3>
         <form onsubmit="saveAdminSourcing(event, '${esc(sid)}')">
-          <div class="form-group"><label>Status</label><select id="asStatus">${["New Request","Reviewing","Sourcing","Quote Sent","Cancelled"].map(x=>`<option ${s.status===x?'selected':''}>${x}</option>`).join("")}</select></div>
-          <div class="grid-2">
-            <div class="form-group"><label>Quote to Customer (ETB)</label><input type="number" id="asQuote" value="${s.quotedPrice||0}" /></div>
-            <div class="form-group"><label>Internal Supplier Cost (Private)</label><input type="number" id="asCost" value="${s.internalCost||0}" /></div>
-          </div>
-          <div class="form-group"><label>Delivery Estimate</label><input type="text" id="asEta" value="${esc(s.deliveryEstimate||'')}" placeholder="e.g. 2-3 days" /></div>
-          <div class="form-group"><label>Quote Note (Visible to Customer)</label><textarea id="asNote" rows="2">${esc(s.quoteNote||'')}</textarea></div>
-          <button type="submit" class="btn btn-primary">Save & Notify Customer</button>
+          <div class="form-group"><label>Status</label><select id="asStatus"><option>Reviewing</option><option>Quote Sent</option><option>Completed</option><option>Cancelled</option></select></div>
+          <div class="form-group"><label>Quote Price (ETB)</label><input type="number" id="asQuote" value="${s.quotedPrice||0}" /></div>
+          <div class="form-group"><label>Note to Customer</label><textarea id="asNote" rows="2">${esc(s.quoteNote||'')}</textarea></div>
+          <button type="submit" class="btn btn-primary">Save & Notify</button>
         </form>`;
       document.getElementById("adminSourcingModal").style.display = "block";
     }
     async function saveAdminSourcing(e, sid) {
       e.preventDefault();
-      const s = state.sourcing[sid];
-      const patch = {
-        status: document.getElementById("asStatus").value,
-        quotedPrice: Number(document.getElementById("asQuote").value) || 0,
-        internalCost: Number(document.getElementById("asCost").value) || 0,
-        deliveryEstimate: document.getElementById("asEta").value.trim(),
-        quoteNote: document.getElementById("asNote").value.trim()
-      };
-      await fbPatch(`sourcing/${sid}`, patch);
-      Object.assign(state.sourcing[sid], patch);
-      logAudit("UPDATE_SOURCING", sid, `Status:${patch.status}, Quote:${patch.quotedPrice}`);
-      sendNotif(s.customerId, `Sourcing Update: ${sid}`, `${s.itemName} • Status: ${patch.status}${patch.quotedPrice > 0 ? `\nQuote: ${fmtETB(patch.quotedPrice)}` : ''}`, "sourcing", sid);
-      closeModal("adminSourcingModal"); toast("Sourcing updated!"); renderAdminAll();
+      const patch = { status: document.getElementById("asStatus").value, quotedPrice: Number(document.getElementById("asQuote").value)||0, quoteNote: document.getElementById("asNote").value.trim() };
+      await fbPatch(`sourcing/${sid}`, patch); Object.assign(state.sourcing[sid], patch);
+      sendNotif(state.sourcing[sid].customerId, `የጥያቄ መልስ (${sid})`, `${state.sourcing[sid].itemName}: ${fmtETB(patch.quotedPrice)} — ${patch.quoteNote}`);
+      closeModal("adminSourcingModal"); toast("ተልኳል!"); renderAdminAll();
     }
 
-    function openSupplierModal() { document.getElementById("supForm").reset(); document.getElementById("supplierModal").style.display = "block"; }
-    async function saveSupplier(e) {
-      e.preventDefault();
-      const id = `SUP-${Date.now().toString().slice(-5)}`;
-      const sup = { id, name: document.getElementById("supName").value.trim(), contact: document.getElementById("supContact").value.trim(), location: document.getElementById("supLoc").value.trim(), notes: document.getElementById("supNotes").value.trim(), archived: false };
-      await fbPut(`suppliers/${id}`, sup); state.suppliers[id] = sup;
-      closeModal("supplierModal"); toast("Private supplier saved!"); renderAdminAll();
-    }
-    async function resolveTicket(tid) {
-      await fbPatch(`tickets/${tid}`, { status: "Resolved" }); state.tickets[tid].status = "Resolved";
-      sendNotif(state.tickets[tid].customerId, `Ticket Resolved (${tid})`, "Your support request has been resolved.", "orders", state.tickets[tid].orderId);
-      renderAdminAll();
-    }
-    async function createPromoCode(e) {
-      e.preventDefault();
-      const code = document.getElementById("newPromoCode").value.trim().toUpperCase();
-      const pct = Number(document.getElementById("newPromoPct").value);
-      const p = { code, percent: pct, active: true };
-      await fbPut(`promos/${code}`, p); state.promos[code] = p;
-      document.getElementById("newPromoCode").value = ""; document.getElementById("newPromoPct").value = "";
-      toast(`Promo ${code} added!`); renderAdminAll();
-    }
-    async function togglePromo(code, active) {
-      await fbPatch(`promos/${code}`, { active }); state.promos[code].active = active; renderAdminAll();
-    }
     async function saveSettings(e) {
       e.preventDefault();
-      const s = { supportTg: document.getElementById("setSupportTg").value.trim().replace(/^@/,""), banner: document.getElementById("setBanner").value.trim(), paymentInfo: document.getElementById("setPayInfo").value.trim() };
-      await fbPut("settings", s); state.settings = s; logAudit("UPDATE_SETTINGS", "settings", "Platform settings updated");
-      toast("Settings saved!"); loadAllData();
+      const s = {
+        telebirrNum: document.getElementById("setTelebirrNum").value.trim(),
+        telebirrName: document.getElementById("setTelebirrName").value.trim(),
+        cbeNum: document.getElementById("setCbeNum").value.trim(),
+        cbeName: document.getElementById("setCbeName").value.trim(),
+        supportTg: document.getElementById("setSupportTg").value.trim().replace(/^@/,""),
+        banner: document.getElementById("setBanner").value.trim()
+      };
+      await fbPut("settings", s); state.settings = s; toast("መቼቶች ተቀምጠዋል!"); loadAllData();
     }
+
     function exportFinanceCSV() {
-      const rows = [["OrderID","Customer","PaymentStatus","OrderStatus","TotalETB","CostETB","RefundETB","NetMarginETB","Date"]];
-      Object.values(state.orders).filter(Boolean).forEach(o => {
-        const net = (Number(o.total)||0) - (Number(o.supplierCost)||0) - (Number(o.refundAmount)||0);
-        rows.push([o.id, `"${(o.customerName||'').replace(/"/g,'""')}"`, o.paymentStatus, o.orderStatus, o.total||0, o.supplierCost||0, o.refundAmount||0, net, (o.createdAt||'').slice(0,10)]);
-      });
+      const rows = [["OrderID","Product","Plan","Customer","Phone","Method","Status","TotalETB","Date"]];
+      Object.values(state.orders).filter(Boolean).forEach(o => rows.push([o.id, `"${(o.productName||'').replace(/"/g,'""')}"`, o.planType, `"${o.customerName||''}"`, o.phone, o.paymentMethod, o.paymentStatus, o.total, (o.createdAt||'').slice(0,10)]));
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([rows.map(r=>r.join(",")).join("\n")], { type: "text/csv" }));
-      a.download = `arifon-finance-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+      a.download = `arifon-sales-${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
 
     window.addEventListener("click", e => {
-      ["productModal","notifModal","paymentModal","ticketModal","productEditorModal","adminOrderModal","adminSourcingModal","supplierModal"].forEach(id => {
+      ["checkoutModal","notifModal","ticketModal","productEditorModal","adminSourcingModal"].forEach(id => {
         if (e.target === document.getElementById(id)) closeModal(id);
       });
     });
