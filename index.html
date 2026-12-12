@@ -214,7 +214,7 @@
     .book-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
       padding: 12px; box-shadow: var(--shadow-sm); display: grid;
-      grid-template-columns: 98px 1fr; gap: 13px; align-items: start;
+      grid-template-columns: 98px 1fr; gap: 13px; align-items: start; cursor: pointer;
     }
     .book-cover-wrap {
       width: 98px; height: 136px; border-radius: 12px;
@@ -1275,6 +1275,9 @@
     const isAdmin = !!(tgUser && Number(tgUser.id) === ADMIN_ID);
     const safeKey = (s) => String(s || "unknown").replace(/[.#$\[\]\/]/g, "_");
     const myBuyerKey = safeKey(currentUser.id);
+    const uKey = (name) => `arifon_${myBuyerKey}_${name}`;
+    // Security: Purge legacy unscoped keys so switching Telegram accounts on the same device never leaks sessions
+    ["arifon_seller_id", "arifon_profile", "arifon_role", "arifon_favs", "arifon_free_lib", "arifon_read_progress"].forEach(k => localStorage.removeItem(k));
 
     const DIGITAL_CATS = ["All", "E-books", "Study Notes", "Courses", "Templates", "Software", "Services"];
     const PHYSICAL_CATS = ["All", "Electronics", "Fashion", "Study & Dorm", "Home & Living", "Other"];
@@ -1388,19 +1391,19 @@
       currentView: "home",
       activeDetailId: null,
       activePublicSellerId: null,
-      // PERSISTENT SELLER SESSION (Direct access without re-signing in every time)
-      activeSellerId: localStorage.getItem("arifon_seller_id") || null,
+      // PERSISTENT SELLER SESSION — Strictly isolated per Telegram User ID
+      activeSellerId: localStorage.getItem(uKey("seller_id")) || null,
       activeChatId: null,
       typeFilter: "DIGITAL", // ONLY DIGITAL or PHYSICAL (no "ALL")
       category: "All",
       sort: "featured",
-      favorites: JSON.parse(localStorage.getItem("arifon_favs") || "[]"),
-      freeLibrary: JSON.parse(localStorage.getItem("arifon_free_lib") || "{}"),
-      readProgress: JSON.parse(localStorage.getItem("arifon_read_progress") || "{}"),
+      favorites: JSON.parse(localStorage.getItem(uKey("favs")) || "[]"),
+      freeLibrary: JSON.parse(localStorage.getItem(uKey("free_lib")) || "{}"),
+      readProgress: JSON.parse(localStorage.getItem(uKey("read_progress")) || "{}"),
       products: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {},
       wallets: {}, withdrawals: {}, sellerPages: {}, sellerAccounts: {}, conversations: {},
       notifications: {}, knownNotifs: new Set(),
-      userProfile: JSON.parse(localStorage.getItem("arifon_profile") || "{}"),
+      userProfile: JSON.parse(localStorage.getItem(uKey("profile")) || "{}"),
       settings: {
         telebirrNum: "0948944979", telebirrName: "Sora Taju",
         cbeNum: "1000649943188", cbeName: "Sora Taju",
@@ -1485,7 +1488,8 @@
     }
 
     // ---------- Smart Book Pagination & Rich Template Formatter ----------
-    function splitTextToPages(text, maxWeight = 760) {
+    const BASE_PAGE_WEIGHT = 780;
+    function splitTextToPages(text, maxWeight = BASE_PAGE_WEIGHT) {
       if (!text || !text.trim()) return [];
       const clean = text.trim();
       if (clean.includes("===PAGE===")) return clean.split("===PAGE===").map(s => s.trim()).filter(Boolean);
@@ -1494,7 +1498,7 @@
       let current = "";
       let currentWeight = 0;
       for (const p of paragraphs) {
-        const pWeight = p.length + 58;
+        const pWeight = p.length + 34;
         if (currentWeight > 180 && (currentWeight + pWeight) > maxWeight) {
           pages.push(current.trim());
           current = p + "\n\n";
@@ -1521,12 +1525,12 @@
 
     // ---------- Welcome Role Selection ----------
     function enterAsBuyer() {
-      localStorage.setItem("arifon_role", "buyer");
+      localStorage.setItem(uKey("role"), "buyer");
       document.getElementById("welcomeScreen").style.display = "none";
       switchView("home");
     }
     function enterAsSeller() {
-      localStorage.setItem("arifon_role", "seller");
+      localStorage.setItem(uKey("role"), "seller");
       document.getElementById("welcomeScreen").style.display = "none";
       openSellerDashboard();
     }
@@ -1731,11 +1735,11 @@
         if (uData && typeof uData === "object") {
           if (Array.isArray(uData.favorites)) {
             state.favorites = Array.from(new Set([...state.favorites, ...uData.favorites]));
-            localStorage.setItem("arifon_favs", JSON.stringify(state.favorites));
+            localStorage.setItem(uKey("favs"), JSON.stringify(state.favorites));
           }
           if (uData.freeLibrary && typeof uData.freeLibrary === "object") {
             state.freeLibrary = { ...uData.freeLibrary, ...state.freeLibrary };
-            localStorage.setItem("arifon_free_lib", JSON.stringify(state.freeLibrary));
+            localStorage.setItem(uKey("free_lib"), JSON.stringify(state.freeLibrary));
           }
           if (uData.readProgress && typeof uData.readProgress === "object") {
             const mergedProg = { ...uData.readProgress };
@@ -1744,7 +1748,7 @@
               if (!rem || (loc?.lastReadAt || "") > (rem?.lastReadAt || "")) mergedProg[k] = loc;
             });
             state.readProgress = mergedProg;
-            localStorage.setItem("arifon_read_progress", JSON.stringify(state.readProgress));
+            localStorage.setItem(uKey("read_progress"), JSON.stringify(state.readProgress));
           }
         }
       } catch (e) { toast("Connection error"); }
@@ -1803,7 +1807,7 @@
       if (ev) ev.stopPropagation();
       if (state.favorites.includes(pid)) state.favorites = state.favorites.filter(x => x !== pid);
       else state.favorites.push(pid);
-      localStorage.setItem("arifon_favs", JSON.stringify(state.favorites));
+      localStorage.setItem(uKey("favs"), JSON.stringify(state.favorites));
       scheduleCloudUserSync();
       renderCatalog(); renderProfile();
       if (state.currentView === "detail" && state.activeDetailId === pid) openProductDetail(pid);
@@ -1875,17 +1879,17 @@
       const hasRent = !isPhysical && !isFree && !owned && p.allowRent && Number(p.rentPrice) > 0;
       const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
-      const creatorLabel = sp?.handle || p.creator || "@arifon";
+      const creatorLabel = sp?.name || (p.creator && !p.creator.startsWith("@") ? p.creator : "ARIFON");
       const isVerified = sp?.verified || p.verified;
 
       return `
-        <div class="book-card">
-          <div class="book-cover-wrap" onclick="openProductDetail('${esc(p.id)}')">
+        <div class="book-card" onclick="openProductDetail('${esc(p.id)}')">
+          <div class="book-cover-wrap">
             <img class="book-cover" src="${esc(cover)}" loading="lazy" />
           </div>
           <div class="book-info">
             <div class="book-title-row">
-              <div class="book-title" onclick="openProductDetail('${esc(p.id)}')">${esc(p.name)}</div>
+              <div class="book-title">${esc(p.name)}</div>
               <button class="like-btn ${isFav ? 'liked' : ''}" onclick="toggleFav('${esc(p.id)}', event)" aria-label="Like">
                 ${SVG.heart}
               </button>
@@ -1895,7 +1899,7 @@
               <span>${Number(p.soldCount||0)} ${t("soldWord")}</span>
             </div>
             <div class="book-desc">${esc(p.description)}</div>
-            <div class="book-creator" onclick="openPublicSellerPage('${esc(sellerId)}')">
+            <div class="book-creator" onclick="event.stopPropagation();openPublicSellerPage('${esc(sellerId)}')">
               ${SVG.shop}<span>${esc(creatorLabel)}</span>
               ${isVerified ? `<span style="color:var(--accent); display:inline-flex;">${SVG.check}</span>` : ''}
             </div>
@@ -1905,12 +1909,12 @@
                 ${hasRent ? `<div class="price-rent-sub">${SVG.clock} ${fmtETB(p.rentPrice)} (${p.rentDays||10}${t("rentDaysWord")})</div>` : ''}
               </div>
               ${isPhysical
-                ? `<button class="btn btn-accent btn-sm" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>Chat</span></button>`
+                ? `<button class="btn btn-accent btn-sm" onclick="event.stopPropagation();startProductChat('${esc(p.id)}')">${SVG.chat}<span>Chat</span></button>`
                 : (isFree
-                  ? `<button class="btn btn-accent btn-sm" onclick="accessFreeProduct('${esc(p.id)}')">${SVG.book}<span>${t("freeBtn")}</span></button>`
+                  ? `<button class="btn btn-accent btn-sm" onclick="event.stopPropagation();accessFreeProduct('${esc(p.id)}')">${SVG.book}<span>${t("freeBtn")}</span></button>`
                   : (owned
-                    ? `<button class="btn btn-accent btn-sm" onclick="openOwnedProduct('${esc(p.id)}')">${SVG.book}<span>${owned.isResuming ? t("continueReading") : t("readBook")}</span></button>`
-                    : `<button class="btn btn-primary btn-sm" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")}</span></button>`))
+                    ? `<button class="btn btn-accent btn-sm" onclick="event.stopPropagation();openOwnedProduct('${esc(p.id)}')">${SVG.book}<span>${owned.isResuming ? t("continueReading") : t("readBook")}</span></button>`
+                    : `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")}</span></button>`))
               }
             </div>
           </div>
@@ -2004,7 +2008,7 @@
       const hasRent = !isPhysical && !isFree && !owned && p.allowRent && Number(p.rentPrice) > 0;
       const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
-      const creatorLabel = sp?.handle || p.creator || "@arifon";
+      const creatorLabel = sp?.name || (p.creator && !p.creator.startsWith("@") ? p.creator : "ARIFON");
       const isVerified = sp?.verified || p.verified;
       const selfUrl = buildProductLink(pid);
       const revs = Object.values(state.reviews[pid] || {}).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
@@ -2261,7 +2265,7 @@
           digitalNote: note,
           claimedAt: state.freeLibrary[pid]?.claimedAt || now
         };
-        localStorage.setItem("arifon_free_lib", JSON.stringify(state.freeLibrary));
+        localStorage.setItem(uKey("free_lib"), JSON.stringify(state.freeLibrary));
         scheduleCloudUserSync();
         if (firstClaim) {
           p.soldCount = Number(p.soldCount || 0) + 1;
@@ -2276,7 +2280,7 @@
           // Record last opened time so it rises to top of My Library
           const prev = state.readProgress[pid] || { pageIdx: 0, totalPages: 1, percent: 100 };
           state.readProgress[pid] = { ...prev, lastReadAt: now };
-          localStorage.setItem("arifon_read_progress", JSON.stringify(state.readProgress));
+          localStorage.setItem(uKey("read_progress"), JSON.stringify(state.readProgress));
           renderMyLibraryAndOrders();
           window.open(url, "_blank");
         } else {
@@ -2300,13 +2304,13 @@
         percent,
         lastReadAt: new Date().toISOString()
       };
-      localStorage.setItem("arifon_read_progress", JSON.stringify(state.readProgress));
-      localStorage.setItem(`arifon_page_${prodId}`, bounded);
+      localStorage.setItem(uKey("read_progress"), JSON.stringify(state.readProgress));
+      localStorage.setItem(uKey(`page_${prodId}`), bounded);
       scheduleCloudUserSync();
     }
 
     function getReaderPageWeight() {
-      return Math.round(680 * (16 / state.readerFontSize));
+      return Math.round(BASE_PAGE_WEIGHT * (16 / state.readerFontSize));
     }
 
     async function openFreePreview(prodId) {
@@ -2348,8 +2352,13 @@
         state.readerBookId = prodId;
         state.readerTitle = title;
         state.readerPages = splitTextToPages(vault.bookText, getReaderPageWeight());
+        if (state.readerFontSize === 16 && state.products[prodId] && Number(state.products[prodId].pageCount || 0) !== state.readerPages.length) {
+          state.products[prodId].pageCount = state.readerPages.length;
+          fbPatch(`products/${prodId}`, { pageCount: state.readerPages.length }).catch(() => {});
+          renderCatalog();
+        }
         const savedObj = state.readProgress[prodId];
-        const savedIdx = savedObj ? Number(savedObj.pageIdx || 0) : Number(localStorage.getItem(`arifon_page_${prodId}`) || 0);
+        const savedIdx = savedObj ? Number(savedObj.pageIdx || 0) : Number(localStorage.getItem(uKey(`page_${prodId}`)) || 0);
         state.readerPageIdx = Math.min(savedIdx, Math.max(0, state.readerPages.length - 1));
         saveBookProgress(prodId, state.readerPageIdx, state.readerPages.length);
         document.getElementById("readerTitle").innerText = title;
@@ -2594,7 +2603,7 @@
       try {
         await fbPut(`orders/${oid}`, order); state.orders[oid] = order;
         state.userProfile = { ...state.userProfile, name: order.customerName, phone: order.phone };
-        localStorage.setItem("arifon_profile", JSON.stringify(state.userProfile));
+        localStorage.setItem(uKey("profile"), JSON.stringify(state.userProfile));
         sendNotif(ADMIN_ID, `New Payment: ${oid}`, `${p.name} • ${fmtETB(total)} (${order.paymentMethod})`);
         closeModal("checkoutModal"); toast("Payment sent!");
         switchView("orders"); switchMyTab("tab-orders", document.querySelectorAll("#myOrdersTabs .seg-btn")[1]);
@@ -2754,7 +2763,7 @@
         state.sellerAccounts[sellerId] = account; state.sellerPages[sellerId] = page; state.wallets[sellerId] = wallet; state.tempRegLogo = "";
 
         state.activeSellerId = sellerId;
-        localStorage.setItem("arifon_seller_id", sellerId);
+        localStorage.setItem(uKey("seller_id"), sellerId);
         document.getElementById("sellerRegisterForm").reset(); document.getElementById("srLogoPreview").style.display = "none";
         toast("Seller account created!");
         renderProfile(); renderShopsDirectory(); renderInboxList(); fetchNotifs(false);
@@ -2775,7 +2784,7 @@
         if (matched.suspended) throw new Error(state.lang === "am" ? "ይህ የሻጭ አካውንት በአድሚን ታግዷል።" : "This seller account has been suspended by Admin.");
 
         state.activeSellerId = matched.sellerId;
-        localStorage.setItem("arifon_seller_id", matched.sellerId);
+        localStorage.setItem(uKey("seller_id"), matched.sellerId);
         document.getElementById("sellerLoginForm").reset();
         toast(`Welcome, ${matched.shopName}!`);
         renderProfile(); renderInboxList(); fetchNotifs(false);
@@ -2809,7 +2818,7 @@
 
     function handleSellerLogout() {
       state.activeSellerId = null;
-      localStorage.removeItem("arifon_seller_id");
+      localStorage.removeItem(uKey("seller_id"));
       toast("Signed out."); renderProfile(); renderInboxList();
     }
 
@@ -2847,7 +2856,7 @@
         const acc = state.sellerAccounts[safeKey(sid)];
         if (!acc || acc.suspended) {
           state.activeSellerId = null;
-          localStorage.removeItem("arifon_seller_id");
+          localStorage.removeItem(uKey("seller_id"));
           sid = null;
         }
       }
@@ -2908,7 +2917,7 @@
     function saveUserProfile(e) {
       e.preventDefault();
       state.userProfile = { name: document.getElementById("profEditName").value.trim(), phone: document.getElementById("profEditPhone").value.trim(), city: document.getElementById("profEditCity").value.trim() };
-      localStorage.setItem("arifon_profile", JSON.stringify(state.userProfile));
+      localStorage.setItem(uKey("profile"), JSON.stringify(state.userProfile));
       toast("Saved!"); renderProfile();
     }
     async function handleSellerAvatar(e) {
@@ -3407,7 +3416,7 @@
           const vault = { url: normalizeUrl(document.getElementById("peDigitalUrl").value), note: document.getElementById("peDigitalNote").value.trim(), bookText };
           await fbPut(`digital_vault/${id}`, vault); state.digitalVault[id] = vault;
           if (bookText) {
-            await fbPut(`digital_previews/${id}`, { previewPages: splitTextToPages(bookText, 680).slice(0, 2) }).catch(() => {});
+            await fbPut(`digital_previews/${id}`, { previewPages: splitTextToPages(bookText, BASE_PAGE_WEIGHT).slice(0, 2) }).catch(() => {});
           }
         }
         closeModal("productEditorModal"); toast(`Saved! ID: ${id}`);
@@ -3476,7 +3485,7 @@
       await loadAllData();
       const deepLinked = handleDeepLinks();
       if (!deepLinked) {
-        const savedRole = localStorage.getItem("arifon_role");
+        const savedRole = localStorage.getItem(uKey("role"));
         if (savedRole === "seller" && state.activeSellerId) {
           document.getElementById("welcomeScreen").style.display = "none";
           openSellerDashboard();
