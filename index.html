@@ -242,23 +242,23 @@
     .price-rent-sub { font-size: 0.68rem; color: var(--gold); font-weight: 700; }
 
     /* ==================== ENHANCED HORIZONTAL-SLIDE BOOK READER ==================== */
-    .reader-shell { display: flex; flex-direction: column; min-height: calc(100vh - 24px); }
+    .reader-shell { display: flex; flex-direction: column; }
     .reader-topbar {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 8px 10px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+      border-radius: 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
     }
     .reader-slider {
-      display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
-      scroll-behavior: smooth; gap: 14px; padding-bottom: 6px;
-      scrollbar-width: none; -webkit-overflow-scrolling: touch; flex: 1;
+      display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory;
+      scroll-behavior: smooth; gap: 14px; padding-bottom: 4px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
     .reader-slider::-webkit-scrollbar { display: none; }
     .book-sheet {
       flex: 0 0 100%; width: 100%; scroll-snap-align: center;
       background: #FFFFFF; color: #1A1A1A;
       border: 1px solid var(--border); border-radius: 18px;
-      padding: 22px 24px 18px; min-height: 70vh;
+      padding: 20px 22px 16px; min-height: 54vh;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: var(--shadow-md); position: relative; overflow: hidden;
       user-select: none; -webkit-user-select: none;
@@ -808,6 +808,7 @@
             <div class="form-group"><label data-i18n="passwordLbl">የይለፍ ቃል (Password) *</label><input type="password" id="slLoginPass" placeholder="••••••••" required /></div>
             <div id="slLoginErr" class="err-box"></div>
             <button type="submit" id="slLoginBtn" class="btn btn-primary" data-i18n="signInBtn">Sign In</button>
+            <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-top:9px; background:transparent; border:none; color:var(--primary);" onclick="openSellerRecoveryModal()" data-i18n="forgotLink">Password ወይም Email ረሱ?</button>
           </form>
 
           <form id="sellerRegisterForm" style="display:none;" onsubmit="handleSellerRegister(event)">
@@ -1186,6 +1187,41 @@
     </div>
   </div>
 
+  <!-- SELLER PASSWORD / EMAIL RECOVERY MODAL -->
+  <div id="sellerRecoveryModal" class="modal">
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('sellerRecoveryModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 style="font-size:1.05rem; margin-bottom:6px;" data-i18n="recTitle">የሻጭ አካውንት መመለሻ</h3>
+      <p style="font-size:0.77rem; color:var(--muted); margin-bottom:12px;" data-i18n="recSub">Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።</p>
+      <form id="sellerRecoveryForm" onsubmit="submitSellerRecovery(event)">
+        <div class="form-group">
+          <label data-i18n="recIssueLbl">የረሱት ምንድነው?</label>
+          <select id="recIssueType">
+            <option value="Forgot Password">Password ረሳሁ (Forgot Password)</option>
+            <option value="Forgot Email">Email ረሳሁ (Forgot Email)</option>
+            <option value="Forgot Both">ሁለቱንም ረሳሁ (Both)</option>
+          </select>
+        </div>
+        <div class="form-group"><label data-i18n="spNameLbl">የሱቁ ስም / @handle *</label><input type="text" id="recShopHandle" placeholder="@store" required /></div>
+        <div class="form-group"><label data-i18n="phoneLbl">የተመዘገቡበት ስልክ ቁጥር *</label><input type="tel" id="recPhone" placeholder="09 / 07..." required /></div>
+        <div class="form-group"><label>ተጨማሪ ማስታወሻ (Optional)</label><textarea id="recNote" rows="2"></textarea></div>
+        <button type="submit" id="recSubmitBtn" class="btn btn-primary" data-i18n="recSubmitBtn">ለአድሚን ጥያቄ ላክ</button>
+      </form>
+      <a id="recSupportLink" class="btn btn-soft" style="margin-top:8px;" href="#" target="_blank">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span data-i18n="recTgBtn">በTelegram አድሚንን አግኝ</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ADMIN SELLER FULL MANAGEMENT MODAL (INFO, RESET PW/EMAIL, SUSPEND, DELETE) -->
+  <div id="adminSellerModal" class="modal">
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('adminSellerModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div id="adminSellerBody"></div>
+    </div>
+  </div>
+
   <!-- Admin Sourcing Modal -->
   <div id="adminSourcingModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('adminSourcingModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><div id="adminSourcingBody"></div></div></div>
 
@@ -1290,7 +1326,7 @@
         noUnlocked: "እስካሁን የተከፈተ ዲጂታል ምርት የለዎትም።", noOrders: "ምንም ትዕዛዝ የለዎትም።",
         noProductsYet: "ገና ምንም ምርት አላስገቡም።", noSalesYet: "ገና ምንም ሽያጭ የለም።", noWithdrawsYet: "ምንም ታሪክ የለም።",
         noChatsYet: "ምንም ውይይት የለም። በአካላዊ ዕቃዎች ላይ «ሻጩን አውራ» በመንካት ውይይት ይጀምሩ።",
-        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።"
+        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ"
       },
       en: {
         tagline: "Digital-First Commerce",
@@ -1340,7 +1376,7 @@
         noUnlocked: "No unlocked digital items yet.", noOrders: "No orders yet.",
         noProductsYet: "No products added yet.", noSalesYet: "No sales yet.", noWithdrawsYet: "No history yet.",
         noChatsYet: "No conversations yet. Tap 'Chat with Seller' on any physical item to start.",
-        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet."
+        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram"
       }
     };
 
@@ -1447,16 +1483,24 @@
     }
 
     // ---------- Smart Book Pagination & Rich Template Formatter ----------
-    function splitTextToPages(text, charsPerPage = 980) {
+    function splitTextToPages(text, maxWeight = 760) {
       if (!text || !text.trim()) return [];
       const clean = text.trim();
       if (clean.includes("===PAGE===")) return clean.split("===PAGE===").map(s => s.trim()).filter(Boolean);
-      const paragraphs = clean.split(/\n+/);
-      const pages = []; let current = "";
+      const paragraphs = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const pages = [];
+      let current = "";
+      let currentWeight = 0;
       for (const p of paragraphs) {
-        if ((current.length + p.length + 2) > charsPerPage && current.length > 180) {
-          pages.push(current.trim()); current = p + "\n\n";
-        } else { current += p + "\n\n"; }
+        const pWeight = p.length + 58;
+        if (currentWeight > 180 && (currentWeight + pWeight) > maxWeight) {
+          pages.push(current.trim());
+          current = p + "\n\n";
+          currentWeight = pWeight;
+        } else {
+          current += p + "\n\n";
+          currentWeight += pWeight;
+        }
       }
       if (current.trim()) pages.push(current.trim());
       return pages.length ? pages : [clean];
@@ -1488,6 +1532,11 @@
       const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       if (!r.ok) { let m = `HTTP ${r.status}`; try { const e = await r.json(); if (e?.error) m = e.error; } catch (_) {} throw new Error(m); }
       return r.json();
+    }
+    async function fbDelete(path) {
+      const r = await fetch(`${DB_BASE}/${path}.json`, { method: "DELETE" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return true;
     }
 
     async function sendNotif(targetId, title, message) {
@@ -1598,7 +1647,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -1660,9 +1709,15 @@
       if (isAdmin) renderAdminAll();
     }
 
+    function isSellerSuspended(sellerId) {
+      if (!sellerId || sellerId === "ARIFON_ADMIN") return false;
+      const k = safeKey(sellerId);
+      return !!(state.sellerAccounts[k]?.suspended || state.sellerPages[k]?.suspended);
+    }
+
     // ---------- Compact Pinned Auto-Scroll ----------
     function renderPinnedStrip() {
-      const pinned = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && p.pinned);
+      const pinned = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && p.pinned && !isSellerSuspended(p.sellerId));
       const sec = document.getElementById("pinnedSection");
       const track = document.getElementById("pinnedTrack");
       if (!pinned.length) { sec.style.display = "none"; return; }
@@ -1786,7 +1841,7 @@
 
     function renderCatalog() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      let list = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED");
+      let list = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && !isSellerSuspended(p.sellerId));
       if (state.typeFilter === "DIGITAL") list = list.filter(p => p.type !== "PHYSICAL");
       else list = list.filter(p => p.type === "PHYSICAL");
 
@@ -1807,7 +1862,7 @@
 
     // ---------- SHOPS DIRECTORY & SINGLE SHOP PAGE ----------
     function renderShopsDirectory() {
-      const shops = Object.values(state.sellerPages).filter(Boolean);
+      const shops = Object.values(state.sellerPages).filter(sp => sp && !isSellerSuspended(sp.sellerId));
       const box = document.getElementById("shopsDirectoryList");
       if (!shops.length) { box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">No shops yet.</div>`; return; }
       box.innerHTML = shops.map(sp => {
@@ -2168,7 +2223,7 @@
       try {
         const vault = await fbGet(`digital_vault/${prodId}`);
         if (!vault || !vault.bookText) return toast("Preview not available.");
-        const allPages = splitTextToPages(vault.bookText, 980);
+        const allPages = splitTextToPages(vault.bookText);
         state.readerIsPreview = true;
         state.readerPreviewProdId = prodId;
         state.readerBookId = prodId;
@@ -2192,7 +2247,7 @@
         state.readerPreviewProdId = null;
         state.readerBookId = prodId;
         state.readerTitle = title;
-        state.readerPages = splitTextToPages(vault.bookText, 980);
+        state.readerPages = splitTextToPages(vault.bookText);
         const savedObj = state.readProgress[prodId];
         const savedIdx = savedObj ? Number(savedObj.pageIdx || 0) : Number(localStorage.getItem(`arifon_page_${prodId}`) || 0);
         state.readerPageIdx = Math.min(savedIdx, Math.max(0, state.readerPages.length - 1));
@@ -2280,6 +2335,7 @@
       const step = slider.clientWidth + 14;
       slider.scrollTo({ left: bounded * step, behavior: smooth ? "smooth" : "auto" });
       updateReaderIndicator();
+      if (smooth) window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function slidePage(delta) { jumpToPage(state.readerPageIdx + delta, true); }
     function changeReaderFont(d) { state.readerFontSize = Math.min(22, Math.max(13, state.readerFontSize + d)); buildReaderSheets(); jumpToPage(state.readerPageIdx, false); }
@@ -2608,6 +2664,7 @@
         const latestAccounts = await fbGet("seller_accounts"); state.sellerAccounts = latestAccounts;
         const matched = Object.values(latestAccounts).find(a => a && (a.email || "").toLowerCase() === email && a.passHash === passHash);
         if (!matched) throw new Error(state.lang === "am" ? "Email ወይም Password የተሳሳተ ነው።" : "Invalid Email or Password.");
+        if (matched.suspended) throw new Error(state.lang === "am" ? "ይህ የሻጭ አካውንት በአድሚን ታግዷል።" : "This seller account has been suspended by Admin.");
 
         state.activeSellerId = matched.sellerId;
         localStorage.setItem("arifon_seller_id", matched.sellerId);
@@ -2616,6 +2673,30 @@
         renderProfile(); renderInboxList(); fetchNotifs(false);
       } catch (err) { errBox.innerText = err.message; errBox.style.display = "block"; }
       finally { btn.disabled = false; btn.innerText = t("signInBtn"); }
+    }
+
+    function openSellerRecoveryModal() {
+      document.getElementById("sellerRecoveryForm").reset();
+      document.getElementById("recSupportLink").href = `https://t.me/${esc(state.settings.supportTg || 'sorataju1')}`;
+      document.getElementById("sellerRecoveryModal").style.display = "block";
+      syncTelegramBackButton();
+    }
+    async function submitSellerRecovery(e) {
+      e.preventDefault();
+      const btn = document.getElementById("recSubmitBtn"); btn.disabled = true; btn.innerText = "Sending...";
+      try {
+        const issue = document.getElementById("recIssueType").value;
+        const shop = document.getElementById("recShopHandle").value.trim();
+        const phone = document.getElementById("recPhone").value.trim();
+        const note = document.getElementById("recNote").value.trim();
+        const tid = `REC-${Date.now().toString().slice(-6)}`;
+        const msg = `Shop: ${shop} | Phone: ${phone}${note ? ' | Note: ' + note : ''}`;
+        await fbPut(`tickets/${tid}`, { id: tid, refId: shop, type: `Seller Recovery (${issue})`, message: msg, customerName: `${shop} (${phone})`, status: "Open", createdAt: new Date().toISOString() });
+        await sendNotif(ADMIN_ID, `Seller Recovery: ${shop}`, `${issue} — Phone: ${phone}`);
+        closeModal("sellerRecoveryModal");
+        toast(state.lang === "am" ? "ጥያቄዎ ለአድሚን ተልኳል!" : "Recovery request sent to Admin!");
+      } catch (err) { toast("Error: " + err.message); }
+      finally { btn.disabled = false; btn.innerText = t("recSubmitBtn"); }
     }
 
     function handleSellerLogout() {
@@ -2653,7 +2734,15 @@
       document.getElementById("profEditCity").value = state.userProfile.city || "";
       document.getElementById("supportTgLink").href = `https://t.me/${esc(state.settings.supportTg || 'sorataju1')}`;
 
-      const sid = state.activeSellerId;
+      let sid = state.activeSellerId;
+      if (sid && Object.keys(state.sellerAccounts).length) {
+        const acc = state.sellerAccounts[safeKey(sid)];
+        if (!acc || acc.suspended) {
+          state.activeSellerId = null;
+          localStorage.removeItem("arifon_seller_id");
+          sid = null;
+        }
+      }
       document.getElementById("sellerAuthGate").style.display = sid ? "none" : "block";
       document.getElementById("sellerDashboardBox").style.display = sid ? "block" : "none";
       if (!sid) return;
@@ -2799,7 +2888,25 @@
       const srcs = Object.values(state.sourcing).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       const tks = Object.values(state.tickets).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       const wds = Object.values(state.withdrawals).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
-      const sellers = Object.values(state.sellerPages).filter(Boolean);
+      const sellerIdSet = new Set([
+        ...Object.keys(state.sellerPages || {}),
+        ...Object.keys(state.sellerAccounts || {})
+      ]);
+      const sellers = Array.from(sellerIdSet).map(k => {
+        const sp = state.sellerPages[k] || {};
+        const acc = state.sellerAccounts[k] || {};
+        const sellerId = sp.sellerId || acc.sellerId || k;
+        return {
+          sellerId,
+          name: sp.name || acc.shopName || sellerId,
+          handle: sp.handle || acc.handle || "-",
+          email: acc.email || "-",
+          phone: acc.phone || "-",
+          verified: !!sp.verified,
+          suspended: !!(acc.suspended || sp.suspended),
+          createdAt: acc.createdAt || sp.updatedAt || ""
+        };
+      });
 
       const approved = orders.filter(o => o.paymentStatus === "Approved");
       const rev = approved.reduce((s,o) => s + Number(o.total||0), 0);
@@ -2844,13 +2951,25 @@
 
       document.getElementById("adminSellersList").innerHTML = sellers.map(sp => {
         const w = state.wallets[safeKey(sp.sellerId)] || { balance: 0 };
-        return `<div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>${esc(sp.name)} (${esc(sp.handle||'-')})</strong><span class="badge ${sp.verified?'badge-green':'badge-warn'}">${sp.verified?'Verified':'Unverified'}</span></div>
-          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">ID: <span class="mono">${esc(sp.sellerId)}</span> • Balance: <b class="mono">${fmtETB(w.balance||0)}</b></div>
+        const pCount = prods.filter(p => String(p.sellerId) === String(sp.sellerId)).length;
+        return `<div class="card" style="${sp.suspended ? 'border-color:var(--danger); opacity:0.86;' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+            <strong>${esc(sp.name)} (${esc(sp.handle)})</strong>
+            <div style="display:flex; gap:4px;">
+              ${sp.suspended ? `<span class="badge badge-red">Suspended</span>` : ''}
+              <span class="badge ${sp.verified?'badge-green':'badge-warn'}">${sp.verified?'Verified':'Unverified'}</span>
+            </div>
+          </div>
+          <div style="font-size:0.74rem; color:var(--muted); line-height:1.55; margin-bottom:9px;">
+            Email: <b style="color:var(--ink);">${esc(sp.email)}</b><br/>
+            Phone: <b class="mono" style="color:var(--ink);">${esc(sp.phone)}</b> • Products: <b>${pCount}</b><br/>
+            ID: <span class="mono">${esc(sp.sellerId)}</span> • Balance: <b class="mono">${fmtETB(w.balance||0)}</b>
+          </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="openAdminSellerModal('${esc(sp.sellerId)}')">Manage / Reset</button>
             <button class="btn btn-soft btn-sm" onclick="openPublicSellerPage('${esc(sp.sellerId)}')">Page</button>
-            <button class="btn btn-soft btn-sm" onclick="copyText('${esc(buildSellerLink(sp.sellerId))}', t('linkCopied'))">Link</button>
-            <button class="btn btn-primary btn-sm" onclick="toggleVerifySeller('${esc(sp.sellerId)}', ${!sp.verified})">${sp.verified?'Unverify':'Verify'}</button>
+            <button class="btn btn-soft btn-sm" onclick="toggleVerifySeller('${esc(sp.sellerId)}', ${!sp.verified})">${sp.verified?'Unverify':'Verify'}</button>
+            <button class="btn btn-danger btn-sm" onclick="adminDeleteSeller('${esc(sp.sellerId)}')">Delete</button>
           </div>
         </div>`;
       }).join("") || `<div class="card" style="text-align:center; color:var(--muted);">No sellers yet.</div>`;
@@ -2879,6 +2998,123 @@
 
     async function togglePinProduct(pid, pinned) { await fbPatch(`products/${pid}`, { pinned }); state.products[pid].pinned = pinned; toast(pinned?"Pinned!":"Unpinned"); renderPinnedStrip(); renderCatalog(); renderAdminAll(); }
     async function toggleVerifySeller(sid, verified) { await fbPatch(`seller_pages/${safeKey(sid)}`, { verified }); state.sellerPages[safeKey(sid)].verified = verified; toast(verified?"Verified!":"Updated"); renderAdminAll(); renderShopsDirectory(); renderCatalog(); }
+
+    function openAdminSellerModal(sid) {
+      if (!isAdmin) return;
+      const k = safeKey(sid);
+      const sp = state.sellerPages[k] || {};
+      const acc = state.sellerAccounts[k] || {};
+      const w = state.wallets[k] || { balance: 0, totalEarned: 0, totalWithdrawn: 0, salesCount: 0 };
+      const sellerProds = Object.values(state.products).filter(p => p && !p.archived && String(p.sellerId) === String(sid));
+      const isSusp = !!(acc.suspended || sp.suspended);
+
+      document.getElementById("adminSellerBody").innerHTML = `
+        <h3 style="font-size:1.05rem; margin-bottom:4px;">${esc(sp.name || acc.shopName || sid)}</h3>
+        <div style="font-size:0.75rem; color:var(--muted); margin-bottom:12px;">${esc(sp.handle || acc.handle || '-')} • ID: <span class="mono">${esc(sid)}</span></div>
+
+        <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:14px; padding:12px; font-size:0.78rem; line-height:1.7; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Email: <b>${esc(acc.email || '-')}</b></span>
+            ${acc.email ? `<button class="btn btn-soft btn-sm" style="padding:4px 8px;" onclick="copyText('${esc(acc.email)}', 'Email copied!')">Copy</button>` : ''}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+            <span>Phone: <b class="mono">${esc(acc.phone || '-')}</b></span>
+            ${acc.phone ? `<button class="btn btn-soft btn-sm" style="padding:4px 8px;" onclick="copyText('${esc(acc.phone)}', 'Phone copied!')">Copy</button>` : ''}
+          </div>
+          <div style="margin-top:4px;">Balance: <b class="mono">${fmtETB(w.balance||0)}</b> • Earned: <b class="mono">${fmtETB(w.totalEarned||0)}</b> • Sales: <b>${Number(w.salesCount||0)}</b></div>
+          <div>Active Products: <b>${sellerProds.length}</b> • Joined: <b>${(acc.createdAt||'').slice(0,10) || '-'}</b></div>
+          <div>Status: <span class="badge ${isSusp?'badge-red':'badge-green'}">${isSusp?'Suspended':'Active'}</span></div>
+        </div>
+
+        <div class="divider">Update Seller Email</div>
+        <form onsubmit="adminUpdateSellerEmail(event, '${esc(sid)}')" style="display:flex; gap:7px; margin-bottom:10px;">
+          <input type="email" id="admNewSellerEmail" value="${esc(acc.email || '')}" placeholder="new@gmail.com" required />
+          <button type="submit" class="btn btn-soft btn-sm" style="white-space:nowrap;">Save Email</button>
+        </form>
+
+        <div class="divider">Reset Seller Password</div>
+        <form onsubmit="adminResetSellerPassword(event, '${esc(sid)}')" style="display:flex; gap:7px; margin-bottom:14px;">
+          <input type="text" id="admNewSellerPass" placeholder="New password (e.g. Arifon123)" minlength="6" required />
+          <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Reset PW</button>
+        </form>
+
+        <div class="divider">Account Control</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn ${isSusp ? 'btn-accent' : 'btn-gold'} btn-sm" style="width:100%;" onclick="toggleSuspendSeller('${esc(sid)}', ${!isSusp})">${isSusp ? 'Unsuspend Seller' : 'Suspend Seller'}</button>
+          <button class="btn btn-danger btn-sm" style="width:100%;" onclick="adminDeleteSeller('${esc(sid)}')">Delete Seller & Items</button>
+        </div>
+      `;
+      document.getElementById("adminSellerModal").style.display = "block";
+      syncTelegramBackButton();
+    }
+
+    async function adminUpdateSellerEmail(e, sid) {
+      e.preventDefault();
+      const email = document.getElementById("admNewSellerEmail").value.trim().toLowerCase();
+      if (!email) return;
+      try {
+        const k = safeKey(sid);
+        await fbPatch(`seller_accounts/${k}`, { email });
+        if (!state.sellerAccounts[k]) state.sellerAccounts[k] = { sellerId: sid };
+        state.sellerAccounts[k].email = email;
+        toast("Seller email updated!");
+        openAdminSellerModal(sid);
+        renderAdminAll();
+      } catch (err) { toast("Error: " + err.message); }
+    }
+
+    async function adminResetSellerPassword(e, sid) {
+      e.preventDefault();
+      const newPw = document.getElementById("admNewSellerPass").value.trim();
+      if (newPw.length < 6) return toast("Min 6 characters");
+      try {
+        const k = safeKey(sid);
+        const passHash = await hashSecret(newPw);
+        await fbPatch(`seller_accounts/${k}`, { passHash });
+        if (!state.sellerAccounts[k]) state.sellerAccounts[k] = { sellerId: sid };
+        state.sellerAccounts[k].passHash = passHash;
+        copyText(newPw, `Password reset & copied: ${newPw}`);
+        openAdminSellerModal(sid);
+      } catch (err) { toast("Error: " + err.message); }
+    }
+
+    async function toggleSuspendSeller(sid, suspended) {
+      if (!confirm(suspended ? "Suspend this seller and hide all their products?" : "Reactivate this seller?")) return;
+      try {
+        const k = safeKey(sid);
+        await Promise.all([
+          fbPatch(`seller_accounts/${k}`, { suspended }),
+          fbPatch(`seller_pages/${k}`, { suspended })
+        ]);
+        if (state.sellerAccounts[k]) state.sellerAccounts[k].suspended = suspended;
+        if (state.sellerPages[k]) state.sellerPages[k].suspended = suspended;
+        toast(suspended ? "Seller suspended!" : "Seller reactivated!");
+        closeModal("adminSellerModal");
+        renderPinnedStrip(); renderCatalog(); renderShopsDirectory(); renderAdminAll();
+      } catch (err) { toast("Error: " + err.message); }
+    }
+
+    async function adminDeleteSeller(sid) {
+      if (!confirm("WARNING: Permanently delete this seller account and hide ALL their products?")) return;
+      try {
+        const k = safeKey(sid);
+        const sellerProds = Object.values(state.products).filter(p => p && String(p.sellerId) === String(sid));
+        const ops = [
+          fbDelete(`seller_accounts/${k}`),
+          fbDelete(`seller_pages/${k}`)
+        ];
+        sellerProds.forEach(p => {
+          ops.push(fbPatch(`products/${p.id}`, { archived: true, status: "PAUSED" }));
+          p.archived = true; p.status = "PAUSED";
+        });
+        await Promise.all(ops);
+        delete state.sellerAccounts[k];
+        delete state.sellerPages[k];
+        closeModal("adminSellerModal");
+        toast("Fraudulent seller deleted & all items hidden!");
+        renderPinnedStrip(); renderCatalog(); renderShopsDirectory(); renderAdminAll();
+      } catch (err) { toast("Delete failed: " + err.message); }
+    }
 
     async function adminApproveOrder(oid) {
       const o = state.orders[oid]; if (!o) return;
@@ -3035,7 +3271,7 @@
         const existing = state.products[id];
         const type = document.getElementById("peType").value;
         const bookText = document.getElementById("peBookText").value.trim();
-        const pageCount = (type !== "PHYSICAL" && bookText) ? splitTextToPages(bookText, 980).length : 0;
+        const pageCount = (type !== "PHYSICAL" && bookText) ? splitTextToPages(bookText).length : 0;
         const ownerSellerId = existing?.sellerId || (state.editingAsSeller ? state.activeSellerId : "ARIFON_ADMIN");
 
         const isFreeProd = type !== "PHYSICAL" && (document.getElementById("peIsFree").checked || Number(document.getElementById("pePrice").value) === 0);
