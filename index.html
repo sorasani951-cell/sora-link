@@ -2309,8 +2309,7 @@
 
       const chapters = [];
       state.readerPages.forEach((pg, idx) => {
-        pg.split(/
-+/).map(l => l.trim()).forEach(line => {
+        pg.split(/\n+/).map(l => l.trim()).forEach(line => {
           if (line.startsWith("#")) {
             chapters.push({ title: line.replace(/^#+\s*/, ""), page: idx });
           } else if (/^\d+\.\d+\s/.test(line) && line.length < 90) {
