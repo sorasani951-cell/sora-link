@@ -242,23 +242,28 @@
     .price-rent-sub { font-size: 0.68rem; color: var(--gold); font-weight: 700; }
 
     /* ==================== ENHANCED HORIZONTAL-SLIDE BOOK READER ==================== */
-    .reader-shell { display: flex; flex-direction: column; }
+    body.reader-open { padding-bottom: 0; overflow: hidden; }
+    .reader-shell {
+      display: flex; flex-direction: column;
+      height: calc(100vh - 28px); height: calc(100dvh - 28px);
+    }
     .reader-topbar {
+      flex-shrink: 0;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 8px 10px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
     }
     .reader-slider {
-      display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory;
-      scroll-behavior: smooth; gap: 14px; padding-bottom: 4px;
+      display: flex; align-items: stretch; overflow-x: auto; scroll-snap-type: x mandatory;
+      scroll-behavior: smooth; gap: 14px; flex: 1; min-height: 0;
       scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
     .reader-slider::-webkit-scrollbar { display: none; }
     .book-sheet {
-      flex: 0 0 100%; width: 100%; scroll-snap-align: center;
+      flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: center;
       background: #FFFFFF; color: #1A1A1A;
       border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px 22px 16px; min-height: 54vh;
+      padding: 18px 20px 14px;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: var(--shadow-md); position: relative; overflow: hidden;
       user-select: none; -webkit-user-select: none;
@@ -267,19 +272,21 @@
     .book-sheet.paper-dark { background: #111827; color: #E2E8F0; border-color: rgba(255,255,255,0.08); }
 
     /* Book Template Header (Inspired by 71543.jpg / 71544.jpg) */
-    .sheet-header { text-align: center; margin-bottom: 16px; }
+    .sheet-header { flex-shrink: 0; text-align: center; margin-bottom: 12px; }
     .sheet-running-title {
       font-size: 0.72rem; font-weight: 700; color: var(--muted);
-      letter-spacing: 0.02em; margin-bottom: 8px;
+      letter-spacing: 0.02em; margin-bottom: 7px;
     }
     .sheet-accent-bar {
       height: 4px; width: 100%; border-radius: 999px;
       background: linear-gradient(90deg, var(--book-bar-1) 0%, var(--book-bar-2) 52%, var(--book-bar-3) 100%);
     }
     .sheet-content {
-      flex: 1; font-family: 'Noto Serif Ethiopic', 'Inter', Georgia, serif;
-      line-height: 1.9; text-align: justify;
+      flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none;
+      font-family: 'Noto Serif Ethiopic', 'Inter', Georgia, serif;
+      line-height: 1.85; text-align: justify; padding-right: 2px;
     }
+    .sheet-content::-webkit-scrollbar { display: none; }
     .sheet-content h4 {
       font-family: 'Space Grotesk', 'Noto Serif Ethiopic', sans-serif;
       font-size: 1.08em; font-weight: 800; color: var(--book-bar-1);
@@ -298,7 +305,7 @@
 
     /* Book Template Footer (Mini Logo + Line + Page Number) */
     .sheet-footer {
-      display: flex; align-items: center; gap: 10px; margin-top: 18px; padding-top: 8px;
+      flex-shrink: 0; display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 6px;
     }
     .sheet-footer-line { flex: 1; height: 3px; border-radius: 999px; background: var(--book-bar-3); opacity: 0.75; }
     .sheet-page-num { font-family: 'JetBrains Mono', serif; font-size: 0.88rem; font-weight: 800; min-width: 24px; text-align: right; }
@@ -318,7 +325,7 @@
     .toc-row:active { transform: scale(0.98); }
 
     .reader-footer-nav {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin-top: 10px; padding: 8px 10px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 14px;
     }
@@ -1263,14 +1270,9 @@
       localId = "BUY-" + Math.random().toString(36).slice(2, 10);
       localStorage.setItem("arifon_uid", localId);
     }
-    const adminParam = new URLSearchParams(location.search).get("admin");
     const tgUser = tg?.initDataUnsafe?.user || null;
-    const currentUser = tgUser || {
-      id: adminParam === String(ADMIN_ID) ? ADMIN_ID : localId,
-      first_name: adminParam === String(ADMIN_ID) ? "ARIFON Admin" : "Guest",
-      username: adminParam === String(ADMIN_ID) ? "sorataju1" : ""
-    };
-    const isAdmin = Number(currentUser.id) === ADMIN_ID;
+    const currentUser = tgUser || { id: localId, first_name: "Guest", username: "" };
+    const isAdmin = !!(tgUser && Number(tgUser.id) === ADMIN_ID);
     const safeKey = (s) => String(s || "unknown").replace(/[.#$\[\]\/]/g, "_");
     const myBuyerKey = safeKey(currentUser.id);
 
@@ -1406,7 +1408,7 @@
       },
       chkProduct: null, chkPlan: "BUY", chkPayMethod: "Telebirr", chkReceiptBase64: "",
       // Horizontal Book Reader State
-      readerPages: [], readerPageIdx: 0, readerFontSize: 16, readerPaper: "white", readerBookId: "", readerTitle: "", readerIsPreview: false, readerPreviewProdId: null, adminOrderFilter: "Pending",
+      readerRawText: "", readerPages: [], readerPageIdx: 0, readerFontSize: 16, readerPaper: "white", readerBookId: "", readerTitle: "", readerIsPreview: false, readerPreviewProdId: null, adminOrderFilter: "Pending",
       editingAsSeller: false, tempProdImgs: [], tempSellerAvatar: "", tempRegLogo: "",
       pinScrollPaused: false
     };
@@ -1518,8 +1520,16 @@
     }
 
     // ---------- Welcome Role Selection ----------
-    function enterAsBuyer() { document.getElementById("welcomeScreen").style.display = "none"; switchView("home"); }
-    function enterAsSeller() { document.getElementById("welcomeScreen").style.display = "none"; openSellerDashboard(); }
+    function enterAsBuyer() {
+      localStorage.setItem("arifon_role", "buyer");
+      document.getElementById("welcomeScreen").style.display = "none";
+      switchView("home");
+    }
+    function enterAsSeller() {
+      localStorage.setItem("arifon_role", "seller");
+      document.getElementById("welcomeScreen").style.display = "none";
+      openSellerDashboard();
+    }
 
     // ---------- Firebase Helpers ----------
     async function fbGet(path) { const r = await fetch(`${DB_BASE}/${path}.json`); if (!r.ok) throw new Error(`HTTP ${r.status}`); const d = await r.json(); return (d && !d.error) ? d : {}; }
@@ -1537,6 +1547,19 @@
       const r = await fetch(`${DB_BASE}/${path}.json`, { method: "DELETE" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return true;
+    }
+
+    let _cloudSyncTimer = null;
+    function scheduleCloudUserSync() {
+      clearTimeout(_cloudSyncTimer);
+      _cloudSyncTimer = setTimeout(() => {
+        fbPatch(`user_data/${myBuyerKey}`, {
+          favorites: state.favorites,
+          freeLibrary: state.freeLibrary,
+          readProgress: state.readProgress,
+          updatedAt: new Date().toISOString()
+        }).catch(() => {});
+      }, 750);
     }
 
     async function sendNotif(targetId, title, message) {
@@ -1627,6 +1650,7 @@
       document.getElementById(`view-${name}`)?.classList.add("active");
       document.getElementById(`nav-${name}`)?.classList.add("active");
       const fullScreen = (name === "reader" || name === "chat");
+      document.body.classList.toggle("reader-open", name === "reader");
       document.getElementById("mainHeader").style.display = fullScreen ? "none" : "block";
       document.getElementById("mainTabBar").style.display = fullScreen ? "none" : "flex";
       if (name === "shops") renderShopsDirectory();
@@ -1684,20 +1708,45 @@
     // ---------- Load Data ----------
     async function loadAllData() {
       try {
-        const calls = [
+        const needSellerData = isAdmin || !!state.activeSellerId;
+        const [p, o, s, rv, set, sp, conv, uData, _n, w, wd, sa, dv, tk] = await Promise.all([
           fbGet("products"), fbGet("orders"), fbGet("sourcing"),
-          fbGet("reviews"), fbGet("settings"), fbGet("wallets"),
-          fbGet("withdrawals"), fbGet("seller_pages"), fbGet("seller_accounts"),
-          fbGet("conversations"), fetchNotifs(false)
-        ];
-        if (isAdmin) calls.push(fbGet("digital_vault"), fbGet("tickets"));
-        const [p, o, s, rv, set, w, wd, sp, sa, conv, _n, dv, tk] = await Promise.all(calls);
+          fbGet("reviews"), fbGet("settings"), fbGet("seller_pages"),
+          fbGet("conversations"), fbGet(`user_data/${myBuyerKey}`).catch(() => ({})),
+          fetchNotifs(false),
+          needSellerData ? fbGet("wallets") : Promise.resolve({}),
+          needSellerData ? fbGet("withdrawals") : Promise.resolve({}),
+          needSellerData ? fbGet("seller_accounts") : Promise.resolve({}),
+          isAdmin ? fbGet("digital_vault") : Promise.resolve({}),
+          isAdmin ? fbGet("tickets") : Promise.resolve({})
+        ]);
         state.products = p; state.orders = o; state.sourcing = s; state.reviews = rv;
-        state.wallets = w; state.withdrawals = wd; state.sellerPages = sp; state.sellerAccounts = sa;
-        state.conversations = conv;
+        state.sellerPages = sp; state.conversations = conv;
+        if (needSellerData) { state.wallets = w; state.withdrawals = wd; state.sellerAccounts = sa; }
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
         if (isAdmin) { state.digitalVault = dv; state.tickets = tk; }
+
+        // Merge Cloud User Data (favorites, freeLibrary, readProgress) with localStorage
+        if (uData && typeof uData === "object") {
+          if (Array.isArray(uData.favorites)) {
+            state.favorites = Array.from(new Set([...state.favorites, ...uData.favorites]));
+            localStorage.setItem("arifon_favs", JSON.stringify(state.favorites));
+          }
+          if (uData.freeLibrary && typeof uData.freeLibrary === "object") {
+            state.freeLibrary = { ...uData.freeLibrary, ...state.freeLibrary };
+            localStorage.setItem("arifon_free_lib", JSON.stringify(state.freeLibrary));
+          }
+          if (uData.readProgress && typeof uData.readProgress === "object") {
+            const mergedProg = { ...uData.readProgress };
+            Object.entries(state.readProgress || {}).forEach(([k, loc]) => {
+              const rem = mergedProg[k];
+              if (!rem || (loc?.lastReadAt || "") > (rem?.lastReadAt || "")) mergedProg[k] = loc;
+            });
+            state.readProgress = mergedProg;
+            localStorage.setItem("arifon_read_progress", JSON.stringify(state.readProgress));
+          }
+        }
       } catch (e) { toast("Connection error"); }
 
       document.getElementById("catalogLoader").style.display = "none";
@@ -1755,6 +1804,7 @@
       if (state.favorites.includes(pid)) state.favorites = state.favorites.filter(x => x !== pid);
       else state.favorites.push(pid);
       localStorage.setItem("arifon_favs", JSON.stringify(state.favorites));
+      scheduleCloudUserSync();
       renderCatalog(); renderProfile();
       if (state.currentView === "detail" && state.activeDetailId === pid) openProductDetail(pid);
       if (state.currentView === "seller-page" && state.activePublicSellerId) openPublicSellerPage(state.activePublicSellerId);
@@ -1791,12 +1841,38 @@
       return { avg: (sum / list.length).toFixed(1), count: list.length };
     }
 
+    function getOwnedDigitalAccess(pid) {
+      const uid = String(currentUser.id);
+      const ord = Object.values(state.orders).find(o => {
+        if (!o || String(o.customerId) !== uid || o.productId !== pid || !o.accessGranted) return false;
+        if (o.planType === "RENT" && o.expiresAt && new Date() > new Date(o.expiresAt)) return false;
+        return true;
+      });
+      if (!ord) return null;
+      const prog = state.readProgress[pid];
+      return {
+        orderId: ord.id,
+        hasInAppBook: !!ord.hasInAppBook,
+        digitalUrl: ord.digitalUrl || "",
+        isResuming: !!(prog && prog.pageIdx > 0)
+      };
+    }
+    function openOwnedProduct(pid) {
+      const owned = getOwnedDigitalAccess(pid);
+      const p = state.products[pid];
+      if (!owned || !p) return;
+      if (owned.hasInAppBook) openBookReader(owned.orderId, pid, p.name);
+      else if (owned.digitalUrl) window.open(owned.digitalUrl, "_blank");
+      else switchView("orders");
+    }
+
     function renderProductCardHTML(p) {
       const cover = (p.images && p.images[0]) || p.coverUrl || "https://via.placeholder.com/300x400/ECEAE3/0F254A?text=ARIFON";
       const isPhysical = p.type === "PHYSICAL";
       const isFree = !isPhysical && (p.isFree || Number(p.price) === 0);
+      const owned = !isPhysical && !isFree ? getOwnedDigitalAccess(p.id) : null;
       const isFav = state.favorites.includes(p.id);
-      const hasRent = !isPhysical && !isFree && p.allowRent && Number(p.rentPrice) > 0;
+      const hasRent = !isPhysical && !isFree && !owned && p.allowRent && Number(p.rentPrice) > 0;
       const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
       const creatorLabel = sp?.handle || p.creator || "@arifon";
@@ -1832,7 +1908,9 @@
                 ? `<button class="btn btn-accent btn-sm" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>Chat</span></button>`
                 : (isFree
                   ? `<button class="btn btn-accent btn-sm" onclick="accessFreeProduct('${esc(p.id)}')">${SVG.book}<span>${t("freeBtn")}</span></button>`
-                  : `<button class="btn btn-primary btn-sm" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")}</span></button>`)
+                  : (owned
+                    ? `<button class="btn btn-accent btn-sm" onclick="openOwnedProduct('${esc(p.id)}')">${SVG.book}<span>${owned.isResuming ? t("continueReading") : t("readBook")}</span></button>`
+                    : `<button class="btn btn-primary btn-sm" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")}</span></button>`))
               }
             </div>
           </div>
@@ -1919,10 +1997,11 @@
       state.activeDetailId = pid;
       const isPhysical = p.type === "PHYSICAL";
       const isFree = !isPhysical && (p.isFree || Number(p.price) === 0);
+      const owned = !isPhysical && !isFree ? getOwnedDigitalAccess(p.id) : null;
       const isFav = state.favorites.includes(p.id);
       const imgs = (p.images && p.images.length) ? p.images : (p.coverUrl ? [p.coverUrl] : ["https://via.placeholder.com/400x400/ECEAE3/0F254A?text=ARIFON"]);
       const rt = getAvgRating(pid);
-      const hasRent = !isPhysical && !isFree && p.allowRent && Number(p.rentPrice) > 0;
+      const hasRent = !isPhysical && !isFree && !owned && p.allowRent && Number(p.rentPrice) > 0;
       const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
       const creatorLabel = sp?.handle || p.creator || "@arifon";
@@ -1943,9 +2022,11 @@
             ? `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>${t("chatSellerBtn")} — ${fmtETB(p.price)}</span></button>`
             : (isFree
               ? `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="accessFreeProduct('${esc(p.id)}')">${SVG.book}<span>${t("freeBtn")} — ${t("readBook")}</span></button>`
-              : `<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")} — ${fmtETB(p.price)}</span></button>
-                 ${hasRent ? `<button class="btn btn-gold" style="padding:12px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'RENT')">${SVG.clock}<span>${p.rentDays||10} ${t("rentDaysWord")} — ${fmtETB(p.rentPrice)}</span></button>` : ''}
-                 ${Number(p.pageCount || 0) > 0 ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`)
+              : (owned
+                ? `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="openOwnedProduct('${esc(p.id)}')">${SVG.book}<span>${owned.isResuming ? t("continueReading") : t("readBook")}</span></button>`
+                : `<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")} — ${fmtETB(p.price)}</span></button>
+                   ${hasRent ? `<button class="btn btn-gold" style="padding:12px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'RENT')">${SVG.clock}<span>${p.rentDays||10} ${t("rentDaysWord")} — ${fmtETB(p.rentPrice)}</span></button>` : ''}
+                   ${Number(p.pageCount || 0) > 0 ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`))
           }
         </div>
 
@@ -2170,6 +2251,7 @@
         const note = (vault && vault.note) ? vault.note : "";
         const now = new Date().toISOString();
 
+        const firstClaim = !state.freeLibrary[pid];
         state.freeLibrary[pid] = {
           productId: pid,
           productName: p.name,
@@ -2180,6 +2262,11 @@
           claimedAt: state.freeLibrary[pid]?.claimedAt || now
         };
         localStorage.setItem("arifon_free_lib", JSON.stringify(state.freeLibrary));
+        scheduleCloudUserSync();
+        if (firstClaim) {
+          p.soldCount = Number(p.soldCount || 0) + 1;
+          fbPatch(`products/${pid}`, { soldCount: p.soldCount }).catch(() => {});
+        }
         renderMyLibraryAndOrders();
         renderProfile();
 
@@ -2215,20 +2302,32 @@
       };
       localStorage.setItem("arifon_read_progress", JSON.stringify(state.readProgress));
       localStorage.setItem(`arifon_page_${prodId}`, bounded);
+      scheduleCloudUserSync();
+    }
+
+    function getReaderPageWeight() {
+      return Math.round(680 * (16 / state.readerFontSize));
     }
 
     async function openFreePreview(prodId) {
       const p = state.products[prodId]; if (!p) return;
       toast("Opening preview...");
       try {
-        const vault = await fbGet(`digital_vault/${prodId}`);
-        if (!vault || !vault.bookText) return toast("Preview not available.");
-        const allPages = splitTextToPages(vault.bookText);
+        let previewPages = null;
+        const pub = await fbGet(`digital_previews/${prodId}`).catch(() => ({}));
+        if (pub && Array.isArray(pub.previewPages) && pub.previewPages.length) {
+          previewPages = pub.previewPages.slice(0, 2);
+        } else {
+          const vault = await fbGet(`digital_vault/${prodId}`);
+          if (vault && vault.bookText) previewPages = splitTextToPages(vault.bookText, getReaderPageWeight()).slice(0, 2);
+        }
+        if (!previewPages || !previewPages.length) return toast("Preview not available.");
+        state.readerRawText = "";
         state.readerIsPreview = true;
         state.readerPreviewProdId = prodId;
         state.readerBookId = prodId;
         state.readerTitle = p.name;
-        state.readerPages = allPages.slice(0, 2);
+        state.readerPages = previewPages;
         state.readerPageIdx = 0;
         document.getElementById("readerTitle").innerText = `${p.name} (Preview)`;
         document.getElementById("readerTocBtn").style.display = "none";
@@ -2243,11 +2342,12 @@
       try {
         const vault = prefetchedVault || await fbGet(`digital_vault/${prodId}`);
         if (!vault || !vault.bookText) return toast("Book text not found.");
+        state.readerRawText = vault.bookText;
         state.readerIsPreview = false;
         state.readerPreviewProdId = null;
         state.readerBookId = prodId;
         state.readerTitle = title;
-        state.readerPages = splitTextToPages(vault.bookText);
+        state.readerPages = splitTextToPages(vault.bookText, getReaderPageWeight());
         const savedObj = state.readProgress[prodId];
         const savedIdx = savedObj ? Number(savedObj.pageIdx || 0) : Number(localStorage.getItem(`arifon_page_${prodId}`) || 0);
         state.readerPageIdx = Math.min(savedIdx, Math.max(0, state.readerPages.length - 1));
@@ -2269,14 +2369,12 @@
       const paperCls = state.readerPaper === "cream" ? "paper-cream" : (state.readerPaper === "dark" ? "paper-dark" : "");
       let html = state.readerPages.map((pg, idx) => `
         <article class="book-sheet ${paperCls}">
-          <div>
-            <div class="sheet-header">
-              <div class="sheet-running-title">• ${esc(state.readerTitle)} •</div>
-              <div class="sheet-accent-bar"></div>
-            </div>
-            <div class="sheet-content" style="font-size:${state.readerFontSize}px;">
-              ${formatBookPageHTML(pg)}
-            </div>
+          <div class="sheet-header">
+            <div class="sheet-running-title">• ${esc(state.readerTitle)} •</div>
+            <div class="sheet-accent-bar"></div>
+          </div>
+          <div class="sheet-content" style="font-size:${state.readerFontSize}px;">
+            ${formatBookPageHTML(pg)}
           </div>
           <div class="sheet-footer">
             ${SVG.miniLogo}
@@ -2338,7 +2436,17 @@
       if (smooth) window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function slidePage(delta) { jumpToPage(state.readerPageIdx + delta, true); }
-    function changeReaderFont(d) { state.readerFontSize = Math.min(22, Math.max(13, state.readerFontSize + d)); buildReaderSheets(); jumpToPage(state.readerPageIdx, false); }
+    function changeReaderFont(d) {
+      const oldTotal = Math.max(1, state.readerPages.length);
+      const ratio = state.readerPageIdx / oldTotal;
+      state.readerFontSize = Math.min(22, Math.max(13, state.readerFontSize + d));
+      if (!state.readerIsPreview && state.readerRawText) {
+        state.readerPages = splitTextToPages(state.readerRawText, getReaderPageWeight());
+        state.readerPageIdx = Math.min(state.readerPages.length - 1, Math.floor(ratio * state.readerPages.length));
+      }
+      buildReaderSheets();
+      jumpToPage(state.readerPageIdx, false);
+    }
     function cycleReaderPaper() {
       const papers = ["white", "cream", "dark"];
       state.readerPaper = papers[(papers.indexOf(state.readerPaper) + 1) % papers.length];
@@ -3298,6 +3406,9 @@
         if (type !== "PHYSICAL") {
           const vault = { url: normalizeUrl(document.getElementById("peDigitalUrl").value), note: document.getElementById("peDigitalNote").value.trim(), bookText };
           await fbPut(`digital_vault/${id}`, vault); state.digitalVault[id] = vault;
+          if (bookText) {
+            await fbPut(`digital_previews/${id}`, { previewPages: splitTextToPages(bookText, 680).slice(0, 2) }).catch(() => {});
+          }
         }
         closeModal("productEditorModal"); toast(`Saved! ID: ${id}`);
         renderPinnedStrip(); renderCatalog(); renderProfile(); if (isAdmin) renderAdminAll();
@@ -3363,7 +3474,17 @@
       }
       if (isAdmin) document.getElementById("headerAdminBtn").style.display = "inline-flex";
       await loadAllData();
-      handleDeepLinks();
+      const deepLinked = handleDeepLinks();
+      if (!deepLinked) {
+        const savedRole = localStorage.getItem("arifon_role");
+        if (savedRole === "seller" && state.activeSellerId) {
+          document.getElementById("welcomeScreen").style.display = "none";
+          openSellerDashboard();
+        } else if (savedRole) {
+          document.getElementById("welcomeScreen").style.display = "none";
+          switchView("home");
+        }
+      }
       startPinnedAutoScroll();
       setInterval(() => {
         fetchNotifs(true);
