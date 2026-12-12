@@ -111,29 +111,6 @@
     .ico-xs { width: 13px; height: 13px; }
     .ico-lg { width: 24px; height: 24px; }
 
-    /* ==================== WELCOME ROLE GATE ==================== */
-    .welcome-screen {
-      position: fixed; inset: 0; z-index: 5000; background: var(--bg);
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      padding: 24px 18px; overflow-y: auto;
-    }
-    .welcome-box { width: 100%; max-width: 400px; }
-    .welcome-logo-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px; }
-    .welcome-logo-wrap h1 { font-size: 1.6rem; font-weight: 800; margin-top: 12px; color: var(--primary); }
-    .welcome-logo-wrap p { font-size: 0.84rem; color: var(--muted); margin-top: 5px; max-width: 290px; }
-    .role-card {
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px;
-      padding: 17px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px;
-      cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.15s, border-color 0.2s;
-    }
-    .role-card:active { transform: scale(0.98); }
-    .role-card:hover { border-color: var(--primary); }
-    .role-ico {
-      width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .role-card h3 { font-size: 0.98rem; margin-bottom: 2px; }
-    .role-card p { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
-
     /* ==================== NAVY / THEMED HEADER ==================== */
     header {
       position: sticky; top: 0; z-index: 100;
@@ -462,53 +439,6 @@
 </head>
 <body data-theme="navy">
   <div id="toast" class="toast"></div>
-
-  <!-- ==================== WELCOME ROLE SELECTION ==================== -->
-  <div id="welcomeScreen" class="welcome-screen">
-    <div class="welcome-box">
-      <div class="welcome-logo-wrap">
-        <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
-          <rect width="64" height="64" rx="18" fill="var(--primary)"/>
-          <path d="M32 11L12 49H22L26.5 40.5L32 30L37.5 40.5L42 49H52L32 11Z" fill="#FFFFFF"/>
-          <path d="M35.5 20L46.5 45.5H42.5L33.5 24L35.5 20Z" fill="var(--primary)"/>
-          <circle cx="32" cy="43" r="5" fill="#10B981"/>
-        </svg>
-        <h1>ARIFON</h1>
-        <p data-i18n="welcomeSub">ዲጂታል ምርቶች፣ መጻሕፍት እና የተመረጡ ዕቃዎች — እንዴት መቀጠል ይፈልጋሉ?</p>
-      </div>
-
-      <div class="role-card" onclick="enterAsBuyer()">
-        <div class="role-ico" style="background:var(--primary-soft); color:var(--primary);">
-          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-        </div>
-        <div>
-          <h3 data-i18n="roleBuyerTitle">ገዥ ነኝ (Browse & Buy)</h3>
-          <p data-i18n="roleBuyerDesc">ያለ ምዝገባ ቀጥታ ገብተው መጻሕፍት፣ ዲጂታል ፋይሎች እና ዕቃዎችን ይመልከቱ።</p>
-        </div>
-      </div>
-
-      <div class="role-card" onclick="enterAsSeller()">
-        <div class="role-ico" style="background:var(--accent-soft); color:var(--accent);">
-          <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-        </div>
-        <div>
-          <h3 data-i18n="roleSellerTitle">ሻጭ ነኝ (Seller Dashboard)</h3>
-          <p data-i18n="roleSellerDesc">የራስዎን ገጽ ክፍተው ፋይሎችና ዕቃዎችን ይሽጡ (90% ድርሻ)።</p>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:center; gap:8px; margin-top:18px;">
-        <button class="btn btn-soft btn-sm" onclick="toggleLang()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <span>አማ / EN</span>
-        </button>
-        <button class="btn btn-soft btn-sm" onclick="cycleAppTheme()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-          <span id="welcomeThemeLbl">Navy</span>
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- ==================== HEADER ==================== -->
   <header id="mainHeader">
@@ -1523,18 +1453,6 @@
       }).join("");
     }
 
-    // ---------- Welcome Role Selection ----------
-    function enterAsBuyer() {
-      localStorage.setItem(uKey("role"), "buyer");
-      document.getElementById("welcomeScreen").style.display = "none";
-      switchView("home");
-    }
-    function enterAsSeller() {
-      localStorage.setItem(uKey("role"), "seller");
-      document.getElementById("welcomeScreen").style.display = "none";
-      openSellerDashboard();
-    }
-
     // ---------- Firebase Helpers ----------
     async function fbGet(path) { const r = await fetch(`${DB_BASE}/${path}.json`); if (!r.ok) throw new Error(`HTTP ${r.status}`); const d = await r.json(); return (d && !d.error) ? d : {}; }
     async function fbPut(path, data) {
@@ -1622,8 +1540,6 @@
       document.body.setAttribute("data-theme", state.theme);
       document.documentElement.lang = state.lang;
       document.getElementById("themeBtn").innerHTML = state.theme === "dark" ? SVG.sun : (state.theme === "cream" ? SVG.coffee : SVG.moon);
-      const wLbl = document.getElementById("welcomeThemeLbl");
-      if (wLbl) wLbl.innerText = THEME_LABELS[state.theme];
       THEME_ORDER.forEach(th => document.getElementById(`tc-${th}`)?.classList.toggle("active", state.theme === th));
 
       document.getElementById("langBtn").innerText = state.lang === "am" ? "EN" : "አማ";
@@ -3464,8 +3380,8 @@
       const startParam = tg?.initDataUnsafe?.start_param || "";
       const pid = qs.get("p") || (startParam.startsWith("p_") ? startParam.slice(2) : "");
       const sid = qs.get("seller") || (startParam.startsWith("s_") ? startParam.slice(2) : "");
-      if (pid && state.products[pid]) { document.getElementById("welcomeScreen").style.display = "none"; openProductDetail(pid); return true; }
-      if (sid) { document.getElementById("welcomeScreen").style.display = "none"; openPublicSellerPage(sid); return true; }
+      if (pid && state.products[pid]) { openProductDetail(pid); return true; }
+      if (sid) { openPublicSellerPage(sid); return true; }
       return false;
     }
 
@@ -3483,17 +3399,7 @@
       }
       if (isAdmin) document.getElementById("headerAdminBtn").style.display = "inline-flex";
       await loadAllData();
-      const deepLinked = handleDeepLinks();
-      if (!deepLinked) {
-        const savedRole = localStorage.getItem(uKey("role"));
-        if (savedRole === "seller" && state.activeSellerId) {
-          document.getElementById("welcomeScreen").style.display = "none";
-          openSellerDashboard();
-        } else if (savedRole) {
-          document.getElementById("welcomeScreen").style.display = "none";
-          switchView("home");
-        }
-      }
+      handleDeepLinks();
       startPinnedAutoScroll();
       setInterval(() => {
         fetchNotifs(true);
