@@ -2132,8 +2132,7 @@
         items.push({ html: label, pid: f.productId || "", sid: f.sellerId || "" });
       });
 
-      const customLines = (state.settings.tickerCustom || "").split(/
-+/).map(l => l.trim()).filter(Boolean);
+      const customLines = (state.settings.tickerCustom || "").split(/\n+/).map(l => l.trim()).filter(Boolean);
       customLines.forEach(line => items.push({ html: `✦ ${esc(line)}`, pid: "", sid: "" }));
 
       if (!items.length) {
