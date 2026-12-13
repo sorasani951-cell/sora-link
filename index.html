@@ -145,6 +145,41 @@
       border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
     }
 
+    /* ==================== ANNOUNCEMENT BOARD & NAVY/GOLD TICKER (V15) ==================== */
+    .announce-board {
+      display: none; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--border));
+      border-radius: 15px; padding: 10px 12px; margin-bottom: 11px; box-shadow: var(--shadow-sm);
+      align-items: center; gap: 10px;
+    }
+    .announce-board.clickable { cursor: pointer; }
+    .announce-ico {
+      width: 34px; height: 34px; border-radius: 11px; background: var(--gold-soft); color: var(--gold);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .announce-body { flex: 1; min-width: 0; }
+    .announce-text { font-size: 0.77rem; font-weight: 700; color: var(--ink); line-height: 1.38; }
+    .announce-cta {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 999px; background: var(--primary); color: #fff;
+      font-size: 0.7rem; font-weight: 800; border: none; cursor: pointer; white-space: nowrap;
+    }
+
+    .ticker-wrap {
+      display: none; margin-bottom: 11px; overflow: hidden;
+    }
+    .ticker-track {
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px 0;
+    }
+    .ticker-track::-webkit-scrollbar { display: none; }
+    .ticker-chip {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 13px; border-radius: 999px;
+      background: linear-gradient(135deg, #0B1D3A 0%, #132D58 100%);
+      border: 1px solid rgba(212, 168, 83, 0.45);
+      color: #F4C96B; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(11, 29, 58, 0.16); cursor: pointer;
+    }
+    .ticker-chip strong { color: #FFE39E; font-weight: 800; }
+
     /* ==================== COMPACT PINNED AUTO-SCROLL ==================== */
     .pinned-section { margin-bottom: 14px; display: none; }
     .pinned-header { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; padding: 0 2px; font-size: 0.79rem; font-weight: 800; color: var(--primary); }
@@ -469,10 +504,24 @@
   </header>
 
   <main class="container">
-    <div id="announcementBanner" style="display:none; background:var(--accent-soft); color:var(--accent); padding:9px 12px; border-radius:12px; font-size:0.77rem; font-weight:700; margin-bottom:12px;"></div>
-
     <!-- ==================== VIEW 1: CLEAN STOREFRONT (DIGITAL & PHYSICAL ONLY) ==================== -->
     <section id="view-home" class="view active">
+      <!-- Announcement Board (Supports Product / Deep Link) -->
+      <div id="announcementBanner" class="announce-board">
+        <div class="announce-ico">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        </div>
+        <div class="announce-body">
+          <div id="announcementText" class="announce-text"></div>
+        </div>
+        <button type="button" id="announcementCtaBtn" class="announce-cta" style="display:none;"></button>
+      </div>
+
+      <!-- Dark Navy + Gold Motivational Sales Ticker -->
+      <div id="salesTickerWrap" class="ticker-wrap">
+        <div id="salesTickerTrack" class="ticker-track"></div>
+      </div>
+
       <!-- Compact Auto-Scrolling Pinned Strip -->
       <div id="pinnedSection" class="pinned-section">
         <div class="pinned-header">
@@ -912,9 +961,57 @@
       </div>
       <div id="adm-sourcing" class="adm-pane" style="display:none;"><div id="adminSourcingList"></div></div>
       <div id="adm-settings" class="adm-pane" style="display:none;">
+        <!-- Broadcast Popup Publisher -->
+        <div class="card" style="border-color:var(--gold);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="font-size:0.94rem;">Broadcast Popup (ለሁሉም ተጠቃሚ)</h3>
+            <span id="bcActiveBadge" class="badge badge-warn" style="display:none;">Active</span>
+          </div>
+          <p style="font-size:0.74rem; color:var(--muted); margin-bottom:10px;">ተጠቃሚዎች አፑን ሲከፍቱ ወይም ከንባብ ሲወጡ አንድ ጊዜ የሚታይ Popup ማስታወቂያ ይላኩ።</p>
+          <form onsubmit="publishBroadcastPopup(event)">
+            <div class="form-group"><label>ርዕስ (Title) *</label><input type="text" id="bcTitle" placeholder="ለምሳሌ: አዲስ ምርጥ መጽሐፍ ወጣ!" required /></div>
+            <div class="form-group"><label>መልእክት (Message) *</label><textarea id="bcMsg" rows="2" placeholder="ዝርዝር ማስታወቂያ..." required></textarea></div>
+            <div class="form-group">
+              <label>መጽሐፍ / ምርት ምረጥ (Select Product — Optional)</label>
+              <select id="bcProdSelect" onchange="if(this.value) document.getElementById('bcLink').value=this.value;"></select>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>ወይም ID / Deep Link</label><input type="text" id="bcLink" placeholder="PRD-... / ?startapp=p_..." /></div>
+              <div class="form-group"><label>የቁልፍ ጽሑፍ (Button)</label><input type="text" id="bcBtnText" placeholder="አሁን እይ / Open" /></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
+              <button type="submit" id="bcPublishBtn" class="btn btn-gold">Send Popup to All</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearBroadcastPopup()">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Payment, Announcement Board & Sales Ticker Settings -->
         <div class="card">
-          <h3 style="font-size:0.94rem; margin-bottom:10px;">Payment & Link Settings</h3>
+          <h3 style="font-size:0.94rem; margin-bottom:10px;">Announcement Board, Ticker & Settings</h3>
           <form onsubmit="saveSettings(event)">
+            <div class="divider" style="margin-top:0; border-top:none; padding-top:0;">Announcement Board</div>
+            <div class="form-group"><label>የማስታወቂያ ጽሑፍ (Announcement Text)</label><input type="text" id="setBanner" placeholder="ባዶ ከሆነ ይደበቃል..." /></div>
+            <div class="form-group">
+              <label>ለማስታወቂያው መጽሐፍ / ምርት ምረጥ (Optional)</label>
+              <select id="setBannerProdSelect" onchange="if(this.value) document.getElementById('setBannerLink').value=this.value;"></select>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>ወይም ID / Deep Link</label><input type="text" id="setBannerLink" placeholder="PRD-... / https://..." /></div>
+              <div class="form-group"><label>Button Text</label><input type="text" id="setBannerBtnText" placeholder="ይመልከቱ" /></div>
+            </div>
+
+            <div class="divider">Dark Navy + Gold Sales Ticker</div>
+            <div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--surface-soft); padding:9px 11px; border-radius:11px;">
+              <input type="checkbox" id="setTickerEnabled" style="width:auto;" checked />
+              <label for="setTickerEnabled" style="margin:0; color:var(--ink);">ተንቀሳቃሽ የሽያጭ እና አነቃቂ Ticker አሳይ</label>
+            </div>
+            <div class="form-group">
+              <label>ተጨማሪ አነቃቂ መልእክቶች (በየመስመሩ 1 መልእክት)</label>
+              <textarea id="setTickerCustom" rows="3" placeholder="90% ገቢ ለጸሐፊዎች — ሱቅዎን በነጻ ይክፈቱ&#10;አዲስ ነጻ መጽሐፍ — ዛሬውኑ ያንብቡ"></textarea>
+            </div>
+
+            <div class="divider">Payment & Bot Links</div>
             <div class="grid-2">
               <div class="form-group"><label>Telebirr Number</label><input type="text" id="setTelebirrNum" /></div>
               <div class="form-group"><label>Telebirr Name</label><input type="text" id="setTelebirrName" /></div>
@@ -925,7 +1022,6 @@
             </div>
             <div class="form-group"><label>Telegram Mini App Link</label><input type="text" id="setBotLink" placeholder="https://t.me/Arifon_bot/arifon" /></div>
             <div class="form-group"><label>Support Telegram (no @)</label><input type="text" id="setSupportTg" /></div>
-            <div class="form-group"><label>Announcement Banner</label><input type="text" id="setBanner" /></div>
             <button type="submit" id="setSaveBtn" class="btn btn-primary">Save Settings</button>
           </form>
         </div>
@@ -1204,6 +1300,24 @@
     </div>
   </div>
 
+  <!-- BROADCAST ANNOUNCEMENT POPUP MODAL (V15) -->
+  <div id="broadcastModal" class="modal" style="z-index:10040;">
+    <div class="modal-sheet" style="max-width:410px; margin-top:12vh; border-color:var(--gold);">
+      <button class="close-btn" onclick="dismissBroadcastPopup()"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div style="text-align:center; margin-bottom:12px;">
+        <div style="width:48px; height:48px; border-radius:15px; background:var(--gold-soft); color:var(--gold); display:inline-flex; align-items:center; justify-content:center; margin-bottom:9px;">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        </div>
+        <h3 id="bcModalTitle" style="font-size:1.08rem; margin-bottom:6px;">ARIFON</h3>
+        <p id="bcModalMsg" style="font-size:0.84rem; color:var(--muted); line-height:1.55; white-space:pre-wrap;"></p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button type="button" id="bcModalCta" class="btn btn-primary" style="display:none;" onclick="handleBroadcastCta()"></button>
+        <button type="button" class="btn btn-soft" onclick="dismissBroadcastPopup()" data-i18n="closeBtn">ዝጋ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Admin Sourcing Modal -->
   <div id="adminSourcingModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('adminSourcingModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><div id="adminSourcingBody"></div></div></div>
 
@@ -1379,14 +1493,16 @@
       favorites: JSON.parse(localStorage.getItem(uKey("favs")) || "[]"),
       freeLibrary: JSON.parse(localStorage.getItem(uKey("free_lib")) || "{}"),
       readProgress: JSON.parse(localStorage.getItem(uKey("read_progress")) || "{}"),
-      products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, catalogLimit: 16, adminOrdersLimit: 15,
+      products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, appUsers: {}, publicFeed: {}, catalogLimit: 16, adminOrdersLimit: 15, tickerPaused: false,
       wallets: {}, withdrawals: {}, sellerPages: {}, sellerAccounts: {}, conversations: {},
       notifications: {}, knownNotifs: new Set(),
       userProfile: JSON.parse(localStorage.getItem(uKey("profile")) || "{}"),
       settings: {
         telebirrNum: "0948944979", telebirrName: "Sora Taju",
         cbeNum: "1000649943188", cbeName: "Sora Taju",
-        botLink: DEFAULT_BOT_LINK, supportTg: "sorataju1", banner: ""
+        botLink: DEFAULT_BOT_LINK, supportTg: "sorataju1",
+        banner: "", bannerProdId: "", bannerLink: "", bannerBtnText: "",
+        tickerEnabled: true, tickerCustom: "", broadcast: null
       },
       chkProduct: null, chkPlan: "BUY", chkPayMethod: "Telebirr", chkReceiptBase64: "",
       // Horizontal Book Reader State
@@ -1773,7 +1889,7 @@
     function toggleLang() {
       state.lang = state.lang === "am" ? "en" : "am";
       localStorage.setItem("arifon_lang", state.lang);
-      applyUI(); renderPinnedStrip(); renderCatalog(); renderShopsDirectory(); renderInboxList(); renderMyLibraryAndOrders(); renderProfile();
+      applyUI(); renderAnnouncementBoard(); renderSalesTicker(); renderPinnedStrip(); renderCatalog(); renderShopsDirectory(); renderInboxList(); renderMyLibraryAndOrders(); renderProfile();
       if (state.currentView === "detail" && state.activeDetailId) openProductDetail(state.activeDetailId);
       if (state.currentView === "seller-page" && state.activePublicSellerId) openPublicSellerPage(state.activePublicSellerId);
       if (state.currentView === "favorites") renderFavoritesView();
@@ -1809,7 +1925,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -1852,21 +1968,22 @@
         const sid = state.activeSellerId;
         const sKey = sid ? safeKey(sid) : null;
 
-        const [p, rv, set, sp, uData, _n] = await Promise.all([
+        const [p, rv, set, sp, pf, uData, _n] = await Promise.all([
           fbGet("products").catch(() => ({})),
           fbGet("reviews").catch(() => ({})),
           fbGet("settings").catch(() => ({})),
           fbGet("seller_pages").catch(() => ({})),
+          fbGet("public_feed").catch(() => ({})),
           uid ? fbGet(`user_data/${uid}`).catch(() => ({})) : Promise.resolve({}),
           fetchNotifs(false)
         ]);
-        state.products = p; state.reviews = rv; state.sellerPages = sp;
+        state.products = p; state.reviews = rv; state.sellerPages = sp; state.publicFeed = pf;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
 
         // Role-scoped private data fetching (100% compliant with strict Firebase Security Rules)
         if (adm) {
-          const [o, s, w, wd, sa, conv, dv, tk, meta] = await Promise.all([
+          const [o, s, w, wd, sa, conv, dv, tk, meta, au] = await Promise.all([
             fbGet("orders").catch(() => ({})),
             fbGet("sourcing").catch(() => ({})),
             fbGet("wallets").catch(() => ({})),
@@ -1875,11 +1992,12 @@
             fbGet("conversations").catch(() => ({})),
             fbGet("digital_vault").catch(() => ({})),
             fbGet("tickets").catch(() => ({})),
-            fbGet("admin_product_meta").catch(() => ({}))
+            fbGet("admin_product_meta").catch(() => ({})),
+            fbGet("app_users").catch(() => ({}))
           ]);
           state.orders = o; state.sourcing = s; state.wallets = w; state.withdrawals = wd;
           state.sellerAccounts = sa; state.conversations = conv; state.digitalVault = dv;
-          state.tickets = tk; state.adminProductMeta = meta;
+          state.tickets = tk; state.adminProductMeta = meta; state.appUsers = au;
         } else {
           const [myOrders, mySrc, myBuyerConvs, sellerSales, sellerConvs, myWallet, myWds, mySellerAcc] = await Promise.all([
             uid ? fbQuery("orders", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
@@ -1922,9 +2040,8 @@
       } catch (e) { toast("Connection error"); }
 
       document.getElementById("catalogLoader").style.display = "none";
-      const b = document.getElementById("announcementBanner");
-      if (state.settings.banner) { b.innerText = state.settings.banner; b.style.display = "block"; } else b.style.display = "none";
-
+      renderAnnouncementBoard();
+      renderSalesTicker();
       renderPinnedStrip(); renderCategoryPills(); renderCatalog(); renderShopsDirectory();
       renderInboxList(); renderMyLibraryAndOrders(); renderProfile();
       if (isAdminAuth()) renderAdminAll();
@@ -1934,6 +2051,184 @@
       if (!sellerId || sellerId === "ARIFON_ADMIN") return false;
       const k = safeKey(sellerId);
       return !!(state.sellerAccounts[k]?.suspended || state.sellerPages[k]?.suspended);
+    }
+
+    // ---------- Smart Deep-Link / Product Target Opener (V15) ----------
+    function openSmartTarget(prodId, rawLink) {
+      const pidDirect = (prodId || "").trim();
+      if (pidDirect && state.products[pidDirect]) { openProductDetail(pidDirect); return; }
+      const s = (rawLink || "").trim();
+      if (!s) return;
+      if (state.products[s]) { openProductDetail(s); return; }
+      const pMatch = s.match(/(?:startapp=p_|[?&]p=)([A-Za-z0-9_-]+)/);
+      if (pMatch && state.products[pMatch[1]]) { openProductDetail(pMatch[1]); return; }
+      const sMatch = s.match(/(?:startapp=s_|[?&]seller=)([A-Za-z0-9_-]+)/);
+      if (sMatch) { openPublicSellerPage(sMatch[1]); return; }
+      const url = normalizeUrl(s);
+      if (url) {
+        if (tg && /^https:\/\/t\.me\//i.test(url) && tg.openTelegramLink) tg.openTelegramLink(url);
+        else window.open(url, "_blank");
+      }
+    }
+
+    // ---------- App User Analytics Tracker ----------
+    function trackAppUser() {
+      if (!authState.uid) return;
+      const now = new Date().toISOString();
+      const today = now.slice(0, 10);
+      const firstKey = uKey("first_seen");
+      let firstSeen = localStorage.getItem(firstKey);
+      if (!firstSeen) { firstSeen = now; localStorage.setItem(firstKey, firstSeen); }
+      fbPatch(`app_users/${authState.uid}`, {
+        uid: authState.uid,
+        firstSeen,
+        lastSeen: now,
+        lastDay: today,
+        name: state.userProfile.name || currentUser.first_name || "Guest"
+      }).catch(() => {});
+    }
+
+    // ---------- Announcement Board Renderer ----------
+    function renderAnnouncementBoard() {
+      const box = document.getElementById("announcementBanner");
+      const txt = document.getElementById("announcementText");
+      const btn = document.getElementById("announcementCtaBtn");
+      const msg = (state.settings.banner || "").trim();
+      if (!msg) { box.style.display = "none"; return; }
+      txt.innerText = msg;
+      const pid = (state.settings.bannerProdId || "").trim();
+      const link = (state.settings.bannerLink || "").trim();
+      const hasTarget = !!(pid || link);
+      box.style.display = "flex";
+      box.classList.toggle("clickable", hasTarget);
+      if (hasTarget) {
+        const go = () => openSmartTarget(pid, link);
+        box.onclick = go;
+        btn.style.display = "inline-flex";
+        btn.innerText = (state.settings.bannerBtnText || "").trim() || (state.lang === "am" ? "ይመልከቱ" : "View");
+        btn.onclick = (e) => { e.stopPropagation(); go(); };
+      } else {
+        box.onclick = null;
+        btn.style.display = "none";
+      }
+    }
+
+    // ---------- Dark Navy + Gold Motivational Sales Ticker ----------
+    function renderSalesTicker() {
+      const wrap = document.getElementById("salesTickerWrap");
+      const track = document.getElementById("salesTickerTrack");
+      if (state.settings.tickerEnabled === false) { wrap.style.display = "none"; return; }
+
+      const items = [];
+      const feedList = Object.values(state.publicFeed || {}).filter(Boolean)
+        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
+        .slice(0, 8);
+      feedList.forEach(f => {
+        const shop = f.shopName || "ARIFON";
+        const prod = f.productName ? ` — ${f.productName}` : "";
+        const label = state.lang === "am"
+          ? `✦ <strong>${esc(shop)}</strong> አዲስ ሽያጭ አገኘ${esc(prod)}`
+          : `✦ <strong>${esc(shop)}</strong> just made a sale${esc(prod)}`;
+        items.push({ html: label, pid: f.productId || "", sid: f.sellerId || "" });
+      });
+
+      const customLines = (state.settings.tickerCustom || "").split(/
++/).map(l => l.trim()).filter(Boolean);
+      customLines.forEach(line => items.push({ html: `✦ ${esc(line)}`, pid: "", sid: "" }));
+
+      if (!items.length) {
+        const fallback = state.lang === "am"
+          ? ["✦ <strong>ARIFON</strong> • 90% ገቢ ለጸሐፊዎች — ሱቅዎን በነጻ ይክፈቱ", "✦ <strong>ዲጂታል ገበያ</strong> • መጻሕፍትን በቀጥታ Telegram ውስጥ ያንብቡ"]
+          : ["✦ <strong>ARIFON</strong> • Keep 90% per sale — Open your shop free", "✦ <strong>Digital Store</strong> • Read books right inside Telegram"];
+        fallback.forEach(h => items.push({ html: h, pid: "", sid: "" }));
+      }
+
+      wrap.style.display = "block";
+      const renderSet = items.length >= 2 ? [...items, ...items] : items;
+      track.innerHTML = renderSet.map(it => {
+        const action = it.pid
+          ? `onclick="openProductDetail('${esc(it.pid)}')"`
+          : (it.sid ? `onclick="openPublicSellerPage('${esc(it.sid)}')"` : `onclick="openSellerDashboard()"`);
+        return `<div class="ticker-chip" ${action}>${it.html}</div>`;
+      }).join("");
+    }
+
+    function startTickerAutoScroll() {
+      const track = document.getElementById("salesTickerTrack");
+      if (!track) return;
+      const pause = () => { state.tickerPaused = true; clearTimeout(window._tkResume); window._tkResume = setTimeout(() => { state.tickerPaused = false; }, 2200); };
+      track.addEventListener("touchstart", pause, { passive: true });
+      track.addEventListener("mousedown", pause);
+      setInterval(() => {
+        if (state.tickerPaused || state.currentView !== "home") return;
+        if (track.scrollWidth <= track.clientWidth + 4) return;
+        track.scrollLeft += 1;
+        if (track.scrollLeft >= track.scrollWidth / 2) track.scrollLeft = 0;
+      }, 34);
+    }
+
+    // ---------- Smart Broadcast Popup (Never interrupts while reading!) ----------
+    function checkAndShowBroadcast() {
+      const bc = state.settings.broadcast;
+      if (!bc || !bc.id || !bc.title) return;
+      if (state.currentView === "reader" || state.currentView === "chat" || state.currentView === "admin") return;
+      if (getOpenModalId()) return;
+      if (localStorage.getItem(uKey("seen_bc")) === bc.id) return;
+
+      document.getElementById("bcModalTitle").innerText = bc.title;
+      document.getElementById("bcModalMsg").innerText = bc.message || "";
+      const cta = document.getElementById("bcModalCta");
+      const hasTarget = !!(bc.productId || bc.link);
+      if (hasTarget) {
+        cta.style.display = "inline-flex";
+        cta.innerText = bc.btnText || (state.lang === "am" ? "አሁን እይ" : "View Now");
+      } else {
+        cta.style.display = "none";
+      }
+      document.getElementById("broadcastModal").style.display = "block";
+      syncTelegramBackButton();
+    }
+    function dismissBroadcastPopup() {
+      const bc = state.settings.broadcast;
+      if (bc && bc.id) localStorage.setItem(uKey("seen_bc"), bc.id);
+      closeModal("broadcastModal");
+    }
+    function handleBroadcastCta() {
+      const bc = state.settings.broadcast;
+      dismissBroadcastPopup();
+      if (bc) openSmartTarget(bc.productId, bc.link);
+    }
+
+    async function publishBroadcastPopup(e) {
+      e.preventDefault();
+      if (!isAdminAuth()) return toast("Admin only");
+      const btn = document.getElementById("bcPublishBtn"); btn.disabled = true; btn.innerText = "Sending...";
+      try {
+        const bc = {
+          id: `BC-${Date.now()}`,
+          title: document.getElementById("bcTitle").value.trim(),
+          message: document.getElementById("bcMsg").value.trim(),
+          productId: document.getElementById("bcProdSelect").value || "",
+          link: document.getElementById("bcLink").value.trim(),
+          btnText: document.getElementById("bcBtnText").value.trim(),
+          createdAt: new Date().toISOString()
+        };
+        await fbPatch("settings", { broadcast: bc });
+        state.settings.broadcast = bc;
+        toast("Broadcast Popup sent to all users!");
+        renderAdminAll();
+      } catch (err) { toast("Error: " + err.message); }
+      finally { btn.disabled = false; btn.innerText = "Send Popup to All"; }
+    }
+    async function clearBroadcastPopup() {
+      if (!isAdminAuth()) return toast("Admin only");
+      if (!(await uiConfirm("Clear Broadcast", "Stop showing the current Broadcast Popup?", true, "Clear"))) return;
+      try {
+        await fbPatch("settings", { broadcast: null });
+        state.settings.broadcast = null;
+        toast("Broadcast cleared.");
+        renderAdminAll();
+      } catch (err) { toast("Error: " + err.message); }
     }
 
     // ---------- Compact Pinned Auto-Scroll ----------
@@ -2649,6 +2944,7 @@
         openProductDetail(pid);
       } else {
         switchView("orders");
+        setTimeout(checkAndShowBroadcast, 350);
       }
     }
 
@@ -3261,7 +3557,13 @@
       const rev = approved.reduce((s,o) => s + Number(o.total||0), 0);
       const totalComm = approved.reduce((s,o) => s + Number(o.platformCommission ?? Math.round((o.total||0) * PLATFORM_FEE_RATE)), 0);
 
+      const allUsers = Object.values(state.appUsers || {}).filter(Boolean);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const activeToday = allUsers.filter(u => u.lastDay === todayStr).length;
+
       document.getElementById("adminKpis").innerHTML = `
+        <div class="stat-box"><div class="stat-val" style="color:var(--primary);">${allUsers.length}</div><div class="stat-lbl">Total Users</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--accent);">${activeToday}</div><div class="stat-lbl">Active Today</div></div>
         <div class="stat-box"><div class="stat-val" style="color:var(--gold);">${orders.filter(o=>o.paymentStatus==='Pending').length}</div><div class="stat-lbl">Pending Verify</div></div>
         <div class="stat-box"><div class="stat-val" style="color:var(--danger);">${wds.filter(w=>w.status==='Pending').length}</div><div class="stat-lbl">Withdrawals</div></div>
         <div class="stat-box"><div class="stat-val mono">${fmtETB(rev)}</div><div class="stat-lbl">Gross Sales</div></div>
@@ -3344,6 +3646,22 @@
 
       document.getElementById("adminSourcingList").innerHTML = srcs.map(s => `<div class="card"><strong>${esc(s.itemName)}</strong> (${esc(s.status)})<div style="font-size:0.76rem; color:var(--muted); margin:4px 0;">${esc(s.customerName)} (${esc(s.phone)}) • ${esc(s.location)}</div><button class="btn btn-primary btn-sm" onclick="openAdminSourcing('${esc(s.id)}')">Quote</button></div>`).join("") || `<p style="text-align:center; color:var(--muted);">No requests.</p>`;
 
+      const prodOpts = `<option value="">-- መጽሐፍ / ምርት ምረጥ (Optional) --</option>` + prods.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.id)})</option>`).join("");
+      const bcSel = document.getElementById("bcProdSelect");
+      const bnSel = document.getElementById("setBannerProdSelect");
+      if (bcSel) bcSel.innerHTML = prodOpts;
+      if (bnSel) bnSel.innerHTML = prodOpts;
+
+      const bc = state.settings.broadcast;
+      document.getElementById("bcActiveBadge").style.display = (bc && bc.id) ? "inline-flex" : "none";
+      if (bc && bc.id) {
+        document.getElementById("bcTitle").value = bc.title || "";
+        document.getElementById("bcMsg").value = bc.message || "";
+        if (bcSel) bcSel.value = bc.productId || "";
+        document.getElementById("bcLink").value = bc.link || "";
+        document.getElementById("bcBtnText").value = bc.btnText || "";
+      }
+
       document.getElementById("setTelebirrNum").value = state.settings.telebirrNum;
       document.getElementById("setTelebirrName").value = state.settings.telebirrName;
       document.getElementById("setCbeNum").value = state.settings.cbeNum;
@@ -3351,6 +3669,11 @@
       document.getElementById("setBotLink").value = state.settings.botLink || DEFAULT_BOT_LINK;
       document.getElementById("setSupportTg").value = state.settings.supportTg;
       document.getElementById("setBanner").value = state.settings.banner || "";
+      if (bnSel) bnSel.value = state.settings.bannerProdId || "";
+      document.getElementById("setBannerLink").value = state.settings.bannerLink || "";
+      document.getElementById("setBannerBtnText").value = state.settings.bannerBtnText || "";
+      document.getElementById("setTickerEnabled").checked = state.settings.tickerEnabled !== false;
+      document.getElementById("setTickerCustom").value = state.settings.tickerCustom || "";
     }
 
     async function togglePinProduct(pid, pinned) { if (!isAdminAuth()) return toast("Admin only"); await fbPatch(`products/${pid}`, { pinned }); state.products[pid].pinned = pinned; toast(pinned?"Pinned!":"Unpinned"); renderPinnedStrip(); renderCatalog(); renderAdminAll(); }
@@ -3496,8 +3819,14 @@
         Object.assign(state.orders[oid], patch);
         const prod = state.products[o.productId];
         if (prod) { prod.soldCount = Number(prod.soldCount||0) + 1; fbPatch(`products/${o.productId}`, { soldCount: prod.soldCount }).catch(()=>{}); }
+        const spFeed = state.sellerPages[safeKey(o.sellerId || "ARIFON_ADMIN")];
+        const feedShopName = spFeed?.name || (o.sellerId && o.sellerId !== "ARIFON_ADMIN" ? o.sellerId : "ARIFON");
+        const feedItem = { id: oid, shopName: feedShopName, productName: o.productName || "", productId: o.productId || "", sellerId: o.sellerId || "ARIFON_ADMIN", createdAt: new Date().toISOString() };
+        await fbPut(`public_feed/${oid}`, feedItem).catch(() => {});
+        state.publicFeed[oid] = feedItem;
+
         sendNotif(o.buyerAuthUid, `Approved (${oid})`, `${o.productName} is now unlocked in your Library!`);
-        toast("Approved!"); renderAdminAll(); renderCatalog(); renderProfile();
+        toast("Approved!"); renderSalesTicker(); renderAdminAll(); renderCatalog(); renderProfile();
       } catch (err) { toast(err.message); }
     }
     async function adminRejectOrder(oid) {
@@ -3704,7 +4033,21 @@
     async function saveSettings(e) {
       e.preventDefault();
       if (!isAdminAuth()) return toast("Admin only");
-      const s = { telebirrNum: document.getElementById("setTelebirrNum").value.trim(), telebirrName: document.getElementById("setTelebirrName").value.trim(), cbeNum: document.getElementById("setCbeNum").value.trim(), cbeName: document.getElementById("setCbeName").value.trim(), botLink: document.getElementById("setBotLink").value.trim() || DEFAULT_BOT_LINK, supportTg: document.getElementById("setSupportTg").value.trim().replace(/^@/,""), banner: document.getElementById("setBanner").value.trim() };
+      const s = {
+        telebirrNum: document.getElementById("setTelebirrNum").value.trim(),
+        telebirrName: document.getElementById("setTelebirrName").value.trim(),
+        cbeNum: document.getElementById("setCbeNum").value.trim(),
+        cbeName: document.getElementById("setCbeName").value.trim(),
+        botLink: document.getElementById("setBotLink").value.trim() || DEFAULT_BOT_LINK,
+        supportTg: document.getElementById("setSupportTg").value.trim().replace(/^@/,""),
+        banner: document.getElementById("setBanner").value.trim(),
+        bannerProdId: document.getElementById("setBannerProdSelect").value || "",
+        bannerLink: document.getElementById("setBannerLink").value.trim(),
+        bannerBtnText: document.getElementById("setBannerBtnText").value.trim(),
+        tickerEnabled: document.getElementById("setTickerEnabled").checked,
+        tickerCustom: document.getElementById("setTickerCustom").value.trim(),
+        broadcast: state.settings.broadcast || null
+      };
       await fbPut("settings", s); state.settings = s; toast("Saved!"); loadAllData();
     }
     function exportFinanceCSV() {
@@ -3741,10 +4084,13 @@
         syncTelegramBackButton();
       }
       await ensureAuth();
+      trackAppUser();
       updateAdminHeaderVisibility();
       await loadAllData();
-      handleDeepLinks();
+      const deepLinked = handleDeepLinks();
       startPinnedAutoScroll();
+      startTickerAutoScroll();
+      if (!deepLinked) setTimeout(checkAndShowBroadcast, 650);
       setInterval(() => {
         fetchNotifs(true);
         if (state.currentView === "chat" && state.activeChatId) loadChatMessages(state.activeChatId);
