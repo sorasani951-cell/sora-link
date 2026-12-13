@@ -511,6 +511,7 @@
 
       <div id="catalogLoader" style="text-align:center; padding:30px; color:var(--muted); font-size:0.84rem;" data-i18n="loadingCatalog">ምርቶችን በመጫን ላይ...</div>
       <div id="productList" class="book-list"></div>
+      <div id="catalogLoadMoreWrap" style="display:none; text-align:center; margin-top:12px;"><button class="btn btn-soft btn-sm" onclick="loadMoreCatalog()" data-i18n="loadMoreBtn">ተጨማሪ አሳይ (Load More)</button></div>
 
       <div id="emptyCatalog" class="card" style="display:none; text-align:center; padding:26px;">
         <h3 style="font-size:0.96rem; margin-bottom:6px;" data-i18n="emptyTitle">የፈለጉት ምርት አልተገኘም</h3>
@@ -876,7 +877,7 @@
           <h2 style="font-size:1.02rem; color:var(--primary);">ARIFON Admin</h2>
           <small style="color:var(--muted);">Payments • Pin • 10% Commission • Sellers</small>
         </div>
-        <button class="btn btn-soft btn-sm" onclick="loadAllData()">Sync</button>
+        <div style="display:flex; gap:6px;"><button class="btn btn-soft btn-sm" onclick="loadAllData()">Sync</button><button class="btn btn-danger btn-sm" onclick="handleAdminLogout()">Sign Out</button></div>
       </div>
 
       <div class="segmented" id="adminTabs">
@@ -901,6 +902,7 @@
           <button class="seg-btn" onclick="setAdminOrderFilter('Rejected', this)">Rejected</button>
         </div>
         <div id="adminOrdersList"></div>
+        <div id="adminOrdersLoadMoreWrap" style="display:none; text-align:center; margin-top:10px;"><button class="btn btn-soft btn-sm" onclick="loadMoreAdminOrders()">Load More Orders</button></div>
       </div>
       <div id="adm-withdrawals" class="adm-pane" style="display:none;"><div id="adminWithdrawalsList"></div></div>
       <div id="adm-sellers" class="adm-pane" style="display:none;"><div id="adminSellersList"></div></div>
@@ -1130,6 +1132,14 @@
       <button class="close-btn" onclick="closeModal('sellerRecoveryModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <h3 style="font-size:1.05rem; margin-bottom:6px;" data-i18n="recTitle">የሻጭ አካውንት መመለሻ</h3>
       <p style="font-size:0.77rem; color:var(--muted); margin-bottom:12px;" data-i18n="recSub">Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።</p>
+      <div style="background:var(--primary-soft); padding:11px 12px; border-radius:13px; margin-bottom:13px;">
+        <div style="font-size:0.75rem; font-weight:800; color:var(--primary); margin-bottom:6px;" data-i18n="recInstantTitle">በEmail ቀጥታ Password ቀይር (Instant Reset)</div>
+        <form onsubmit="sendSellerResetEmail(event)" style="display:flex; gap:6px;">
+          <input type="email" id="recResetEmail" placeholder="name@gmail.com" required />
+          <button type="submit" id="recEmailBtn" class="btn btn-primary btn-sm" style="white-space:nowrap;">Send Link</button>
+        </form>
+      </div>
+      <div class="divider" data-i18n="recAdminDiv">ወይም ለአድሚን ጥያቄ ላክ</div>
       <form id="sellerRecoveryForm" onsubmit="submitSellerRecovery(event)">
         <div class="form-group">
           <label data-i18n="recIssueLbl">የረሱት ምንድነው?</label>
@@ -1159,6 +1169,26 @@
     </div>
   </div>
 
+  <!-- ADMIN FIREBASE AUTH LOGIN MODAL -->
+  <div id="adminLoginModal" class="modal">
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('adminLoginModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div style="text-align:center; margin-bottom:14px;">
+        <div style="width:46px; height:46px; border-radius:15px; background:var(--gold-soft); color:var(--gold); display:inline-flex; align-items:center; justify-content:center; margin-bottom:8px;">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3 style="font-size:1.06rem;">ARIFON Admin Sign In</h3>
+        <p style="font-size:0.75rem; color:var(--muted);">Firebase Authentication Verified Access</p>
+      </div>
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+        <div class="form-group"><label>Admin Email *</label><input type="email" id="admLoginEmail" placeholder="admin@gmail.com" required /></div>
+        <div class="form-group"><label>Password *</label><input type="password" id="admLoginPass" placeholder="••••••••" required /></div>
+        <div id="admLoginErr" class="err-box"></div>
+        <button type="submit" id="admLoginBtn" class="btn btn-primary">Verify & Enter Admin</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Admin Sourcing Modal -->
   <div id="adminSourcingModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('adminSourcingModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><div id="adminSourcingBody"></div></div></div>
 
@@ -1169,6 +1199,8 @@
     // STROKE HEART NEXT TO TITLE, DIGITAL & PHYSICAL ONLY
     // =========================================================================
     const DB_BASE = "https://sora-link-90ffc-default-rtdb.firebaseio.com/arifon";
+    const FIREBASE_API_KEY = "AIzaSyAYd-r2vXBgHOgymi-1cd07ljewM-IZwr0";
+    const ADMIN_AUTH_UID = "rD2XXMRnLqgw3qmJEeUIQO2kA3P2";
     const DEFAULT_BOT_LINK = "https://t.me/Arifon_bot/arifon";
     const ADMIN_ID = 8356035160;
     const PLATFORM_FEE_RATE = 0.10;
@@ -1202,7 +1234,9 @@
     }
     const tgUser = tg?.initDataUnsafe?.user || null;
     const currentUser = tgUser || { id: localId, first_name: "Guest", username: "" };
-    const isAdmin = !!(tgUser && Number(tgUser.id) === ADMIN_ID);
+    const isTelegramAdmin = !!(tgUser && Number(tgUser.id) === ADMIN_ID);
+    const authState = { idToken: null, refreshToken: null, uid: null, email: null, isAnon: true, expiresAt: 0 };
+    const isAdminAuth = () => !!(authState.uid && authState.uid === ADMIN_AUTH_UID && !authState.isAnon);
     const safeKey = (s) => String(s || "unknown").replace(/[.#$\[\]\/]/g, "_");
     const myBuyerKey = safeKey(currentUser.id);
     const uKey = (name) => `arifon_${myBuyerKey}_${name}`;
@@ -1261,7 +1295,7 @@
         noUnlocked: "እስካሁን የተከፈተ ዲጂታል ምርት የለዎትም።", noOrders: "ምንም ትዕዛዝ የለዎትም።",
         noProductsYet: "ገና ምንም ምርት አላስገቡም።", noSalesYet: "ገና ምንም ሽያጭ የለም።", noWithdrawsYet: "ምንም ታሪክ የለም።",
         noChatsYet: "ምንም ውይይት የለም። በአካላዊ ዕቃዎች ላይ «ሻጩን አውራ» በመንካት ውይይት ይጀምሩ።",
-        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ"
+        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ", loadMoreBtn: "ተጨማሪ አሳይ (Load More)", recInstantTitle: "በEmail ቀጥታ Password ቀይር (Instant Reset)", recAdminDiv: "ወይም ለአድሚን ጥያቄ ላክ"
       },
       en: {
         tagline: "Digital-First Commerce",
@@ -1311,7 +1345,7 @@
         noUnlocked: "No unlocked digital items yet.", noOrders: "No orders yet.",
         noProductsYet: "No products added yet.", noSalesYet: "No sales yet.", noWithdrawsYet: "No history yet.",
         noChatsYet: "No conversations yet. Tap 'Chat with Seller' on any physical item to start.",
-        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram"
+        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram", loadMoreBtn: "Load More", recInstantTitle: "Instant Password Reset via Email", recAdminDiv: "Or Send Recovery Request to Admin"
       }
     };
 
@@ -1330,7 +1364,7 @@
       favorites: JSON.parse(localStorage.getItem(uKey("favs")) || "[]"),
       freeLibrary: JSON.parse(localStorage.getItem(uKey("free_lib")) || "{}"),
       readProgress: JSON.parse(localStorage.getItem(uKey("read_progress")) || "{}"),
-      products: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {},
+      products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, catalogLimit: 16, adminOrdersLimit: 15,
       wallets: {}, withdrawals: {}, sellerPages: {}, sellerAccounts: {}, conversations: {},
       notifications: {}, knownNotifs: new Set(),
       userProfile: JSON.parse(localStorage.getItem(uKey("profile")) || "{}"),
@@ -1453,35 +1487,162 @@
       }).join("");
     }
 
-    // ---------- Firebase Helpers ----------
-    async function fbGet(path) { const r = await fetch(`${DB_BASE}/${path}.json`); if (!r.ok) throw new Error(`HTTP ${r.status}`); const d = await r.json(); return (d && !d.error) ? d : {}; }
+    // ---------- Firebase Authentication & Authenticated RTDB Helpers ----------
+    function saveAuthSession(data, isAnon = false) {
+      authState.idToken = data.idToken || data.id_token || null;
+      authState.refreshToken = data.refreshToken || data.refresh_token || authState.refreshToken;
+      authState.uid = data.localId || data.user_id || authState.uid;
+      authState.email = data.email || (isAnon ? null : authState.email);
+      authState.isAnon = isAnon;
+      const sec = Number(data.expiresIn || data.expires_in || 3600);
+      authState.expiresAt = Date.now() + (sec - 90) * 1000;
+      localStorage.setItem(uKey("fb_auth"), JSON.stringify(authState));
+      updateAdminHeaderVisibility();
+    }
+
+    async function fbAuthCall(endpoint, body) {
+      const r = await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${FIREBASE_API_KEY}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d?.error?.message || `Auth HTTP ${r.status}`);
+      return d;
+    }
+
+    async function refreshFirebaseToken() {
+      if (!authState.refreshToken) return false;
+      try {
+        const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(authState.refreshToken)}`
+        });
+        const d = await r.json();
+        if (!r.ok || !d.id_token) return false;
+        saveAuthSession(d, authState.isAnon);
+        return true;
+      } catch (_) { return false; }
+    }
+
+    async function signInAnonymous() {
+      const d = await fbAuthCall("accounts:signUp", { returnSecureToken: true });
+      saveAuthSession(d, true);
+      return authState.idToken;
+    }
+
+    async function ensureAuth() {
+      if (!authState.idToken) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(uKey("fb_auth")) || "null");
+          if (cached && cached.uid && cached.refreshToken) Object.assign(authState, cached);
+        } catch (_) {}
+      }
+      if (authState.idToken && Date.now() < authState.expiresAt) {
+        updateAdminHeaderVisibility();
+        return authState.idToken;
+      }
+      if (authState.refreshToken) {
+        const ok = await refreshFirebaseToken();
+        if (ok) return authState.idToken;
+      }
+      return signInAnonymous();
+    }
+
+    function updateAdminHeaderVisibility() {
+      const btn = document.getElementById("headerAdminBtn");
+      if (!btn) return;
+      const show = isTelegramAdmin || isAdminAuth() || location.hash === "#admin";
+      btn.style.display = show ? "inline-flex" : "none";
+      btn.innerText = isAdminAuth() ? "Admin" : "Admin Login";
+    }
+
+    async function fbUrl(path, queryStr = "") {
+      const tok = await ensureAuth();
+      const params = [];
+      if (queryStr) params.push(queryStr);
+      if (tok) params.push(`auth=${encodeURIComponent(tok)}`);
+      return `${DB_BASE}/${path}.json${params.length ? "?" + params.join("&") : ""}`;
+    }
+
+    async function fbGet(path) {
+      const r = await fetch(await fbUrl(path));
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      return (d && !d.error) ? d : {};
+    }
+    async function fbQuery(path, orderByChild, equalToVal) {
+      const q = `orderBy=${encodeURIComponent(JSON.stringify(orderByChild))}&equalTo=${encodeURIComponent(JSON.stringify(equalToVal))}`;
+      const r = await fetch(await fbUrl(path, q));
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      return (d && !d.error) ? d : {};
+    }
     async function fbPut(path, data) {
-      const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const r = await fetch(await fbUrl(path), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       if (!r.ok) { let m = `HTTP ${r.status}`; try { const e = await r.json(); if (e?.error) m = e.error; } catch (_) {} throw new Error(m); }
       return r.json();
     }
     async function fbPatch(path, data) {
-      const r = await fetch(`${DB_BASE}/${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const r = await fetch(await fbUrl(path), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       if (!r.ok) { let m = `HTTP ${r.status}`; try { const e = await r.json(); if (e?.error) m = e.error; } catch (_) {} throw new Error(m); }
       return r.json();
     }
     async function fbDelete(path) {
-      const r = await fetch(`${DB_BASE}/${path}.json`, { method: "DELETE" });
+      const r = await fetch(await fbUrl(path), { method: "DELETE" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return true;
     }
 
     let _cloudSyncTimer = null;
     function scheduleCloudUserSync() {
+      if (!authState.uid) return;
       clearTimeout(_cloudSyncTimer);
       _cloudSyncTimer = setTimeout(() => {
-        fbPatch(`user_data/${myBuyerKey}`, {
+        fbPatch(`user_data/${authState.uid}`, {
           favorites: state.favorites,
           freeLibrary: state.freeLibrary,
           readProgress: state.readProgress,
           updatedAt: new Date().toISOString()
         }).catch(() => {});
       }, 750);
+    }
+
+    // ---------- Admin Firebase Login / Logout ----------
+    function openAdminLoginModal() {
+      document.getElementById("adminLoginForm").reset();
+      document.getElementById("admLoginErr").style.display = "none";
+      document.getElementById("adminLoginModal").style.display = "block";
+      syncTelegramBackButton();
+    }
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("admLoginErr"); errBox.style.display = "none";
+      const btn = document.getElementById("admLoginBtn"); btn.disabled = true; btn.innerText = "Verifying...";
+      try {
+        const email = document.getElementById("admLoginEmail").value.trim().toLowerCase();
+        const password = document.getElementById("admLoginPass").value;
+        const d = await fbAuthCall("accounts:signInWithPassword", { email, password, returnSecureToken: true });
+        if (d.localId !== ADMIN_AUTH_UID) {
+          throw new Error("This account does not have Admin privileges.");
+        }
+        saveAuthSession(d, false);
+        closeModal("adminLoginModal");
+        toast("Admin Verified!");
+        await loadAllData();
+        switchView("admin");
+      } catch (err) {
+        errBox.innerText = err.message; errBox.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.innerText = "Verify & Enter Admin";
+      }
+    }
+    async function handleAdminLogout() {
+      localStorage.removeItem(uKey("fb_auth"));
+      Object.assign(authState, { idToken: null, refreshToken: null, uid: null, email: null, isAnon: true, expiresAt: 0 });
+      await signInAnonymous();
+      toast("Admin signed out.");
+      switchView("home");
+      loadAllData();
     }
 
     async function sendNotif(targetId, title, message) {
@@ -1563,7 +1724,7 @@
     }
 
     function switchView(name) {
-      if (name === "admin" && !isAdmin) return;
+      if (name === "admin" && !isAdminAuth()) { openAdminLoginModal(); return; }
       state.currentView = name;
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1578,7 +1739,7 @@
       if (name === "orders") renderMyLibraryAndOrders();
       if (name === "profile") renderProfile();
       if (name === "favorites") renderFavoritesView();
-      if (name === "admin" && isAdmin) renderAdminAll();
+      if (name === "admin" && isAdminAuth()) renderAdminAll();
       syncTelegramBackButton();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1591,7 +1752,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -1628,24 +1789,58 @@
     // ---------- Load Data ----------
     async function loadAllData() {
       try {
-        const needSellerData = isAdmin || !!state.activeSellerId;
-        const [p, o, s, rv, set, sp, conv, uData, _n, w, wd, sa, dv, tk] = await Promise.all([
-          fbGet("products"), fbGet("orders"), fbGet("sourcing"),
-          fbGet("reviews"), fbGet("settings"), fbGet("seller_pages"),
-          fbGet("conversations"), fbGet(`user_data/${myBuyerKey}`).catch(() => ({})),
-          fetchNotifs(false),
-          needSellerData ? fbGet("wallets") : Promise.resolve({}),
-          needSellerData ? fbGet("withdrawals") : Promise.resolve({}),
-          needSellerData ? fbGet("seller_accounts") : Promise.resolve({}),
-          isAdmin ? fbGet("digital_vault") : Promise.resolve({}),
-          isAdmin ? fbGet("tickets") : Promise.resolve({})
+        await ensureAuth();
+        const uid = authState.uid;
+        const adm = isAdminAuth();
+        const sid = state.activeSellerId;
+        const sKey = sid ? safeKey(sid) : null;
+
+        const [p, rv, set, sp, uData, _n] = await Promise.all([
+          fbGet("products").catch(() => ({})),
+          fbGet("reviews").catch(() => ({})),
+          fbGet("settings").catch(() => ({})),
+          fbGet("seller_pages").catch(() => ({})),
+          uid ? fbGet(`user_data/${uid}`).catch(() => ({})) : Promise.resolve({}),
+          fetchNotifs(false)
         ]);
-        state.products = p; state.orders = o; state.sourcing = s; state.reviews = rv;
-        state.sellerPages = sp; state.conversations = conv;
-        if (needSellerData) { state.wallets = w; state.withdrawals = wd; state.sellerAccounts = sa; }
+        state.products = p; state.reviews = rv; state.sellerPages = sp;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
-        if (isAdmin) { state.digitalVault = dv; state.tickets = tk; }
+
+        // Role-scoped private data fetching (100% compliant with strict Firebase Security Rules)
+        if (adm) {
+          const [o, s, w, wd, sa, conv, dv, tk, meta] = await Promise.all([
+            fbGet("orders").catch(() => ({})),
+            fbGet("sourcing").catch(() => ({})),
+            fbGet("wallets").catch(() => ({})),
+            fbGet("withdrawals").catch(() => ({})),
+            fbGet("seller_accounts").catch(() => ({})),
+            fbGet("conversations").catch(() => ({})),
+            fbGet("digital_vault").catch(() => ({})),
+            fbGet("tickets").catch(() => ({})),
+            fbGet("admin_product_meta").catch(() => ({}))
+          ]);
+          state.orders = o; state.sourcing = s; state.wallets = w; state.withdrawals = wd;
+          state.sellerAccounts = sa; state.conversations = conv; state.digitalVault = dv;
+          state.tickets = tk; state.adminProductMeta = meta;
+        } else {
+          const [myOrders, mySrc, myBuyerConvs, sellerSales, sellerConvs, myWallet, myWds, mySellerAcc] = await Promise.all([
+            uid ? fbQuery("orders", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            uid ? fbQuery("sourcing", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            uid ? fbQuery("conversations", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            (sid && uid) ? fbQuery("orders", "sellerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            (sid && uid) ? fbQuery("conversations", "sellerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            sKey ? fbGet(`wallets/${sKey}`).catch(() => null) : Promise.resolve(null),
+            (sid && uid) ? fbQuery("withdrawals", "sellerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            sKey ? fbGet(`seller_accounts/${sKey}`).catch(() => null) : Promise.resolve(null)
+          ]);
+          state.orders = { ...myOrders, ...sellerSales };
+          state.sourcing = mySrc;
+          state.conversations = { ...myBuyerConvs, ...sellerConvs };
+          state.wallets = (sKey && myWallet && Object.keys(myWallet).length) ? { [sKey]: myWallet } : {};
+          state.withdrawals = myWds;
+          state.sellerAccounts = (sKey && mySellerAcc && Object.keys(mySellerAcc).length) ? { [sKey]: mySellerAcc } : {};
+        }
 
         // Merge Cloud User Data (favorites, freeLibrary, readProgress) with localStorage
         if (uData && typeof uData === "object") {
@@ -1675,7 +1870,7 @@
 
       renderPinnedStrip(); renderCategoryPills(); renderCatalog(); renderShopsDirectory();
       renderInboxList(); renderMyLibraryAndOrders(); renderProfile();
-      if (isAdmin) renderAdminAll();
+      if (isAdminAuth()) renderAdminAll();
     }
 
     function isSellerSuspended(sellerId) {
@@ -1731,7 +1926,7 @@
       if (state.currentView === "favorites") renderFavoritesView();
     }
     function setTypeFilter(type, btn) {
-      state.typeFilter = type; state.category = "All";
+      state.typeFilter = type; state.category = "All"; state.catalogLimit = 16;
       document.querySelectorAll("#typeTabs .seg-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       renderCategoryPills(); renderCatalog();
@@ -1763,8 +1958,10 @@
 
     function getOwnedDigitalAccess(pid) {
       const uid = String(currentUser.id);
+      const aUid = authState.uid || "";
       const ord = Object.values(state.orders).find(o => {
-        if (!o || String(o.customerId) !== uid || o.productId !== pid || !o.accessGranted) return false;
+        const isMine = o && (String(o.customerId) === uid || (aUid && o.buyerAuthUid === aUid));
+        if (!isMine || o.productId !== pid || !o.accessGranted) return false;
         if (o.planType === "RENT" && o.expiresAt && new Date() > new Date(o.expiresAt)) return false;
         return true;
       });
@@ -1853,10 +2050,14 @@
 
       const el = document.getElementById("productList");
       const empty = document.getElementById("emptyCatalog");
-      if (!list.length) { el.innerHTML = ""; empty.style.display = "block"; return; }
+      const moreWrap = document.getElementById("catalogLoadMoreWrap");
+      if (!list.length) { el.innerHTML = ""; empty.style.display = "block"; if (moreWrap) moreWrap.style.display = "none"; return; }
       empty.style.display = "none";
-      el.innerHTML = list.map(p => renderProductCardHTML(p)).join("");
+      const visible = list.slice(0, state.catalogLimit);
+      el.innerHTML = visible.map(p => renderProductCardHTML(p)).join("");
+      if (moreWrap) moreWrap.style.display = list.length > state.catalogLimit ? "block" : "none";
     }
+    function loadMoreCatalog() { state.catalogLimit += 16; renderCatalog(); }
 
     // ---------- SHOPS DIRECTORY & SINGLE SHOP PAGE ----------
     function renderShopsDirectory() {
@@ -2029,8 +2230,8 @@
         const conv = {
           id: convId, productId: pid, productName: p.name, productPrice: p.price,
           productImg: (p.images && p.images[0]) || p.coverUrl || "",
-          buyerId, buyerName: state.userProfile.name || currentUser.first_name || "Buyer",
-          sellerId, sellerName: sp.name || p.creator || "ARIFON Seller",
+          buyerId, buyerAuthUid: authState.uid || "", buyerName: state.userProfile.name || currentUser.first_name || "Buyer",
+          sellerId, sellerAuthUid: p.sellerAuthUid || sp.authUid || ADMIN_AUTH_UID, sellerName: sp.name || p.creator || "ARIFON Seller",
           lastMessage: t("chatInquiryDefault"), updatedAt: new Date().toISOString(),
           unreadForSeller: 1, unreadForBuyer: 0
         };
@@ -2050,7 +2251,7 @@
       const uid = String(currentUser.id);
       const sid = state.activeSellerId ? String(state.activeSellerId) : null;
       return Object.values(state.conversations).filter(c =>
-        c && (String(c.buyerId) === uid || (sid && String(c.sellerId) === sid) || isAdmin)
+        c && (String(c.buyerId) === uid || (sid && String(c.sellerId) === sid) || isAdminAuth())
       ).sort((a,b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
     }
 
@@ -2061,7 +2262,7 @@
       let totalUnread = 0;
 
       const html = list.map(c => {
-        const amSellerHere = (sid && String(c.sellerId) === sid) || (isAdmin && String(c.buyerId) !== uid);
+        const amSellerHere = (sid && String(c.sellerId) === sid) || (isAdminAuth() && String(c.buyerId) !== uid);
         const unread = amSellerHere ? Number(c.unreadForSeller || 0) : Number(c.unreadForBuyer || 0);
         totalUnread += unread;
         const peer = amSellerHere ? `${c.buyerName} (Buyer)` : c.sellerName;
@@ -2089,7 +2290,7 @@
       const c = state.conversations[convId]; if (!c) return;
       state.activeChatId = convId;
       const uid = String(currentUser.id);
-      const amSellerHere = (state.activeSellerId && String(c.sellerId) === String(state.activeSellerId)) || (isAdmin && String(c.buyerId) !== uid);
+      const amSellerHere = (state.activeSellerId && String(c.sellerId) === String(state.activeSellerId)) || (isAdminAuth() && String(c.buyerId) !== uid);
 
       document.getElementById("chatPeerName").innerText = amSellerHere ? c.buyerName : c.sellerName;
       document.getElementById("chatPeerSub").innerText = c.productName;
@@ -2139,7 +2340,7 @@
       if (!convId || !c || !text) return;
 
       const uid = String(currentUser.id);
-      const amSellerHere = (state.activeSellerId && String(c.sellerId) === String(state.activeSellerId)) || (isAdmin && String(c.buyerId) !== uid);
+      const amSellerHere = (state.activeSellerId && String(c.sellerId) === String(state.activeSellerId)) || (isAdminAuth() && String(c.buyerId) !== uid);
       const senderId = amSellerHere ? (state.activeSellerId || String(ADMIN_ID)) : uid;
       const mid = `M-${Date.now()}`;
       const msg = { id: mid, senderId, senderRole: amSellerHere ? "seller" : "buyer", text, createdAt: new Date().toISOString() };
@@ -2504,9 +2705,11 @@
       const order = {
         id: oid, productId: p.id, productName: p.name, productType: p.type,
         sellerId: p.sellerId || "ARIFON_ADMIN",
+        sellerAuthUid: p.sellerAuthUid || ADMIN_AUTH_UID,
         planType: state.chkPlan, rentDays: isRent ? Number(p.rentDays || 10) : 0,
         total, platformCommission: commission, sellerNet,
         customerId: String(currentUser.id),
+        buyerAuthUid: authState.uid || "", 
         customerName: document.getElementById("chkName").value.trim(),
         phone: document.getElementById("chkPhone").value.trim(),
         paymentMethod: state.chkPayMethod,
@@ -2665,18 +2868,24 @@
         const category = document.getElementById("srSellerCat").value.trim();
         const bio = document.getElementById("srSellerBio").value.trim();
 
-        const latestAccounts = await fbGet("seller_accounts"); state.sellerAccounts = latestAccounts;
-        const dup = Object.values(latestAccounts).find(a => a && ((a.email || "").toLowerCase() === email || (a.handle || "").toLowerCase() === handle));
-        if (dup) throw new Error(state.lang === "am" ? "ይህ Email ወይም @Username ቀድሞ ተመዝግቧል።" : "Email or @handle already registered.");
+        const dupHandle = Object.values(state.sellerPages || {}).find(sp => sp && (sp.handle || "").toLowerCase() === handle);
+        if (dupHandle) throw new Error(state.lang === "am" ? "ይህ @Username ቀድሞ ተመዝግቧል።" : "This @handle is already taken.");
+
+        // Real Firebase Auth Sign-Up (Password stored securely by Firebase Auth, NEVER in RTDB)
+        const authRes = await fbAuthCall("accounts:signUp", { email, password: pass, returnSecureToken: true });
+        saveAuthSession(authRes, false);
+        const authUid = authRes.localId;
 
         const sellerId = `SLR-${Date.now().toString().slice(-6)}`;
-        const passHash = await hashSecret(pass);
-        const account = { sellerId, email, shopName, handle, phone, passHash, createdAt: new Date().toISOString() };
-        const page = { sellerId, name: shopName, handle, category, bio, avatar: state.tempRegLogo || "", verified: isAdmin, updatedAt: new Date().toISOString() };
-        const wallet = { sellerId, balance: 0, totalEarned: 0, totalWithdrawn: 0, salesCount: 0, updatedAt: new Date().toISOString() };
+        const account = { sellerId, authUid, email, shopName, handle, phone, createdAt: new Date().toISOString() };
+        const page = { sellerId, authUid, name: shopName, handle, category, bio, avatar: state.tempRegLogo || "", verified: isAdminAuth(), updatedAt: new Date().toISOString() };
 
-        await Promise.all([fbPut(`seller_accounts/${sellerId}`, account), fbPut(`seller_pages/${sellerId}`, page), fbPut(`wallets/${sellerId}`, wallet)]);
-        state.sellerAccounts[sellerId] = account; state.sellerPages[sellerId] = page; state.wallets[sellerId] = wallet; state.tempRegLogo = "";
+        await Promise.all([
+          fbPut(`seller_accounts/${sellerId}`, account),
+          fbPut(`seller_uid_map/${authUid}`, { sellerId }),
+          fbPut(`seller_pages/${sellerId}`, page)
+        ]);
+        state.sellerAccounts[sellerId] = account; state.sellerPages[sellerId] = page; state.tempRegLogo = "";
 
         state.activeSellerId = sellerId;
         localStorage.setItem(uKey("seller_id"), sellerId);
@@ -2693,17 +2902,20 @@
       const btn = document.getElementById("slLoginBtn"); btn.disabled = true; btn.innerText = "Checking...";
       try {
         const email = document.getElementById("slLoginEmail").value.trim().toLowerCase();
-        const passHash = await hashSecret(document.getElementById("slLoginPass").value);
-        const latestAccounts = await fbGet("seller_accounts"); state.sellerAccounts = latestAccounts;
-        const matched = Object.values(latestAccounts).find(a => a && (a.email || "").toLowerCase() === email && a.passHash === passHash);
-        if (!matched) throw new Error(state.lang === "am" ? "Email ወይም Password የተሳሳተ ነው።" : "Invalid Email or Password.");
+        const password = document.getElementById("slLoginPass").value;
+        const authRes = await fbAuthCall("accounts:signInWithPassword", { email, password, returnSecureToken: true });
+        saveAuthSession(authRes, false);
+        const mapObj = await fbGet(`seller_uid_map/${authRes.localId}`);
+        if (!mapObj || !mapObj.sellerId) throw new Error(state.lang === "am" ? "ለዚህ Email የተመዘገበ ሱቅ አልተገኘም።" : "No seller shop linked to this account.");
+        const matched = await fbGet(`seller_accounts/${safeKey(mapObj.sellerId)}`);
+        if (!matched || !matched.sellerId) throw new Error("Seller account not found.");
         if (matched.suspended) throw new Error(state.lang === "am" ? "ይህ የሻጭ አካውንት በአድሚን ታግዷል።" : "This seller account has been suspended by Admin.");
 
         state.activeSellerId = matched.sellerId;
         localStorage.setItem(uKey("seller_id"), matched.sellerId);
         document.getElementById("sellerLoginForm").reset();
         toast(`Welcome, ${matched.shopName}!`);
-        renderProfile(); renderInboxList(); fetchNotifs(false);
+        await loadAllData();
       } catch (err) { errBox.innerText = err.message; errBox.style.display = "block"; }
       finally { btn.disabled = false; btn.innerText = t("signInBtn"); }
     }
@@ -2732,10 +2944,29 @@
       finally { btn.disabled = false; btn.innerText = t("recSubmitBtn"); }
     }
 
-    function handleSellerLogout() {
+    async function sendSellerResetEmail(e) {
+      e.preventDefault();
+      const btn = document.getElementById("recEmailBtn"); btn.disabled = true; btn.innerText = "...";
+      try {
+        const email = document.getElementById("recResetEmail").value.trim().toLowerCase();
+        await fbAuthCall("accounts:sendOobCode", { requestType: "PASSWORD_RESET", email });
+        toast(state.lang === "am" ? "የPassword መቀየሪያ ሊንክ ወደ Emailዎ ተልኳል!" : "Password reset link sent to your email!");
+        closeModal("sellerRecoveryModal");
+      } catch (err) {
+        toast("Error: " + err.message);
+      } finally { btn.disabled = false; btn.innerText = "Send Link"; }
+    }
+
+    async function handleSellerLogout() {
       state.activeSellerId = null;
       localStorage.removeItem(uKey("seller_id"));
-      toast("Signed out."); renderProfile(); renderInboxList();
+      if (!isAdminAuth()) {
+        localStorage.removeItem(uKey("fb_auth"));
+        Object.assign(authState, { idToken: null, refreshToken: null, uid: null, email: null, isAnon: true, expiresAt: 0 });
+        await signInAnonymous();
+      }
+      toast("Signed out.");
+      await loadAllData();
     }
 
     // ---------- PROFILE & SELLER DASHBOARD ----------
@@ -2785,7 +3016,7 @@
       const wallet = state.wallets[sKey] || { balance: 0, totalEarned: 0, totalWithdrawn: 0, salesCount: 0 };
 
       document.getElementById("activeSellerHeader").innerText = `${sp.name || sid} (${sp.handle || sid})`;
-      document.getElementById("sellerBalanceVal").innerText = fmtETB(wallet.balance || 0);
+      document.getElementById("sellerBalanceVal").innerText = fmtETB(getSellerAvailableBalance(sid));
       document.getElementById("sellerTotalEarned").innerText = fmtETB(wallet.totalEarned || 0);
       document.getElementById("sellerTotalWithdrawn").innerText = fmtETB(wallet.totalWithdrawn || 0);
       document.getElementById("sellerSalesCount").innerText = Number(wallet.salesCount || 0);
@@ -2854,28 +3085,42 @@
     }
 
     // ---------- WITHDRAWAL ----------
+    function getSellerAvailableBalance(sid) {
+      const sKey = safeKey(sid);
+      const bal = Number((state.wallets[sKey] || {}).balance || 0);
+      const pendingSum = Object.values(state.withdrawals || {})
+        .filter(w => w && String(w.sellerId) === String(sid) && w.status === "Pending")
+        .reduce((s, w) => s + Number(w.amount || 0), 0);
+      return Math.max(0, bal - pendingSum);
+    }
     function openWithdrawModal() {
       if (!state.activeSellerId) return;
-      const bal = Number((state.wallets[safeKey(state.activeSellerId)] || {}).balance || 0);
+      const avail = getSellerAvailableBalance(state.activeSellerId);
       document.getElementById("withdrawForm").reset(); document.getElementById("wdErrBox").style.display = "none";
-      document.getElementById("wdAvailBalance").innerText = fmtETB(bal); document.getElementById("wdAmount").max = bal;
+      document.getElementById("wdAvailBalance").innerText = fmtETB(avail); document.getElementById("wdAmount").max = avail;
       document.getElementById("withdrawModal").style.display = "block"; syncTelegramBackButton();
     }
     async function submitWithdrawal(e) {
       e.preventDefault(); if (!state.activeSellerId) return;
       const sKey = safeKey(state.activeSellerId); const errBox = document.getElementById("wdErrBox"); errBox.style.display = "none";
       const amount = Number(document.getElementById("wdAmount").value);
-      const currentBal = Number((state.wallets[sKey] || {}).balance || 0);
-      if (!amount || amount <= 0 || amount > currentBal) { errBox.innerText = `Max: ${fmtETB(currentBal)}`; errBox.style.display = "block"; return; }
+      const availBal = getSellerAvailableBalance(state.activeSellerId);
+      if (!amount || amount <= 0 || amount > availBal) { errBox.innerText = `Max: ${fmtETB(availBal)}`; errBox.style.display = "block"; return; }
       const btn = document.getElementById("wdSubmitBtn"); btn.disabled = true; btn.innerText = "Sending...";
       const wid = `WD-${Date.now().toString().slice(-6)}`;
-      const wd = { id: wid, sellerId: state.activeSellerId, sellerWalletKey: sKey, sellerName: state.sellerPages[sKey]?.name || state.activeSellerId, amount, method: document.getElementById("wdMethod").value, account: document.getElementById("wdAccount").value.trim(), holder: document.getElementById("wdHolder").value.trim(), status: "Pending", createdAt: new Date().toISOString() };
+      const wd = {
+        id: wid, sellerId: state.activeSellerId, sellerAuthUid: authState.uid || "", sellerWalletKey: sKey,
+        sellerName: state.sellerPages[sKey]?.name || state.activeSellerId,
+        amount, method: document.getElementById("wdMethod").value,
+        account: document.getElementById("wdAccount").value.trim(),
+        holder: document.getElementById("wdHolder").value.trim(),
+        status: "Pending", createdAt: new Date().toISOString()
+      };
       try {
-        const newBal = currentBal - amount;
-        await fbPatch(`wallets/${sKey}`, { balance: newBal }); await fbPut(`withdrawals/${wid}`, wd);
-        state.wallets[sKey].balance = newBal; state.withdrawals[wid] = wd;
+        await fbPut(`withdrawals/${wid}`, wd);
+        state.withdrawals[wid] = wd;
         sendNotif(ADMIN_ID, `Withdraw: ${wid}`, `${wd.sellerName} — ${fmtETB(amount)}`);
-        closeModal("withdrawModal"); toast("Requested!"); renderProfile(); if (isAdmin) renderAdminAll();
+        closeModal("withdrawModal"); toast("Requested!"); renderProfile(); if (isAdminAuth()) renderAdminAll();
       } catch (err) { errBox.innerText = err.message; errBox.style.display = "block"; }
       finally { btn.disabled = false; btn.innerText = t("wdSubmitBtn"); }
     }
@@ -2885,7 +3130,7 @@
       e.preventDefault(); const btn = document.getElementById("srSubmitBtn"); btn.disabled = true; btn.innerText = "Sending...";
       try {
         const sid = `SRC-${Date.now().toString().slice(-6)}`;
-        const req = { id: sid, customerId: String(currentUser.id), customerName: state.userProfile.name || currentUser.first_name, itemName: document.getElementById("srName").value.trim(), description: document.getElementById("srDesc").value.trim(), location: document.getElementById("srLocation").value.trim(), phone: document.getElementById("srPhone").value.trim(), status: "New Request", quotedPrice: 0, quoteNote: "", createdAt: new Date().toISOString() };
+        const req = { id: sid, customerId: String(currentUser.id), buyerAuthUid: authState.uid || "", customerName: state.userProfile.name || currentUser.first_name, itemName: document.getElementById("srName").value.trim(), description: document.getElementById("srDesc").value.trim(), location: document.getElementById("srLocation").value.trim(), phone: document.getElementById("srPhone").value.trim(), status: "New Request", quotedPrice: 0, quoteNote: "", createdAt: new Date().toISOString() };
         await fbPut(`sourcing/${sid}`, req); state.sourcing[sid] = req;
         sendNotif(ADMIN_ID, `New Request: ${sid}`, `${req.itemName} • ${req.phone}`);
         document.getElementById("sourcingForm").reset(); toast("Request sent!"); renderMyLibraryAndOrders();
@@ -2905,17 +3150,19 @@
     // ---------- ADMIN OPERATIONS ----------
     function setAdminOrderFilter(status, btn) {
       state.adminOrderFilter = status;
+      state.adminOrdersLimit = 15;
       document.querySelectorAll("#adminOrderFilterTabs .seg-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       renderAdminAll();
     }
+    function loadMoreAdminOrders() { state.adminOrdersLimit += 15; renderAdminAll(); }
     function switchAdminTab(id, btn) {
       document.querySelectorAll(".adm-pane").forEach(p => p.style.display = "none");
       document.querySelectorAll("#adminTabs .seg-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(id).style.display = "block"; btn.classList.add("active");
     }
     function renderAdminAll() {
-      if (!isAdmin) return;
+      if (!isAdminAuth()) return;
       const orders = Object.values(state.orders).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       const prods = Object.values(state.products).filter(p => p && !p.archived);
       const srcs = Object.values(state.sourcing).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
@@ -2960,7 +3207,9 @@
         ? orders
         : orders.filter(o => o.paymentStatus === state.adminOrderFilter);
 
-      document.getElementById("adminOrdersList").innerHTML = filteredAdminOrders.map(o => {
+      const admMoreWrap = document.getElementById("adminOrdersLoadMoreWrap");
+      if (admMoreWrap) admMoreWrap.style.display = filteredAdminOrders.length > state.adminOrdersLimit ? "block" : "none";
+      document.getElementById("adminOrdersList").innerHTML = filteredAdminOrders.slice(0, state.adminOrdersLimit).map(o => {
         const comm = Number(o.platformCommission ?? Math.round((o.total||0)*PLATFORM_FEE_RATE));
         const net = Number(o.sellerNet ?? ((o.total||0) - comm));
         return `<div class="card">
@@ -3029,11 +3278,11 @@
       document.getElementById("setBanner").value = state.settings.banner || "";
     }
 
-    async function togglePinProduct(pid, pinned) { await fbPatch(`products/${pid}`, { pinned }); state.products[pid].pinned = pinned; toast(pinned?"Pinned!":"Unpinned"); renderPinnedStrip(); renderCatalog(); renderAdminAll(); }
-    async function toggleVerifySeller(sid, verified) { await fbPatch(`seller_pages/${safeKey(sid)}`, { verified }); state.sellerPages[safeKey(sid)].verified = verified; toast(verified?"Verified!":"Updated"); renderAdminAll(); renderShopsDirectory(); renderCatalog(); }
+    async function togglePinProduct(pid, pinned) { if (!isAdminAuth()) return toast("Admin only"); await fbPatch(`products/${pid}`, { pinned }); state.products[pid].pinned = pinned; toast(pinned?"Pinned!":"Unpinned"); renderPinnedStrip(); renderCatalog(); renderAdminAll(); }
+    async function toggleVerifySeller(sid, verified) { if (!isAdminAuth()) return toast("Admin only"); await fbPatch(`seller_pages/${safeKey(sid)}`, { verified }); state.sellerPages[safeKey(sid)].verified = verified; toast(verified?"Verified!":"Updated"); renderAdminAll(); renderShopsDirectory(); renderCatalog(); }
 
     function openAdminSellerModal(sid) {
-      if (!isAdmin) return;
+      if (!isAdminAuth()) return;
       const k = safeKey(sid);
       const sp = state.sellerPages[k] || {};
       const acc = state.sellerAccounts[k] || {};
@@ -3065,11 +3314,10 @@
           <button type="submit" class="btn btn-soft btn-sm" style="white-space:nowrap;">Save Email</button>
         </form>
 
-        <div class="divider">Reset Seller Password</div>
-        <form onsubmit="adminResetSellerPassword(event, '${esc(sid)}')" style="display:flex; gap:7px; margin-bottom:14px;">
-          <input type="text" id="admNewSellerPass" placeholder="New password (e.g. Arifon123)" minlength="6" required />
-          <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Reset PW</button>
-        </form>
+        <div class="divider">Reset Seller Password (Firebase Auth)</div>
+        <div style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="adminSendSellerResetEmail('${esc(acc.email || '')}')">Send Official Password Reset Email</button>
+        </div>
 
         <div class="divider">Account Control</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -3083,6 +3331,7 @@
 
     async function adminUpdateSellerEmail(e, sid) {
       e.preventDefault();
+      if (!isAdminAuth()) return toast("Admin only");
       const email = document.getElementById("admNewSellerEmail").value.trim().toLowerCase();
       if (!email) return;
       try {
@@ -3096,22 +3345,17 @@
       } catch (err) { toast("Error: " + err.message); }
     }
 
-    async function adminResetSellerPassword(e, sid) {
-      e.preventDefault();
-      const newPw = document.getElementById("admNewSellerPass").value.trim();
-      if (newPw.length < 6) return toast("Min 6 characters");
+    async function adminSendSellerResetEmail(email) {
+      if (!isAdminAuth()) return toast("Admin only");
+      if (!email) return toast("No email on file.");
       try {
-        const k = safeKey(sid);
-        const passHash = await hashSecret(newPw);
-        await fbPatch(`seller_accounts/${k}`, { passHash });
-        if (!state.sellerAccounts[k]) state.sellerAccounts[k] = { sellerId: sid };
-        state.sellerAccounts[k].passHash = passHash;
-        copyText(newPw, `Password reset & copied: ${newPw}`);
-        openAdminSellerModal(sid);
+        await fbAuthCall("accounts:sendOobCode", { requestType: "PASSWORD_RESET", email });
+        toast(`Reset email sent to ${email}`);
       } catch (err) { toast("Error: " + err.message); }
     }
 
     async function toggleSuspendSeller(sid, suspended) {
+      if (!isAdminAuth()) return toast("Admin only");
       if (!confirm(suspended ? "Suspend this seller and hide all their products?" : "Reactivate this seller?")) return;
       try {
         const k = safeKey(sid);
@@ -3128,6 +3372,7 @@
     }
 
     async function adminDeleteSeller(sid) {
+      if (!isAdminAuth()) return toast("Admin only");
       if (!confirm("WARNING: Permanently delete this seller account and hide ALL their products?")) return;
       try {
         const k = safeKey(sid);
@@ -3150,15 +3395,21 @@
     }
 
     async function adminApproveOrder(oid) {
+      if (!isAdminAuth()) return toast("Admin login required");
       const o = state.orders[oid]; if (!o) return;
       try {
-        const vault = state.digitalVault[o.productId] || {};
+        const vault = state.digitalVault[o.productId] || await fbGet(`digital_vault/${o.productId}`).catch(() => ({}));
         const exp = o.planType === "RENT" ? new Date(Date.now() + Number(o.rentDays || 10) * 86400000).toISOString() : "";
         const total = Number(o.total || 0);
         const commission = Number(o.platformCommission ?? Math.round(total * PLATFORM_FEE_RATE));
         const sellerNet = Number(o.sellerNet ?? (total - commission));
         const patch = { paymentStatus: "Approved", accessGranted: true, expiresAt: exp, digitalUrl: vault.url || "", digitalNote: vault.note || "", hasInAppBook: !!(vault.bookText && vault.bookText.trim()), platformCommission: commission, sellerNet, walletCredited: true, rejectReason: "" };
         await fbPatch(`orders/${oid}`, patch);
+
+        // Grant secure server-verified read access to digital_vault for this buyer
+        if (o.buyerAuthUid && o.productId) {
+          await fbPut(`access_grants/${o.buyerAuthUid}/${o.productId}`, { granted: true, orderId: oid, expiresAt: exp, grantedAt: new Date().toISOString() });
+        }
 
         if (!o.walletCredited && o.sellerId) {
           const sKey = safeKey(o.sellerId);
@@ -3175,6 +3426,7 @@
       } catch (err) { toast(err.message); }
     }
     async function adminRejectOrder(oid) {
+      if (!isAdminAuth()) return toast("Admin login required");
       const reason = prompt("Reason:"); if (reason === null) return;
       const patch = { paymentStatus: "Rejected", accessGranted: false, rejectReason: reason || "Not verified" };
       await fbPatch(`orders/${oid}`, patch); Object.assign(state.orders[oid], patch);
@@ -3182,25 +3434,31 @@
       renderAdminAll();
     }
     async function adminApproveWithdrawal(wid) {
+      if (!isAdminAuth()) return toast("Admin login required");
       const w = state.withdrawals[wid]; if (!w || w.status !== "Pending") return;
       if (!confirm(`Paid ${fmtETB(w.amount)} to ${w.account}?`)) return;
-      await fbPatch(`withdrawals/${wid}`, { status: "Paid", paidAt: new Date().toISOString() });
       const curW = await fbGet(`wallets/${w.sellerWalletKey}`);
-      const nw = Number(curW.totalWithdrawn||0) + Number(w.amount||0);
-      await fbPatch(`wallets/${w.sellerWalletKey}`, { totalWithdrawn: nw });
-      state.withdrawals[wid].status = "Paid"; if (state.wallets[w.sellerWalletKey]) state.wallets[w.sellerWalletKey].totalWithdrawn = nw;
+      const newBal = Math.max(0, Number(curW.balance || 0) - Number(w.amount || 0));
+      const newWithdrawn = Number(curW.totalWithdrawn || 0) + Number(w.amount || 0);
+      await Promise.all([
+        fbPatch(`wallets/${w.sellerWalletKey}`, { balance: newBal, totalWithdrawn: newWithdrawn }),
+        fbPatch(`withdrawals/${wid}`, { status: "Paid", paidAt: new Date().toISOString() })
+      ]);
+      state.withdrawals[wid].status = "Paid";
+      if (state.wallets[w.sellerWalletKey]) {
+        state.wallets[w.sellerWalletKey].balance = newBal;
+        state.wallets[w.sellerWalletKey].totalWithdrawn = newWithdrawn;
+      }
       sendNotif(w.sellerId, `Payout Sent (${wid})`, `${fmtETB(w.amount)} sent to ${w.account}.`);
       toast("Marked Paid!"); renderAdminAll(); renderProfile();
     }
     async function adminRejectWithdrawal(wid) {
+      if (!isAdminAuth()) return toast("Admin login required");
       const w = state.withdrawals[wid]; if (!w || w.status !== "Pending") return;
       const reason = prompt("Reason:"); if (reason === null) return;
-      const curW = await fbGet(`wallets/${w.sellerWalletKey}`);
-      const rb = Number(curW.balance||0) + Number(w.amount||0);
-      await fbPatch(`wallets/${w.sellerWalletKey}`, { balance: rb });
       await fbPatch(`withdrawals/${wid}`, { status: "Rejected", rejectReason: reason || "Rejected" });
-      state.withdrawals[wid].status = "Rejected"; if (state.wallets[w.sellerWalletKey]) state.wallets[w.sellerWalletKey].balance = rb;
-      sendNotif(w.sellerId, `Withdrawal Refunded (${wid})`, `${fmtETB(w.amount)} returned to balance.`);
+      state.withdrawals[wid].status = "Rejected";
+      sendNotif(w.sellerId, `Withdrawal Rejected (${wid})`, reason || "Withdrawal request was rejected.");
       renderAdminAll(); renderProfile();
     }
 
@@ -3257,8 +3515,8 @@
       document.getElementById("peSaveBtn").disabled = false;
       document.getElementById("peSaveBtn").innerText = t("saveProdBtn");
       document.getElementById("peSellerNotice").style.display = asSeller ? "block" : "none";
-      document.getElementById("peAdminFlags").style.display = (!asSeller && isAdmin) ? "flex" : "none";
-      document.getElementById("peCostWrap").style.display = (!asSeller && isAdmin) ? "block" : "none";
+      document.getElementById("peAdminFlags").style.display = (!asSeller && isAdminAuth()) ? "flex" : "none";
+      document.getElementById("peCostWrap").style.display = (!asSeller && isAdminAuth()) ? "block" : "none";
       document.getElementById("peCreator").value = (asSeller ? state.sellerPages[safeKey(state.activeSellerId)]?.handle : "@arifon") || "@arifon";
       state.tempProdImgs = []; document.getElementById("peImgRow").innerHTML = "";
       toggleProductTypeFields(); toggleRentFields(); updateCommissionPreview();
@@ -3273,7 +3531,7 @@
         document.getElementById("peCat").value = p.category || "";
         document.getElementById("peIsFree").checked = !!(p.isFree || (p.type !== "PHYSICAL" && Number(p.price) === 0));
         document.getElementById("pePrice").value = p.price || 0;
-        document.getElementById("peCost").value = p.cost || 0;
+        document.getElementById("peCost").value = (state.adminProductMeta[id]?.cost ?? p.cost ?? 0);
         document.getElementById("peAllowRent").checked = !!p.allowRent;
         toggleFreeFields(); toggleRentFields();
         document.getElementById("peRentPrice").value = p.rentPrice || "";
@@ -3308,26 +3566,31 @@
         const ownerSellerId = existing?.sellerId || (state.editingAsSeller ? state.activeSellerId : "ARIFON_ADMIN");
 
         const isFreeProd = type !== "PHYSICAL" && (document.getElementById("peIsFree").checked || Number(document.getElementById("pePrice").value) === 0);
+        const ownerAuthUid = existing?.sellerAuthUid || authState.uid || ADMIN_AUTH_UID;
+        const internalCost = (!state.editingAsSeller && isAdminAuth()) ? (Number(document.getElementById("peCost").value) || 0) : 0;
         const prod = {
-          id, sellerId: ownerSellerId, name: document.getElementById("peName").value.trim(),
+          id, sellerId: ownerSellerId, sellerAuthUid: ownerAuthUid, name: document.getElementById("peName").value.trim(),
           type, category: document.getElementById("peCat").value,
           isFree: isFreeProd,
           price: isFreeProd ? 0 : (Number(document.getElementById("pePrice").value) || 0),
-          cost: (!state.editingAsSeller && isAdmin) ? (Number(document.getElementById("peCost").value) || 0) : 0,
           allowRent: !isFreeProd && type !== "PHYSICAL" && document.getElementById("peAllowRent").checked,
           rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
           rentDays: Number(document.getElementById("peRentDays").value) || 10,
           coverUrl: normalizeUrl(document.getElementById("peCoverUrl").value),
           images: state.tempProdImgs, pageCount,
           creator: document.getElementById("peCreator").value.trim() || "@arifon",
-          verified: (!state.editingAsSeller && isAdmin) ? document.getElementById("peVerified").checked : (existing?.verified || !!state.sellerPages[safeKey(ownerSellerId)]?.verified),
-          pinned: (!state.editingAsSeller && isAdmin) ? document.getElementById("pePinned").checked : (existing?.pinned || false),
+          verified: (!state.editingAsSeller && isAdminAuth()) ? document.getElementById("peVerified").checked : (existing?.verified || !!state.sellerPages[safeKey(ownerSellerId)]?.verified),
+          pinned: (!state.editingAsSeller && isAdminAuth()) ? document.getElementById("pePinned").checked : (existing?.pinned || false),
           status: document.getElementById("peStatus").value,
           description: document.getElementById("peDesc").value.trim(),
           soldCount: existing?.soldCount || 0, archived: false,
           createdAt: existing?.createdAt || new Date().toISOString()
         };
         await fbPut(`products/${id}`, prod); state.products[id] = prod;
+        if (!state.editingAsSeller && isAdminAuth()) {
+          await fbPut(`admin_product_meta/${id}`, { cost: internalCost, updatedAt: new Date().toISOString() }).catch(() => {});
+          state.adminProductMeta[id] = { cost: internalCost };
+        }
         if (type !== "PHYSICAL") {
           const vault = { url: normalizeUrl(document.getElementById("peDigitalUrl").value), note: document.getElementById("peDigitalNote").value.trim(), bookText };
           await fbPut(`digital_vault/${id}`, vault); state.digitalVault[id] = vault;
@@ -3336,7 +3599,7 @@
           }
         }
         closeModal("productEditorModal"); toast(`Saved! ID: ${id}`);
-        renderPinnedStrip(); renderCatalog(); renderProfile(); if (isAdmin) renderAdminAll();
+        renderPinnedStrip(); renderCatalog(); renderProfile(); if (isAdminAuth()) renderAdminAll();
       } catch (err) {
         errBox.innerText = `Error: ${err.message}`; errBox.style.display = "block"; toast("Save failed!");
       } finally { btn.disabled = false; btn.innerText = t("saveProdBtn"); }
@@ -3344,7 +3607,7 @@
     async function archiveProduct(id) {
       if (!confirm("Archive/Delete?")) return;
       await fbPatch(`products/${id}`, { archived: true, status: "PAUSED" }); state.products[id].archived = true;
-      renderPinnedStrip(); renderCatalog(); renderProfile(); if (isAdmin) renderAdminAll();
+      renderPinnedStrip(); renderCatalog(); renderProfile(); if (isAdminAuth()) renderAdminAll();
     }
 
     function openAdminSourcing(sid) {
@@ -3354,6 +3617,7 @@
     }
     async function saveAdminSourcing(e, sid) {
       e.preventDefault();
+      if (!isAdminAuth()) return toast("Admin only");
       const patch = { status: document.getElementById("asStatus").value, quotedPrice: Number(document.getElementById("asQuote").value)||0, quoteNote: document.getElementById("asNote").value.trim() };
       await fbPatch(`sourcing/${sid}`, patch); Object.assign(state.sourcing[sid], patch);
       sendNotif(state.sourcing[sid].customerId, `Quote (${sid})`, `${fmtETB(patch.quotedPrice)} — ${patch.quoteNote}`);
@@ -3361,6 +3625,7 @@
     }
     async function saveSettings(e) {
       e.preventDefault();
+      if (!isAdminAuth()) return toast("Admin only");
       const s = { telebirrNum: document.getElementById("setTelebirrNum").value.trim(), telebirrName: document.getElementById("setTelebirrName").value.trim(), cbeNum: document.getElementById("setCbeNum").value.trim(), cbeName: document.getElementById("setCbeName").value.trim(), botLink: document.getElementById("setBotLink").value.trim() || DEFAULT_BOT_LINK, supportTg: document.getElementById("setSupportTg").value.trim().replace(/^@/,""), banner: document.getElementById("setBanner").value.trim() };
       await fbPut("settings", s); state.settings = s; toast("Saved!"); loadAllData();
     }
@@ -3397,7 +3662,8 @@
         tg.BackButton.onClick(handleBackNavigation);
         syncTelegramBackButton();
       }
-      if (isAdmin) document.getElementById("headerAdminBtn").style.display = "inline-flex";
+      await ensureAuth();
+      updateAdminHeaderVisibility();
       await loadAllData();
       handleDeepLinks();
       startPinnedAutoScroll();
@@ -3408,4 +3674,4 @@
     })();
   </script>
 </body>
-</html>
+                                             </html>
