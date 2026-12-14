@@ -516,13 +516,9 @@
     body.admin-unrestricted .book-sheet { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
     .reader-watermark {
       position: absolute; inset: 0; pointer-events: none; z-index: 2;
-      display: grid; grid-template-columns: repeat(2, 1fr); align-items: center; justify-items: center;
-      padding: 20px 10px;
-      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--ink); opacity: 0.14; transform: rotate(-24deg);
-    }
-    .reader-watermark span {
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--ink); opacity: 0.045; transform: rotate(-28deg); white-space: nowrap;
     }
     body.admin-unrestricted .reader-watermark { display: none !important; }
     .reader-slider.shield-blur { filter: blur(16px); transition: filter 0.12s; }
@@ -1661,19 +1657,6 @@
     function getBaseBotLink() { return (state.settings.botLink || DEFAULT_BOT_LINK).trim().replace(/\/+$/, ""); }
     function buildSellerLink(sellerId) { return `${getBaseBotLink()}?startapp=s_${encodeURIComponent(sellerId)}`; }
     function buildProductLink(pid) { return `${getBaseBotLink()}?startapp=p_${encodeURIComponent(pid)}`; }
-    function buildProductShareText(pid) {
-      const p = state.products[pid];
-      const link = buildProductLink(pid);
-      if (!p) return link;
-      const isPhys = p.type === "PHYSICAL";
-      const isFree = !isPhys && (p.isFree || Number(p.price) === 0);
-      const priceStr = isFree ? t("freeTag") : fmtETB(p.price);
-      const descClean = String(p.description || "").trim();
-      const shortDesc = descClean.length > 260 ? descClean.slice(0, 257).trim() + "..." : descClean;
-      const header = `📖 ${p.name}`;
-      const meta = `💰 ${priceStr} • ${p.category || ""}`;
-      return [header, meta, shortDesc, `🔗 ${link}`].filter(Boolean).join("\n\n");
-    }
 
     function evaluatePassword(pw) {
       const hasLen = pw.length >= 8, hasUpper = /[A-Z]/.test(pw), hasLower = /[a-z]/.test(pw), hasNum = /[0-9]/.test(pw), hasSym = /[^A-Za-z0-9]/.test(pw);
@@ -2013,7 +1996,6 @@
 
     function switchView(name) {
       if (name === "admin" && !isAdminAuth()) { openAdminLoginModal(); return; }
-      if (name !== "reader") { document.getElementById("readerSlider")?.classList.remove("shield-blur"); }
       state.currentView = name;
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -2675,7 +2657,7 @@
         </div>
 
         <div style="display:flex; gap:8px; margin-bottom:13px;">
-          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="copyText(buildProductShareText('${esc(pid)}'), t('linkCopied'))">${SVG.link}<span>${t("copyProdLink")}</span></button>
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="copyText('${esc(selfUrl)}', t('linkCopied'))">${SVG.link}<span>${t("copyProdLink")}</span></button>
           <button class="btn btn-soft btn-sm" style="flex:1;" onclick="openTicketModal('${esc(p.id)}')">${SVG.flag}<span>Report</span></button>
         </div>
 
@@ -3030,12 +3012,10 @@
       const slider = document.getElementById("readerSlider");
       const paperCls = state.readerPaper === "cream" ? "paper-cream" : (state.readerPaper === "dark" ? "paper-dark" : "");
       const layoutCls = state.readerLayout === "poetry" ? "layout-poetry" : "";
-      const wmId = esc(currentUser.username ? '@' + currentUser.username : currentUser.id);
-      const wmText = `ARIFON • ${wmId}`;
-      const wmOverlay = `<div class="reader-watermark"><span>${wmText}</span><span>${wmText}</span><span>${wmText}</span><span>${wmText}</span></div>`;
+      const wmText = `ARIFON • ${esc(currentUser.username ? '@' + currentUser.username : currentUser.id)}`;
       let html = state.readerPages.map((pg, idx) => `
         <article class="book-sheet ${paperCls} ${layoutCls}">
-          ${wmOverlay}
+          <div class="reader-watermark">${wmText}</div>
           <div class="sheet-header">
             <div class="sheet-running-title">• ${esc(state.readerTitle)} •</div>
             <div class="sheet-accent-bar"></div>
@@ -3821,7 +3801,7 @@
           <div style="margin-bottom:7px;"><strong>${esc(p.name)}</strong> ${p.pinned?'<span class="badge badge-warn">Pinned</span>':''} <span class="badge">${esc(p.type)}</span><div style="font-size:0.73rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)}</div></div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn ${p.pinned?'btn-gold':'btn-soft'} btn-sm" onclick="togglePinProduct('${esc(p.id)}', ${!p.pinned})">${p.pinned?'Unpin':'Pin'}</button>
-            <button class="btn btn-soft btn-sm" onclick="copyText(buildProductShareText('${esc(p.id)}'), t('linkCopied'))">Link</button>
+            <button class="btn btn-soft btn-sm" onclick="copyText('${esc(buildProductLink(p.id))}', t('linkCopied'))">Link</button>
             <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', false)">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Archive</button>
           </div>
@@ -4285,24 +4265,9 @@
     }
 
     function setupReaderContentProtection() {
-      const triggerReaderShield = (msg) => {
-        if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
-        const slider = document.getElementById("readerSlider");
-        if (slider) {
-          slider.classList.add("shield-blur");
-          clearTimeout(window._shieldTimer);
-          window._shieldTimer = setTimeout(() => {
-            if (state.currentView !== "reader" || isUnrestrictedAdmin()) {
-              slider.classList.remove("shield-blur");
-            }
-          }, 2200);
-        }
-        if (msg) toast(msg);
-      };
       const blockIfNonAdminReader = (e) => {
         if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
           e.preventDefault();
-          triggerReaderShield(state.lang === "am" ? "በማንበቢያው ውስጥ ኮፒ/ስክሪንሾት የተከለከለ ነው።" : "Copying and screenshots are restricted in the reader.");
           return false;
         }
       };
@@ -4312,37 +4277,18 @@
       document.addEventListener("keydown", (e) => {
         if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
         const k = (e.key || "").toLowerCase();
-        const isShotCombo = (e.key === "PrintScreen") || ((e.ctrlKey || e.metaKey) && (["c", "p", "s", "u"].includes(k) || e.shiftKey));
-        if (isShotCombo) {
+        if (e.key === "PrintScreen" || ((e.ctrlKey || e.metaKey) && ["c", "p", "s", "u"].includes(k))) {
           e.preventDefault();
-          triggerReaderShield(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
-        }
-      });
-      document.addEventListener("keyup", (e) => {
-        if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
-        if (e.key === "PrintScreen") {
-          triggerReaderShield(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
+          toast(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
         }
       });
       document.addEventListener("visibilitychange", () => {
         const slider = document.getElementById("readerSlider");
         if (!slider) return;
         if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
-          if (document.hidden) slider.classList.add("shield-blur");
+          slider.classList.toggle("shield-blur", document.hidden);
         } else {
           slider.classList.remove("shield-blur");
-        }
-      });
-      window.addEventListener("blur", () => {
-        if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
-          triggerReaderShield("");
-        }
-      });
-      window.addEventListener("focus", () => {
-        const slider = document.getElementById("readerSlider");
-        if (slider && !document.hidden) {
-          clearTimeout(window._shieldTimer);
-          window._shieldTimer = setTimeout(() => slider.classList.remove("shield-blur"), 350);
         }
       });
     }
