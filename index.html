@@ -515,10 +515,23 @@
     .book-sheet { -webkit-touch-callout: none; }
     body.admin-unrestricted .book-sheet { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
     .reader-watermark {
-      position: absolute; inset: 0; pointer-events: none; z-index: 2;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
-      color: var(--ink); opacity: 0.045; transform: rotate(-28deg); white-space: nowrap;
+      position: absolute; inset: -10%; pointer-events: none; z-index: 2;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 12px;
+      align-items: center; justify-items: center; padding: 24px 12px;
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--ink); opacity: 0.13; transform: rotate(-24deg); text-align: center;
+    }
+    .reader-watermark .wm-stamp {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      max-width: 100%; line-height: 1.25;
+    }
+    .reader-watermark .wm-stamp b {
+      font-size: 0.76rem; letter-spacing: 0.11em; text-transform: uppercase;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px;
+    }
+    .reader-watermark .wm-stamp span {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.66rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px;
     }
     body.admin-unrestricted .reader-watermark { display: none !important; }
     .reader-slider.shield-blur { filter: blur(16px); transition: filter 0.12s; }
@@ -1394,6 +1407,25 @@
     </div>
   </div>
 
+  <!-- SINGLE-DEVICE LOCK MODAL -->
+  <div id="deviceLockModal" class="modal" style="z-index:10060;">
+    <div class="modal-sheet" style="max-width:410px; margin-top:12vh; border-color:var(--danger);">
+      <button class="close-btn" onclick="closeModal('deviceLockModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div style="text-align:center; margin-bottom:12px;">
+        <div style="width:52px; height:52px; border-radius:16px; background:var(--danger-soft); color:var(--danger); display:inline-flex; align-items:center; justify-content:center; margin-bottom:9px;">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </div>
+        <h3 id="devLockTitle" style="font-size:1.06rem; margin-bottom:6px;">Single-Device Protection</h3>
+        <p id="devLockMsg" style="font-size:0.81rem; color:var(--muted); line-height:1.55;"></p>
+      </div>
+      <div id="devLockMeta" style="background:var(--surface-soft); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:0.75rem; color:var(--ink); margin-bottom:13px; line-height:1.5;"></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" id="devTransferBtn" class="btn btn-primary" onclick="confirmDeviceTransfer()"></button>
+        <button type="button" class="btn btn-soft" onclick="closeModal('deviceLockModal')" data-i18n="closeBtn">ዝጋ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Admin Sourcing Modal -->
   <div id="adminSourcingModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('adminSourcingModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><div id="adminSourcingBody"></div></div></div>
 
@@ -1657,6 +1689,19 @@
     function getBaseBotLink() { return (state.settings.botLink || DEFAULT_BOT_LINK).trim().replace(/\/+$/, ""); }
     function buildSellerLink(sellerId) { return `${getBaseBotLink()}?startapp=s_${encodeURIComponent(sellerId)}`; }
     function buildProductLink(pid) { return `${getBaseBotLink()}?startapp=p_${encodeURIComponent(pid)}`; }
+    function buildProductShareText(pid) {
+      const p = state.products[pid];
+      const link = buildProductLink(pid);
+      if (!p) return link;
+      const isPhys = p.type === "PHYSICAL";
+      const isFree = !isPhys && (p.isFree || Number(p.price) === 0);
+      const priceStr = isFree ? t("freeTag") : fmtETB(p.price);
+      const descClean = String(p.description || "").trim();
+      const shortDesc = descClean.length > 260 ? descClean.slice(0, 257).trim() + "..." : descClean;
+      const header = `📖 ${p.name}`;
+      const meta = `💰 ${priceStr} • ${p.category || ""}`;
+      return [header, meta, shortDesc, `🔗 ${link}`].filter(Boolean).join("\n\n");
+    }
 
     function evaluatePassword(pw) {
       const hasLen = pw.length >= 8, hasUpper = /[A-Z]/.test(pw), hasLower = /[a-z]/.test(pw), hasNum = /[0-9]/.test(pw), hasSym = /[^A-Za-z0-9]/.test(pw);
@@ -1996,6 +2041,7 @@
 
     function switchView(name) {
       if (name === "admin" && !isAdminAuth()) { openAdminLoginModal(); return; }
+      if (name !== "reader") { document.getElementById("readerSlider")?.classList.remove("shield-blur"); }
       state.currentView = name;
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -2023,7 +2069,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -2657,7 +2703,7 @@
         </div>
 
         <div style="display:flex; gap:8px; margin-bottom:13px;">
-          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="copyText('${esc(selfUrl)}', t('linkCopied'))">${SVG.link}<span>${t("copyProdLink")}</span></button>
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="copyText(buildProductShareText('${esc(pid)}'), t('linkCopied'))">${SVG.link}<span>${t("copyProdLink")}</span></button>
           <button class="btn btn-soft btn-sm" style="flex:1;" onclick="openTicketModal('${esc(p.id)}')">${SVG.flag}<span>Report</span></button>
         </div>
 
@@ -2945,6 +2991,171 @@
       return Math.round(BASE_PAGE_WEIGHT * (16 / state.readerFontSize));
     }
 
+    // ---------- Device ID, Single-Device Lock & Traceable Watermark ----------
+    function getDeviceId() {
+      let did = localStorage.getItem("arifon_device_id");
+      if (!did) {
+        did = "DEV-" + Math.random().toString(36).slice(2, 10).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
+        localStorage.setItem("arifon_device_id", did);
+      }
+      return did;
+    }
+    function getDeviceLabel() {
+      const ua = navigator.userAgent || "";
+      if (/Android/i.test(ua)) return "Android Phone";
+      if (/iPhone|iPad|iPod/i.test(ua)) return "iPhone / iPad";
+      if (/Windows/i.test(ua)) return "Windows PC";
+      if (/Mac/i.test(ua)) return "Mac";
+      return "Mobile Device";
+    }
+    function getBuyerTraceIdentity(prodId) {
+      const uid = String(currentUser.id);
+      const aUid = authState.uid || "";
+      const ord = prodId ? Object.values(state.orders || {}).find(o =>
+        o && o.productId === prodId && (String(o.customerId) === uid || (aUid && o.buyerAuthUid === aUid))
+      ) : null;
+      const fullName = (ord?.customerName || state.userProfile.name || [currentUser.first_name, currentUser.last_name].filter(Boolean).join(" ") || "Buyer").trim();
+      const phone = (ord?.phone || state.userProfile.phone || "").trim();
+      const tgHandle = currentUser.username ? `@${currentUser.username}` : "";
+      const idStr = tgHandle ? `${tgHandle} • ID:${uid}` : `ID:${uid}`;
+      return { fullName, phone, idStr };
+    }
+    function buildTraceableWatermarkHTML(prodId) {
+      const info = getBuyerTraceIdentity(prodId);
+      const line1 = esc(`ARIFON • ${info.fullName}`);
+      const line2 = esc(info.phone ? `${info.phone} | ${info.idStr}` : info.idStr);
+      const stamp = `<div class="wm-stamp"><b>${line1}</b><span>${line2}</span></div>`;
+      return `<div class="reader-watermark">${stamp}${stamp}${stamp}${stamp}${stamp}${stamp}</div>`;
+    }
+
+    let _pendingLockArgs = null;
+    async function readReaderLockRecord() {
+      try {
+        const lock = await fbGet(`reader_locks/${myBuyerKey}`);
+        if (lock && lock.boundDeviceId) return lock;
+      } catch (_) {}
+      if (authState.uid) {
+        try {
+          const ud = await fbGet(`user_data/${authState.uid}/readerLock`);
+          if (ud && ud.boundDeviceId) return ud;
+        } catch (_) {}
+      }
+      return null;
+    }
+    async function writeReaderLockRecord(payload) {
+      let wrote = false;
+      try {
+        await fbPut(`reader_locks/${myBuyerKey}`, payload);
+        wrote = true;
+      } catch (_) {}
+      if (authState.uid) {
+        try {
+          await fbPatch(`user_data/${authState.uid}`, { readerLock: payload });
+          wrote = true;
+        } catch (_) {}
+      }
+      return wrote;
+    }
+    async function acquireReaderDeviceLock(orderId, prodId, title, prefetchedVault, forceTransfer = false) {
+      if (isUnrestrictedAdmin() || orderId === "FREE") return true;
+      const myDev = getDeviceId();
+      const myLabel = getDeviceLabel();
+      const now = Date.now();
+      const existing = await readReaderLockRecord();
+
+      if (!existing || !existing.boundDeviceId || existing.boundDeviceId === myDev) {
+        const rec = {
+          buyerKey: myBuyerKey,
+          boundDeviceId: myDev,
+          deviceLabel: myLabel,
+          activeBookId: prodId,
+          lastActiveAt: now,
+          lastTransferAt: existing?.lastTransferAt || 0,
+          transferCount: Number(existing?.transferCount || 0)
+        };
+        await writeReaderLockRecord(rec);
+        return true;
+      }
+
+      // Another device owns this account's reader lock!
+      const lastTransfer = Number(existing.lastTransferAt || 0);
+      const cooldownMs = 24 * 60 * 60 * 1000;
+      const msLeft = cooldownMs - (now - lastTransfer);
+
+      if (forceTransfer) {
+        if (msLeft > 0) {
+          const hrs = Math.max(1, Math.ceil(msLeft / 3600000));
+          toast(state.lang === "am"
+            ? `መሣሪያ መቀየር የሚቻለው በ24 ሰዓት አንዴ ነው (${hrs} ሰዓት ይቀራል)።`
+            : `Device transfer allowed once every 24h (${hrs}h remaining).`);
+          return false;
+        }
+        const rec = {
+          buyerKey: myBuyerKey,
+          boundDeviceId: myDev,
+          deviceLabel: myLabel,
+          activeBookId: prodId,
+          lastActiveAt: now,
+          lastTransferAt: now,
+          transferCount: Number(existing.transferCount || 0) + 1
+        };
+        await writeReaderLockRecord(rec);
+        toast(state.lang === "am" ? "መጽሐፉ ወደዚህ ስልክ ተዛውሯል!" : "Reader license transferred to this device!");
+        return true;
+      }
+
+      // Show Single-Device Lock Modal
+      _pendingLockArgs = { orderId, prodId, title, prefetchedVault };
+      const isAm = state.lang === "am";
+      document.getElementById("devLockTitle").innerText = isAm ? "በአንድ ስልክ ብቻ የሚነበብ (Single-Device Lock)" : "Single-Device Lock";
+      document.getElementById("devLockMsg").innerText = isAm
+        ? "ይህ መጽሐፍ በሌላ ስልክ ተመዝግቦ እየተነበበ ነው። ለደህንነት ሲባል በአንድ ጊዜ ከአንድ ስልክ በላይ መክፈት አይቻልም።"
+        : "This book is currently bound to another device. For copyright protection, only one device can read it at a time.";
+      document.getElementById("devLockMeta").innerHTML = isAm
+        ? `<b>የተመዘገበው ስልክ፦</b> ${esc(existing.deviceLabel || "Other Device")} (<span class="mono">${esc(String(existing.boundDeviceId).slice(0, 10))}</span>)<br/><b>የአሁኑ ስልክ፦</b> ${esc(myLabel)} (<span class="mono">${esc(myDev.slice(0, 10))}</span>)`
+        : `<b>Registered Device:</b> ${esc(existing.deviceLabel || "Other Device")} (<span class="mono">${esc(String(existing.boundDeviceId).slice(0, 10))}</span>)<br/><b>This Device:</b> ${esc(myLabel)} (<span class="mono">${esc(myDev.slice(0, 10))}</span>)`;
+
+      const btn = document.getElementById("devTransferBtn");
+      if (msLeft > 0) {
+        const hrs = Math.max(1, Math.ceil(msLeft / 3600000));
+        btn.disabled = true;
+        btn.innerText = isAm ? `ወደዚህ ስልክ ለማዛወር ${hrs} ሰዓት ይጠብቁ` : `Transfer Locked (${hrs}h left)`;
+      } else {
+        btn.disabled = false;
+        btn.innerText = isAm ? "ወደዚህ ስልክ አዛውር (የቀድሞውን ዝጋ)" : "Transfer Access to This Device";
+      }
+      document.getElementById("deviceLockModal").style.display = "block";
+      syncTelegramBackButton();
+      return false;
+    }
+    async function confirmDeviceTransfer() {
+      if (!_pendingLockArgs) return;
+      const args = _pendingLockArgs;
+      const btn = document.getElementById("devTransferBtn");
+      btn.disabled = true;
+      btn.innerText = "...";
+      const ok = await acquireReaderDeviceLock(args.orderId, args.prodId, args.title, args.prefetchedVault, true);
+      if (ok) {
+        closeModal("deviceLockModal");
+        _pendingLockArgs = null;
+        openBookReader(args.orderId, args.prodId, args.title, args.prefetchedVault, true);
+      }
+    }
+    async function checkActiveReaderHeartbeat() {
+      if (state.currentView !== "reader" || state.readerIsPreview || isUnrestrictedAdmin()) return;
+      const existing = await readReaderLockRecord();
+      const myDev = getDeviceId();
+      if (existing && existing.boundDeviceId && existing.boundDeviceId !== myDev) {
+        document.getElementById("readerSlider")?.classList.add("shield-blur");
+        toast(state.lang === "am"
+          ? "መጽሐፉ በሌላ ስልክ ስለተከፈተ እዚህ ተዘግቷል።"
+          : "Reading session moved to another device.");
+        exitReader();
+      } else if (existing && existing.boundDeviceId === myDev) {
+        writeReaderLockRecord({ ...existing, activeBookId: state.readerBookId, lastActiveAt: Date.now() }).catch(() => {});
+      }
+    }
+
     async function openFreePreview(prodId) {
       const p = state.products[prodId]; if (!p) return;
       toast("Opening preview...");
@@ -2974,9 +3185,13 @@
       } catch (err) { toast("Failed to open preview."); }
     }
 
-    async function openBookReader(orderId, prodId, title, prefetchedVault = null) {
+    async function openBookReader(orderId, prodId, title, prefetchedVault = null, lockVerified = false) {
       toast("Opening...");
       try {
+        if (!lockVerified) {
+          const allowed = await acquireReaderDeviceLock(orderId, prodId, title, prefetchedVault, false);
+          if (!allowed) return;
+        }
         const vault = prefetchedVault || await fbGet(`digital_vault/${prodId}`);
         if (!vault || !vault.bookText) return toast("Book text not found.");
         const pObj = state.products[prodId] || {};
@@ -3012,10 +3227,10 @@
       const slider = document.getElementById("readerSlider");
       const paperCls = state.readerPaper === "cream" ? "paper-cream" : (state.readerPaper === "dark" ? "paper-dark" : "");
       const layoutCls = state.readerLayout === "poetry" ? "layout-poetry" : "";
-      const wmText = `ARIFON • ${esc(currentUser.username ? '@' + currentUser.username : currentUser.id)}`;
+      const wmOverlay = buildTraceableWatermarkHTML(state.readerBookId);
       let html = state.readerPages.map((pg, idx) => `
         <article class="book-sheet ${paperCls} ${layoutCls}">
-          <div class="reader-watermark">${wmText}</div>
+          ${wmOverlay}
           <div class="sheet-header">
             <div class="sheet-running-title">• ${esc(state.readerTitle)} •</div>
             <div class="sheet-accent-bar"></div>
@@ -3801,7 +4016,7 @@
           <div style="margin-bottom:7px;"><strong>${esc(p.name)}</strong> ${p.pinned?'<span class="badge badge-warn">Pinned</span>':''} <span class="badge">${esc(p.type)}</span><div style="font-size:0.73rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)}</div></div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn ${p.pinned?'btn-gold':'btn-soft'} btn-sm" onclick="togglePinProduct('${esc(p.id)}', ${!p.pinned})">${p.pinned?'Unpin':'Pin'}</button>
-            <button class="btn btn-soft btn-sm" onclick="copyText('${esc(buildProductLink(p.id))}', t('linkCopied'))">Link</button>
+            <button class="btn btn-soft btn-sm" onclick="copyText(buildProductShareText('${esc(p.id)}'), t('linkCopied'))">Link</button>
             <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', false)">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Archive</button>
           </div>
@@ -4265,9 +4480,24 @@
     }
 
     function setupReaderContentProtection() {
+      const triggerReaderShield = (msg) => {
+        if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
+        const slider = document.getElementById("readerSlider");
+        if (slider) {
+          slider.classList.add("shield-blur");
+          clearTimeout(window._shieldTimer);
+          window._shieldTimer = setTimeout(() => {
+            if (state.currentView !== "reader" || isUnrestrictedAdmin()) {
+              slider.classList.remove("shield-blur");
+            }
+          }, 2200);
+        }
+        if (msg) toast(msg);
+      };
       const blockIfNonAdminReader = (e) => {
         if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
           e.preventDefault();
+          triggerReaderShield(state.lang === "am" ? "በማንበቢያው ውስጥ ኮፒ/ስክሪንሾት የተከለከለ ነው።" : "Copying and screenshots are restricted in the reader.");
           return false;
         }
       };
@@ -4277,18 +4507,37 @@
       document.addEventListener("keydown", (e) => {
         if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
         const k = (e.key || "").toLowerCase();
-        if (e.key === "PrintScreen" || ((e.ctrlKey || e.metaKey) && ["c", "p", "s", "u"].includes(k))) {
+        const isShotCombo = (e.key === "PrintScreen") || ((e.ctrlKey || e.metaKey) && (["c", "p", "s", "u"].includes(k) || e.shiftKey));
+        if (isShotCombo) {
           e.preventDefault();
-          toast(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
+          triggerReaderShield(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
+        }
+      });
+      document.addEventListener("keyup", (e) => {
+        if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
+        if (e.key === "PrintScreen") {
+          triggerReaderShield(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
         }
       });
       document.addEventListener("visibilitychange", () => {
         const slider = document.getElementById("readerSlider");
         if (!slider) return;
         if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
-          slider.classList.toggle("shield-blur", document.hidden);
+          if (document.hidden) slider.classList.add("shield-blur");
         } else {
           slider.classList.remove("shield-blur");
+        }
+      });
+      window.addEventListener("blur", () => {
+        if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
+          triggerReaderShield("");
+        }
+      });
+      window.addEventListener("focus", () => {
+        const slider = document.getElementById("readerSlider");
+        if (slider && !document.hidden) {
+          clearTimeout(window._shieldTimer);
+          window._shieldTimer = setTimeout(() => slider.classList.remove("shield-blur"), 350);
         }
       });
     }
@@ -4341,6 +4590,7 @@
       setInterval(() => {
         fetchNotifs(true);
         if (state.currentView === "chat" && state.activeChatId) loadChatMessages(state.activeChatId);
+        if (state.currentView === "reader") checkActiveReaderHeartbeat();
       }, 6000);
     })();
   </script>
