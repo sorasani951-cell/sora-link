@@ -1657,6 +1657,19 @@
     function getBaseBotLink() { return (state.settings.botLink || DEFAULT_BOT_LINK).trim().replace(/\/+$/, ""); }
     function buildSellerLink(sellerId) { return `${getBaseBotLink()}?startapp=s_${encodeURIComponent(sellerId)}`; }
     function buildProductLink(pid) { return `${getBaseBotLink()}?startapp=p_${encodeURIComponent(pid)}`; }
+    function buildProductShareText(pid) {
+      const p = state.products[pid];
+      const link = buildProductLink(pid);
+      if (!p) return link;
+      const isPhys = p.type === "PHYSICAL";
+      const isFree = !isPhys && (p.isFree || Number(p.price) === 0);
+      const priceStr = isFree ? t("freeTag") : fmtETB(p.price);
+      const descClean = String(p.description || "").trim();
+      const shortDesc = descClean.length > 260 ? descClean.slice(0, 257).trim() + "..." : descClean;
+      const header = `📖 ${p.name}`;
+      const meta = `💰 ${priceStr} • ${p.category || ""}`;
+      return [header, meta, shortDesc, `🔗 ${link}`].filter(Boolean).join("\n\n");
+    }
 
     function evaluatePassword(pw) {
       const hasLen = pw.length >= 8, hasUpper = /[A-Z]/.test(pw), hasLower = /[a-z]/.test(pw), hasNum = /[0-9]/.test(pw), hasSym = /[^A-Za-z0-9]/.test(pw);
@@ -1996,6 +2009,7 @@
 
     function switchView(name) {
       if (name === "admin" && !isAdminAuth()) { openAdminLoginModal(); return; }
+      if (name !== "reader") { document.getElementById("readerSlider")?.classList.remove("shield-blur"); }
       state.currentView = name;
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -2657,7 +2671,7 @@
         </div>
 
         <div style="display:flex; gap:8px; margin-bottom:13px;">
-          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="copyText('${esc(selfUrl)}', t('linkCopied'))">${SVG.link}<span>${t("copyProdLink")}</span></button>
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="copyText(buildProductShareText('${esc(pid)}'), t('linkCopied'))">${SVG.link}<span>${t("copyProdLink")}</span></button>
           <button class="btn btn-soft btn-sm" style="flex:1;" onclick="openTicketModal('${esc(p.id)}')">${SVG.flag}<span>Report</span></button>
         </div>
 
@@ -3801,7 +3815,7 @@
           <div style="margin-bottom:7px;"><strong>${esc(p.name)}</strong> ${p.pinned?'<span class="badge badge-warn">Pinned</span>':''} <span class="badge">${esc(p.type)}</span><div style="font-size:0.73rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)}</div></div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn ${p.pinned?'btn-gold':'btn-soft'} btn-sm" onclick="togglePinProduct('${esc(p.id)}', ${!p.pinned})">${p.pinned?'Unpin':'Pin'}</button>
-            <button class="btn btn-soft btn-sm" onclick="copyText('${esc(buildProductLink(p.id))}', t('linkCopied'))">Link</button>
+            <button class="btn btn-soft btn-sm" onclick="copyText(buildProductShareText('${esc(p.id)}'), t('linkCopied'))">Link</button>
             <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', false)">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Archive</button>
           </div>
@@ -4290,6 +4304,16 @@
         } else {
           slider.classList.remove("shield-blur");
         }
+      });
+      window.addEventListener("blur", () => {
+        const slider = document.getElementById("readerSlider");
+        if (slider && state.currentView === "reader" && !isUnrestrictedAdmin()) {
+          slider.classList.add("shield-blur");
+        }
+      });
+      window.addEventListener("focus", () => {
+        const slider = document.getElementById("readerSlider");
+        if (slider) slider.classList.remove("shield-blur");
       });
     }
 
