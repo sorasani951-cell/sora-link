@@ -315,6 +315,31 @@
     }
     .book-sheet.paper-dark .sheet-callout { border-color: #60A5FA; background: rgba(59, 130, 246, 0.08); }
 
+    /* Poetry Template Styling (Centered verse layout with stanza spacing) */
+    .book-sheet.layout-poetry .sheet-content {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 6px;
+    }
+    .book-sheet.layout-poetry .sheet-content h4 {
+      text-align: center;
+      margin-bottom: 14px;
+      letter-spacing: 0.01em;
+    }
+    .book-sheet.layout-poetry .sheet-verse-line {
+      margin-bottom: 5px;
+      line-height: 1.72;
+    }
+    .book-sheet.layout-poetry .sheet-stanza-break {
+      height: 14px;
+    }
+    .book-sheet.layout-poetry .sheet-callout {
+      text-align: center;
+      font-style: italic;
+    }
+
     /* Book Template Footer (Mini Logo + Line + Page Number) */
     .sheet-footer {
       flex-shrink: 0; display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 6px;
@@ -1185,6 +1210,13 @@
 
         <div id="peDigitalBox">
           <div class="divider" data-i18n="peDigDiv">ዲጂታል ይዘት (Book Template)</div>
+          <div class="form-group">
+            <label data-i18n="peLayoutLbl">የንባብ Template ቅርጽ</label>
+            <select id="peReaderLayout">
+              <option value="standard" data-i18n="layoutStandard">Standard Book (መደበኛ መጽሐፍ)</option>
+              <option value="poetry" data-i18n="layoutPoetry">Poetry / ግጥም (መሃል የተሰለፈ ስንኝ)</option>
+            </select>
+          </div>
           <div class="form-group"><label data-i18n="peLinkLbl">የምርቱ ሊንክ (Drive / Telegram)</label><input type="text" id="peDigitalUrl" placeholder="drive.google.com/..." /></div>
           <div class="form-group">
             <label data-i18n="peBookTxtLbl">በአፑ ውስጥ የሚነበብ ጽሑፍ (ራሱ በገጽ እና Template ይሠራዋል)</label>
@@ -1372,7 +1404,7 @@
     // Security: Purge legacy unscoped keys so switching Telegram accounts on the same device never leaks sessions
     ["arifon_seller_id", "arifon_profile", "arifon_role", "arifon_favs", "arifon_free_lib", "arifon_read_progress"].forEach(k => localStorage.removeItem(k));
 
-    const DIGITAL_CATS = ["All", "E-books", "Study Notes", "Courses", "Templates", "Software", "Services"];
+    const DIGITAL_CATS = ["All", "E-books", "Poetry", "Study Notes", "Courses", "Templates", "Software", "Services"];
     const PHYSICAL_CATS = ["All", "Electronics", "Fashion", "Study & Dorm", "Home & Living", "Other"];
 
     const I18N = {
@@ -1418,13 +1450,13 @@
         peAllowRentLbl: "ኪራይ (Rent) አማራጭ ይኑረው", peRentPriceLbl: "የኪራይ ዋጋ", peRentDaysLbl: "ቀናት",
         peImgLbl: "Cover ፎቶ (እስከ 3)", peDigDiv: "ዲጂታል ይዘት (Book Template)", peLinkLbl: "የምርቱ ሊንክ (Drive / Telegram)",
         peBookTxtLbl: "በአፑ ውስጥ የሚነበብ ጽሑፍ (ራሱ በገጽ እና Template ይሠራዋል)", peNoteLbl: "Access Note", peDescLbl: "መግለጫ *", saveProdBtn: "ምርቱን አስቀምጥ",
-        savingProd: "በማስቀመጥ ላይ...", currency: "ብር", soldWord: "ተሽጧል", fullBuy: "ግዛ", rentDaysWord: "ቀን ኪራይ", pagesWord: "ገጾች",
+        savingProd: "በማስቀመጥ ላይ...", currency: "ብር", soldWord: "ተሽጧል", readsWord: "ተነቧል", fullBuy: "ግዛ", rentDaysWord: "ቀን ኪራይ", pagesWord: "ገጾች",
         chatSellerBtn: "ሻጩን አውራ", chatInquiryDefault: "ሰላም! ይህ ዕቃ አሁንም አለ?",
         visitPage: "ገጹን እይ", copyProdLink: "የምርቱን ሊንክ Copy", prodSelfLink: "የምርቱ ቀጥታ Telegram ሊንክ",
         noUnlocked: "እስካሁን የተከፈተ ዲጂታል ምርት የለዎትም።", noOrders: "ምንም ትዕዛዝ የለዎትም።",
         noProductsYet: "ገና ምንም ምርት አላስገቡም።", noSalesYet: "ገና ምንም ሽያጭ የለም።", noWithdrawsYet: "ምንም ታሪክ የለም።",
         noChatsYet: "ምንም ውይይት የለም። በአካላዊ ዕቃዎች ላይ «ሻጩን አውራ» በመንካት ውይይት ይጀምሩ።",
-        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ", loadMoreBtn: "ተጨማሪ አሳይ (Load More)", recInstantSub: "የተመዘገቡበትን Email ያስገቡ — የPassword መቀየሪያ ሊንክ ወዲያውኑ ይላክልዎታል።", recSendLinkBtn: "የPassword መቀየሪያ ሊንክ ላክ", recOtherIssueBtn: "Email ረሳሁ / ሌላ ችግር አለኝ?", recAdminDiv: "ለአድሚን ጥያቄ ላክ", cancelBtn: "ተወው", buyToReview: "አስተያየት (Review) ለመጻፍ መጽሐፉን መግዛት ያስፈልጋል።"
+        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", peLayoutLbl: "የንባብ Template ቅርጽ", layoutStandard: "Standard Book (መደበኛ መጽሐፍ)", layoutPoetry: "Poetry / ግጥም (መሃል የተሰለፈ ስንኝ)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ", loadMoreBtn: "ተጨማሪ አሳይ (Load More)", recInstantSub: "የተመዘገቡበትን Email ያስገቡ — የPassword መቀየሪያ ሊንክ ወዲያውኑ ይላክልዎታል።", recSendLinkBtn: "የPassword መቀየሪያ ሊንክ ላክ", recOtherIssueBtn: "Email ረሳሁ / ሌላ ችግር አለኝ?", recAdminDiv: "ለአድሚን ጥያቄ ላክ", cancelBtn: "ተወው", buyToReview: "አስተያየት (Review) ለመጻፍ መጽሐፉን መግዛት ያስፈልጋል።"
       },
       en: {
         tagline: "Digital-First Commerce",
@@ -1468,13 +1500,13 @@
         peAllowRentLbl: "Enable Rental Option", peRentPriceLbl: "Rent Price", peRentDaysLbl: "Days",
         peImgLbl: "Cover Photos (up to 3)", peDigDiv: "Digital Content (Book Template)", peLinkLbl: "Download / Access Link",
         peBookTxtLbl: "In-App Book Text (Auto-formatted into swipeable pages)", peNoteLbl: "Access Note", peDescLbl: "Description *", saveProdBtn: "Save Product",
-        savingProd: "Saving...", currency: "ETB", soldWord: "sold", fullBuy: "Buy", rentDaysWord: "d Rent", pagesWord: "pages",
+        savingProd: "Saving...", currency: "ETB", soldWord: "sold", readsWord: "reads", fullBuy: "Buy", rentDaysWord: "d Rent", pagesWord: "pages",
         chatSellerBtn: "Chat with Seller", chatInquiryDefault: "Hi! Is this item still available?",
         visitPage: "Visit Page", copyProdLink: "Copy Product Link", prodSelfLink: "Direct Telegram Product Link",
         noUnlocked: "No unlocked digital items yet.", noOrders: "No orders yet.",
         noProductsYet: "No products added yet.", noSalesYet: "No sales yet.", noWithdrawsYet: "No history yet.",
         noChatsYet: "No conversations yet. Tap 'Chat with Seller' on any physical item to start.",
-        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram", loadMoreBtn: "Load More", recInstantSub: "Enter your registered email — we will send you a password reset link immediately.", recSendLinkBtn: "Send Password Reset Link", recOtherIssueBtn: "Forgot Email / Other Issue?", recAdminDiv: "Send Recovery Request to Admin", cancelBtn: "Cancel", buyToReview: "Purchase this item to leave a verified review."
+        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", peLayoutLbl: "Reading Template Layout", layoutStandard: "Standard Book (Prose)", layoutPoetry: "Poetry (Centered Stanzas)", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram", loadMoreBtn: "Load More", recInstantSub: "Enter your registered email — we will send you a password reset link immediately.", recSendLinkBtn: "Send Password Reset Link", recOtherIssueBtn: "Forgot Email / Other Issue?", recAdminDiv: "Send Recovery Request to Admin", cancelBtn: "Cancel", buyToReview: "Purchase this item to leave a verified review."
       }
     };
 
@@ -1506,7 +1538,7 @@
       },
       chkProduct: null, chkPlan: "BUY", chkPayMethod: "Telebirr", chkReceiptBase64: "",
       // Horizontal Book Reader State
-      readerRawText: "", readerPages: [], readerPageIdx: 0, readerFontSize: 16, readerPaper: "white", readerBookId: "", readerTitle: "", readerIsPreview: false, readerPreviewProdId: null, adminOrderFilter: "Pending",
+      readerRawText: "", readerPages: [], readerPageIdx: 0, readerFontSize: 16, readerPaper: "white", readerLayout: "standard", readerBookId: "", readerTitle: "", readerIsPreview: false, readerPreviewProdId: null, adminOrderFilter: "Pending",
       editingAsSeller: false, tempProdImgs: [], tempSellerAvatar: "", tempRegLogo: "",
       pinScrollPaused: false
     };
@@ -1648,7 +1680,21 @@
       return pages.length ? pages : [clean];
     }
 
-    function formatBookPageHTML(rawText) {
+    function formatBookPageHTML(rawText, layout = "standard") {
+      if (layout === "poetry") {
+        const stanzas = rawText.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+        return stanzas.map((stanza, sIdx) => {
+          const lines = stanza.split(/\n+/).map(l => l.trim()).filter(Boolean);
+          const block = lines.map(line => {
+            if (line.startsWith("#")) return `<h4>${esc(line.replace(/^#+\s*/, ""))}</h4>`;
+            if (/^\d+\.\d+\s/.test(line) && line.length < 90) return `<h4>${esc(line)}</h4>`;
+            if (line.startsWith(">")) return `<div class="sheet-callout">${esc(line.replace(/^>\s*/, ""))}</div>`;
+            return `<div class="sheet-verse-line">${esc(line)}</div>`;
+          }).join("");
+          const spacer = sIdx < stanzas.length - 1 ? `<div class="sheet-stanza-break"></div>` : "";
+          return block + spacer;
+        }).join("");
+      }
       const lines = rawText.split(/\n+/).map(l => l.trim()).filter(Boolean);
       return lines.map(line => {
         if (line.startsWith("#")) return `<h4>${esc(line.replace(/^#+\s*/, ""))}</h4>`;
@@ -2360,7 +2406,7 @@
             </div>
             <div class="book-meta-row">
               <span class="book-cat-tag">${p.pageCount > 0 ? `${p.pageCount} ${t("pagesWord")}` : esc(p.category)}</span>
-              <span>${Number(p.soldCount||0)} ${t("soldWord")}</span>
+              <span>${Number(p.soldCount||0)} ${isFree ? t("readsWord") : t("soldWord")}</span>
             </div>
             <div class="book-desc">${esc(p.description)}</div>
             <div class="book-creator" onclick="event.stopPropagation();openPublicSellerPage('${esc(sellerId)}')">
@@ -2529,7 +2575,7 @@
 
           <div class="seller-grid">
             <div class="seller-stat-card"><div class="seller-stat-lbl">STATUS</div><div class="seller-stat-val" style="color:${isVerified?'var(--accent)':'var(--muted)'};">${isVerified ? SVG.check : ''}<span>${isVerified ? 'Verified' : 'Standard'}</span></div></div>
-            <div class="seller-stat-card"><div class="seller-stat-lbl">SALES</div><div class="seller-stat-val">${Number(p.soldCount||0)} ${t("soldWord")}</div></div>
+            <div class="seller-stat-card"><div class="seller-stat-lbl">${isFree ? "READS" : "SALES"}</div><div class="seller-stat-val">${Number(p.soldCount||0)} ${isFree ? t("readsWord") : t("soldWord")}</div></div>
             <div class="seller-stat-card" style="grid-column:span 2; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="openPublicSellerPage('${esc(sellerId)}')">
               <div><div class="seller-stat-lbl">SHOP / CREATOR</div><div class="seller-stat-val" style="color:var(--primary);">${esc(sp?.name || creatorLabel)}</div></div>
               <span class="badge badge-blue">${t("visitPage")}</span>
@@ -2803,6 +2849,7 @@
         state.readerRawText = "";
         state.readerIsPreview = true;
         state.readerPreviewProdId = prodId;
+        state.readerLayout = p.readerLayout || (p.category === "Poetry" ? "poetry" : "standard");
         state.readerBookId = prodId;
         state.readerTitle = p.name;
         state.readerPages = previewPages;
@@ -2820,9 +2867,11 @@
       try {
         const vault = prefetchedVault || await fbGet(`digital_vault/${prodId}`);
         if (!vault || !vault.bookText) return toast("Book text not found.");
+        const pObj = state.products[prodId] || {};
         state.readerRawText = vault.bookText;
         state.readerIsPreview = false;
         state.readerPreviewProdId = null;
+        state.readerLayout = pObj.readerLayout || (pObj.category === "Poetry" ? "poetry" : "standard");
         state.readerBookId = prodId;
         state.readerTitle = title;
         state.readerPages = splitTextToPages(vault.bookText, getReaderPageWeight());
@@ -2850,14 +2899,15 @@
     function buildReaderSheets() {
       const slider = document.getElementById("readerSlider");
       const paperCls = state.readerPaper === "cream" ? "paper-cream" : (state.readerPaper === "dark" ? "paper-dark" : "");
+      const layoutCls = state.readerLayout === "poetry" ? "layout-poetry" : "";
       let html = state.readerPages.map((pg, idx) => `
-        <article class="book-sheet ${paperCls}">
+        <article class="book-sheet ${paperCls} ${layoutCls}">
           <div class="sheet-header">
             <div class="sheet-running-title">• ${esc(state.readerTitle)} •</div>
             <div class="sheet-accent-bar"></div>
           </div>
           <div class="sheet-content" style="font-size:${state.readerFontSize}px;">
-            ${formatBookPageHTML(pg)}
+            ${formatBookPageHTML(pg, state.readerLayout)}
           </div>
           <div class="sheet-footer">
             ${SVG.miniLogo}
@@ -2870,7 +2920,7 @@
         const p = state.products[state.readerPreviewProdId] || {};
         const hasRent = p.allowRent && Number(p.rentPrice) > 0;
         html += `
-          <article class="book-sheet ${paperCls}">
+          <article class="book-sheet ${paperCls} ${layoutCls}">
             <div class="sheet-header">
               <div class="sheet-running-title">• ${esc(state.readerTitle)} •</div>
               <div class="sheet-accent-bar"></div>
@@ -3898,6 +3948,10 @@
       toggleFreeFields();
       const cats = (isPhys ? PHYSICAL_CATS : DIGITAL_CATS).filter(c => c !== "All");
       document.getElementById("peCat").innerHTML = cats.map(c => `<option>${c}</option>`).join("");
+      const laySel = document.getElementById("peReaderLayout");
+      if (laySel && !document.getElementById("peId").value && document.getElementById("peCat").value === "Poetry") {
+        laySel.value = "poetry";
+      }
     }
     function toggleRentFields() { document.getElementById("peRentBox").style.display = document.getElementById("peAllowRent").checked ? "grid" : "none"; }
     function updateCommissionPreview() {
@@ -3935,6 +3989,9 @@
         document.getElementById("peType").value = p.type || "DIGITAL";
         toggleProductTypeFields();
         document.getElementById("peCat").value = p.category || "";
+        if (document.getElementById("peReaderLayout")) {
+          document.getElementById("peReaderLayout").value = p.readerLayout || (p.category === "Poetry" ? "poetry" : "standard");
+        }
         document.getElementById("peIsFree").checked = !!(p.isFree || (p.type !== "PHYSICAL" && Number(p.price) === 0));
         document.getElementById("pePrice").value = p.price || 0;
         document.getElementById("peCost").value = (state.adminProductMeta[id]?.cost ?? p.cost ?? 0);
@@ -3972,11 +4029,12 @@
         const ownerSellerId = existing?.sellerId || (state.editingAsSeller ? state.activeSellerId : "ARIFON_ADMIN");
 
         const isFreeProd = type !== "PHYSICAL" && (document.getElementById("peIsFree").checked || Number(document.getElementById("pePrice").value) === 0);
+        const chosenLayout = document.getElementById("peReaderLayout")?.value || (document.getElementById("peCat").value === "Poetry" ? "poetry" : "standard");
         const ownerAuthUid = existing?.sellerAuthUid || authState.uid || ADMIN_AUTH_UID;
         const internalCost = (!state.editingAsSeller && isAdminAuth()) ? (Number(document.getElementById("peCost").value) || 0) : 0;
         const prod = {
           id, sellerId: ownerSellerId, sellerAuthUid: ownerAuthUid, name: document.getElementById("peName").value.trim(),
-          type, category: document.getElementById("peCat").value,
+          type, category: document.getElementById("peCat").value, readerLayout: chosenLayout,
           isFree: isFreeProd,
           price: isFreeProd ? 0 : (Number(document.getElementById("pePrice").value) || 0),
           allowRent: !isFreeProd && type !== "PHYSICAL" && document.getElementById("peAllowRent").checked,
