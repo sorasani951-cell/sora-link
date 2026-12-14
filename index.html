@@ -516,9 +516,13 @@
     body.admin-unrestricted .book-sheet { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
     .reader-watermark {
       position: absolute; inset: 0; pointer-events: none; z-index: 2;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
-      color: var(--ink); opacity: 0.045; transform: rotate(-28deg); white-space: nowrap;
+      display: grid; grid-template-columns: repeat(2, 1fr); align-items: center; justify-items: center;
+      padding: 20px 10px;
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--ink); opacity: 0.14; transform: rotate(-24deg);
+    }
+    .reader-watermark span {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
     body.admin-unrestricted .reader-watermark { display: none !important; }
     .reader-slider.shield-blur { filter: blur(16px); transition: filter 0.12s; }
@@ -3026,10 +3030,12 @@
       const slider = document.getElementById("readerSlider");
       const paperCls = state.readerPaper === "cream" ? "paper-cream" : (state.readerPaper === "dark" ? "paper-dark" : "");
       const layoutCls = state.readerLayout === "poetry" ? "layout-poetry" : "";
-      const wmText = `ARIFON • ${esc(currentUser.username ? '@' + currentUser.username : currentUser.id)}`;
+      const wmId = esc(currentUser.username ? '@' + currentUser.username : currentUser.id);
+      const wmText = `ARIFON • ${wmId}`;
+      const wmOverlay = `<div class="reader-watermark"><span>${wmText}</span><span>${wmText}</span><span>${wmText}</span><span>${wmText}</span></div>`;
       let html = state.readerPages.map((pg, idx) => `
         <article class="book-sheet ${paperCls} ${layoutCls}">
-          <div class="reader-watermark">${wmText}</div>
+          ${wmOverlay}
           <div class="sheet-header">
             <div class="sheet-running-title">• ${esc(state.readerTitle)} •</div>
             <div class="sheet-accent-bar"></div>
