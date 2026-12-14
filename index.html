@@ -123,11 +123,11 @@
     .brand-sub { font-size: 0.65rem; color: var(--header-sub); font-weight: 500; }
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .hdr-btn {
-      position: relative; height: 38px; padding: 0 11px; border-radius: 999px;
+      position: relative; height: 42px; padding: 0 11px; border-radius: 999px;
       background: var(--header-pill); border: 1px solid rgba(255,255,255,0.14); color: var(--header-ink);
       font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
     }
-    .hdr-btn.icon { width: 38px; padding: 0; }
+    .hdr-btn.icon { width: 42px; padding: 0; }
     .hdr-btn.admin { display: none; background: var(--gold); color: #0F172A; border: none; }
     .dot-badge {
       position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
@@ -237,7 +237,7 @@
     .book-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .book-title { font-size: 0.96rem; font-weight: 800; line-height: 1.28; cursor: pointer; flex: 1; }
     .like-btn {
-      background: transparent; border: none; padding: 6px; min-width: 36px; min-height: 36px; cursor: pointer;
+      background: transparent; border: none; padding: 8px; min-width: 44px; min-height: 44px; cursor: pointer;
       color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
       transition: transform 0.14s, color 0.18s; flex-shrink: 0; margin: -4px -4px 0 0;
     }
@@ -402,7 +402,7 @@
     .chat-composer:focus-within { border-color: var(--primary); }
     .chat-composer input { border: none; background: transparent; padding: 6px 0; font-size: 0.88rem; flex: 1; }
     .chat-send-btn {
-      width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--primary-grad);
+      width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--primary-grad);
       color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
 
@@ -492,12 +492,55 @@
 
     .modal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(10, 15, 28, 0.62); backdrop-filter: blur(8px); overflow-y: auto; padding: 16px 12px; }
     .modal-sheet { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; max-width: 480px; margin: 8px auto; padding: 20px 16px; position: relative; box-shadow: var(--shadow-md); }
-    .close-btn { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .close-btn { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; z-index: 99999; display: none; box-shadow: var(--shadow-md); max-width: 92vw; text-align: center; }
     .divider { font-size: 0.71rem; font-weight: 800; color: var(--primary); text-transform: uppercase; margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+    /* V16: Admin 7-Tab Comfortable Scrollable Bar */
+    #adminTabs { gap: 6px; padding: 5px; }
+    #adminTabs .seg-btn { flex: 0 0 auto; padding: 9px 14px; min-height: 40px; }
+
+    /* V16: Telegram-Premium Style Multi-Sided Verified & Trusted Starburst Badges */
+    .v-badge { width: 16px; height: 16px; display: inline-block; vertical-align: -3px; flex-shrink: 0; filter: drop-shadow(0 1px 3px rgba(37, 99, 235, 0.35)); }
+    .v-badge-lg { width: 19px; height: 19px; vertical-align: -4px; }
+    .v-badge-gold { filter: drop-shadow(0 1px 3px rgba(217, 119, 6, 0.42)); }
+    .trust-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 0.67rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .trust-pill.trusted { background: rgba(245, 158, 11, 0.16); color: #B45309; }
+    body[data-theme="dark"] .trust-pill.trusted { color: #FDE047; }
+    .trust-pill.verified { background: rgba(37, 99, 235, 0.13); color: #1D4ED8; }
+    body[data-theme="dark"] .trust-pill.verified { color: #60A5FA; }
+    .trust-pill.new { background: var(--surface-soft); color: var(--muted); }
+
+    /* V16: Reader Content Protection (Exempts Admin completely for Screenshots & Screen Recording) */
+    .book-sheet { -webkit-touch-callout: none; }
+    body.admin-unrestricted .book-sheet { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+    .reader-watermark {
+      position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--ink); opacity: 0.045; transform: rotate(-28deg); white-space: nowrap;
+    }
+    body.admin-unrestricted .reader-watermark { display: none !important; }
+    .reader-slider.shield-blur { filter: blur(16px); transition: filter 0.12s; }
+    @media print { body:not(.admin-unrestricted) { display: none !important; } }
   </style>
 </head>
 <body data-theme="navy">
+  <!-- Shared SVG Gradients for Telegram-Premium Style Verified & Trusted Starburst Badges -->
+  <svg aria-hidden="true" style="position:absolute; width:0; height:0; overflow:hidden;">
+    <defs>
+      <linearGradient id="arifonBlueStarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38BDF8"/>
+        <stop offset="52%" stop-color="#2563EB"/>
+        <stop offset="100%" stop-color="#1D4ED8"/>
+      </linearGradient>
+      <linearGradient id="arifonGoldStarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FDE047"/>
+        <stop offset="55%" stop-color="#F59E0B"/>
+        <stop offset="100%" stop-color="#D97706"/>
+      </linearGradient>
+    </defs>
+  </svg>
   <div id="toast" class="toast"></div>
 
   <!-- ==================== HEADER ==================== -->
@@ -1050,10 +1093,11 @@
             <button type="submit" id="setSaveBtn" class="btn btn-primary">Save Settings</button>
           </form>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
           <button class="btn btn-accent btn-sm" style="width:100%;" onclick="exportFinanceCSV()">Export CSV</button>
           <button class="btn btn-soft btn-sm" style="width:100%;" onclick="exportJsonBackup()">JSON Backup</button>
         </div>
+        <button class="btn btn-soft btn-sm" style="width:100%;" id="migrateCostsBtn" onclick="migrateLegacyProductCosts()">Migrate Legacy Product Costs → Admin Meta</button>
       </div>
     </section>
   </main>
@@ -1369,7 +1413,11 @@
     // Reusable Inline SVG Strings (Zero Emojis Anywhere)
     const SVG = {
       heart: `<svg class="ico" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-      check: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+      check: `<svg class="v-badge" viewBox="0 0 24 24"><path fill="url(#arifonBlueStarGrad)" d="M12 1.2l2.2 1.7 2.8-.2 1.2 2.5 2.5 1.2-.2 2.8 1.7 2.2-1.7 2.2.2 2.8-2.5 1.2-1.2 2.5-2.8-.2L12 22.8l-2.2-1.7-2.8.2-1.2-2.5-2.5-1.2.2-2.8L1.8 12l1.7-2.2-.2-2.8 2.5-1.2 1.2-2.5 2.8.2z"/><path d="M8.3 12.2l2.4 2.4 5.2-5.3" stroke="#FFFFFF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+      verifiedBadge: `<svg class="v-badge" viewBox="0 0 24 24"><path fill="url(#arifonBlueStarGrad)" d="M12 1.2l2.2 1.7 2.8-.2 1.2 2.5 2.5 1.2-.2 2.8 1.7 2.2-1.7 2.2.2 2.8-2.5 1.2-1.2 2.5-2.8-.2L12 22.8l-2.2-1.7-2.8.2-1.2-2.5-2.5-1.2.2-2.8L1.8 12l1.7-2.2-.2-2.8 2.5-1.2 1.2-2.5 2.8.2z"/><path d="M8.3 12.2l2.4 2.4 5.2-5.3" stroke="#FFFFFF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+      verifiedBadgeLg: `<svg class="v-badge v-badge-lg" viewBox="0 0 24 24"><path fill="url(#arifonBlueStarGrad)" d="M12 1.2l2.2 1.7 2.8-.2 1.2 2.5 2.5 1.2-.2 2.8 1.7 2.2-1.7 2.2.2 2.8-2.5 1.2-1.2 2.5-2.8-.2L12 22.8l-2.2-1.7-2.8.2-1.2-2.5-2.5-1.2.2-2.8L1.8 12l1.7-2.2-.2-2.8 2.5-1.2 1.2-2.5 2.8.2z"/><path d="M8.3 12.2l2.4 2.4 5.2-5.3" stroke="#FFFFFF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+      trustedBadge: `<svg class="v-badge v-badge-gold" viewBox="0 0 24 24"><path fill="url(#arifonGoldStarGrad)" d="M12 1.2l2.2 1.7 2.8-.2 1.2 2.5 2.5 1.2-.2 2.8 1.7 2.2-1.7 2.2.2 2.8-2.5 1.2-1.2 2.5-2.8-.2L12 22.8l-2.2-1.7-2.8.2-1.2-2.5-2.5-1.2.2-2.8L1.8 12l1.7-2.2-.2-2.8 2.5-1.2 1.2-2.5 2.8.2z"/><path d="M8.3 12.2l2.4 2.4 5.2-5.3" stroke="#FFFFFF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+      trustedBadgeLg: `<svg class="v-badge v-badge-lg v-badge-gold" viewBox="0 0 24 24"><path fill="url(#arifonGoldStarGrad)" d="M12 1.2l2.2 1.7 2.8-.2 1.2 2.5 2.5 1.2-.2 2.8 1.7 2.2-1.7 2.2.2 2.8-2.5 1.2-1.2 2.5-2.8-.2L12 22.8l-2.2-1.7-2.8.2-1.2-2.5-2.5-1.2.2-2.8L1.8 12l1.7-2.2-.2-2.8 2.5-1.2 1.2-2.5 2.8.2z"/><path d="M8.3 12.2l2.4 2.4 5.2-5.3" stroke="#FFFFFF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
       chat: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
       link: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
       shop: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/></svg>`,
@@ -1766,7 +1814,11 @@
       return signInAnonymous();
     }
 
+    function isUnrestrictedAdmin() {
+      return isAdminAuth() || isTelegramAdmin;
+    }
     function updateAdminHeaderVisibility() {
+      document.body.classList.toggle("admin-unrestricted", isUnrestrictedAdmin());
       const btn = document.getElementById("headerAdminBtn");
       if (!btn) return;
       const show = isTelegramAdmin || isAdminAuth() || location.hash === "#admin";
@@ -2353,6 +2405,51 @@
       return { avg: (sum / list.length).toFixed(1), count: list.length };
     }
 
+    function getSellerTrustInfo(sellerId) {
+      const sid = String(sellerId || "ARIFON_ADMIN");
+      const sp = state.sellerPages[safeKey(sid)] || {};
+      const sellerProds = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && String(p.sellerId || "ARIFON_ADMIN") === sid);
+      const totalSales = sellerProds.reduce((sum, p) => sum + Number(p.soldCount || 0), 0);
+      let rSum = 0, rCnt = 0;
+      sellerProds.forEach(p => {
+        Object.values(state.reviews[p.id] || {}).filter(Boolean).forEach(r => {
+          rSum += Number(r.rating || 5);
+          rCnt++;
+        });
+      });
+      const avgRating = rCnt ? (rSum / rCnt).toFixed(1) : "0";
+      const reportCount = Number(sp.reportCount || 0);
+      const isOfficial = sid === "ARIFON_ADMIN";
+      const isVerified = isOfficial || !!sp.verified || sellerProds.some(p => p.verified);
+      const isTrusted = isOfficial || (totalSales >= 10 && reportCount === 0);
+
+      if (isTrusted) {
+        return {
+          tier: "trusted",
+          label: state.lang === "am" ? "Trusted ሻጭ" : "Trusted Seller",
+          badge: SVG.trustedBadge,
+          badgeLg: SVG.trustedBadgeLg,
+          totalSales, avgRating, reviewCount: rCnt, reportCount, isVerified: true
+        };
+      }
+      if (isVerified) {
+        return {
+          tier: "verified",
+          label: state.lang === "am" ? "Verified ሻጭ" : "Verified Seller",
+          badge: SVG.verifiedBadge,
+          badgeLg: SVG.verifiedBadgeLg,
+          totalSales, avgRating, reviewCount: rCnt, reportCount, isVerified: true
+        };
+      }
+      return {
+        tier: "new",
+        label: state.lang === "am" ? "አዲስ ሻጭ" : "New Seller",
+        badge: "",
+        badgeLg: "",
+        totalSales, avgRating, reviewCount: rCnt, reportCount, isVerified: false
+      };
+    }
+
     function getOwnedDigitalAccess(pid) {
       const uid = String(currentUser.id);
       const aUid = authState.uid || "";
@@ -2390,7 +2487,8 @@
       const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
       const creatorLabel = sp?.name || (p.creator && !p.creator.startsWith("@") ? p.creator : "ARIFON");
-      const isVerified = sp?.verified || p.verified;
+      const trust = getSellerTrustInfo(sellerId);
+      const prt = getAvgRating(p.id);
 
       return `
         <div class="book-card" onclick="openProductDetail('${esc(p.id)}')">
@@ -2411,7 +2509,8 @@
             <div class="book-desc">${esc(p.description)}</div>
             <div class="book-creator" onclick="event.stopPropagation();openPublicSellerPage('${esc(sellerId)}')">
               ${SVG.shop}<span>${esc(creatorLabel)}</span>
-              ${isVerified ? `<span style="color:var(--accent); display:inline-flex;">${SVG.check}</span>` : ''}
+              ${trust.badge}
+              ${prt.count > 0 ? `<span style="display:inline-flex; align-items:center; gap:2px; color:var(--gold); margin-left:4px;">${SVG.star}${prt.avg}</span>` : ''}
             </div>
             <div class="book-price-row">
               <div>
@@ -2463,14 +2562,21 @@
       if (!shops.length) { box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">No shops yet.</div>`; return; }
       box.innerHTML = shops.map(sp => {
         const count = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && String(p.sellerId) === String(sp.sellerId)).length;
+        const trust = getSellerTrustInfo(sp.sellerId);
         return `
           <div class="card" style="display:flex; align-items:center; gap:13px; cursor:pointer;" onclick="openPublicSellerPage('${esc(sp.sellerId)}')">
             <div class="seller-avatar-lg" style="width:50px; height:50px; background:var(--primary-soft); color:var(--primary); border:none;">
               ${sp.avatar ? `<img src="${esc(sp.avatar)}" />` : esc((sp.name||"S").charAt(0).toUpperCase())}
             </div>
             <div style="min-width:0; flex:1;">
-              <strong style="font-size:0.94rem; display:inline-flex; align-items:center; gap:4px;">${esc(sp.name)} ${sp.verified ? `<span style="color:var(--accent); display:inline-flex;">${SVG.check}</span>` : ''}</strong>
-              <div style="font-size:0.74rem; color:var(--muted);">${esc(sp.handle||'-')} • ${count} items</div>
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <strong style="font-size:0.94rem; display:inline-flex; align-items:center; gap:4px;">${esc(sp.name)} ${trust.badge}</strong>
+                <span class="trust-pill ${trust.tier}">${esc(trust.label)}</span>
+              </div>
+              <div style="font-size:0.73rem; color:var(--muted); margin-top:2px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span>${esc(sp.handle||'-')} • ${count} items • ${trust.totalSales} ${t("soldWord")}</span>
+                ${trust.reviewCount > 0 ? `<span style="display:inline-flex; align-items:center; gap:2px; color:var(--gold); font-weight:700;">${SVG.star} ${trust.avgRating} (${trust.reviewCount})</span>` : ''}
+              </div>
             </div>
             <svg class="ico ico-sm" style="color:var(--muted);" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </div>`;
@@ -2485,7 +2591,7 @@
       const totalSold = sellerProds.reduce((sum, p) => sum + Number(p.soldCount || 0), 0);
       const displayName = sp.name || sellerProds[0]?.creator || "ARIFON Shop";
       const handle = sp.handle || sellerProds[0]?.creator || "@arifon";
-      const isVerified = sp.verified || sellerProds.some(p => p.verified);
+      const trust = getSellerTrustInfo(sellerId);
       const sellerUrl = buildSellerLink(sellerId);
 
       document.getElementById("publicSellerContent").innerHTML = `
@@ -2493,14 +2599,16 @@
           <div style="display:flex; align-items:center; gap:13px; margin-bottom:10px;">
             <div class="seller-avatar-lg">${sp.avatar ? `<img src="${esc(sp.avatar)}" />` : esc(displayName.charAt(0).toUpperCase())}</div>
             <div style="min-width:0; flex:1;">
-              <h2 style="font-size:1.16rem; display:flex; align-items:center; gap:5px;">${esc(displayName)} ${isVerified ? SVG.check : ''}</h2>
+              <h2 style="font-size:1.16rem; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${esc(displayName)} ${trust.badgeLg}</h2>
               <div style="font-size:0.76rem; color:rgba(255,255,255,0.82);">${esc(handle)} ${sp.category ? `• ${esc(sp.category)}` : ''}</div>
             </div>
           </div>
           ${sp.bio ? `<p style="font-size:0.8rem; color:rgba(255,255,255,0.9); margin-bottom:12px;">${esc(sp.bio)}</p>` : ''}
-          <div style="display:flex; gap:8px; align-items:center;">
+          <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+            <span class="badge" style="background:rgba(255,255,255,0.18); color:#fff;">${esc(trust.label)}</span>
             <span class="badge" style="background:rgba(255,255,255,0.16); color:#fff;">${sellerProds.length} items</span>
             <span class="badge" style="background:rgba(255,255,255,0.16); color:#fff;">${totalSold} ${t("soldWord")}</span>
+            ${trust.reviewCount > 0 ? `<span class="badge" style="background:rgba(255,255,255,0.16); color:#FDE047;">${SVG.star} ${trust.avgRating} (${trust.reviewCount})</span>` : ''}
             <button class="btn btn-soft btn-sm" style="margin-left:auto; background:rgba(255,255,255,0.2); color:#fff; border:none;" onclick="copyText('${esc(sellerUrl)}', t('linkCopied'))">${SVG.link}<span>Copy Link</span></button>
           </div>
         </div>
@@ -2523,7 +2631,7 @@
       const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
       const creatorLabel = sp?.name || (p.creator && !p.creator.startsWith("@") ? p.creator : "ARIFON");
-      const isVerified = sp?.verified || p.verified;
+      const trust = getSellerTrustInfo(sellerId);
       const selfUrl = buildProductLink(pid);
       const revs = Object.values(state.reviews[pid] || {}).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
 
@@ -2574,10 +2682,14 @@
           </div>
 
           <div class="seller-grid">
-            <div class="seller-stat-card"><div class="seller-stat-lbl">STATUS</div><div class="seller-stat-val" style="color:${isVerified?'var(--accent)':'var(--muted)'};">${isVerified ? SVG.check : ''}<span>${isVerified ? 'Verified' : 'Standard'}</span></div></div>
+            <div class="seller-stat-card"><div class="seller-stat-lbl">TRUST TIER</div><div class="seller-stat-val">${trust.badge}<span>${esc(trust.label)}</span></div></div>
             <div class="seller-stat-card"><div class="seller-stat-lbl">${isFree ? "READS" : "SALES"}</div><div class="seller-stat-val">${Number(p.soldCount||0)} ${isFree ? t("readsWord") : t("soldWord")}</div></div>
             <div class="seller-stat-card" style="grid-column:span 2; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="openPublicSellerPage('${esc(sellerId)}')">
-              <div><div class="seller-stat-lbl">SHOP / CREATOR</div><div class="seller-stat-val" style="color:var(--primary);">${esc(sp?.name || creatorLabel)}</div></div>
+              <div>
+                <div class="seller-stat-lbl">SHOP / CREATOR</div>
+                <div class="seller-stat-val" style="color:var(--primary);">${esc(sp?.name || creatorLabel)} ${trust.badge}</div>
+                <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">${trust.totalSales} ${t("soldWord")}${trust.reviewCount > 0 ? ` • ★ ${trust.avgRating} (${trust.reviewCount})` : ''}</div>
+              </div>
               <span class="badge badge-blue">${t("visitPage")}</span>
             </div>
           </div>
@@ -2900,8 +3012,10 @@
       const slider = document.getElementById("readerSlider");
       const paperCls = state.readerPaper === "cream" ? "paper-cream" : (state.readerPaper === "dark" ? "paper-dark" : "");
       const layoutCls = state.readerLayout === "poetry" ? "layout-poetry" : "";
+      const wmText = `ARIFON • ${esc(currentUser.username ? '@' + currentUser.username : currentUser.id)}`;
       let html = state.readerPages.map((pg, idx) => `
         <article class="book-sheet ${paperCls} ${layoutCls}">
+          <div class="reader-watermark">${wmText}</div>
           <div class="sheet-header">
             <div class="sheet-running-title">• ${esc(state.readerTitle)} •</div>
             <div class="sheet-accent-bar"></div>
@@ -3752,7 +3866,11 @@
           </div>
           <div style="margin-top:4px;">Balance: <b class="mono">${fmtETB(w.balance||0)}</b> • Earned: <b class="mono">${fmtETB(w.totalEarned||0)}</b> • Sales: <b>${Number(w.salesCount||0)}</b></div>
           <div>Active Products: <b>${sellerProds.length}</b> • Joined: <b>${(acc.createdAt||'').slice(0,10) || '-'}</b></div>
-          <div>Status: <span class="badge ${isSusp?'badge-red':'badge-green'}">${isSusp?'Suspended':'Active'}</span></div>
+          <div>Status: <span class="badge ${isSusp?'badge-red':'badge-green'}">${isSusp?'Suspended':'Active'}</span> • Reports: <b class="mono">${Number(sp.reportCount || 0)}</b></div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="adminAdjustSellerReports('${esc(sid)}', ${Number(sp.reportCount || 0) + 1})">+1 Report Flag</button>
+            ${Number(sp.reportCount || 0) > 0 ? `<button type="button" class="btn btn-accent btn-sm" onclick="adminAdjustSellerReports('${esc(sid)}', 0)">Clear Reports</button>` : ''}
+          </div>
         </div>
 
         <div class="divider">Update Seller Email</div>
@@ -3846,7 +3964,8 @@
       const o = state.orders[oid]; if (!o) return;
       try {
         const vault = state.digitalVault[o.productId] || await fbGet(`digital_vault/${o.productId}`).catch(() => ({}));
-        const exp = o.planType === "RENT" ? new Date(Date.now() + Number(o.rentDays || 10) * 86400000).toISOString() : "";
+        const expMs = o.planType === "RENT" ? (Date.now() + Number(o.rentDays || 10) * 86400000) : 0;
+        const exp = expMs ? new Date(expMs).toISOString() : "";
         const total = Number(o.total || 0);
         const commission = Number(o.platformCommission ?? Math.round(total * PLATFORM_FEE_RATE));
         const sellerNet = Number(o.sellerNet ?? (total - commission));
@@ -3855,7 +3974,7 @@
 
         // Grant secure server-verified read access to digital_vault for this buyer
         if (o.buyerAuthUid && o.productId) {
-          await fbPut(`access_grants/${o.buyerAuthUid}/${o.productId}`, { granted: true, orderId: oid, expiresAt: exp, grantedAt: new Date().toISOString() });
+          await fbPut(`access_grants/${o.buyerAuthUid}/${o.productId}`, { granted: true, orderId: oid, expiresAt: exp, expiresAtMs: expMs, grantedAt: new Date().toISOString() });
         }
 
         if (!o.walletCredited && o.sellerId) {
@@ -4112,6 +4231,68 @@
       Object.values(state.orders).filter(Boolean).forEach(o => { const c = Number(o.platformCommission||Math.round((o.total||0)*PLATFORM_FEE_RATE)); rows.push([o.id,`"${(o.productName||'').replace(/"/g,'""')}"`,`"${o.customerName||''}"`,o.paymentMethod,o.paymentStatus,o.total,c,(o.total||0)-c,(o.createdAt||'').slice(0,10)]); });
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r=>r.join(",")).join("\n")], { type: "text/csv" })); a.download = `arifon-sales-${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
+    async function adminAdjustSellerReports(sid, count) {
+      if (!isAdminAuth()) return toast("Admin only");
+      try {
+        const k = safeKey(sid);
+        await fbPatch(`seller_pages/${k}`, { reportCount: count });
+        if (state.sellerPages[k]) state.sellerPages[k].reportCount = count;
+        toast(`Seller reports updated: ${count}`);
+        openAdminSellerModal(sid);
+        renderAdminAll(); renderCatalog(); renderShopsDirectory();
+      } catch (err) { toast("Error: " + err.message); }
+    }
+
+    async function migrateLegacyProductCosts() {
+      if (!isAdminAuth()) return toast("Admin only");
+      const btn = document.getElementById("migrateCostsBtn");
+      if (btn) { btn.disabled = true; btn.innerText = "Migrating..."; }
+      try {
+        let migrated = 0;
+        for (const p of Object.values(state.products || {})) {
+          if (p && Object.prototype.hasOwnProperty.call(p, "cost")) {
+            const costVal = Number(p.cost || 0);
+            await fbPut(`admin_product_meta/${p.id}`, { cost: costVal, updatedAt: new Date().toISOString() });
+            await fbDelete(`products/${p.id}/cost`);
+            state.adminProductMeta[p.id] = { cost: costVal };
+            delete p.cost;
+            migrated++;
+          }
+        }
+        toast(migrated > 0 ? `Migrated ${migrated} product(s) cleanly!` : "All products are already migrated!");
+      } catch (err) { toast("Migration error: " + err.message); }
+      finally { if (btn) { btn.disabled = false; btn.innerText = "Migrate Legacy Product Costs → Admin Meta"; } }
+    }
+
+    function setupReaderContentProtection() {
+      const blockIfNonAdminReader = (e) => {
+        if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
+          e.preventDefault();
+          return false;
+        }
+      };
+      document.addEventListener("contextmenu", blockIfNonAdminReader);
+      document.addEventListener("copy", blockIfNonAdminReader);
+      document.addEventListener("cut", blockIfNonAdminReader);
+      document.addEventListener("keydown", (e) => {
+        if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
+        const k = (e.key || "").toLowerCase();
+        if (e.key === "PrintScreen" || ((e.ctrlKey || e.metaKey) && ["c", "p", "s", "u"].includes(k))) {
+          e.preventDefault();
+          toast(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
+        }
+      });
+      document.addEventListener("visibilitychange", () => {
+        const slider = document.getElementById("readerSlider");
+        if (!slider) return;
+        if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
+          slider.classList.toggle("shield-blur", document.hidden);
+        } else {
+          slider.classList.remove("shield-blur");
+        }
+      });
+    }
+
     function exportJsonBackup() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ products: state.products, orders: state.orders, sellerPages: state.sellerPages, wallets: state.wallets, withdrawals: state.withdrawals }, null, 2)], { type: "application/json" }));
@@ -4136,6 +4317,15 @@
 
     (async function init() {
       applyUI();
+      setupReaderContentProtection();
+      if (tg && tg.onEvent) {
+        tg.onEvent("themeChanged", () => {
+          if (!localStorage.getItem("arifon_theme")) {
+            state.theme = tg.colorScheme === "dark" ? "dark" : "navy";
+            applyUI();
+          }
+        });
+      }
       if (tg && tg.BackButton) {
         tg.BackButton.onClick(handleBackNavigation);
         syncTelegramBackButton();
