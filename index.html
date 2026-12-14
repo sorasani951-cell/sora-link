@@ -4279,9 +4279,24 @@
     }
 
     function setupReaderContentProtection() {
+      const triggerReaderShield = (msg) => {
+        if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
+        const slider = document.getElementById("readerSlider");
+        if (slider) {
+          slider.classList.add("shield-blur");
+          clearTimeout(window._shieldTimer);
+          window._shieldTimer = setTimeout(() => {
+            if (state.currentView !== "reader" || isUnrestrictedAdmin()) {
+              slider.classList.remove("shield-blur");
+            }
+          }, 2200);
+        }
+        if (msg) toast(msg);
+      };
       const blockIfNonAdminReader = (e) => {
         if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
           e.preventDefault();
+          triggerReaderShield(state.lang === "am" ? "በማንበቢያው ውስጥ ኮፒ/ስክሪንሾት የተከለከለ ነው።" : "Copying and screenshots are restricted in the reader.");
           return false;
         }
       };
@@ -4291,29 +4306,38 @@
       document.addEventListener("keydown", (e) => {
         if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
         const k = (e.key || "").toLowerCase();
-        if (e.key === "PrintScreen" || ((e.ctrlKey || e.metaKey) && ["c", "p", "s", "u"].includes(k))) {
+        const isShotCombo = (e.key === "PrintScreen") || ((e.ctrlKey || e.metaKey) && (["c", "p", "s", "u"].includes(k) || e.shiftKey));
+        if (isShotCombo) {
           e.preventDefault();
-          toast(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
+          triggerReaderShield(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
+        }
+      });
+      document.addEventListener("keyup", (e) => {
+        if (state.currentView !== "reader" || isUnrestrictedAdmin()) return;
+        if (e.key === "PrintScreen") {
+          triggerReaderShield(state.lang === "am" ? "ይህ መጽሐፍ የተጠበቀ ነው።" : "Protected content.");
         }
       });
       document.addEventListener("visibilitychange", () => {
         const slider = document.getElementById("readerSlider");
         if (!slider) return;
         if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
-          slider.classList.toggle("shield-blur", document.hidden);
+          if (document.hidden) slider.classList.add("shield-blur");
         } else {
           slider.classList.remove("shield-blur");
         }
       });
       window.addEventListener("blur", () => {
-        const slider = document.getElementById("readerSlider");
-        if (slider && state.currentView === "reader" && !isUnrestrictedAdmin()) {
-          slider.classList.add("shield-blur");
+        if (state.currentView === "reader" && !isUnrestrictedAdmin()) {
+          triggerReaderShield("");
         }
       });
       window.addEventListener("focus", () => {
         const slider = document.getElementById("readerSlider");
-        if (slider) slider.classList.remove("shield-blur");
+        if (slider && !document.hidden) {
+          clearTimeout(window._shieldTimer);
+          window._shieldTimer = setTimeout(() => slider.classList.remove("shield-blur"), 350);
+        }
       });
     }
 
