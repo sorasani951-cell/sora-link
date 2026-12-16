@@ -1887,8 +1887,16 @@
     }
 
     async function fbGet(path) {
-      const r = await fetch(await fbUrl(path));
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      let r = await fetch(await fbUrl(path));
+      if (r.status === 401 || r.status === 403) {
+        const refreshed = await refreshFirebaseToken();
+        if (refreshed) r = await fetch(await fbUrl(path));
+      }
+      if (!r.ok) {
+        let detail = `HTTP ${r.status}`;
+        try { const errObj = await r.json(); if (errObj?.error) detail += `: ${errObj.error}`; } catch (_) {}
+        throw new Error(detail);
+      }
       const d = await r.json();
       return (d && !d.error) ? d : {};
     }
@@ -3083,14 +3091,20 @@
       toast("Opening...");
       try {
         let vault = null;
+        let onlineErr = null;
         if (navigator.onLine !== false) {
-          try { vault = await fbGet(`digital_vault/${pid}`); } catch (_) {}
+          try { vault = await fbGet(`digital_vault/${pid}`); } catch (e) { onlineErr = e; }
         }
-        if (!vault || !vault.bookText) {
+        if (!vault || (!vault.bookText && !vault.url)) {
           const cached = getOfflineBookVault(pid);
           if (cached) vault = { bookText: cached.bookText, url: "", note: "" };
         }
-        if (!vault) throw new Error("Offline");
+        if (!vault) {
+          if (navigator.onLine === false) return toast(t("offlineNotCached"));
+          return toast(state.lang === "am"
+            ? `መጽሐፉን ማምጣት አልተቻለም (${onlineErr?.message || "Network/VPN"}) — ድጋሚ ይሞክሩ`
+            : `Could not load book (${onlineErr?.message || "Network"}) — please retry.`);
+        }
         const hasBook = !!(vault && vault.bookText && vault.bookText.trim());
         const url = (vault && vault.url) ? vault.url : "";
         const note = (vault && vault.note) ? vault.note : "";
@@ -3366,8 +3380,9 @@
           if (!allowed) return;
         }
         let vault = prefetchedVault;
+        let onlineErr = null;
         if ((!vault || !vault.bookText) && navigator.onLine !== false) {
-          try { vault = await fbGet(`digital_vault/${prodId}`); } catch (_) {}
+          try { vault = await fbGet(`digital_vault/${prodId}`); } catch (e) { onlineErr = e; }
         }
         if (!vault || !vault.bookText) {
           const cached = getOfflineBookVault(prodId);
@@ -3379,7 +3394,12 @@
             vault = { bookText: cached.bookText };
           }
         }
-        if (!vault || !vault.bookText) return toast(t("offlineNotCached"));
+        if (!vault || !vault.bookText) {
+          if (navigator.onLine === false) return toast(t("offlineNotCached"));
+          return toast(state.lang === "am"
+            ? `መጽሐፉን ማምጣት አልተቻለም (${onlineErr?.message || "Network/VPN"}) — ድጋሚ ይሞክሩ`
+            : `Could not load book (${onlineErr?.message || "Network"}) — please retry.`);
+        }
         const pObj = state.products[prodId] || {};
         const ordObj = orderId && orderId !== "FREE" ? state.orders[orderId] : null;
         const resolvedLayout = pObj.readerLayout || (pObj.category === "Poetry" ? "poetry" : "standard");
