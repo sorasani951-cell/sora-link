@@ -4,12 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ARIFON — Digital-First Commerce</title>
-  <meta name="theme-color" content="#0F254A" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+Ethiopic:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -470,8 +464,6 @@
     .stat-val { font-size: 1.08rem; font-weight: 800; color: var(--primary); }
     .stat-lbl { font-size: 0.65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
     .err-box { display: none; background: var(--danger-soft); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); padding: 10px 12px; border-radius: 12px; font-size: 0.77rem; font-weight: 700; margin-bottom: 10px; }
-    .offline-pill { display: none; align-items: center; justify-content: center; gap: 6px; background: var(--gold-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: 12px; padding: 7px 12px; font-size: 0.74rem; font-weight: 700; margin-bottom: 10px; }
-    body.is-offline .offline-pill { display: flex; }
 
     /* Theme Swatch Selector Pills */
     .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -527,10 +519,10 @@
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px 10px;
       align-items: center; justify-items: center; padding: 20px 10px;
       font-size: 0.72rem; font-weight: 800; letter-spacing: 0.07em;
-      color: rgba(15, 37, 74, 0.055); transform: rotate(-24deg); text-align: center;
+      color: rgba(15, 37, 74, 0.14); transform: rotate(-24deg); text-align: center;
     }
-    .book-sheet.paper-cream .reader-watermark { color: rgba(43, 33, 24, 0.06); }
-    .book-sheet.paper-dark .reader-watermark { color: rgba(248, 250, 252, 0.055); }
+    .book-sheet.paper-cream .reader-watermark { color: rgba(43, 33, 24, 0.15); }
+    .book-sheet.paper-dark .reader-watermark { color: rgba(248, 250, 252, 0.14); }
     .reader-watermark .wm-stamp {
       display: flex; flex-direction: column; align-items: center; gap: 2px;
       max-width: 100%; line-height: 1.25;
@@ -596,7 +588,6 @@
   <main class="container">
     <!-- ==================== VIEW 1: CLEAN STOREFRONT (DIGITAL & PHYSICAL ONLY) ==================== -->
     <section id="view-home" class="view active">
-      <div class="offline-pill"><svg class="ico ico-xs" viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span data-i18n="offlineBanner">Offline ሁነታ — የተቀመጡ መጻሕፍትን ያለ ኢንተርኔት ማንበብ ይችላሉ</span></div>
       <!-- Announcement Board (Supports Product / Deep Link) -->
       <div id="announcementBanner" class="announce-board">
         <div class="announce-ico">
@@ -770,7 +761,6 @@
 
     <!-- ==================== VIEW 8: MY LIBRARY & ORDERS ==================== -->
     <section id="view-orders" class="view">
-      <div class="offline-pill"><svg class="ico ico-xs" viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span data-i18n="offlineBanner">Offline ሁነታ — የተቀመጡ መጻሕፍትን ያለ ኢንተርኔት ማንበብ ይችላሉ</span></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h2 style="font-size:1.1rem;" data-i18n="libHeading">ቤተ-መጻሕፍት እና ትዕዛዞች</h2>
         <button class="btn btn-soft btn-sm" onclick="loadAllData()">Refresh</button>
@@ -1547,7 +1537,7 @@
         noUnlocked: "እስካሁን የተከፈተ ዲጂታል ምርት የለዎትም።", noOrders: "ምንም ትዕዛዝ የለዎትም።",
         noProductsYet: "ገና ምንም ምርት አላስገቡም።", noSalesYet: "ገና ምንም ሽያጭ የለም።", noWithdrawsYet: "ምንም ታሪክ የለም።",
         noChatsYet: "ምንም ውይይት የለም። በአካላዊ ዕቃዎች ላይ «ሻጩን አውራ» በመንካት ውይይት ይጀምሩ።",
-        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", peLayoutLbl: "የንባብ Template ቅርጽ", layoutStandard: "Standard Book (መደበኛ መጽሐፍ)", layoutPoetry: "Poetry / ግጥም (መሃል የተሰለፈ ስንኝ)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ", loadMoreBtn: "ተጨማሪ አሳይ (Load More)", recInstantSub: "የተመዘገቡበትን Email ያስገቡ — የPassword መቀየሪያ ሊንክ ወዲያውኑ ይላክልዎታል።", recSendLinkBtn: "የPassword መቀየሪያ ሊንክ ላክ", recOtherIssueBtn: "Email ረሳሁ / ሌላ ችግር አለኝ?", recAdminDiv: "ለአድሚን ጥያቄ ላክ", cancelBtn: "ተወው", buyToReview: "አስተያየት (Review) ለመጻፍ መጽሐፉን መግዛት ያስፈልጋል።", offlineBanner: "Offline ሁነታ — የተቀመጡ መጻሕፍትን ያለ ኢንተርኔት ማንበብ ይችላሉ", saveOfflineBtn: "Offline አስቀምጥ", savedOfflineBadge: "Offline ዝግጁ", savingOffline: "በማውረድ ላይ...", offlineSavedToast: "መጽሐፉ ለOffline ንባብ ተቀምጧል!", offlineNotCached: "ይህ መጽሐፍ ገና ለOffline አልተቀመጠም፤ ኢንተርኔት ሲኖር አንዴ ይክፈቱት።", shopSuspendedMsg: "ይህ ሱቅ በአሁኑ ጊዜ ታግዷል።"
+        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", peLayoutLbl: "የንባብ Template ቅርጽ", layoutStandard: "Standard Book (መደበኛ መጽሐፍ)", layoutPoetry: "Poetry / ግጥም (መሃል የተሰለፈ ስንኝ)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ", loadMoreBtn: "ተጨማሪ አሳይ (Load More)", recInstantSub: "የተመዘገቡበትን Email ያስገቡ — የPassword መቀየሪያ ሊንክ ወዲያውኑ ይላክልዎታል።", recSendLinkBtn: "የPassword መቀየሪያ ሊንክ ላክ", recOtherIssueBtn: "Email ረሳሁ / ሌላ ችግር አለኝ?", recAdminDiv: "ለአድሚን ጥያቄ ላክ", cancelBtn: "ተወው", buyToReview: "አስተያየት (Review) ለመጻፍ መጽሐፉን መግዛት ያስፈልጋል።"
       },
       en: {
         tagline: "Digital-First Commerce",
@@ -1597,7 +1587,7 @@
         noUnlocked: "No unlocked digital items yet.", noOrders: "No orders yet.",
         noProductsYet: "No products added yet.", noSalesYet: "No sales yet.", noWithdrawsYet: "No history yet.",
         noChatsYet: "No conversations yet. Tap 'Chat with Seller' on any physical item to start.",
-        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", peLayoutLbl: "Reading Template Layout", layoutStandard: "Standard Book (Prose)", layoutPoetry: "Poetry (Centered Stanzas)", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram", loadMoreBtn: "Load More", recInstantSub: "Enter your registered email — we will send you a password reset link immediately.", recSendLinkBtn: "Send Password Reset Link", recOtherIssueBtn: "Forgot Email / Other Issue?", recAdminDiv: "Send Recovery Request to Admin", cancelBtn: "Cancel", buyToReview: "Purchase this item to leave a verified review.", offlineBanner: "Offline Mode — Saved books can be read without internet", saveOfflineBtn: "Save Offline", savedOfflineBadge: "Offline Ready", savingOffline: "Saving...", offlineSavedToast: "Book saved for offline reading!", offlineNotCached: "This book is not saved offline yet. Open it once while online.", shopSuspendedMsg: "This shop is currently suspended."
+        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", peLayoutLbl: "Reading Template Layout", layoutStandard: "Standard Book (Prose)", layoutPoetry: "Poetry (Centered Stanzas)", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram", loadMoreBtn: "Load More", recInstantSub: "Enter your registered email — we will send you a password reset link immediately.", recSendLinkBtn: "Send Password Reset Link", recOtherIssueBtn: "Forgot Email / Other Issue?", recAdminDiv: "Send Recovery Request to Admin", cancelBtn: "Cancel", buyToReview: "Purchase this item to leave a verified review."
       }
     };
 
@@ -1616,8 +1606,6 @@
       favorites: JSON.parse(localStorage.getItem(uKey("favs")) || "[]"),
       freeLibrary: JSON.parse(localStorage.getItem(uKey("free_lib")) || "{}"),
       readProgress: JSON.parse(localStorage.getItem(uKey("read_progress")) || "{}"),
-      offlineBooks: JSON.parse(localStorage.getItem(uKey("offline_books")) || "{}"),
-      secondaryLoaded: false,
       products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, appUsers: {}, publicFeed: {}, catalogLimit: 16, adminOrdersLimit: 15, tickerPaused: false,
       wallets: {}, withdrawals: {}, sellerPages: {}, sellerAccounts: {}, conversations: {},
       notifications: {}, knownNotifs: new Set(),
@@ -1893,16 +1881,8 @@
     }
 
     async function fbGet(path) {
-      let r = await fetch(await fbUrl(path));
-      if (r.status === 401 || r.status === 403) {
-        const refreshed = await refreshFirebaseToken();
-        if (refreshed) r = await fetch(await fbUrl(path));
-      }
-      if (!r.ok) {
-        let detail = `HTTP ${r.status}`;
-        try { const errObj = await r.json(); if (errObj?.error) detail += `: ${errObj.error}`; } catch (_) {}
-        throw new Error(detail);
-      }
+      const r = await fetch(await fbUrl(path));
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const d = await r.json();
       return (d && !d.error) ? d : {};
     }
@@ -1943,123 +1923,6 @@
       }, 750);
     }
 
-    // ---------- Offline Book Vault & Instant Storefront Cache (V17) ----------
-    function encodeOfflineText(txt) {
-      try {
-        const bytes = new TextEncoder().encode(String(txt || ""));
-        let bin = "";
-        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i] ^ 0x5A);
-        return "v17:" + btoa(bin);
-      } catch (_) { return String(txt || ""); }
-    }
-    function decodeOfflineText(raw) {
-      if (!raw || typeof raw !== "string") return "";
-      if (!raw.startsWith("v17:")) return raw;
-      try {
-        const bin = atob(raw.slice(4));
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ 0x5A;
-        return new TextDecoder().decode(bytes);
-      } catch (_) { return ""; }
-    }
-    function saveBookToOfflineVault(prodId, title, bookText, layout = "standard", expiresAt = "") {
-      if (!prodId || !bookText || !bookText.trim()) return false;
-      state.offlineBooks[prodId] = {
-        productId: prodId,
-        title: title || state.products[prodId]?.name || "Book",
-        layout: layout || "standard",
-        expiresAt: expiresAt || "",
-        encodedText: encodeOfflineText(bookText),
-        cachedAt: new Date().toISOString()
-      };
-      try {
-        localStorage.setItem(uKey("offline_books"), JSON.stringify(state.offlineBooks));
-        return true;
-      } catch (_) {
-        // Free oldest cached book if storage quota is tight
-        const keys = Object.keys(state.offlineBooks).filter(k => k !== prodId)
-          .sort((a, b) => (state.offlineBooks[a]?.cachedAt || "").localeCompare(state.offlineBooks[b]?.cachedAt || ""));
-        if (keys.length) {
-          delete state.offlineBooks[keys[0]];
-          try { localStorage.setItem(uKey("offline_books"), JSON.stringify(state.offlineBooks)); return true; } catch (__) {}
-        }
-        return false;
-      }
-    }
-    function getOfflineBookVault(prodId) {
-      const entry = state.offlineBooks?.[prodId];
-      if (!entry || !entry.encodedText) return null;
-      const text = decodeOfflineText(entry.encodedText);
-      if (!text) return null;
-      return { bookText: text, title: entry.title, layout: entry.layout, expiresAt: entry.expiresAt || "", cachedAt: entry.cachedAt };
-    }
-    function removeOfflineBook(prodId) {
-      if (!state.offlineBooks?.[prodId]) return;
-      delete state.offlineBooks[prodId];
-      localStorage.setItem(uKey("offline_books"), JSON.stringify(state.offlineBooks));
-      renderMyLibraryAndOrders();
-    }
-    async function downloadBookForOffline(prodId, title, btnEl) {
-      if (btnEl) { btnEl.disabled = true; btnEl.innerText = t("savingOffline"); }
-      try {
-        const vault = await fbGet(`digital_vault/${prodId}`);
-        if (!vault || !vault.bookText) { toast("Book text not available."); return; }
-        const p = state.products[prodId] || {};
-        const owned = getOwnedDigitalAccess(prodId);
-        const ord = owned ? state.orders[owned.orderId] : null;
-        const ok = saveBookToOfflineVault(prodId, title || p.name, vault.bookText, p.readerLayout || (p.category === "Poetry" ? "poetry" : "standard"), ord?.expiresAt || "");
-        if (ok) { toast(t("offlineSavedToast")); renderMyLibraryAndOrders(); }
-        else toast("Storage full on device.");
-      } catch (_) {
-        toast(t("offlineNotCached"));
-      } finally {
-        if (btnEl) { btnEl.disabled = false; }
-      }
-    }
-
-    const STORE_CACHE_KEY = "arifon_store_cache_v17";
-    function saveStorefrontCache() {
-      try {
-        // Strip heavy multi-image arrays beyond cover 0 to keep cache fast & compact
-        const slimProducts = {};
-        Object.entries(state.products || {}).forEach(([id, p]) => {
-          if (!p) return;
-          slimProducts[id] = { ...p, images: (p.images && p.images.length) ? [p.images[0]] : [] };
-        });
-        const payload = {
-          products: slimProducts,
-          settings: state.settings,
-          sellerPages: state.sellerPages,
-          publicFeed: state.publicFeed,
-          ts: Date.now()
-        };
-        localStorage.setItem(STORE_CACHE_KEY, JSON.stringify(payload));
-      } catch (_) {}
-    }
-    function hydrateFromStorefrontCache() {
-      try {
-        const raw = localStorage.getItem(STORE_CACHE_KEY);
-        if (!raw) return false;
-        const c = JSON.parse(raw);
-        if (!c || !c.products || !Object.keys(c.products).length) return false;
-        state.products = c.products;
-        if (c.settings) state.settings = { ...state.settings, ...c.settings };
-        if (c.sellerPages) state.sellerPages = c.sellerPages;
-        if (c.publicFeed) state.publicFeed = c.publicFeed;
-        document.getElementById("catalogLoader").style.display = "none";
-        renderAnnouncementBoard();
-        renderSalesTicker();
-        renderPinnedStrip();
-        renderCategoryPills();
-        renderCatalog();
-        renderShopsDirectory();
-        return true;
-      } catch (_) { return false; }
-    }
-    function syncOfflineIndicator() {
-      document.body.classList.toggle("is-offline", navigator.onLine === false);
-    }
-
     // ---------- Admin Firebase Login / Logout ----------
     function openAdminLoginModal() {
       document.getElementById("adminLoginForm").reset();
@@ -2078,8 +1941,6 @@
         if (d.localId !== ADMIN_AUTH_UID) {
           throw new Error("This account does not have Admin privileges.");
         }
-        state.activeSellerId = null;
-        localStorage.removeItem(uKey("seller_id"));
         saveAuthSession(d, false);
         closeModal("adminLoginModal");
         toast("Admin Verified!");
@@ -2182,7 +2043,6 @@
     function switchView(name) {
       if (name === "admin" && !isAdminAuth()) { openAdminLoginModal(); return; }
       state.currentView = name;
-      if (name === "reader") window.scrollTo(0, 0);
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${name}`)?.classList.add("active");
@@ -2191,9 +2051,6 @@
       document.body.classList.toggle("reader-open", name === "reader");
       document.getElementById("mainHeader").style.display = fullScreen ? "none" : "block";
       document.getElementById("mainTabBar").style.display = fullScreen ? "none" : "flex";
-      if (!state.secondaryLoaded && ["inbox", "orders", "profile", "detail", "admin"].includes(name)) {
-        loadSecondaryData();
-      }
       if (name === "shops") renderShopsDirectory();
       if (name === "inbox") renderInboxList();
       if (name === "orders") renderMyLibraryAndOrders();
@@ -2201,7 +2058,7 @@
       if (name === "favorites") renderFavoritesView();
       if (name === "admin" && isAdminAuth()) renderAdminAll();
       syncTelegramBackButton();
-      if (name !== "reader") window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function openFavoritesView() { switchView("favorites"); }
@@ -2246,25 +2103,65 @@
     }
     function closeModal(id) { document.getElementById(id).style.display = "none"; syncTelegramBackButton(); }
 
-    // ---------- Two-Stage Fast Load (Storefront First, Private/Secondary Lazy) ----------
-    async function loadStorefrontFast() {
-      const hasCache = Object.keys(state.products || {}).length > 0;
+    // ---------- Load Data ----------
+    async function loadAllData() {
       try {
         await ensureAuth();
         const uid = authState.uid;
-        const [p, set, sp, pf, uData] = await Promise.all([
-          fbGet("products"),
+        const adm = isAdminAuth();
+        const sid = state.activeSellerId;
+        const sKey = sid ? safeKey(sid) : null;
+
+        const [p, rv, set, sp, pf, uData, _n] = await Promise.all([
+          fbGet("products").catch(() => ({})),
+          fbGet("reviews").catch(() => ({})),
           fbGet("settings").catch(() => ({})),
           fbGet("seller_pages").catch(() => ({})),
           fbGet("public_feed").catch(() => ({})),
-          uid ? fbGet(`user_data/${uid}`).catch(() => ({})) : Promise.resolve({})
+          uid ? fbGet(`user_data/${uid}`).catch(() => ({})) : Promise.resolve({}),
+          fetchNotifs(false)
         ]);
-        if (p && Object.keys(p).length) state.products = p;
-        if (sp && Object.keys(sp).length) state.sellerPages = sp;
-        if (pf && Object.keys(pf).length) state.publicFeed = pf;
+        state.products = p; state.reviews = rv; state.sellerPages = sp; state.publicFeed = pf;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
 
+        // Role-scoped private data fetching (100% compliant with strict Firebase Security Rules)
+        if (adm) {
+          const [o, s, w, wd, sa, conv, dv, tk, meta, au] = await Promise.all([
+            fbGet("orders").catch(() => ({})),
+            fbGet("sourcing").catch(() => ({})),
+            fbGet("wallets").catch(() => ({})),
+            fbGet("withdrawals").catch(() => ({})),
+            fbGet("seller_accounts").catch(() => ({})),
+            fbGet("conversations").catch(() => ({})),
+            fbGet("digital_vault").catch(() => ({})),
+            fbGet("tickets").catch(() => ({})),
+            fbGet("admin_product_meta").catch(() => ({})),
+            fbGet("app_users").catch(() => ({}))
+          ]);
+          state.orders = o; state.sourcing = s; state.wallets = w; state.withdrawals = wd;
+          state.sellerAccounts = sa; state.conversations = conv; state.digitalVault = dv;
+          state.tickets = tk; state.adminProductMeta = meta; state.appUsers = au;
+        } else {
+          const [myOrders, mySrc, myBuyerConvs, sellerSales, sellerConvs, myWallet, myWds, mySellerAcc] = await Promise.all([
+            uid ? fbQuery("orders", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            uid ? fbQuery("sourcing", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            uid ? fbQuery("conversations", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            (sid && uid) ? fbQuery("orders", "sellerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            (sid && uid) ? fbQuery("conversations", "sellerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            sKey ? fbGet(`wallets/${sKey}`).catch(() => null) : Promise.resolve(null),
+            (sid && uid) ? fbQuery("withdrawals", "sellerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
+            sKey ? fbGet(`seller_accounts/${sKey}`).catch(() => null) : Promise.resolve(null)
+          ]);
+          state.orders = { ...myOrders, ...sellerSales };
+          state.sourcing = mySrc;
+          state.conversations = { ...myBuyerConvs, ...sellerConvs };
+          state.wallets = (sKey && myWallet && Object.keys(myWallet).length) ? { [sKey]: myWallet } : {};
+          state.withdrawals = myWds;
+          state.sellerAccounts = (sKey && mySellerAcc && Object.keys(mySellerAcc).length) ? { [sKey]: mySellerAcc } : {};
+        }
+
+        // Merge Cloud User Data (favorites, freeLibrary, readProgress) with localStorage
         if (uData && typeof uData === "object") {
           if (Array.isArray(uData.favorites)) {
             state.favorites = Array.from(new Set([...state.favorites, ...uData.favorites]));
@@ -2284,79 +2181,14 @@
             localStorage.setItem(uKey("read_progress"), JSON.stringify(state.readProgress));
           }
         }
-        saveStorefrontCache();
-      } catch (e) {
-        if (!hasCache && navigator.onLine !== false) toast("Connection error");
-      }
+      } catch (e) { toast("Connection error"); }
 
       document.getElementById("catalogLoader").style.display = "none";
       renderAnnouncementBoard();
       renderSalesTicker();
       renderPinnedStrip(); renderCategoryPills(); renderCatalog(); renderShopsDirectory();
-      renderMyLibraryAndOrders(); renderProfile();
-    }
-
-    async function loadSecondaryData() {
-      try {
-        await ensureAuth();
-        const uid = authState.uid;
-        const adm = isAdminAuth();
-        const sid = state.activeSellerId;
-        const sKey = sid ? safeKey(sid) : null;
-
-        const rvPromise = fbGet("reviews").catch(() => ({}));
-        const notifPromise = fetchNotifs(false);
-
-        if (adm) {
-          const [rv, o, s, w, wd, sa, conv, dv, tk, meta, au] = await Promise.all([
-            rvPromise,
-            fbGet("orders").catch(() => ({})),
-            fbGet("sourcing").catch(() => ({})),
-            fbGet("wallets").catch(() => ({})),
-            fbGet("withdrawals").catch(() => ({})),
-            fbGet("seller_accounts").catch(() => ({})),
-            fbGet("conversations").catch(() => ({})),
-            fbGet("digital_vault").catch(() => ({})),
-            fbGet("tickets").catch(() => ({})),
-            fbGet("admin_product_meta").catch(() => ({})),
-            fbGet("app_users").catch(() => ({}))
-          ]);
-          state.reviews = rv; state.orders = o; state.sourcing = s; state.wallets = w; state.withdrawals = wd;
-          state.sellerAccounts = sa; state.conversations = conv; state.digitalVault = dv;
-          state.tickets = tk; state.adminProductMeta = meta; state.appUsers = au;
-        } else {
-          const [rv, myOrders, mySrc, myBuyerConvs, sellerSales, sellerConvs, myWallet, myWds, mySellerAcc] = await Promise.all([
-            rvPromise,
-            uid ? fbQuery("orders", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
-            uid ? fbQuery("sourcing", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
-            uid ? fbQuery("conversations", "buyerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
-            (sid && uid) ? fbQuery("orders", "sellerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
-            (sid && uid) ? fbQuery("conversations", "sellerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
-            sKey ? fbGet(`wallets/${sKey}`).catch(() => null) : Promise.resolve(null),
-            (sid && uid) ? fbQuery("withdrawals", "sellerAuthUid", uid).catch(() => ({})) : Promise.resolve({}),
-            sKey ? fbGet(`seller_accounts/${sKey}`).catch(() => null) : Promise.resolve(null)
-          ]);
-          state.reviews = rv;
-          state.orders = { ...myOrders, ...sellerSales };
-          state.sourcing = mySrc;
-          state.conversations = { ...myBuyerConvs, ...sellerConvs };
-          state.wallets = (sKey && myWallet && Object.keys(myWallet).length) ? { [sKey]: myWallet } : {};
-          state.withdrawals = myWds;
-          state.sellerAccounts = (sKey && mySellerAcc && Object.keys(mySellerAcc).length) ? { [sKey]: mySellerAcc } : {};
-        }
-        await notifPromise;
-        state.secondaryLoaded = true;
-      } catch (_) {}
-
-      renderCatalog(); renderShopsDirectory();
       renderInboxList(); renderMyLibraryAndOrders(); renderProfile();
-      if (state.currentView === "detail" && state.activeDetailId) openProductDetail(state.activeDetailId);
       if (isAdminAuth()) renderAdminAll();
-    }
-
-    async function loadAllData() {
-      await loadStorefrontFast();
-      await loadSecondaryData();
     }
 
     function isSellerSuspended(sellerId) {
@@ -2619,6 +2451,13 @@
       return { avg: (sum / list.length).toFixed(1), count: list.length };
     }
 
+    function getDisplayedMetricCount(p) {
+      const raw = Number(p?.soldCount || 0);
+      const isFree = p?.type !== "PHYSICAL" && (p?.isFree || Number(p?.price) === 0);
+      const isArifonOwned = (p?.sellerId || "ARIFON_ADMIN") === "ARIFON_ADMIN";
+      return (isFree && isArifonOwned) ? raw * 3 : raw;
+    }
+
     function getSellerTrustInfo(sellerId) {
       const sid = String(sellerId || "ARIFON_ADMIN");
       const sp = state.sellerPages[safeKey(sid)] || {};
@@ -2718,7 +2557,7 @@
             </div>
             <div class="book-meta-row">
               <span class="book-cat-tag">${p.pageCount > 0 ? `${p.pageCount} ${t("pagesWord")}` : esc(p.category)}</span>
-              <span>${Number(p.soldCount||0)} ${isFree ? t("readsWord") : t("soldWord")}</span>
+              <span>${getDisplayedMetricCount(p)} ${isFree ? t("readsWord") : t("soldWord")}</span>
             </div>
             <div class="book-desc">${esc(p.description)}</div>
             <div class="book-creator" onclick="event.stopPropagation();openPublicSellerPage('${esc(sellerId)}')">
@@ -2834,7 +2673,6 @@
     // ---------- PRODUCT DETAIL PAGE ----------
     function openProductDetail(pid) {
       const p = state.products[pid]; if (!p) return;
-      if (isSellerSuspended(p.sellerId) && !isAdminAuth()) { toast(t("shopSuspendedMsg")); return; }
       state.activeDetailId = pid;
       const isPhysical = p.type === "PHYSICAL";
       const isFree = !isPhysical && (p.isFree || Number(p.price) === 0);
@@ -2898,7 +2736,7 @@
 
           <div class="seller-grid">
             <div class="seller-stat-card"><div class="seller-stat-lbl">TRUST TIER</div><div class="seller-stat-val">${trust.badge}<span>${esc(trust.label)}</span></div></div>
-            <div class="seller-stat-card"><div class="seller-stat-lbl">${isFree ? "READS" : "SALES"}</div><div class="seller-stat-val">${Number(p.soldCount||0)} ${isFree ? t("readsWord") : t("soldWord")}</div></div>
+            <div class="seller-stat-card"><div class="seller-stat-lbl">${isFree ? "READS" : "SALES"}</div><div class="seller-stat-val">${getDisplayedMetricCount(p)} ${isFree ? t("readsWord") : t("soldWord")}</div></div>
             <div class="seller-stat-card" style="grid-column:span 2; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="openPublicSellerPage('${esc(sellerId)}')">
               <div>
                 <div class="seller-stat-lbl">SHOP / CREATOR</div>
@@ -3090,35 +2928,17 @@
     }
     function closeChatRoom() { state.activeChatId = null; switchView("inbox"); }
 
-    // ---------- FREE PRODUCT DIRECT ACCESS (ONLINE + OFFLINE VAULT) ----------
+    // ---------- FREE PRODUCT DIRECT ACCESS (ADDS TO MY LIBRARY) ----------
     async function accessFreeProduct(pid) {
       const p = state.products[pid];
       if (!p) return;
       toast("Opening...");
       try {
-        let vault = null;
-        let onlineErr = null;
-        if (navigator.onLine !== false) {
-          try { vault = await fbGet(`digital_vault/${pid}`); } catch (e) { onlineErr = e; }
-        }
-        if (!vault || (!vault.bookText && !vault.url)) {
-          const cached = getOfflineBookVault(pid);
-          if (cached) vault = { bookText: cached.bookText, url: "", note: "" };
-        }
-        if (!vault) {
-          if (navigator.onLine === false) return toast(t("offlineNotCached"));
-          return toast(state.lang === "am"
-            ? `መጽሐፉን ማምጣት አልተቻለም (${onlineErr?.message || "Network/VPN"}) — ድጋሚ ይሞክሩ`
-            : `Could not load book (${onlineErr?.message || "Network"}) — please retry.`);
-        }
+        const vault = await fbGet(`digital_vault/${pid}`);
         const hasBook = !!(vault && vault.bookText && vault.bookText.trim());
         const url = (vault && vault.url) ? vault.url : "";
         const note = (vault && vault.note) ? vault.note : "";
         const now = new Date().toISOString();
-
-        if (hasBook) {
-          saveBookToOfflineVault(pid, p.name, vault.bookText, p.readerLayout || (p.category === "Poetry" ? "poetry" : "standard"), "");
-        }
 
         const firstClaim = !state.freeLibrary[pid];
         state.freeLibrary[pid] = {
@@ -3132,7 +2952,7 @@
         };
         localStorage.setItem(uKey("free_lib"), JSON.stringify(state.freeLibrary));
         scheduleCloudUserSync();
-        if (firstClaim && navigator.onLine !== false) {
+        if (firstClaim) {
           p.soldCount = Number(p.soldCount || 0) + 1;
           fbPatch(`products/${pid}`, { soldCount: p.soldCount }).catch(() => {});
         }
@@ -3142,6 +2962,7 @@
         if (hasBook) {
           await openBookReader("FREE", pid, p.name, vault);
         } else if (url) {
+          // Record last opened time so it rises to top of My Library
           const prev = state.readProgress[pid] || { pageIdx: 0, totalPages: 1, percent: 100 };
           state.readProgress[pid] = { ...prev, lastReadAt: now };
           localStorage.setItem(uKey("read_progress"), JSON.stringify(state.readProgress));
@@ -3152,7 +2973,7 @@
           switchView("orders");
         }
       } catch (err) {
-        toast(t("offlineNotCached"));
+        toast("Failed to open free item.");
       }
     }
 
@@ -3247,14 +3068,7 @@
       const myDev = getDeviceId();
       const myLabel = getDeviceLabel();
       const now = Date.now();
-      const localLockKey = uKey("local_dev_lock");
-      let existing = null;
-      if (navigator.onLine !== false) {
-        existing = await readReaderLockRecord();
-      }
-      if (!existing) {
-        try { existing = JSON.parse(localStorage.getItem(localLockKey) || "null"); } catch (_) {}
-      }
+      const existing = await readReaderLockRecord();
 
       if (!existing || !existing.boundDeviceId || existing.boundDeviceId === myDev) {
         const rec = {
@@ -3266,8 +3080,7 @@
           lastTransferAt: existing?.lastTransferAt || 0,
           transferCount: Number(existing?.transferCount || 0)
         };
-        localStorage.setItem(localLockKey, JSON.stringify(rec));
-        if (navigator.onLine !== false) await writeReaderLockRecord(rec);
+        await writeReaderLockRecord(rec);
         return true;
       }
 
@@ -3385,35 +3198,13 @@
           const allowed = await acquireReaderDeviceLock(orderId, prodId, title, prefetchedVault, false);
           if (!allowed) return;
         }
-        let vault = prefetchedVault;
-        let onlineErr = null;
-        if ((!vault || !vault.bookText) && navigator.onLine !== false) {
-          try { vault = await fbGet(`digital_vault/${prodId}`); } catch (e) { onlineErr = e; }
-        }
-        if (!vault || !vault.bookText) {
-          const cached = getOfflineBookVault(prodId);
-          if (cached) {
-            if (cached.expiresAt && new Date() > new Date(cached.expiresAt)) {
-              removeOfflineBook(prodId);
-              return toast("Rental period expired.");
-            }
-            vault = { bookText: cached.bookText };
-          }
-        }
-        if (!vault || !vault.bookText) {
-          if (navigator.onLine === false) return toast(t("offlineNotCached"));
-          return toast(state.lang === "am"
-            ? `መጽሐፉን ማምጣት አልተቻለም (${onlineErr?.message || "Network/VPN"}) — ድጋሚ ይሞክሩ`
-            : `Could not load book (${onlineErr?.message || "Network"}) — please retry.`);
-        }
+        const vault = prefetchedVault || await fbGet(`digital_vault/${prodId}`);
+        if (!vault || !vault.bookText) return toast("Book text not found.");
         const pObj = state.products[prodId] || {};
-        const ordObj = orderId && orderId !== "FREE" ? state.orders[orderId] : null;
-        const resolvedLayout = pObj.readerLayout || (pObj.category === "Poetry" ? "poetry" : "standard");
-        saveBookToOfflineVault(prodId, title, vault.bookText, resolvedLayout, ordObj?.expiresAt || "");
         state.readerRawText = vault.bookText;
         state.readerIsPreview = false;
         state.readerPreviewProdId = null;
-        state.readerLayout = resolvedLayout;
+        state.readerLayout = pObj.readerLayout || (pObj.category === "Poetry" ? "poetry" : "standard");
         state.readerBookId = prodId;
         state.readerTitle = title;
         state.readerPages = splitTextToPages(vault.bookText, getReaderPageWeight());
@@ -3690,9 +3481,8 @@
     }
     function renderMyLibraryAndOrders() {
       const uid = String(currentUser.id);
-      const aUid = authState.uid || "";
-      const myOrders = Object.values(state.orders).filter(o => o && (String(o.customerId) === uid || (aUid && o.buyerAuthUid === aUid))).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
-      const mySrc = Object.values(state.sourcing).filter(s => s && (String(s.customerId) === uid || (aUid && s.buyerAuthUid === aUid))).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+      const myOrders = Object.values(state.orders).filter(o => o && String(o.customerId) === uid).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+      const mySrc = Object.values(state.sourcing).filter(s => s && String(s.customerId) === uid).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
 
       // Merge Unlocked Paid Digital Orders + Claimed Free Library Items
       const libMap = {};
@@ -3740,7 +3530,6 @@
         const prog = state.readProgress[item.productId];
         const hasProgress = prog && prog.totalPages > 0;
         const isResuming = hasProgress && prog.pageIdx > 0;
-        const isOfflineReady = !!(state.offlineBooks && state.offlineBooks[item.productId]);
         const statusBadge = isExpired
           ? `<span class="badge badge-red">Expired</span>`
           : (item.isFree
@@ -3753,10 +3542,7 @@
                 ${idx === 0 && prog?.lastReadAt ? `<div style="font-size:0.65rem; font-weight:800; color:var(--primary); text-transform:uppercase; margin-bottom:2px;">${t("recentlyRead")}</div>` : ''}
                 <strong>${esc(item.productName)}</strong>
               </div>
-              <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
-                ${isOfflineReady && !isExpired ? `<span class="badge badge-green">${t("savedOfflineBadge")}</span>` : ''}
-                ${statusBadge}
-              </div>
+              ${statusBadge}
             </div>
             ${!isExpired ? `
               ${hasProgress && item.hasInAppBook ? `
@@ -3770,7 +3556,6 @@
               ${item.digitalNote ? `<div style="font-size:0.78rem; color:var(--muted); margin-bottom:9px;">${esc(item.digitalNote)}</div>` : ''}
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 ${item.hasInAppBook ? `<button class="btn btn-primary btn-sm" onclick="openBookReader('${esc(item.id)}', '${esc(item.productId)}', '${esc(item.productName)}')">${SVG.book}<span>${isResuming ? t("continueReading") : t("readBook")}</span></button>` : ''}
-                ${item.hasInAppBook && !isOfflineReady ? `<button class="btn btn-soft btn-sm" onclick="downloadBookForOffline('${esc(item.productId)}', '${esc(item.productName)}', this)">${t("saveOfflineBtn")}</button>` : ''}
                 ${item.digitalUrl ? `<a class="btn btn-accent btn-sm" href="${esc(item.digitalUrl)}" target="_blank">${SVG.link}<span>${t("openLink")}</span></a>` : ''}
               </div>` : `<p style="font-size:0.78rem; color:var(--danger);">Rental period expired.</p>`}
           </div>`;
@@ -4037,37 +3822,14 @@
     }
     async function saveSellerPage(e) {
       e.preventDefault(); if (!state.activeSellerId) return;
-      const errBox = document.getElementById("spErrBox"); errBox.style.display = "none";
       const btn = document.getElementById("spSaveBtn"); btn.disabled = true; btn.innerText = "Saving...";
       try {
         const sKey = safeKey(state.activeSellerId); const existing = state.sellerPages[sKey] || {};
-        let handle = document.getElementById("spHandle").value.trim().toLowerCase();
-        if (handle && !handle.startsWith("@")) handle = "@" + handle;
-        const dupHandle = Object.values(state.sellerPages || {}).find(sp =>
-          sp && String(sp.sellerId) !== String(state.activeSellerId) && (sp.handle || "").toLowerCase() === handle
-        );
-        if (dupHandle) throw new Error(state.lang === "am" ? "ይህ @Username ቀድሞ ተመዝግቧል።" : "This @handle is already taken.");
-
-        const page = {
-          ...existing,
-          sellerId: state.activeSellerId,
-          authUid: existing.authUid || authState.uid || "",
-          name: document.getElementById("spName").value.trim(),
-          handle,
-          category: document.getElementById("spCategory").value.trim(),
-          bio: document.getElementById("spBio").value.trim(),
-          avatar: state.tempSellerAvatar || existing.avatar || "",
-          verified: existing.verified || false,
-          reportCount: Number(existing.reportCount || 0),
-          suspended: !!existing.suspended,
-          updatedAt: new Date().toISOString()
-        };
-        await fbPatch(`seller_pages/${sKey}`, page);
-        await fbPatch(`seller_accounts/${sKey}`, { shopName: page.name, handle: page.handle }).catch(() => {});
-        state.sellerPages[sKey] = page; state.tempSellerAvatar = "";
-        saveStorefrontCache();
+        let handle = document.getElementById("spHandle").value.trim(); if (handle && !handle.startsWith("@")) handle = "@" + handle;
+        const page = { sellerId: state.activeSellerId, name: document.getElementById("spName").value.trim(), handle, category: document.getElementById("spCategory").value.trim(), bio: document.getElementById("spBio").value.trim(), avatar: state.tempSellerAvatar || existing.avatar || "", verified: existing.verified || false, updatedAt: new Date().toISOString() };
+        await fbPut(`seller_pages/${sKey}`, page); state.sellerPages[sKey] = page; state.tempSellerAvatar = "";
         toast("Page updated!"); renderProfile(); renderShopsDirectory(); renderCatalog();
-      } catch (err) { errBox.innerText = err.message; errBox.style.display = "block"; }
+      } catch (err) { document.getElementById("spErrBox").innerText = err.message; document.getElementById("spErrBox").style.display = "block"; }
       finally { btn.disabled = false; btn.innerText = t("savePageBtn"); }
     }
 
@@ -4257,7 +4019,7 @@
 
       document.getElementById("adminProductsList").innerHTML = prods.map(p => `
         <div class="card">
-          <div style="margin-bottom:7px;"><strong>${esc(p.name)}</strong> ${p.pinned?'<span class="badge badge-warn">Pinned</span>':''} <span class="badge">${esc(p.type)}</span><div style="font-size:0.73rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)}</div></div>
+          <div style="margin-bottom:7px;"><strong>${esc(p.name)}</strong> ${p.pinned?'<span class="badge badge-warn">Pinned</span>':''} <span class="badge">${esc(p.type)}</span><div style="font-size:0.73rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)} • ${Number(p.soldCount||0)} real${getDisplayedMetricCount(p) !== Number(p.soldCount||0) ? ` (${getDisplayedMetricCount(p)} shown)` : ''}</div></div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn ${p.pinned?'btn-gold':'btn-soft'} btn-sm" onclick="togglePinProduct('${esc(p.id)}', ${!p.pinned})">${p.pinned?'Unpin':'Pin'}</button>
             <button class="btn btn-soft btn-sm" onclick="copyText(buildProductShareText('${esc(p.id)}'), t('linkCopied'))">Link</button>
@@ -4418,12 +4180,9 @@
       } catch (err) { toast("Delete failed: " + err.message); }
     }
 
-    const _busyAdminOps = new Set();
     async function adminApproveOrder(oid) {
       if (!isAdminAuth()) return toast("Admin login required");
-      if (_busyAdminOps.has("ord_" + oid)) return;
-      const o = state.orders[oid]; if (!o || o.paymentStatus === "Approved") return;
-      _busyAdminOps.add("ord_" + oid);
+      const o = state.orders[oid]; if (!o) return;
       try {
         const vault = state.digitalVault[o.productId] || await fbGet(`digital_vault/${o.productId}`).catch(() => ({}));
         const expMs = o.planType === "RENT" ? (Date.now() + Number(o.rentDays || 10) * 86400000) : 0;
@@ -4458,7 +4217,6 @@
         sendNotif(o.buyerAuthUid, `Approved (${oid})`, `${o.productName} is now unlocked in your Library!`);
         toast("Approved!"); renderSalesTicker(); renderAdminAll(); renderCatalog(); renderProfile();
       } catch (err) { toast(err.message); }
-      finally { _busyAdminOps.delete("ord_" + oid); }
     }
     async function adminRejectOrder(oid) {
       if (!isAdminAuth()) return toast("Admin login required");
@@ -4470,11 +4228,8 @@
     }
     async function adminApproveWithdrawal(wid) {
       if (!isAdminAuth()) return toast("Admin login required");
-      if (_busyAdminOps.has("wd_" + wid)) return;
       const w = state.withdrawals[wid]; if (!w || w.status !== "Pending") return;
       if (!(await uiConfirm("Confirm Payout", `Have you sent ${fmtETB(w.amount)} to ${w.account} (${w.holder})?`, false, "Mark Paid"))) return;
-      _busyAdminOps.add("wd_" + wid);
-      try {
       const curW = await fbGet(`wallets/${w.sellerWalletKey}`);
       if (Number(w.amount || 0) > Number(curW.balance || 0)) {
         return toast(`Error: Amount exceeds seller balance (${fmtETB(curW.balance || 0)})`);
@@ -4492,8 +4247,6 @@
       }
       sendNotif(w.sellerAuthUid || state.sellerAccounts[w.sellerWalletKey]?.authUid, `Payout Sent (${wid})`, `${fmtETB(w.amount)} sent to ${w.account}.`);
       toast("Marked Paid!"); renderAdminAll(); renderProfile();
-      } catch (err) { toast(err.message); }
-      finally { _busyAdminOps.delete("wd_" + wid); }
     }
     async function adminRejectWithdrawal(wid) {
       if (!isAdminAuth()) return toast("Admin login required");
@@ -4775,20 +4528,8 @@
     });
 
     (async function init() {
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
       applyUI();
       setupReaderContentProtection();
-      syncOfflineIndicator();
-      window.addEventListener("online", () => { syncOfflineIndicator(); loadStorefrontFast(); });
-      window.addEventListener("offline", syncOfflineIndicator);
-
-      // 0-Second Instant Cache-First Render (Before network completes)
-      hydrateFromStorefrontCache();
-      renderMyLibraryAndOrders();
-      renderProfile();
-
       if (tg && tg.onEvent) {
         tg.onEvent("themeChanged", () => {
           if (!localStorage.getItem("arifon_theme")) {
@@ -4804,15 +4545,12 @@
       await ensureAuth();
       trackAppUser();
       updateAdminHeaderVisibility();
-      await loadStorefrontFast();
+      await loadAllData();
       const deepLinked = handleDeepLinks();
       startPinnedAutoScroll();
       startTickerAutoScroll();
       if (!deepLinked) setTimeout(checkAndShowBroadcast, 650);
-      // Load secondary/private data silently in background without blocking storefront
-      setTimeout(() => loadSecondaryData(), 180);
       setInterval(() => {
-        if (navigator.onLine === false) return;
         fetchNotifs(true);
         if (state.currentView === "chat" && state.activeChatId) loadChatMessages(state.activeChatId);
         if (state.currentView === "reader") checkActiveReaderHeartbeat();
