@@ -1,0 +1,25 @@
+{
+  "name": "ARIFON — Digital-First Commerce",
+  "short_name": "ARIFON",
+  "description": "ዲጂታል-ቀዳሚ የንግድ መድረክ — መጻሕፍት፣ ዲጂታል ፋይሎች እና የተመረጡ ዕቃዎች",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F254A",
+  "theme_color": "#0F254A",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
