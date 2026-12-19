@@ -171,14 +171,19 @@
     }
     .ticker-track::-webkit-scrollbar { display: none; }
     .ticker-chip {
-      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
-      height: 34px; padding: 0 13px; border-radius: 999px;
-      background: linear-gradient(135deg, #0B1D3A 0%, #132D58 100%);
-      border: 1px solid rgba(212, 168, 83, 0.45);
-      color: #F4C96B; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(11, 29, 58, 0.16); cursor: pointer;
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+      height: 32px; padding: 0 12px; border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted); font-size: 0.71rem; font-weight: 600; white-space: nowrap;
+      box-shadow: var(--shadow-sm); cursor: pointer;
     }
-    .ticker-chip strong { color: #FFE39E; font-weight: 800; }
+    .ticker-chip strong { color: var(--ink); font-weight: 700; }
+    .ticker-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .chk-steps { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .chk-step-pill { flex: 1; text-align: center; padding: 6px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; background: var(--surface-soft); color: var(--muted); border: 1px solid var(--border); }
+    .chk-step-pill.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .chk-step-pill.done { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 
     /* ==================== COMPACT PINNED AUTO-SCROLL ==================== */
     .pinned-section { margin-bottom: 14px; display: none; }
@@ -1121,7 +1126,7 @@
               <div class="form-group"><label>Button Text</label><input type="text" id="setBannerBtnText" placeholder="ይመልከቱ" /></div>
             </div>
 
-            <div class="divider">Dark Navy + Gold Sales Ticker</div>
+            <div class="divider">Home Sales Ticker (Auto + Custom Text)</div>
             <div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--surface-soft); padding:9px 11px; border-radius:11px;">
               <input type="checkbox" id="setTickerEnabled" style="width:auto;" checked />
               <label for="setTickerEnabled" style="margin:0; color:var(--ink);">ተንቀሳቃሽ የሽያጭ እና አነቃቂ Ticker አሳይ</label>
@@ -1180,48 +1185,68 @@
   </nav>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- SECURE CHECKOUT MODAL -->
+  <!-- SECURE CHECKOUT MODAL (CLEAN 2-STEP POPUP) -->
   <div id="checkoutModal" class="modal">
     <div class="modal-sheet">
       <button class="close-btn" onclick="closeModal('checkoutModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <h3 style="font-size:1.08rem; margin-bottom:10px;">Secure Checkout</h3>
-      <div id="chkPlanToggle" class="pay-toggle-wrap" style="display:none;">
-        <button type="button" class="pay-toggle-btn active" id="chkPlanBuy" onclick="selectCheckoutPlan('BUY')">Buy</button>
-        <button type="button" class="pay-toggle-btn" id="chkPlanRent" onclick="selectCheckoutPlan('RENT')">Rent</button>
+      <div class="chk-steps">
+        <div id="chkStepInd1" class="chk-step-pill active">1. መረጃና ዘዴ</div>
+        <div id="chkStepInd2" class="chk-step-pill">2. ክፍያና ደረሰኝ</div>
       </div>
-      <div style="background:var(--primary-soft); color:var(--ink); padding:10px 12px; border-radius:12px; font-size:0.74rem; line-height:1.45; margin-bottom:12px;" data-i18n="chkNotice">
-        ከከፈሉ በኋላ የደረሰኝ ፎቶ (Screenshot) እዚህ ይላኩ። አድሚን እንዳረጋገጠ ምርቱ ወዲያውኑ «ቤተ-መጻሕፍት» ውስጥ ይከፈትልዎታል።
-      </div>
-      <div style="background:var(--surface-soft); padding:12px 14px; border-radius:13px; display:flex; justify-content:space-between; align-items:center; margin-bottom:13px;">
-        <span style="font-size:0.82rem; font-weight:700; color:var(--muted);">Total Amount</span>
-        <strong id="chkTotalAmount" class="mono" style="font-size:1.12rem; color:var(--primary);">0 ETB</strong>
-      </div>
+
       <form id="secureCheckoutForm" onsubmit="submitSecureCheckout(event)">
-        <div class="grid-2">
-          <div class="form-group"><label>Full Name *</label><input type="text" id="chkName" required /></div>
-          <div class="form-group"><label>Phone *</label><input type="tel" id="chkPhone" required /></div>
-        </div>
-        <label style="display:block; font-size:0.72rem; font-weight:800; color:var(--muted); margin-bottom:6px;">PAYMENT METHOD</label>
-        <div class="pay-toggle-wrap">
-          <button type="button" class="pay-toggle-btn active" id="payBtnTelebirr" onclick="selectPayMethod('Telebirr')">Telebirr</button>
-          <button type="button" class="pay-toggle-btn" id="payBtnCbe" onclick="selectPayMethod('CBE')">CBE Bank</button>
-        </div>
-        <div class="acct-copy-card">
-          <div>
-            <div id="chkAcctLabel" style="font-size:0.71rem; color:var(--muted); font-weight:700;">Telebirr</div>
-            <div id="chkAcctNum" class="mono" style="font-size:1rem; font-weight:800;">0948944979</div>
-            <div id="chkAcctOwner" style="font-size:0.71rem; color:var(--muted);">Sora Taju</div>
+        <!-- STEP 1: Plan, Name, Phone, Payment Method -->
+        <div id="chkStep1">
+          <div id="chkPlanToggle" class="pay-toggle-wrap" style="display:none;">
+            <button type="button" class="pay-toggle-btn active" id="chkPlanBuy" onclick="selectCheckoutPlan('BUY')">Buy</button>
+            <button type="button" class="pay-toggle-btn" id="chkPlanRent" onclick="selectCheckoutPlan('RENT')">Rent</button>
           </div>
-          <button type="button" class="btn btn-soft btn-sm" onclick="copyText(document.getElementById('chkAcctNum').innerText, t('acctCopied'))">Copy</button>
+          <div style="background:var(--surface-soft); padding:12px 14px; border-radius:13px; display:flex; justify-content:space-between; align-items:center; margin-bottom:13px;">
+            <span style="font-size:0.82rem; font-weight:700; color:var(--muted);">Total Amount</span>
+            <strong id="chkTotalAmount" class="mono" style="font-size:1.12rem; color:var(--primary);">0 ETB</strong>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Full Name *</label><input type="text" id="chkName" required /></div>
+            <div class="form-group"><label>Phone *</label><input type="tel" id="chkPhone" required /></div>
+          </div>
+          <label style="display:block; font-size:0.72rem; font-weight:800; color:var(--muted); margin-bottom:6px;">PAYMENT METHOD</label>
+          <div class="pay-toggle-wrap">
+            <button type="button" class="pay-toggle-btn active" id="payBtnTelebirr" onclick="selectPayMethod('Telebirr')">Telebirr</button>
+            <button type="button" class="pay-toggle-btn" id="payBtnCbe" onclick="selectPayMethod('CBE')">CBE Bank</button>
+          </div>
+          <button type="button" id="chkNextBtn" class="btn btn-primary" style="padding:13px; margin-top:4px;" onclick="goCheckoutStep(2)">ቀጥል →</button>
         </div>
-        <div class="form-group"><label>Transaction Ref (Optional)</label><input type="text" id="chkRef" placeholder="FT26... / Telebirr Ref" /></div>
-        <div class="form-group">
-          <label>Payment Screenshot *</label>
-          <input type="file" id="chkReceipt" accept="image/*" required onchange="handleChkReceipt(event)" />
-          <img id="chkReceiptPreview" style="display:none; width:100%; max-height:150px; object-fit:contain; border-radius:12px; margin-top:8px; background:var(--surface-soft);" />
+
+        <!-- STEP 2: Account Copy + Receipt Upload -->
+        <div id="chkStep2" style="display:none;">
+          <div style="background:var(--primary-soft); color:var(--ink); padding:9px 11px; border-radius:12px; font-size:0.73rem; line-height:1.45; margin-bottom:11px;" data-i18n="chkNotice">
+            ከከፈሉ በኋላ የደረሰኝ ፎቶ (Screenshot) እዚህ ይላኩ። አድሚን እንዳረጋገጠ ምርቱ ወዲያውኑ «ቤተ-መጻሕፍት» ውስጥ ይከፈትልዎታል።
+          </div>
+          <div style="background:var(--surface-soft); padding:9px 13px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:11px;">
+            <span id="chkStep2Summary" style="font-size:0.77rem; font-weight:700; color:var(--muted);">Telebirr</span>
+            <strong id="chkTotalAmount2" class="mono" style="font-size:1rem; color:var(--primary);">0 ETB</strong>
+          </div>
+          <div class="acct-copy-card">
+            <div>
+              <div id="chkAcctLabel" style="font-size:0.71rem; color:var(--muted); font-weight:700;">Telebirr</div>
+              <div id="chkAcctNum" class="mono" style="font-size:1rem; font-weight:800;">0948944979</div>
+              <div id="chkAcctOwner" style="font-size:0.71rem; color:var(--muted);">Sora Taju</div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="copyText(document.getElementById('chkAcctNum').innerText, t('acctCopied'))">Copy</button>
+          </div>
+          <div class="form-group"><label>Transaction Ref (Optional)</label><input type="text" id="chkRef" placeholder="FT26... / Telebirr Ref" /></div>
+          <div class="form-group">
+            <label>Payment Screenshot *</label>
+            <input type="file" id="chkReceipt" accept="image/*" onchange="handleChkReceipt(event)" />
+            <img id="chkReceiptPreview" style="display:none; width:100%; max-height:150px; object-fit:contain; border-radius:12px; margin-top:8px; background:var(--surface-soft);" />
+          </div>
+          <div id="chkErrBox" class="err-box"></div>
+          <div style="display:grid; grid-template-columns:auto 1fr; gap:8px;">
+            <button type="button" id="chkBackBtn" class="btn btn-soft" style="padding:13px 16px;" onclick="goCheckoutStep(1)">← ተመለስ</button>
+            <button type="submit" id="chkSubmitBtn" class="btn btn-primary" style="padding:13px;">Complete Payment</button>
+          </div>
         </div>
-        <div id="chkErrBox" class="err-box"></div>
-        <button type="submit" id="chkSubmitBtn" class="btn btn-primary" style="padding:13px;">Complete Payment</button>
       </form>
     </div>
   </div>
@@ -1458,7 +1483,7 @@
         <div style="width:52px; height:52px; border-radius:16px; background:var(--danger-soft); color:var(--danger); display:inline-flex; align-items:center; justify-content:center; margin-bottom:9px;">
           <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         </div>
-        <h3 id="devLockTitle" style="font-size:1.06rem; margin-bottom:6px;">Single-Device Protection</h3>
+        <h3 id="devLockTitle" style="font-size:1.06rem; margin-bottom:6px;">Single Active Session</h3>
         <p id="devLockMsg" style="font-size:0.81rem; color:var(--muted); line-height:1.55;"></p>
       </div>
       <div id="devLockMeta" style="background:var(--surface-soft); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:0.75rem; color:var(--ink); margin-bottom:13px; line-height:1.5;"></div>
@@ -2321,22 +2346,23 @@
       const feedList = Object.values(state.publicFeed || {}).filter(Boolean)
         .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
         .slice(0, 8);
+      const dot = `<span class="ticker-dot"></span>`;
       feedList.forEach(f => {
         const shop = f.shopName || "ARIFON";
         const prod = f.productName ? ` — ${f.productName}` : "";
         const label = state.lang === "am"
-          ? `✦ <strong>${esc(shop)}</strong> አዲስ ሽያጭ አገኘ${esc(prod)}`
-          : `✦ <strong>${esc(shop)}</strong> just made a sale${esc(prod)}`;
+          ? `${dot}<span><strong>${esc(shop)}</strong> አዲስ ሽያጭ አገኘ${esc(prod)}</span>`
+          : `${dot}<span><strong>${esc(shop)}</strong> just made a sale${esc(prod)}</span>`;
         items.push({ html: label, pid: f.productId || "", sid: f.sellerId || "" });
       });
 
       const customLines = (state.settings.tickerCustom || "").split(/\n+/).map(l => l.trim()).filter(Boolean);
-      customLines.forEach(line => items.push({ html: `✦ ${esc(line)}`, pid: "", sid: "" }));
+      customLines.forEach(line => items.push({ html: `${dot}<span>${esc(line)}</span>`, pid: "", sid: "" }));
 
       if (!items.length) {
         const fallback = state.lang === "am"
-          ? ["✦ <strong>ARIFON</strong> • 90% ገቢ ለጸሐፊዎች — ሱቅዎን በነጻ ይክፈቱ", "✦ <strong>ዲጂታል ገበያ</strong> • መጻሕፍትን በቀጥታ Telegram ውስጥ ያንብቡ"]
-          : ["✦ <strong>ARIFON</strong> • Keep 90% per sale — Open your shop free", "✦ <strong>Digital Store</strong> • Read books right inside Telegram"];
+          ? [`${dot}<span><strong>ARIFON</strong> • 90% ገቢ ለጸሐፊዎች — ሱቅዎን በነጻ ይክፈቱ</span>`, `${dot}<span><strong>ዲጂታል ገበያ</strong> • መጻሕፍትን በቀጥታ Telegram ውስጥ ያንብቡ</span>`]
+          : [`${dot}<span><strong>ARIFON</strong> • Keep 90% per sale — Open your shop free</span>`, `${dot}<span><strong>Digital Store</strong> • Read books right inside Telegram</span>`];
         fallback.forEach(h => items.push({ html: h, pid: "", sid: "" }));
       }
 
@@ -2731,11 +2757,11 @@
       const sKey = safeKey(sellerId);
       const sp = state.sellerPages[sKey] || {};
       const sellerProds = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && String(p.sellerId || "ARIFON_ADMIN") === String(sellerId));
+      const trust = getSellerTrustInfo(sellerId);
       const showSalesBadge = trust.hasPaid || trust.totalSales > 0 || !trust.hasFree;
       const showReadsBadge = trust.hasFree || trust.totalReads > 0;
       const displayName = sp.name || sellerProds[0]?.creator || "ARIFON Shop";
       const handle = sp.handle || sellerProds[0]?.creator || "@arifon";
-      const trust = getSellerTrustInfo(sellerId);
       const sellerUrl = buildSellerLink(sellerId);
 
       document.getElementById("publicSellerContent").innerHTML = `
@@ -3112,22 +3138,25 @@
       if (/Mac/i.test(ua)) return "Mac";
       return "Mobile Device";
     }
+    function shortTraceHash(str) {
+      let h = 2166136261;
+      const s = "ARF_WM::" + String(str || "");
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(36).toUpperCase().padStart(7, "0");
+    }
     function getBuyerTraceIdentity(prodId) {
       const uid = String(currentUser.id);
       const aUid = authState.uid || "";
       const ord = prodId ? Object.values(state.orders || {}).find(o =>
         o && o.productId === prodId && (String(o.customerId) === uid || (aUid && o.buyerAuthUid === aUid))
       ) : null;
-      const fullName = (ord?.customerName || state.userProfile.name || [currentUser.first_name, currentUser.last_name].filter(Boolean).join(" ") || "Buyer").trim();
-      const phone = (ord?.phone || state.userProfile.phone || "").trim();
-      const tgHandle = currentUser.username ? `@${currentUser.username}` : "";
-      const idStr = tgHandle ? `${tgHandle} • ID:${uid}` : `ID:${uid}`;
-      return { fullName, phone, idStr };
+      const traceCode = ord?.id ? String(ord.id) : `REF-${shortTraceHash(uid + ":" + (prodId || ""))}`;
+      return { traceCode, hasOrder: !!ord?.id };
     }
     function buildTraceableWatermarkHTML(prodId) {
       const info = getBuyerTraceIdentity(prodId);
-      const line1 = esc(`ARIFON • ${info.fullName}`);
-      const line2 = esc(info.phone ? `${info.phone} | ${info.idStr}` : info.idStr);
+      const line1 = esc("ARIFON LICENSE");
+      const line2 = esc(info.traceCode);
       const stamp = `<div class="wm-stamp"><b>${line1}</b><span>${line2}</span></div>`;
       return `<div class="reader-watermark">${stamp}${stamp}${stamp}${stamp}${stamp}${stamp}</div>`;
     }
@@ -3208,25 +3237,25 @@
         return true;
       }
 
-      // Show Single-Device Lock Modal
+      // Show Single Active Session Modal
       _pendingLockArgs = { orderId, prodId, title, prefetchedVault };
       const isAm = state.lang === "am";
-      document.getElementById("devLockTitle").innerText = isAm ? "በአንድ ስልክ ብቻ የሚነበብ (Single-Device Lock)" : "Single-Device Lock";
+      document.getElementById("devLockTitle").innerText = isAm ? "በአንድ ጊዜ አንድ ንባብ ብቻ (Single Active Session)" : "Single Active Session";
       document.getElementById("devLockMsg").innerText = isAm
-        ? "ይህ መጽሐፍ በሌላ ስልክ ተመዝግቦ እየተነበበ ነው። ለደህንነት ሲባል በአንድ ጊዜ ከአንድ ስልክ በላይ መክፈት አይቻልም።"
-        : "This book is currently bound to another device. For copyright protection, only one device can read it at a time.";
+        ? "ይህ መጽሐፍ በሌላ ቦታ/ስልክ ክፍት ሆኖ እየተነበበ ነው። ለደህንነት ሲባል በአንድ ጊዜ ከአንድ Active Session በላይ መክፈት አይቻልም።"
+        : "This book is currently active on another session. For copyright protection, only one active reading session is allowed at a time.";
       document.getElementById("devLockMeta").innerHTML = isAm
-        ? `<b>የተመዘገበው ስልክ፦</b> ${esc(existing.deviceLabel || "Other Device")} (<span class="mono">${esc(String(existing.boundDeviceId).slice(0, 10))}</span>)<br/><b>የአሁኑ ስልክ፦</b> ${esc(myLabel)} (<span class="mono">${esc(myDev.slice(0, 10))}</span>)`
-        : `<b>Registered Device:</b> ${esc(existing.deviceLabel || "Other Device")} (<span class="mono">${esc(String(existing.boundDeviceId).slice(0, 10))}</span>)<br/><b>This Device:</b> ${esc(myLabel)} (<span class="mono">${esc(myDev.slice(0, 10))}</span>)`;
+        ? `<b>ንቁው Session፦</b> ${esc(existing.deviceLabel || "Other Session")} (<span class="mono">${esc(String(existing.boundDeviceId).slice(0, 10))}</span>)<br/><b>የአሁኑ Session፦</b> ${esc(myLabel)} (<span class="mono">${esc(myDev.slice(0, 10))}</span>)`
+        : `<b>Active Session:</b> ${esc(existing.deviceLabel || "Other Session")} (<span class="mono">${esc(String(existing.boundDeviceId).slice(0, 10))}</span>)<br/><b>This Session:</b> ${esc(myLabel)} (<span class="mono">${esc(myDev.slice(0, 10))}</span>)`;
 
       const btn = document.getElementById("devTransferBtn");
       if (msLeft > 0) {
         const hrs = Math.max(1, Math.ceil(msLeft / 3600000));
         btn.disabled = true;
-        btn.innerText = isAm ? `ወደዚህ ስልክ ለማዛወር ${hrs} ሰዓት ይጠብቁ` : `Transfer Locked (${hrs}h left)`;
+        btn.innerText = isAm ? `Session ለማዛወር ${hrs} ሰዓት ይጠብቁ` : `Switch Locked (${hrs}h left)`;
       } else {
         btn.disabled = false;
-        btn.innerText = isAm ? "ወደዚህ ስልክ አዛውር (የቀድሞውን ዝጋ)" : "Transfer Access to This Device";
+        btn.innerText = isAm ? "ንባቡን ወደዚህ አዛውር (የቀድሞውን ዝጋ)" : "Switch Reading Session Here";
       }
       document.getElementById("deviceLockModal").style.display = "block";
       syncTelegramBackButton();
@@ -3501,27 +3530,56 @@
         document.getElementById("chkPlanRent").innerText = `${p.rentDays||10}${t("rentDaysWord")} (${p.rentPrice})`;
       }
       selectCheckoutPlan(state.chkPlan); selectPayMethod("Telebirr");
+      goCheckoutStep(1);
       document.getElementById("checkoutModal").style.display = "block"; syncTelegramBackButton();
+    }
+    function goCheckoutStep(step) {
+      const isAm = state.lang === "am";
+      if (step === 2) {
+        const nameEl = document.getElementById("chkName");
+        const phoneEl = document.getElementById("chkPhone");
+        if (!nameEl.value.trim()) { nameEl.focus(); return toast(isAm ? "እባክዎ ሙሉ ስምዎን ያስገቡ" : "Please enter your full name"); }
+        if (!phoneEl.value.trim()) { phoneEl.focus(); return toast(isAm ? "እባክዎ ስልክ ቁጥርዎን ያስገቡ" : "Please enter your phone number"); }
+      }
+      document.getElementById("chkStep1").style.display = step === 1 ? "block" : "none";
+      document.getElementById("chkStep2").style.display = step === 2 ? "block" : "none";
+      const ind1 = document.getElementById("chkStepInd1");
+      const ind2 = document.getElementById("chkStepInd2");
+      ind1.innerText = isAm ? "1. መረጃና ዘዴ" : "1. Details";
+      ind2.innerText = isAm ? "2. ክፍያና ደረሰኝ" : "2. Pay & Receipt";
+      ind1.className = "chk-step-pill " + (step === 1 ? "active" : "done");
+      ind2.className = "chk-step-pill " + (step === 2 ? "active" : "");
+      const nextBtn = document.getElementById("chkNextBtn");
+      const backBtn = document.getElementById("chkBackBtn");
+      if (nextBtn) nextBtn.innerText = isAm ? "ቀጥል →" : "Continue →";
+      if (backBtn) backBtn.innerText = isAm ? "← ተመለስ" : "← Back";
+      document.getElementById("chkErrBox").style.display = "none";
     }
     function selectCheckoutPlan(plan) {
       state.chkPlan = plan;
       document.getElementById("chkPlanBuy").classList.toggle("active", plan === "BUY");
       document.getElementById("chkPlanRent").classList.toggle("active", plan === "RENT");
       const price = plan === "RENT" ? Number(state.chkProduct.rentPrice) : Number(state.chkProduct.price);
-      document.getElementById("chkTotalAmount").innerText = `${price.toLocaleString()}.00 ETB`;
+      const amtText = `${price.toLocaleString()}.00 ETB`;
+      document.getElementById("chkTotalAmount").innerText = amtText;
+      const amt2 = document.getElementById("chkTotalAmount2");
+      if (amt2) amt2.innerText = amtText;
     }
     function selectPayMethod(method) {
       state.chkPayMethod = method;
       document.getElementById("payBtnTelebirr").classList.toggle("active", method === "Telebirr");
       document.getElementById("payBtnCbe").classList.toggle("active", method === "CBE");
+      const sumEl = document.getElementById("chkStep2Summary");
       if (method === "Telebirr") {
         document.getElementById("chkAcctLabel").innerText = "Telebirr Account";
         document.getElementById("chkAcctNum").innerText = state.settings.telebirrNum;
         document.getElementById("chkAcctOwner").innerText = state.settings.telebirrName;
+        if (sumEl) sumEl.innerText = "Telebirr";
       } else {
         document.getElementById("chkAcctLabel").innerText = "CBE Bank";
         document.getElementById("chkAcctNum").innerText = state.settings.cbeNum;
         document.getElementById("chkAcctOwner").innerText = state.settings.cbeName;
+        if (sumEl) sumEl.innerText = "CBE Bank";
       }
     }
     async function handleChkReceipt(e) {
