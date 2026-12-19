@@ -260,10 +260,47 @@
       );
     }
     .detail-cover-box.book-stage {
+      position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      padding: 20px 16px;
-      background: var(--surface-soft);
+      padding: 24px 16px;
+      background: radial-gradient(circle at 50% 35%, rgba(200, 155, 84, 0.16) 0%, rgba(15, 37, 74, 0.08) 58%, rgba(15, 37, 74, 0.14) 100%);
     }
+    body[data-theme="dark"] .detail-cover-box.book-stage {
+      background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.18) 0%, rgba(15, 23, 42, 0.65) 60%, rgba(10, 15, 28, 0.92) 100%);
+    }
+    body[data-theme="cream"] .detail-cover-box.book-stage {
+      background: radial-gradient(circle at 50% 35%, rgba(166, 124, 82, 0.18) 0%, rgba(122, 84, 62, 0.08) 60%, rgba(111, 78, 55, 0.15) 100%);
+    }
+    .detail-cover-box.book-stage::after {
+      content: "ARIFON";
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg);
+      font-family: 'Space Grotesk', sans-serif; font-size: 3.4rem; font-weight: 800; letter-spacing: 0.18em;
+      color: transparent; -webkit-text-stroke: 1.5px rgba(15, 37, 74, 0.09);
+      pointer-events: none; user-select: none; z-index: 0; white-space: nowrap;
+    }
+    body[data-theme="dark"] .detail-cover-box.book-stage::after {
+      -webkit-text-stroke: 1.5px rgba(248, 250, 252, 0.08);
+    }
+    body[data-theme="cream"] .detail-cover-box.book-stage::after {
+      -webkit-text-stroke: 1.5px rgba(111, 78, 55, 0.10);
+    }
+    .detail-cover-box.book-stage .detail-book-3d { position: relative; z-index: 2; }
+    .rate-stars-row { display: flex; justify-content: center; gap: 8px; margin: 10px 0 14px; }
+    .rate-star-btn {
+      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; transition: transform 0.12s, color 0.15s, background 0.15s;
+    }
+    .rate-star-btn:active { transform: scale(0.88); }
+    .rate-star-btn.active { color: #F59E0B; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); }
+    .rate-star-btn.active svg { fill: #F59E0B; stroke: #F59E0B; }
+    .cat-picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .cat-chip-btn {
+      padding: 11px 10px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--surface-soft); color: var(--ink); font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; text-align: center; transition: border-color 0.15s, background 0.15s;
+    }
+    .cat-chip-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
     .detail-book-3d {
       position: relative; display: inline-block; max-width: 225px;
       border-radius: 12px; overflow: hidden;
@@ -984,9 +1021,12 @@
           </div>
 
           <div class="card" style="padding:13px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
               <strong style="font-size:0.83rem;" data-i18n="yourSellerLinkTitle">Telegram Seller Link</strong>
-              <button class="btn btn-soft btn-sm" onclick="openPublicSellerPage(state.activeSellerId)" data-i18n="viewMyPageBtn">ገጼን እይ</button>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-soft btn-sm" onclick="openSellerAnalytics(null)">Analytics</button>
+                <button class="btn btn-soft btn-sm" onclick="openPublicSellerPage(state.activeSellerId)" data-i18n="viewMyPageBtn">ገጼን እይ</button>
+              </div>
             </div>
             <div class="link-copy-box">
               <input type="text" id="sellerLinkInput" readonly />
@@ -1109,6 +1149,23 @@
               <div class="form-group"><label>ወይም ID / Deep Link</label><input type="text" id="bcLink" placeholder="PRD-... / ?startapp=p_..." /></div>
               <div class="form-group"><label>የቁልፍ ጽሑፍ (Button)</label><input type="text" id="bcBtnText" placeholder="አሁን እይ / Open" /></div>
             </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>የማስታወቂያ ፎቶ (Optional)</label>
+                <input type="file" id="bcImgFile" accept="image/*" onchange="handleBroadcastImg(event)" />
+              </div>
+              <div class="form-group">
+                <label>የሚቆይበት ጊዜ (Expiry)</label>
+                <select id="bcExpiryHours">
+                  <option value="24">24 ሰዓት (1 ቀን)</option>
+                  <option value="48">48 ሰዓት (2 ቀን)</option>
+                  <option value="72">72 ሰዓት (3 ቀን)</option>
+                  <option value="168">7 ቀን (1 ሳምንት)</option>
+                  <option value="0">ያለ ገደብ</option>
+                </select>
+              </div>
+            </div>
+            <img id="bcImgPreview" style="display:none; width:100%; max-height:140px; object-fit:cover; border-radius:12px; margin-bottom:10px; border:1px solid var(--border);" />
             <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
               <button type="submit" id="bcPublishBtn" class="btn btn-gold">Send Popup to All</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="clearBroadcastPopup()">Clear</button>
@@ -1148,20 +1205,17 @@
               <button type="button" class="btn btn-accent btn-sm" onclick="publishTickerOnly()">Ticker ልቀቅ</button>
             </div>
 
-            <div class="divider">Sponsored Slot (Optional — Off by Default)</div>
+            <div class="divider">Sponsored Slot (Text-Only — 0 Load)</div>
             <div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--surface-soft); padding:9px 11px; border-radius:11px;">
               <input type="checkbox" id="setSponsorEnabled" style="width:auto;" />
-              <label for="setSponsorEnabled" style="margin:0; color:var(--ink);">በምርት ገጽ ስር Sponsored ቦታ አሳይ</label>
+              <label for="setSponsorEnabled" style="margin:0; color:var(--ink);">በምርት ገጽ ስር Text-Only Sponsored አሳይ</label>
             </div>
             <div class="grid-2">
               <div class="form-group"><label>Sponsor Label</label><input type="text" id="setSponsorLabel" placeholder="SPONSORED" /></div>
               <div class="form-group"><label>CTA Button</label><input type="text" id="setSponsorCta" placeholder="ይመልከቱ" /></div>
             </div>
             <div class="form-group"><label>Title</label><input type="text" id="setSponsorTitle" placeholder="የማስታወቂያ ርዕስ" /></div>
-            <div class="grid-2">
-              <div class="form-group"><label>Link (https://...)</label><input type="text" id="setSponsorLink" placeholder="https://t.me/..." /></div>
-              <div class="form-group"><label>Image URL (Optional)</label><input type="text" id="setSponsorImg" placeholder="https://..." /></div>
-            </div>
+            <div class="form-group"><label>Link (https://...)</label><input type="text" id="setSponsorLink" placeholder="https://t.me/ArifonDigital" /></div>
 
             <div class="divider">Payment & Bot Links</div>
             <div class="grid-2">
@@ -1327,7 +1381,14 @@
         <div class="form-group"><label data-i18n="peNameLbl">የምርቱ ርዕስ *</label><input type="text" id="peName" required /></div>
         <div class="grid-2">
           <div class="form-group"><label data-i18n="peTypeLbl">ዓይነት *</label><select id="peType" onchange="toggleProductTypeFields()"><option value="DIGITAL">Digital / E-Book</option><option value="PHYSICAL">Physical Product (Chat)</option><option value="SERVICE">Digital Service</option></select></div>
-          <div class="form-group"><label data-i18n="peCatLbl">ምድብ *</label><select id="peCat"></select></div>
+          <div class="form-group">
+            <label data-i18n="peCatLbl">ምድብ *</label>
+            <input type="hidden" id="peCat" value="E-books" />
+            <button type="button" id="peCatBtn" class="btn btn-soft" style="justify-content:space-between; padding:10px 12px; font-weight:700;" onclick="openCategoryPickerModal()">
+              <span id="peCatBtnLabel">E-books</span>
+              <svg class="ico ico-xs" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
         </div>
         <div id="peFreeToggleWrap" class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--accent-soft); padding:9px 11px; border-radius:11px;">
           <input type="checkbox" id="peIsFree" style="width:auto;" onchange="toggleFreeFields()" />
@@ -1369,9 +1430,12 @@
             <input type="checkbox" id="peIsBotPdf" style="width:auto;" onchange="toggleBotPdfFields()" />
             <label for="peIsBotPdf" style="margin:0; color:var(--ink);" data-i18n="peBotPdfLbl">በቦቱ የሚላክ Protected PDF (Auto-Link)</label>
           </div>
-          <div class="form-group">
-            <label data-i18n="peLinkLbl">የምርቱ ሊንክ (Drive / Telegram)</label>
-            <input type="text" id="peDigitalUrl" placeholder="drive.google.com/..." />
+          <div id="peBotPdfInfo" style="display:none; background:var(--primary-soft); color:var(--ink); padding:9px 11px; border-radius:11px; font-size:0.74rem; line-height:1.45; margin-bottom:10px;">
+            🔒 <b>Protected PDF (Telegram Storage):</b> ለE-book / Study Notes ፋይሎች ምርቱን ካስቀመጡ በኋላ <b>«Upload File»</b> በመንካት PDF-ኡን በቀጥታ ለ<code>@Arifon_bot</code> ይልካሉ (ወይም ከታች በአፑ ውስጥ የሚነበብ ጽሑፍ ይለጥፉ)።
+          </div>
+          <div id="peDigitalUrlWrap" class="form-group">
+            <label data-i18n="peLinkLbl">የምርቱ ሊንክ (Course / Video / Link)</label>
+            <input type="text" id="peDigitalUrl" placeholder="drive.google.com/... / t.me/..." />
             <div id="peUrlLockBar" style="display:none; margin-top:6px; align-items:center; justify-content:space-between; gap:8px; background:var(--gold-soft); padding:7px 10px; border-radius:10px;">
               <span style="font-size:0.7rem; font-weight:700; color:var(--ink);">🔒 ሊንኩ ተቆልፏል (ለመቀየር የአድሚን ፈቃድ ያስፈልጋል)</span>
               <button type="button" class="btn btn-gold btn-sm" onclick="requestSellerLinkChange()">ጠይቅ</button>
@@ -1499,6 +1563,7 @@
         <div style="width:48px; height:48px; border-radius:15px; background:var(--gold-soft); color:var(--gold); display:inline-flex; align-items:center; justify-content:center; margin-bottom:9px;">
           <svg class="ico" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
         </div>
+        <img id="bcModalImg" style="display:none; width:100%; max-height:200px; object-fit:cover; border-radius:14px; margin-bottom:11px; border:1px solid var(--border);" />
         <h3 id="bcModalTitle" style="font-size:1.08rem; margin-bottom:6px;">ARIFON</h3>
         <p id="bcModalMsg" style="font-size:0.84rem; color:var(--muted); line-height:1.55; white-space:pre-wrap;"></p>
       </div>
@@ -1530,6 +1595,36 @@
 
   <!-- Admin Sourcing Modal -->
   <div id="adminSourcingModal" class="modal"><div class="modal-sheet"><button class="close-btn" onclick="closeModal('adminSourcingModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><div id="adminSourcingBody"></div></div></div>
+
+  <!-- Category Picker Popup Modal (Clean Theme-Aware Chips) -->
+  <div id="categoryPickerModal" class="modal" style="z-index:10055;">
+    <div class="modal-sheet" style="max-width:420px; margin-top:14vh;">
+      <button class="close-btn" onclick="closeModal('categoryPickerModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 style="font-size:1.02rem; margin-bottom:4px;" data-i18n="peCatLbl">ምድብ ይምረጡ</h3>
+      <p style="font-size:0.75rem; color:var(--muted);">ለምርትዎ የሚስማማውን ምድብ ይንኩ</p>
+      <div id="catPickerGrid" class="cat-picker-grid"></div>
+    </div>
+  </div>
+
+  <!-- Zero-Load Store & Product Analytics Modal -->
+  <div id="analyticsModal" class="modal" style="z-index:10045;">
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('analyticsModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div id="analyticsBody"></div>
+    </div>
+  </div>
+
+  <!-- Thank-You Rating Popup Modal -->
+  <div id="thankYouModal" class="modal" style="z-index:10065;">
+    <div class="modal-sheet" style="max-width:360px; margin-top:20vh; text-align:center;">
+      <div style="width:54px; height:54px; border-radius:18px; background:var(--accent-soft); color:var(--accent); display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+        <svg class="ico ico-lg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3 id="tyTitle" style="font-size:1.08rem; margin-bottom:6px;">እናመሰግናለን!</h3>
+      <p id="tyMsg" style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">አስተያየትዎና ደረጃዎ በተሳካ ሁኔታ ተመዝግቧል።</p>
+      <button type="button" class="btn btn-primary" onclick="closeModal('thankYouModal')" data-i18n="closeBtn">ዝጋ</button>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -1722,7 +1817,8 @@
       chkProduct: null, chkPlan: "BUY", chkPayMethod: "Telebirr", chkReceiptBase64: "",
       // Horizontal Book Reader State
       readerRawText: "", readerPages: [], readerPageIdx: 0, readerFontSize: 16, readerPaper: "white", readerLayout: "standard", readerBookId: "", readerTitle: "", readerIsPreview: false, readerPreviewProdId: null, adminOrderFilter: "Pending",
-      editingAsSeller: false, tempProdImgs: [], tempSellerAvatar: "", tempRegLogo: "",
+      editingAsSeller: false, tempProdImgs: [], tempSellerAvatar: "", tempRegLogo: "", tempBroadcastImg: "",
+      endRatingValue: 0,
       pinScrollPaused: false
     };
 
@@ -1799,6 +1895,7 @@
     function buildBotPdfLink(pid) { return `${getBotDmBase()}?start=pdf_${encodeURIComponent(pid)}`; }
     function buildBotGrantLink(buyerId, pid) { return `${getBotDmBase()}?start=grant_${encodeURIComponent(buyerId)}_${encodeURIComponent(pid)}`; }
     function buildBotCardLink(pid) { return `${getBotDmBase()}?start=card_${encodeURIComponent(pid)}`; }
+    function buildBotUploadLink(pid) { return `${getBotDmBase()}?start=upload_${encodeURIComponent(pid)}`; }
     function openExternalOrTg(rawUrl) {
       const url = normalizeUrl(rawUrl);
       if (!url) return;
@@ -2184,7 +2281,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -2427,13 +2524,28 @@
     }
 
     // ---------- Smart Broadcast Popup (Never interrupts while reading!) ----------
+    async function handleBroadcastImg(e) {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        state.tempBroadcastImg = await compressImg(f, 520);
+        const prev = document.getElementById("bcImgPreview");
+        if (prev) { prev.src = state.tempBroadcastImg; prev.style.display = "block"; }
+      } catch (_) {}
+    }
+
     function checkAndShowBroadcast() {
       const bc = state.settings.broadcast;
       if (!bc || !bc.id || !bc.title) return;
+      if (bc.expiresAt && Date.now() > Number(bc.expiresAt)) return;
       if (state.currentView === "reader" || state.currentView === "chat" || state.currentView === "admin") return;
       if (getOpenModalId()) return;
       if (localStorage.getItem(uKey("seen_bc")) === bc.id) return;
 
+      const imgEl = document.getElementById("bcModalImg");
+      if (imgEl) {
+        if (bc.image) { imgEl.src = bc.image; imgEl.style.display = "block"; }
+        else { imgEl.style.display = "none"; imgEl.src = ""; }
+      }
       document.getElementById("bcModalTitle").innerText = bc.title;
       document.getElementById("bcModalMsg").innerText = bc.message || "";
       const cta = document.getElementById("bcModalCta");
@@ -2463,6 +2575,8 @@
       if (!isAdminAuth()) return toast("Admin only");
       const btn = document.getElementById("bcPublishBtn"); btn.disabled = true; btn.innerText = "Sending...";
       try {
+        const hrs = Number(document.getElementById("bcExpiryHours")?.value || 0);
+        const expiresAt = hrs > 0 ? (Date.now() + hrs * 3600000) : 0;
         const bc = {
           id: `BC-${Date.now()}`,
           title: document.getElementById("bcTitle").value.trim(),
@@ -2470,11 +2584,14 @@
           productId: document.getElementById("bcProdSelect").value || "",
           link: document.getElementById("bcLink").value.trim(),
           btnText: document.getElementById("bcBtnText").value.trim(),
+          image: state.tempBroadcastImg || state.settings.broadcast?.image || "",
+          expiresAt,
           createdAt: new Date().toISOString()
         };
         await fbPatch("settings", { broadcast: bc });
         state.settings.broadcast = bc;
-        toast("Broadcast Popup sent to all users!");
+        state.tempBroadcastImg = "";
+        toast(hrs > 0 ? `Timed Popup sent (${hrs}h)!` : "Broadcast Popup sent!");
         renderAdminAll();
       } catch (err) { toast("Error: " + err.message); }
       finally { btn.disabled = false; btn.innerText = "Send Popup to All"; }
@@ -3390,8 +3507,12 @@
       } catch (err) { toast("Failed to open book."); }
     }
 
+    function shouldShowEndRatingSheet() {
+      if (state.readerIsPreview || !state.readerBookId) return false;
+      return !localStorage.getItem(uKey("rated_" + state.readerBookId));
+    }
     function getTotalReaderSlides() {
-      return state.readerPages.length + (state.readerIsPreview ? 1 : 0);
+      return state.readerPages.length + (state.readerIsPreview ? 1 : (shouldShowEndRatingSheet() ? 1 : 0));
     }
 
     function buildReaderSheets() {
@@ -3442,8 +3563,82 @@
           </article>`;
       }
 
+      if (!state.readerIsPreview && shouldShowEndRatingSheet()) {
+        state.endRatingValue = 0;
+        const isAm = state.lang === "am";
+        const starSvg = `<svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        const starsHtml = [1, 2, 3, 4, 5].map(n =>
+          `<button type="button" class="rate-star-btn" data-star="${n}" onclick="selectEndBookStar(${n})" aria-label="${n} stars">${starSvg}</button>`
+        ).join("");
+        html += `
+          <article class="book-sheet ${paperCls} ${layoutCls}">
+            <div class="sheet-header" style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="sheet-running-title" style="margin:0;">• ${esc(state.readerTitle)} •</div>
+              <button type="button" class="btn btn-soft btn-sm" style="width:34px; height:34px; padding:0; border-radius:50%;" onclick="exitReader()" aria-label="Skip">×</button>
+            </div>
+            <div class="preview-lock-box" style="padding:10px 4px; gap:8px;">
+              <h3 style="font-size:1.08rem;">${isAm ? "ንባቡን ጨርሰዋል! ደረጃ ይስጡ" : "Finished Reading! Rate this Book"}</h3>
+              <p style="font-size:0.78rem; color:var(--muted); max-width:290px;">${isAm ? "መጽሐፉን እንዴት አገኙት? ኮኮብ ይምረጡ (አስተያየት አማራጭ ነው)።" : "How did you enjoy this book? Tap a star (comment is optional)."}</p>
+              <div id="endRateStarsRow" class="rate-stars-row">${starsHtml}</div>
+              <textarea id="endRateComment" rows="3" style="max-width:320px; width:100%;" placeholder="${isAm ? 'አጭር አስተያየት (አማራጭ)...' : 'Short comment (optional)...'}"></textarea>
+              <div style="display:flex; gap:8px; width:100%; max-width:320px; margin-top:6px;">
+                <button type="button" class="btn btn-soft" style="width:auto;" onclick="exitReader()">×</button>
+                <button type="button" id="endRateSubmitBtn" class="btn btn-primary" onclick="submitEndBookRating()">${isAm ? "ደረጃ ላክ" : "Submit Rating"}</button>
+              </div>
+            </div>
+            <div class="sheet-footer">
+              ${SVG.miniLogo}
+              <div class="sheet-footer-line"></div>
+              <div class="sheet-page-num">★</div>
+            </div>
+          </article>`;
+      }
+
       slider.innerHTML = html;
       updateReaderIndicator();
+    }
+
+    function selectEndBookStar(n) {
+      state.endRatingValue = n;
+      document.querySelectorAll("#endRateStarsRow .rate-star-btn").forEach(btn => {
+        const v = Number(btn.getAttribute("data-star") || 0);
+        btn.classList.toggle("active", v <= n);
+      });
+    }
+
+    async function submitEndBookRating() {
+      const pid = state.readerBookId;
+      if (!pid) return;
+      const isAm = state.lang === "am";
+      if (!state.endRatingValue || state.endRatingValue < 1) {
+        return toast(isAm ? "እባክዎ መጀመሪያ ኮኮብ ይምረጡ!" : "Please select a star rating first!");
+      }
+      const btn = document.getElementById("endRateSubmitBtn");
+      if (btn) { btn.disabled = true; btn.innerText = "..."; }
+      try {
+        const rid = `REV-${Date.now()}`;
+        const owned = getOwnedDigitalAccess(pid);
+        const comment = (document.getElementById("endRateComment")?.value || "").trim();
+        const rev = {
+          id: rid, authorUid: authState.uid || "", verifiedBuyer: !!owned,
+          userName: state.userProfile.name || currentUser.first_name || "Reader",
+          rating: state.endRatingValue, comment, createdAt: new Date().toISOString()
+        };
+        await fbPut(`reviews/${pid}/${rid}`, rev);
+        if (!state.reviews[pid]) state.reviews[pid] = {};
+        state.reviews[pid][rid] = rev;
+        localStorage.setItem(uKey("rated_" + pid), "1");
+        document.getElementById("tyTitle").innerText = isAm ? "እናመሰግናለን!" : "Thank You!";
+        document.getElementById("tyMsg").innerText = isAm
+          ? `ለ«${state.readerTitle}» ${state.endRatingValue}/5 ደረጃ ስለሰጡ እናመሰግናለን።`
+          : `Thanks for rating "${state.readerTitle}" ${state.endRatingValue}/5!`;
+        exitReader();
+        document.getElementById("thankYouModal").style.display = "block";
+        syncTelegramBackButton();
+      } catch (err) {
+        toast("Error: " + err.message);
+        if (btn) { btn.disabled = false; btn.innerText = isAm ? "ደረጃ ላክ" : "Submit Rating"; }
+      }
     }
 
     function updateReaderIndicator() {
@@ -3453,7 +3648,7 @@
         ? (cur > state.readerPages.length ? "Preview End" : `Preview ${cur} / ${state.readerPages.length}`)
         : `${cur} / ${totalSlides}`;
       document.getElementById("readerProgressFill").style.width = `${Math.round((cur / totalSlides) * 100)}%`;
-      if (!state.readerIsPreview) {
+      if (!state.readerIsPreview && state.readerPageIdx < state.readerPages.length) {
         saveBookProgress(state.readerBookId, state.readerPageIdx, state.readerPages.length);
       }
     }
@@ -3805,8 +4000,11 @@
         const category = document.getElementById("srSellerCat").value.trim();
         const bio = document.getElementById("srSellerBio").value.trim();
 
-        const dupHandle = Object.values(state.sellerPages || {}).find(sp => sp && (sp.handle || "").toLowerCase() === handle);
-        if (dupHandle) throw new Error(state.lang === "am" ? "ይህ @Username ቀድሞ ተመዝግቧል።" : "This @handle is already taken.");
+        const cleanHandleKey = safeKey(handle.replace(/^@/, "").toLowerCase());
+        const dupLocal = Object.values(state.sellerPages || {}).find(sp => sp && (sp.handle || "").toLowerCase() === handle);
+        let dupRemote = null;
+        try { const hObj = await fbGet(`seller_handles/${cleanHandleKey}`); if (hObj && hObj.sellerId) dupRemote = hObj; } catch (_) {}
+        if (dupLocal || dupRemote) throw new Error(state.lang === "am" ? "ይህ @Username ቀድሞ ተመዝግቧል።" : "This @handle is already taken.");
 
         // Real Firebase Auth Sign-Up (Password stored securely by Firebase Auth, NEVER in RTDB)
         const authRes = await fbAuthCall("accounts:signUp", { email, password: pass, returnSecureToken: true });
@@ -3820,7 +4018,8 @@
         await Promise.all([
           fbPut(`seller_accounts/${sellerId}`, account),
           fbPut(`seller_uid_map/${authUid}`, { sellerId }),
-          fbPut(`seller_pages/${sellerId}`, page)
+          fbPut(`seller_pages/${sellerId}`, page),
+          fbPut(`seller_handles/${cleanHandleKey}`, { sellerId, handle }).catch(() => {})
         ]);
         state.sellerAccounts[sellerId] = account; state.sellerPages[sellerId] = page; state.tempRegLogo = "";
 
@@ -3966,19 +4165,27 @@
       document.getElementById("sellerLinkInput").value = buildSellerLink(sid);
 
       const myProds = Object.values(state.products).filter(p => p && !p.archived && String(p.sellerId) === String(sid));
-      document.getElementById("sellerMyProductsList").innerHTML = myProds.length ? myProds.map(p => `
+      document.getElementById("sellerMyProductsList").innerHTML = myProds.length ? myProds.map(p => {
+        const needsUpload = !!(p.isBotPdf && Number(p.pageCount || 0) === 0 && !p.pdfUploaded && p.pdfStatus === "PENDING_UPLOAD");
+        const isPaused = p.status === "PAUSED";
+        return `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border);">
-          <div style="min-width:0;">
-            <strong style="font-size:0.84rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</strong>
-            <div style="font-size:0.72rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)}</div>
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              <strong style="font-size:0.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:170px;">${esc(p.name)}</strong>
+              ${needsUpload ? `<span class="badge badge-warn" style="font-size:0.6rem;">Pending Upload</span>` : (isPaused ? `<span class="badge" style="font-size:0.6rem;">Paused</span>` : `<span class="badge badge-green" style="font-size:0.6rem;">Active</span>`)}
+            </div>
+            <div style="font-size:0.71rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${p.isFree || Number(p.price) === 0 ? t("freeBtn") : fmtETB(p.price)} • ${Number(p.soldCount||0)} ${p.isFree ? t("readsWord") : t("soldWord")}</div>
           </div>
-          <div style="display:flex; gap:5px;">
-            <button class="btn btn-soft btn-sm" onclick="openExternalOrTg(buildBotCardLink('${esc(p.id)}'))" title="Share Card">Card</button>
-            <button class="btn btn-soft btn-sm" onclick="copyText('${esc(buildProductLink(p.id))}', t('linkCopied'))">${SVG.link}</button>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            ${needsUpload
+              ? `<button class="btn btn-gold btn-sm" onclick="openExternalOrTg(buildBotUploadLink('${esc(p.id)}'))">Upload</button>`
+              : `<button class="btn btn-soft btn-sm" onclick="openExternalOrTg(buildBotCardLink('${esc(p.id)}'))" title="Share Card">Card</button>`}
+            <button class="btn btn-soft btn-sm" onclick="openSellerAnalytics('${esc(p.id)}')">Stats</button>
             <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', true)">Edit</button>
-            <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Del</button>
           </div>
-        </div>`).join("") : `<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:12px;">${t("noProductsYet")}</p>`;
+        </div>`;
+      }).join("") : `<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:12px;">${t("noProductsYet")}</p>`;
 
       const mySales = Object.values(state.orders).filter(o => o && String(o.sellerId) === String(sid)).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
       document.getElementById("sellerSalesList").innerHTML = mySales.length ? mySales.map(o => {
@@ -4019,10 +4226,23 @@
       e.preventDefault(); if (!state.activeSellerId) return;
       const btn = document.getElementById("spSaveBtn"); btn.disabled = true; btn.innerText = "Saving...";
       try {
+        document.getElementById("spErrBox").style.display = "none";
         const sKey = safeKey(state.activeSellerId); const existing = state.sellerPages[sKey] || {};
-        let handle = document.getElementById("spHandle").value.trim(); if (handle && !handle.startsWith("@")) handle = "@" + handle;
-        const page = { sellerId: state.activeSellerId, name: document.getElementById("spName").value.trim(), handle, category: document.getElementById("spCategory").value.trim(), bio: document.getElementById("spBio").value.trim(), avatar: state.tempSellerAvatar || existing.avatar || "", verified: existing.verified || false, updatedAt: new Date().toISOString() };
-        await fbPut(`seller_pages/${sKey}`, page); state.sellerPages[sKey] = page; state.tempSellerAvatar = "";
+        let handle = document.getElementById("spHandle").value.trim().toLowerCase(); if (handle && !handle.startsWith("@")) handle = "@" + handle;
+        const cleanHandleKey = safeKey(handle.replace(/^@/, ""));
+        const dupLocal = Object.values(state.sellerPages || {}).find(sp => sp && String(sp.sellerId) !== String(state.activeSellerId) && (sp.handle || "").toLowerCase() === handle);
+        let dupRemote = null;
+        try { const hObj = await fbGet(`seller_handles/${cleanHandleKey}`); if (hObj && hObj.sellerId && String(hObj.sellerId) !== String(state.activeSellerId)) dupRemote = hObj; } catch (_) {}
+        if (dupLocal || dupRemote) throw new Error(state.lang === "am" ? "ይህ @Username በሌላ ሻጭ ተይዟል።" : "This @handle is already taken by another seller.");
+
+        const page = { sellerId: state.activeSellerId, authUid: existing.authUid || authState.uid || "", name: document.getElementById("spName").value.trim(), handle, category: document.getElementById("spCategory").value.trim(), bio: document.getElementById("spBio").value.trim(), avatar: state.tempSellerAvatar || existing.avatar || "", verified: existing.verified || false, updatedAt: new Date().toISOString() };
+        await fbPut(`seller_pages/${sKey}`, page);
+        if (existing.handle && existing.handle.toLowerCase() !== handle) {
+          const oldKey = safeKey(existing.handle.replace(/^@/, "").toLowerCase());
+          fbDelete(`seller_handles/${oldKey}`).catch(() => {});
+        }
+        fbPut(`seller_handles/${cleanHandleKey}`, { sellerId: state.activeSellerId, handle }).catch(() => {});
+        state.sellerPages[sKey] = page; state.tempSellerAvatar = "";
         toast("Page updated!"); renderProfile(); renderShopsDirectory(); renderCatalog();
       } catch (err) { document.getElementById("spErrBox").innerText = err.message; document.getElementById("spErrBox").style.display = "block"; }
       finally { btn.disabled = false; btn.innerText = t("savePageBtn"); }
@@ -4241,6 +4461,11 @@
         if (bcSel) bcSel.value = bc.productId || "";
         document.getElementById("bcLink").value = bc.link || "";
         document.getElementById("bcBtnText").value = bc.btnText || "";
+        const bcPrev = document.getElementById("bcImgPreview");
+        if (bcPrev) {
+          if (bc.image) { bcPrev.src = bc.image; bcPrev.style.display = "block"; }
+          else bcPrev.style.display = "none";
+        }
       }
 
       document.getElementById("setTelebirrNum").value = state.settings.telebirrNum;
@@ -4261,7 +4486,6 @@
         document.getElementById("setSponsorTitle").value = state.settings.sponsorTitle || "";
         document.getElementById("setSponsorLink").value = state.settings.sponsorLink || "";
         document.getElementById("setSponsorCta").value = state.settings.sponsorCta || "";
-        document.getElementById("setSponsorImg").value = state.settings.sponsorImg || "";
       }
     }
 
@@ -4486,6 +4710,51 @@
       }
       updateCommissionPreview();
     }
+    const BOOK_FILE_CATS = ["E-books", "Poetry", "Study Notes"];
+
+    function setPeCategoryValue(cat) {
+      document.getElementById("peCat").value = cat;
+      const lbl = document.getElementById("peCatBtnLabel");
+      if (lbl) lbl.innerText = cat;
+      const laySel = document.getElementById("peReaderLayout");
+      if (laySel && !document.getElementById("peId").value && cat === "Poetry") laySel.value = "poetry";
+      updateDigitalDeliveryRules();
+    }
+
+    function openCategoryPickerModal() {
+      const isPhys = document.getElementById("peType").value === "PHYSICAL";
+      const cats = (isPhys ? PHYSICAL_CATS : DIGITAL_CATS).filter(c => c !== "All");
+      const current = document.getElementById("peCat").value;
+      document.getElementById("catPickerGrid").innerHTML = cats.map(c =>
+        `<button type="button" class="cat-chip-btn ${c === current ? 'active' : ''}" onclick="setPeCategoryValue('${esc(c)}');closeModal('categoryPickerModal');">${esc(c)}</button>`
+      ).join("");
+      document.getElementById("categoryPickerModal").style.display = "block";
+      syncTelegramBackButton();
+    }
+
+    function updateDigitalDeliveryRules() {
+      const isPhys = document.getElementById("peType").value === "PHYSICAL";
+      if (isPhys) return;
+      const cat = document.getElementById("peCat").value || "";
+      const isBookFileCat = BOOK_FILE_CATS.includes(cat);
+      const pdfWrap = document.getElementById("peBotPdfWrap");
+      const pdfInfo = document.getElementById("peBotPdfInfo");
+      const urlWrap = document.getElementById("peDigitalUrlWrap");
+      const cb = document.getElementById("peIsBotPdf");
+
+      if (isBookFileCat) {
+        if (cb) cb.checked = true;
+        if (pdfWrap) pdfWrap.style.display = "none";
+        if (pdfInfo) pdfInfo.style.display = "block";
+        if (urlWrap) urlWrap.style.display = (!state.editingAsSeller && isAdminAuth()) ? "block" : "none";
+      } else {
+        if (pdfWrap) pdfWrap.style.display = "flex";
+        if (pdfInfo) pdfInfo.style.display = "none";
+        if (urlWrap) urlWrap.style.display = "block";
+      }
+      toggleBotPdfFields();
+    }
+
     function toggleProductTypeFields() {
       const isPhys = document.getElementById("peType").value === "PHYSICAL";
       document.getElementById("peDigitalBox").style.display = isPhys ? "none" : "block";
@@ -4498,11 +4767,8 @@
       }
       toggleFreeFields();
       const cats = (isPhys ? PHYSICAL_CATS : DIGITAL_CATS).filter(c => c !== "All");
-      document.getElementById("peCat").innerHTML = cats.map(c => `<option>${c}</option>`).join("");
-      const laySel = document.getElementById("peReaderLayout");
-      if (laySel && !document.getElementById("peId").value && document.getElementById("peCat").value === "Poetry") {
-        laySel.value = "poetry";
-      }
+      const curCat = document.getElementById("peCat").value;
+      setPeCategoryValue(cats.includes(curCat) ? curCat : cats[0]);
     }
     function toggleRentFields() { document.getElementById("peRentBox").style.display = document.getElementById("peAllowRent").checked ? "grid" : "none"; }
     function toggleBotPdfFields() {
@@ -4557,7 +4823,7 @@
         document.getElementById("peName").value = p.name || "";
         document.getElementById("peType").value = p.type || "DIGITAL";
         toggleProductTypeFields();
-        document.getElementById("peCat").value = p.category || "";
+        setPeCategoryValue(p.category || (p.type === "PHYSICAL" ? "Electronics" : "E-books"));
         if (document.getElementById("peReaderLayout")) {
           document.getElementById("peReaderLayout").value = p.readerLayout || (p.category === "Poetry" ? "poetry" : "standard");
         }
@@ -4612,7 +4878,7 @@
           id, sellerId: ownerSellerId, sellerAuthUid: ownerAuthUid, name: document.getElementById("peName").value.trim(),
           type, category: document.getElementById("peCat").value, readerLayout: chosenLayout,
           isFree: isFreeProd,
-          isBotPdf: type !== "PHYSICAL" && !!document.getElementById("peIsBotPdf")?.checked,
+          isBotPdf: type !== "PHYSICAL" && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked),
           price: isFreeProd ? 0 : (Number(document.getElementById("pePrice").value) || 0),
           allowRent: !isFreeProd && type !== "PHYSICAL" && document.getElementById("peAllowRent").checked,
           rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
@@ -4622,7 +4888,9 @@
           creator: document.getElementById("peCreator").value.trim() || "@arifon",
           verified: (!state.editingAsSeller && isAdminAuth()) ? document.getElementById("peVerified").checked : (existing?.verified || !!state.sellerPages[safeKey(ownerSellerId)]?.verified),
           pinned: (!state.editingAsSeller && isAdminAuth()) ? document.getElementById("pePinned").checked : (existing?.pinned || false),
-          status: document.getElementById("peStatus").value,
+          pdfUploaded: existing?.pdfUploaded || (!state.editingAsSeller && isAdminAuth()),
+          pdfStatus: (type !== "PHYSICAL" && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked) && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PENDING_UPLOAD" : (existing?.pdfStatus || "ACTIVE"),
+          status: (type !== "PHYSICAL" && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked) && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PAUSED" : document.getElementById("peStatus").value,
           description: document.getElementById("peDesc").value.trim(),
           soldCount: existing?.soldCount || 0, archived: false,
           createdAt: existing?.createdAt || new Date().toISOString()
@@ -4642,8 +4910,14 @@
             await fbPut(`digital_previews/${id}`, { previewPages: splitTextToPages(bookText, BASE_PAGE_WEIGHT).slice(0, 2) }).catch(() => {});
           }
         }
-        closeModal("productEditorModal"); toast(`Saved! ID: ${id}`);
+        closeModal("productEditorModal");
         renderPinnedStrip(); renderCatalog(); renderProfile(); if (isAdminAuth()) renderAdminAll();
+        if (prod.pdfStatus === "PENDING_UPLOAD" && state.editingAsSeller) {
+          const goUp = await uiConfirm("ፋይልዎን ወደ ቦቱ ይላኩ", `«${prod.name}» ተመዝግቧል! አሁን PDF ፋይሉን ለ@Arifon_bot በመላክ ምርትዎን Active ያድርጉ።`, false, "Upload File Now");
+          if (goUp) openExternalOrTg(buildBotUploadLink(id));
+        } else {
+          toast(`Saved! ID: ${id}`);
+        }
       } catch (err) {
         errBox.innerText = `Error: ${err.message}`; errBox.style.display = "block"; toast("Save failed!");
       } finally { btn.disabled = false; btn.innerText = t("saveProdBtn"); }
@@ -4671,20 +4945,77 @@
       const s = state.settings || {};
       if (!s.sponsorEnabled || !(s.sponsorTitle || "").trim()) return "";
       const supportUrl = `https://t.me/${esc(s.supportTg || "sorataju1")}`;
-      const imgHtml = s.sponsorImg ? `<img src="${esc(normalizeUrl(s.sponsorImg))}" style="width:46px; height:46px; border-radius:10px; object-fit:cover; flex-shrink:0;" />` : "";
       const linkUrl = normalizeUrl(s.sponsorLink || "");
       return `
         <div class="sponsor-card">
-          ${imgHtml}
           <div style="min-width:0; flex:1;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
               <span class="badge badge-warn" style="font-size:0.58rem; padding:1px 6px;">${esc(s.sponsorLabel || "SPONSORED")}</span>
               <a href="${supportUrl}" target="_blank" style="font-size:0.66rem; color:var(--muted); text-decoration:none; font-weight:700;">Advertise here →</a>
             </div>
-            <div style="font-size:0.83rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.sponsorTitle)}</div>
+            <div style="font-size:0.84rem; font-weight:800; line-height:1.35;">${esc(s.sponsorTitle)}</div>
           </div>
           ${linkUrl ? `<button type="button" class="btn btn-soft btn-sm" onclick="openExternalOrTg('${esc(linkUrl)}')">${esc(s.sponsorCta || "Open")}</button>` : ""}
         </div>`;
+    }
+
+    function openSellerAnalytics(pid = null) {
+      const sid = state.activeSellerId;
+      if (!sid) return;
+      const isAm = state.lang === "am";
+      const myProds = Object.values(state.products || {}).filter(p => p && !p.archived && String(p.sellerId) === String(sid));
+      const myOrders = Object.values(state.orders || {}).filter(o => o && String(o.sellerId) === String(sid));
+      const body = document.getElementById("analyticsBody");
+
+      if (pid && state.products[pid]) {
+        const p = state.products[pid];
+        const pOrders = myOrders.filter(o => o.productId === pid);
+        const approved = pOrders.filter(o => o.paymentStatus === "Approved");
+        const pending = pOrders.filter(o => o.paymentStatus === "Pending").length;
+        const net = approved.reduce((s, o) => s + Number(o.sellerNet ?? Math.round((o.total || 0) * (1 - PLATFORM_FEE_RATE))), 0);
+        const rt = getAvgRating(pid);
+        body.innerHTML = `
+          <h3 style="font-size:1.02rem; margin-bottom:3px;">${esc(p.name)}</h3>
+          <div style="font-size:0.73rem; color:var(--muted); margin-bottom:12px;"><span class="mono">${esc(p.id)}</span> • ${esc(p.category)}</div>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-val mono" style="color:var(--accent);">${fmtETB(net)}</div><div class="stat-lbl">90% Earned</div></div>
+            <div class="stat-box"><div class="stat-val">${Number(p.soldCount || 0)}</div><div class="stat-lbl">${p.isFree ? t("readsWord") : t("soldWord")}</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--gold);">${pending}</div><div class="stat-lbl">Pending</div></div>
+            <div class="stat-box"><div class="stat-val">★ ${rt.avg}</div><div class="stat-lbl">${rt.count} Reviews</div></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openExternalOrTg(buildBotCardLink('${esc(pid)}'))">Share Card</button>
+            <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="copyText('${esc(buildProductLink(pid))}', t('linkCopied'))">Copy Link</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('analyticsModal');archiveProduct('${esc(pid)}')">Delete</button>
+          </div>`;
+      } else {
+        const approved = myOrders.filter(o => o.paymentStatus === "Approved");
+        const pending = myOrders.filter(o => o.paymentStatus === "Pending").length;
+        const gross = approved.reduce((s, o) => s + Number(o.total || 0), 0);
+        const net = approved.reduce((s, o) => s + Number(o.sellerNet ?? Math.round((o.total || 0) * (1 - PLATFORM_FEE_RATE))), 0);
+        const trust = getSellerTrustInfo(sid);
+        const topProds = [...myProds].sort((a, b) => Number(b.soldCount || 0) - Number(a.soldCount || 0)).slice(0, 5);
+        body.innerHTML = `
+          <h3 style="font-size:1.05rem; margin-bottom:4px;">${isAm ? "የሱቅዎ ትንታኔ (Store Analytics)" : "Store Analytics"}</h3>
+          <p style="font-size:0.74rem; color:var(--muted); margin-bottom:12px;">${isAm ? "ያለ ተጨማሪ load በቀጥታ ከዳታዎ የተሰላ" : "Live performance summary"}</p>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-val mono" style="color:var(--accent);">${fmtETB(net)}</div><div class="stat-lbl">Net (90%)</div></div>
+            <div class="stat-box"><div class="stat-val mono">${fmtETB(gross)}</div><div class="stat-lbl">Gross Sales</div></div>
+            <div class="stat-box"><div class="stat-val">${approved.length}</div><div class="stat-lbl">Approved</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--gold);">${pending}</div><div class="stat-lbl">Pending</div></div>
+          </div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">
+            Active Products: <b>${myProds.length}</b> • Avg Rating: <b style="color:var(--gold);">★ ${trust.avgRating} (${trust.reviewCount})</b>
+          </div>
+          <div class="divider">${isAm ? "ቀዳሚ ምርቶች (Top Products)" : "Top Products"}</div>
+          ${topProds.length ? topProds.map(p => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.79rem;">
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:65%; font-weight:700;">${esc(p.name)}</span>
+              <span class="badge badge-blue mono">${Number(p.soldCount || 0)} ${p.isFree ? t("readsWord") : t("soldWord")}</span>
+            </div>`).join("") : `<p style="font-size:0.78rem; color:var(--muted);">${t("noProductsYet")}</p>`}`;
+      }
+      document.getElementById("analyticsModal").style.display = "block";
+      syncTelegramBackButton();
     }
 
     function renderMoreFromSellerHTML(sellerId, currentPid, sellerName) {
@@ -4782,8 +5113,7 @@
         sponsorLabel: (document.getElementById("setSponsorLabel")?.value || "SPONSORED").trim(),
         sponsorTitle: (document.getElementById("setSponsorTitle")?.value || "").trim(),
         sponsorLink: (document.getElementById("setSponsorLink")?.value || "").trim(),
-        sponsorCta: (document.getElementById("setSponsorCta")?.value || "").trim(),
-        sponsorImg: (document.getElementById("setSponsorImg")?.value || "").trim()
+        sponsorCta: (document.getElementById("setSponsorCta")?.value || "").trim()
       };
       await fbPut("settings", s); state.settings = s; toast("Saved!"); loadAllData();
     }
@@ -4851,9 +5181,24 @@
       a.download = `arifon-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
     }
 
-    function handleDeepLinks() {
+    async function handleDeepLinks() {
       const qs = new URLSearchParams(location.search);
       const startParam = tg?.initDataUnsafe?.start_param || "";
+      const uploadedPid = qs.get("uploaded") || (startParam.startsWith("uploaded_") ? startParam.slice(9) : "");
+      if (uploadedPid && state.products[uploadedPid]) {
+        const p = state.products[uploadedPid];
+        const isOwner = isAdminAuth() || (state.activeSellerId && String(p.sellerId) === String(state.activeSellerId));
+        if (isOwner) {
+          try {
+            await fbPatch(`products/${uploadedPid}`, { status: "PUBLISHED", pdfUploaded: true, pdfStatus: "ACTIVE" });
+            p.status = "PUBLISHED"; p.pdfUploaded = true; p.pdfStatus = "ACTIVE";
+            toast(state.lang === "am" ? "ፋይሉ ተጭኗል — ምርትዎ Active ሆኗል!" : "File uploaded — Product is now Active!");
+            renderCatalog(); renderProfile();
+          } catch (_) {}
+        }
+        openSellerDashboard();
+        return true;
+      }
       const pid = qs.get("p") || (startParam.startsWith("p_") ? startParam.slice(2) : "");
       const sid = qs.get("seller") || (startParam.startsWith("s_") ? startParam.slice(2) : "");
       if (pid && state.products[pid]) { openProductDetail(pid); return true; }
@@ -4886,7 +5231,7 @@
       trackAppUser();
       updateAdminHeaderVisibility();
       await loadAllData();
-      const deepLinked = handleDeepLinks();
+      const deepLinked = await handleDeepLinks();
       startPinnedAutoScroll();
       startTickerAutoScroll();
       if (!deepLinked) setTimeout(checkAndShowBroadcast, 650);
