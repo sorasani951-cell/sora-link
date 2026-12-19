@@ -1313,6 +1313,10 @@
               <option value="poetry" data-i18n="layoutPoetry">Poetry / ግጥም (መሃል የተሰለፈ ስንኝ)</option>
             </select>
           </div>
+          <div id="peBotPdfWrap" class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--primary-soft); padding:9px 11px; border-radius:11px;">
+            <input type="checkbox" id="peIsBotPdf" style="width:auto;" onchange="toggleBotPdfFields()" />
+            <label for="peIsBotPdf" style="margin:0; color:var(--ink);" data-i18n="peBotPdfLbl">በቦቱ የሚላክ Protected PDF (Auto-Link)</label>
+          </div>
           <div class="form-group"><label data-i18n="peLinkLbl">የምርቱ ሊንክ (Drive / Telegram)</label><input type="text" id="peDigitalUrl" placeholder="drive.google.com/..." /></div>
           <div class="form-group">
             <label data-i18n="peBookTxtLbl">በአፑ ውስጥ የሚነበብ ጽሑፍ (ራሱ በገጽ እና Template ይሠራዋል)</label>
@@ -1575,7 +1579,7 @@
         noUnlocked: "እስካሁን የተከፈተ ዲጂታል ምርት የለዎትም።", noOrders: "ምንም ትዕዛዝ የለዎትም።",
         noProductsYet: "ገና ምንም ምርት አላስገቡም።", noSalesYet: "ገና ምንም ሽያጭ የለም።", noWithdrawsYet: "ምንም ታሪክ የለም።",
         noChatsYet: "ምንም ውይይት የለም። በአካላዊ ዕቃዎች ላይ «ሻጩን አውራ» በመንካት ውይይት ይጀምሩ።",
-        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", peLayoutLbl: "የንባብ Template ቅርጽ", layoutStandard: "Standard Book (መደበኛ መጽሐፍ)", layoutPoetry: "Poetry / ግጥም (መሃል የተሰለፈ ስንኝ)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ", loadMoreBtn: "ተጨማሪ አሳይ (Load More)", recInstantSub: "የተመዘገቡበትን Email ያስገቡ — የPassword መቀየሪያ ሊንክ ወዲያውኑ ይላክልዎታል።", recSendLinkBtn: "የPassword መቀየሪያ ሊንክ ላክ", recOtherIssueBtn: "Email ረሳሁ / ሌላ ችግር አለኝ?", recAdminDiv: "ለአድሚን ጥያቄ ላክ", cancelBtn: "ተወው", buyToReview: "አስተያየት (Review) ለመጻፍ መጽሐፉን መግዛት ያስፈልጋል።"
+        reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ሊንኩን ክፈት", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", peLayoutLbl: "የንባብ Template ቅርጽ", layoutStandard: "Standard Book (መደበኛ መጽሐፍ)", layoutPoetry: "Poetry / ግጥም (መሃል የተሰለፈ ስንኝ)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ", loadMoreBtn: "ተጨማሪ አሳይ (Load More)", recInstantSub: "የተመዘገቡበትን Email ያስገቡ — የPassword መቀየሪያ ሊንክ ወዲያውኑ ይላክልዎታል።", recSendLinkBtn: "የPassword መቀየሪያ ሊንክ ላክ", recOtherIssueBtn: "Email ረሳሁ / ሌላ ችግር አለኝ?", recAdminDiv: "ለአድሚን ጥያቄ ላክ", cancelBtn: "ተወው", buyToReview: "አስተያየት (Review) ለመጻፍ መጽሐፉን መግዛት ያስፈልጋል።", peBotPdfLbl: "በቦቱ የሚላክ Protected PDF (Auto-Link)", openPdfBot: "PDF-ኡን በቦቱ ክፈት"
       },
       en: {
         tagline: "Digital-First Commerce",
@@ -1625,7 +1629,7 @@
         noUnlocked: "No unlocked digital items yet.", noOrders: "No orders yet.",
         noProductsYet: "No products added yet.", noSalesYet: "No sales yet.", noWithdrawsYet: "No history yet.",
         noChatsYet: "No conversations yet. Tap 'Chat with Seller' on any physical item to start.",
-        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", peLayoutLbl: "Reading Template Layout", layoutStandard: "Standard Book (Prose)", layoutPoetry: "Poetry (Centered Stanzas)", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram", loadMoreBtn: "Load More", recInstantSub: "Enter your registered email — we will send you a password reset link immediately.", recSendLinkBtn: "Send Password Reset Link", recOtherIssueBtn: "Forgot Email / Other Issue?", recAdminDiv: "Send Recovery Request to Admin", cancelBtn: "Cancel", buyToReview: "Purchase this item to leave a verified review."
+        reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open Link", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", peLayoutLbl: "Reading Template Layout", layoutStandard: "Standard Book (Prose)", layoutPoetry: "Poetry (Centered Stanzas)", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram", loadMoreBtn: "Load More", recInstantSub: "Enter your registered email — we will send you a password reset link immediately.", recSendLinkBtn: "Send Password Reset Link", recOtherIssueBtn: "Forgot Email / Other Issue?", recAdminDiv: "Send Recovery Request to Admin", cancelBtn: "Cancel", buyToReview: "Purchase this item to leave a verified review.", peBotPdfLbl: "Bot Protected PDF (Auto-Link)", openPdfBot: "Open PDF in Bot"
       }
     };
 
@@ -1728,6 +1732,18 @@
     function getBaseBotLink() { return (state.settings.botLink || DEFAULT_BOT_LINK).trim().replace(/\/+$/, ""); }
     function buildSellerLink(sellerId) { return `${getBaseBotLink()}?startapp=s_${encodeURIComponent(sellerId)}`; }
     function buildProductLink(pid) { return `${getBaseBotLink()}?startapp=p_${encodeURIComponent(pid)}`; }
+    function getBotDmBase() {
+      const m = getBaseBotLink().match(/^(https?:\/\/t\.me\/[^\/?#]+)/i);
+      return m ? m[1] : "https://t.me/Arifon_bot";
+    }
+    function buildBotPdfLink(pid) { return `${getBotDmBase()}?start=pdf_${encodeURIComponent(pid)}`; }
+    function buildBotGrantLink(buyerId, pid) { return `${getBotDmBase()}?start=grant_${encodeURIComponent(buyerId)}_${encodeURIComponent(pid)}`; }
+    function openExternalOrTg(rawUrl) {
+      const url = normalizeUrl(rawUrl);
+      if (!url) return;
+      if (tg && /^https?:\/\/t\.me\//i.test(url) && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+    }
     function buildProductShareText(pid) {
       const p = state.products[pid];
       const link = buildProductLink(pid);
@@ -2571,7 +2587,7 @@
       const p = state.products[pid];
       if (!owned || !p) return;
       if (owned.hasInAppBook) openBookReader(owned.orderId, pid, p.name);
-      else if (owned.digitalUrl) window.open(owned.digitalUrl, "_blank");
+      else if (owned.digitalUrl) openExternalOrTg(owned.digitalUrl);
       else switchView("orders");
     }
 
@@ -3019,7 +3035,7 @@
           state.readProgress[pid] = { ...prev, lastReadAt: now };
           localStorage.setItem(uKey("read_progress"), JSON.stringify(state.readProgress));
           renderMyLibraryAndOrders();
-          window.open(url, "_blank");
+          openExternalOrTg(url);
         } else {
           toast("Added to My Library!");
           switchView("orders");
@@ -3608,7 +3624,7 @@
               ${item.digitalNote ? `<div style="font-size:0.78rem; color:var(--muted); margin-bottom:9px;">${esc(item.digitalNote)}</div>` : ''}
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 ${item.hasInAppBook ? `<button class="btn btn-primary btn-sm" onclick="openBookReader('${esc(item.id)}', '${esc(item.productId)}', '${esc(item.productName)}')">${SVG.book}<span>${isResuming ? t("continueReading") : t("readBook")}</span></button>` : ''}
-                ${item.digitalUrl ? `<a class="btn btn-accent btn-sm" href="${esc(item.digitalUrl)}" target="_blank">${SVG.link}<span>${t("openLink")}</span></a>` : ''}
+                ${item.digitalUrl ? `<button type="button" class="btn btn-accent btn-sm" onclick="openExternalOrTg('${esc(item.digitalUrl)}')">${SVG.link}<span>${item.digitalUrl.includes('?start=pdf_') ? t("openPdfBot") : t("openLink")}</span></button>` : ''}
               </div>` : `<p style="font-size:0.78rem; color:var(--danger);">Rental period expired.</p>`}
           </div>`;
       }).join("") : `<div class="card" style="text-align:center; padding:26px; color:var(--muted); font-size:0.84rem;">${t("noUnlocked")}</div>`;
@@ -4027,8 +4043,9 @@
           <div style="font-size:0.82rem; font-weight:700;">${esc(o.productName)}</div>
           <div style="font-size:0.74rem; color:var(--muted); margin:4px 0 8px;">${esc(o.customerName)} (${esc(o.phone)}) • <b>${fmtETB(o.total)}</b> • 10%: ${fmtETB(comm)} | 90%: ${fmtETB(net)}</div>
           ${o.paymentReceipt ? `<img src="${o.paymentReceipt}" style="width:100%; max-height:190px; object-fit:contain; border-radius:12px; background:var(--surface-soft); margin-bottom:9px;" />` : ''}
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${o.paymentStatus !== "Approved" ? `<button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveOrder('${esc(o.id)}')">Approve & Credit 90%</button>` : ''}
+            ${(o.paymentStatus === "Approved" && o.productType !== "PHYSICAL" && (prod?.isBotPdf || (o.digitalUrl && o.digitalUrl.includes("?start=pdf_")))) ? `<button class="btn btn-gold btn-sm" style="flex:1;" onclick="adminGrantPdfInBot('${esc(o.customerId)}', '${esc(o.productId)}')">Grant PDF (1-Tap)</button>` : ''}
             ${o.paymentStatus !== "Rejected" ? `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="adminRejectOrder('${esc(o.id)}')">Reject</button>` : ''}
           </div>
         </div>`;
@@ -4232,6 +4249,12 @@
       } catch (err) { toast("Delete failed: " + err.message); }
     }
 
+    function adminGrantPdfInBot(buyerId, pid) {
+      if (!isAdminAuth()) return toast("Admin only");
+      const bid = String(buyerId || "").trim();
+      if (!/^\d+$/.test(bid)) return toast("Invalid Telegram User ID: " + bid);
+      openExternalOrTg(buildBotGrantLink(bid, pid));
+    }
     async function adminApproveOrder(oid) {
       if (!isAdminAuth()) return toast("Admin login required");
       const o = state.orders[oid]; if (!o) return;
@@ -4346,6 +4369,19 @@
       }
     }
     function toggleRentFields() { document.getElementById("peRentBox").style.display = document.getElementById("peAllowRent").checked ? "grid" : "none"; }
+    function toggleBotPdfFields() {
+      const cb = document.getElementById("peIsBotPdf");
+      const inp = document.getElementById("peDigitalUrl");
+      if (!cb || !inp) return;
+      if (cb.checked) {
+        const curId = document.getElementById("peId").value.trim();
+        inp.value = curId ? buildBotPdfLink(curId) : `${getBotDmBase()}?start=pdf_AUTO`;
+        inp.readOnly = true;
+      } else {
+        inp.readOnly = false;
+        if (inp.value.includes("?start=pdf_")) inp.value = "";
+      }
+    }
     function updateCommissionPreview() {
       const price = Number(document.getElementById("pePrice").value || 0);
       const prev = document.getElementById("peNetPreview");
@@ -4371,7 +4407,8 @@
       document.getElementById("peCostWrap").style.display = (!asSeller && isAdminAuth()) ? "block" : "none";
       document.getElementById("peCreator").value = (asSeller ? state.sellerPages[safeKey(state.activeSellerId)]?.handle : "@arifon") || "@arifon";
       state.tempProdImgs = []; document.getElementById("peImgRow").innerHTML = "";
-      toggleProductTypeFields(); toggleRentFields(); updateCommissionPreview();
+      if (document.getElementById("peIsBotPdf")) document.getElementById("peIsBotPdf").checked = false;
+      toggleProductTypeFields(); toggleRentFields(); toggleBotPdfFields(); updateCommissionPreview();
 
       if (id && state.products[id]) {
         const p = state.products[id];
@@ -4392,7 +4429,10 @@
         document.getElementById("peRentPrice").value = p.rentPrice || "";
         document.getElementById("peRentDays").value = p.rentDays || 10;
         document.getElementById("peCoverUrl").value = p.coverUrl || "";
+        const isBotPdfItem = !!(p.isBotPdf || (v.url && v.url.includes("?start=pdf_")));
+        if (document.getElementById("peIsBotPdf")) document.getElementById("peIsBotPdf").checked = isBotPdfItem;
         document.getElementById("peDigitalUrl").value = v.url || "";
+        toggleBotPdfFields();
         document.getElementById("peBookText").value = v.bookText || "";
         document.getElementById("peDigitalNote").value = v.note || "";
         document.getElementById("peCreator").value = p.creator || "@arifon";
@@ -4428,6 +4468,7 @@
           id, sellerId: ownerSellerId, sellerAuthUid: ownerAuthUid, name: document.getElementById("peName").value.trim(),
           type, category: document.getElementById("peCat").value, readerLayout: chosenLayout,
           isFree: isFreeProd,
+          isBotPdf: type !== "PHYSICAL" && !!document.getElementById("peIsBotPdf")?.checked,
           price: isFreeProd ? 0 : (Number(document.getElementById("pePrice").value) || 0),
           allowRent: !isFreeProd && type !== "PHYSICAL" && document.getElementById("peAllowRent").checked,
           rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
@@ -4448,7 +4489,8 @@
           state.adminProductMeta[id] = { cost: internalCost };
         }
         if (type !== "PHYSICAL") {
-          const vault = { url: normalizeUrl(document.getElementById("peDigitalUrl").value), note: document.getElementById("peDigitalNote").value.trim(), bookText };
+          const finalDigitalUrl = prod.isBotPdf ? buildBotPdfLink(id) : normalizeUrl(document.getElementById("peDigitalUrl").value);
+          const vault = { url: finalDigitalUrl, note: document.getElementById("peDigitalNote").value.trim(), bookText };
           await fbPut(`digital_vault/${id}`, vault); state.digitalVault[id] = vault;
           if (bookText) {
             await fbPut(`digital_previews/${id}`, { previewPages: splitTextToPages(bookText, BASE_PAGE_WEIGHT).slice(0, 2) }).catch(() => {});
