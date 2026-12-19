@@ -479,6 +479,11 @@
 
     .detail-cover-box { position: relative; width: 100%; border-radius: 20px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); margin-bottom: 10px; }
     .detail-cover-img { width: 100%; max-height: 330px; object-fit: contain; background: var(--surface-soft); display: block; }
+    .more-seller-track { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .more-seller-track::-webkit-scrollbar { display: none; }
+    .more-seller-card { flex: 0 0 132px; width: 132px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; }
+    .more-seller-img { width: 100%; height: 92px; object-fit: cover; display: block; background: var(--surface); }
+    .sponsor-card { background: var(--surface); border: 1px dashed color-mix(in srgb, var(--gold) 60%, var(--border)); border-radius: 16px; padding: 12px 13px; margin-bottom: 12px; display: flex; align-items: center; gap: 11px; }
     .seller-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
     .seller-stat-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 13px; padding: 11px; }
     .seller-stat-lbl { font-size: 0.64rem; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
@@ -1125,6 +1130,10 @@
               <div class="form-group"><label>ወይም ID / Deep Link</label><input type="text" id="setBannerLink" placeholder="PRD-... / https://..." /></div>
               <div class="form-group"><label>Button Text</label><input type="text" id="setBannerBtnText" placeholder="ይመልከቱ" /></div>
             </div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="publishAnnouncementOnly()">Announcement ልቀቅ</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="clearAnnouncementOnly()">አጥፋ</button>
+            </div>
 
             <div class="divider">Home Sales Ticker (Auto + Custom Text)</div>
             <div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--surface-soft); padding:9px 11px; border-radius:11px;">
@@ -1134,6 +1143,24 @@
             <div class="form-group">
               <label>ተጨማሪ አነቃቂ መልእክቶች (በየመስመሩ 1 መልእክት)</label>
               <textarea id="setTickerCustom" rows="3" placeholder="90% ገቢ ለጸሐፊዎች — ሱቅዎን በነጻ ይክፈቱ&#10;አዲስ ነጻ መጽሐፍ — ዛሬውኑ ያንብቡ"></textarea>
+            </div>
+            <div style="margin-bottom:10px;">
+              <button type="button" class="btn btn-accent btn-sm" onclick="publishTickerOnly()">Ticker ልቀቅ</button>
+            </div>
+
+            <div class="divider">Sponsored Slot (Optional — Off by Default)</div>
+            <div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--surface-soft); padding:9px 11px; border-radius:11px;">
+              <input type="checkbox" id="setSponsorEnabled" style="width:auto;" />
+              <label for="setSponsorEnabled" style="margin:0; color:var(--ink);">በምርት ገጽ ስር Sponsored ቦታ አሳይ</label>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Sponsor Label</label><input type="text" id="setSponsorLabel" placeholder="SPONSORED" /></div>
+              <div class="form-group"><label>CTA Button</label><input type="text" id="setSponsorCta" placeholder="ይመልከቱ" /></div>
+            </div>
+            <div class="form-group"><label>Title</label><input type="text" id="setSponsorTitle" placeholder="የማስታወቂያ ርዕስ" /></div>
+            <div class="grid-2">
+              <div class="form-group"><label>Link (https://...)</label><input type="text" id="setSponsorLink" placeholder="https://t.me/..." /></div>
+              <div class="form-group"><label>Image URL (Optional)</label><input type="text" id="setSponsorImg" placeholder="https://..." /></div>
             </div>
 
             <div class="divider">Payment & Bot Links</div>
@@ -1342,7 +1369,14 @@
             <input type="checkbox" id="peIsBotPdf" style="width:auto;" onchange="toggleBotPdfFields()" />
             <label for="peIsBotPdf" style="margin:0; color:var(--ink);" data-i18n="peBotPdfLbl">በቦቱ የሚላክ Protected PDF (Auto-Link)</label>
           </div>
-          <div class="form-group"><label data-i18n="peLinkLbl">የምርቱ ሊንክ (Drive / Telegram)</label><input type="text" id="peDigitalUrl" placeholder="drive.google.com/..." /></div>
+          <div class="form-group">
+            <label data-i18n="peLinkLbl">የምርቱ ሊንክ (Drive / Telegram)</label>
+            <input type="text" id="peDigitalUrl" placeholder="drive.google.com/..." />
+            <div id="peUrlLockBar" style="display:none; margin-top:6px; align-items:center; justify-content:space-between; gap:8px; background:var(--gold-soft); padding:7px 10px; border-radius:10px;">
+              <span style="font-size:0.7rem; font-weight:700; color:var(--ink);">🔒 ሊንኩ ተቆልፏል (ለመቀየር የአድሚን ፈቃድ ያስፈልጋል)</span>
+              <button type="button" class="btn btn-gold btn-sm" onclick="requestSellerLinkChange()">ጠይቅ</button>
+            </div>
+          </div>
           <div class="form-group">
             <label data-i18n="peBookTxtLbl">በአፑ ውስጥ የሚነበብ ጽሑፍ (ራሱ በገጽ እና Template ይሠራዋል)</label>
             <textarea id="peBookText" rows="5" placeholder="ርዕስ በ # ወይም 1.1 ፣ ነጥብ በ • ፣ ሳጥን በ > መጀመር ይችላሉ..."></textarea>
@@ -1682,7 +1716,8 @@
         cbeNum: "1000649943188", cbeName: "Sora Taju",
         botLink: DEFAULT_BOT_LINK, supportTg: "sorataju1",
         banner: "", bannerProdId: "", bannerLink: "", bannerBtnText: "",
-        tickerEnabled: true, tickerCustom: "", broadcast: null
+        tickerEnabled: true, tickerCustom: "", broadcast: null,
+        sponsorEnabled: false, sponsorLabel: "SPONSORED", sponsorTitle: "", sponsorLink: "", sponsorCta: "", sponsorImg: "" 
       },
       chkProduct: null, chkPlan: "BUY", chkPayMethod: "Telebirr", chkReceiptBase64: "",
       // Horizontal Book Reader State
@@ -2894,6 +2929,8 @@
               </form>`
             : `<div style="margin-top:10px; padding:9px 11px; border-radius:10px; background:var(--surface-soft); font-size:0.74rem; color:var(--muted); text-align:center;">${t("buyToReview")}</div>`}
         </div>
+        ${renderSponsoredSlotHTML()}
+        ${renderMoreFromSellerHTML(sellerId, pid, sp?.name || creatorLabel)}
       `;
       switchView("detail");
     }
@@ -4218,6 +4255,14 @@
       document.getElementById("setBannerBtnText").value = state.settings.bannerBtnText || "";
       document.getElementById("setTickerEnabled").checked = state.settings.tickerEnabled !== false;
       document.getElementById("setTickerCustom").value = state.settings.tickerCustom || "";
+      if (document.getElementById("setSponsorEnabled")) {
+        document.getElementById("setSponsorEnabled").checked = !!state.settings.sponsorEnabled;
+        document.getElementById("setSponsorLabel").value = state.settings.sponsorLabel || "SPONSORED";
+        document.getElementById("setSponsorTitle").value = state.settings.sponsorTitle || "";
+        document.getElementById("setSponsorLink").value = state.settings.sponsorLink || "";
+        document.getElementById("setSponsorCta").value = state.settings.sponsorCta || "";
+        document.getElementById("setSponsorImg").value = state.settings.sponsorImg || "";
+      }
     }
 
     async function togglePinProduct(pid, pinned) { if (!isAdminAuth()) return toast("Admin only"); await fbPatch(`products/${pid}`, { pinned }); state.products[pid].pinned = pinned; toast(pinned?"Pinned!":"Unpinned"); renderPinnedStrip(); renderCatalog(); renderAdminAll(); }
@@ -4499,6 +4544,10 @@
       document.getElementById("peCreator").value = (asSeller ? state.sellerPages[safeKey(state.activeSellerId)]?.handle : "@arifon") || "@arifon";
       state.tempProdImgs = []; document.getElementById("peImgRow").innerHTML = "";
       if (document.getElementById("peIsBotPdf")) document.getElementById("peIsBotPdf").checked = false;
+      const urlInp = document.getElementById("peDigitalUrl");
+      const lockBar = document.getElementById("peUrlLockBar");
+      if (urlInp) urlInp.readOnly = false;
+      if (lockBar) lockBar.style.display = "none";
       toggleProductTypeFields(); toggleRentFields(); toggleBotPdfFields(); updateCommissionPreview();
 
       if (id && state.products[id]) {
@@ -4524,6 +4573,10 @@
         if (document.getElementById("peIsBotPdf")) document.getElementById("peIsBotPdf").checked = isBotPdfItem;
         document.getElementById("peDigitalUrl").value = v.url || "";
         toggleBotPdfFields();
+        if (asSeller && v.url && !isBotPdfItem) {
+          document.getElementById("peDigitalUrl").readOnly = true;
+          if (document.getElementById("peUrlLockBar")) document.getElementById("peUrlLockBar").style.display = "flex";
+        }
         document.getElementById("peBookText").value = v.bookText || "";
         document.getElementById("peDigitalNote").value = v.note || "";
         document.getElementById("peCreator").value = p.creator || "@arifon";
@@ -4580,7 +4633,9 @@
           state.adminProductMeta[id] = { cost: internalCost };
         }
         if (type !== "PHYSICAL") {
-          const finalDigitalUrl = prod.isBotPdf ? buildBotPdfLink(id) : normalizeUrl(document.getElementById("peDigitalUrl").value);
+          const existingVaultUrl = (state.digitalVault[id] && state.digitalVault[id].url) || "";
+          const rawUrlVal = (state.editingAsSeller && existingVaultUrl && !prod.isBotPdf) ? existingVaultUrl : document.getElementById("peDigitalUrl").value;
+          const finalDigitalUrl = prod.isBotPdf ? buildBotPdfLink(id) : normalizeUrl(rawUrlVal);
           const vault = { url: finalDigitalUrl, note: document.getElementById("peDigitalNote").value.trim(), bookText };
           await fbPut(`digital_vault/${id}`, vault); state.digitalVault[id] = vault;
           if (bookText) {
@@ -4612,6 +4667,100 @@
       sendNotif(state.sourcing[sid].buyerAuthUid, `Quote (${sid})`, `${fmtETB(patch.quotedPrice)} — ${patch.quoteNote}`);
       closeModal("adminSourcingModal"); toast("Sent!"); renderAdminAll();
     }
+    function renderSponsoredSlotHTML() {
+      const s = state.settings || {};
+      if (!s.sponsorEnabled || !(s.sponsorTitle || "").trim()) return "";
+      const supportUrl = `https://t.me/${esc(s.supportTg || "sorataju1")}`;
+      const imgHtml = s.sponsorImg ? `<img src="${esc(normalizeUrl(s.sponsorImg))}" style="width:46px; height:46px; border-radius:10px; object-fit:cover; flex-shrink:0;" />` : "";
+      const linkUrl = normalizeUrl(s.sponsorLink || "");
+      return `
+        <div class="sponsor-card">
+          ${imgHtml}
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px;">
+              <span class="badge badge-warn" style="font-size:0.58rem; padding:1px 6px;">${esc(s.sponsorLabel || "SPONSORED")}</span>
+              <a href="${supportUrl}" target="_blank" style="font-size:0.66rem; color:var(--muted); text-decoration:none; font-weight:700;">Advertise here →</a>
+            </div>
+            <div style="font-size:0.83rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.sponsorTitle)}</div>
+          </div>
+          ${linkUrl ? `<button type="button" class="btn btn-soft btn-sm" onclick="openExternalOrTg('${esc(linkUrl)}')">${esc(s.sponsorCta || "Open")}</button>` : ""}
+        </div>`;
+    }
+
+    function renderMoreFromSellerHTML(sellerId, currentPid, sellerName) {
+      const others = Object.values(state.products || {})
+        .filter(p => p && !p.archived && p.status === "PUBLISHED" && String(p.sellerId || "ARIFON_ADMIN") === String(sellerId) && p.id !== currentPid)
+        .slice(0, 8);
+      if (!others.length) return "";
+      const cards = others.map(p => {
+        const cov = (p.images && p.images[0]) || p.coverUrl || "https://via.placeholder.com/200x160/ECEAE3/0F254A?text=ARIFON";
+        const isFree = p.type !== "PHYSICAL" && (p.isFree || Number(p.price) === 0);
+        return `
+          <div class="more-seller-card" onclick="openProductDetail('${esc(p.id)}')">
+            <img class="more-seller-img" src="${esc(cov)}" loading="lazy" />
+            <div style="padding:7px 8px;">
+              <div style="font-size:0.72rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</div>
+              <div class="mono" style="font-size:0.69rem; font-weight:800; color:var(--primary);">${isFree ? t("freeBtn") : fmtETB(p.price)}</div>
+            </div>
+          </div>`;
+      }).join("");
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+            <h3 style="font-size:0.9rem;">More from ${esc(sellerName)}</h3>
+            <button type="button" class="btn btn-soft btn-sm" onclick="openPublicSellerPage('${esc(sellerId)}')">See all →</button>
+          </div>
+          <div class="more-seller-track">${cards}</div>
+        </div>`;
+    }
+
+    async function publishAnnouncementOnly() {
+      if (!isAdminAuth()) return toast("Admin only");
+      const patch = {
+        banner: document.getElementById("setBanner").value.trim(),
+        bannerProdId: document.getElementById("setBannerProdSelect").value || "",
+        bannerLink: document.getElementById("setBannerLink").value.trim(),
+        bannerBtnText: document.getElementById("setBannerBtnText").value.trim()
+      };
+      await fbPatch("settings", patch);
+      Object.assign(state.settings, patch);
+      renderAnnouncementBoard();
+      toast(patch.banner ? "Announcement published!" : "Announcement hidden.");
+    }
+    async function clearAnnouncementOnly() {
+      if (!isAdminAuth()) return toast("Admin only");
+      document.getElementById("setBanner").value = "";
+      await publishAnnouncementOnly();
+    }
+    async function publishTickerOnly() {
+      if (!isAdminAuth()) return toast("Admin only");
+      const patch = {
+        tickerEnabled: document.getElementById("setTickerEnabled").checked,
+        tickerCustom: document.getElementById("setTickerCustom").value.trim()
+      };
+      await fbPatch("settings", patch);
+      Object.assign(state.settings, patch);
+      renderSalesTicker();
+      toast("Ticker updated!");
+    }
+
+    async function requestSellerLinkChange() {
+      const pid = document.getElementById("peId").value.trim();
+      const prodName = document.getElementById("peName").value.trim();
+      const curUrl = document.getElementById("peDigitalUrl").value.trim();
+      const newUrl = await uiPrompt("የሊንክ ቅያሬ ጥያቄ", `ለ ${prodName || pid} አዲሱን ሊንክ ያስገቡ (በአድሚን ይጸድቃል)፦`, curUrl, "ጥያቄ ላክ");
+      if (!newUrl) return;
+      const tid = `LNK-${Date.now().toString().slice(-6)}`;
+      const sellerLabel = state.sellerPages[safeKey(state.activeSellerId)]?.name || state.activeSellerId || "Seller";
+      await fbPut(`tickets/${tid}`, {
+        id: tid, refId: pid, type: "Link Change Request",
+        message: `Current: ${curUrl} -> Requested: ${newUrl}`,
+        customerName: sellerLabel, status: "Open", createdAt: new Date().toISOString()
+      });
+      await sendNotif(ADMIN_AUTH_UID, `Link Change: ${pid}`, `${sellerLabel} requested link change.`);
+      toast("ጥያቄዎ ለአድሚን ተልኳል!");
+    }
+
     async function saveSettings(e) {
       e.preventDefault();
       if (!isAdminAuth()) return toast("Admin only");
@@ -4628,7 +4777,13 @@
         bannerBtnText: document.getElementById("setBannerBtnText").value.trim(),
         tickerEnabled: document.getElementById("setTickerEnabled").checked,
         tickerCustom: document.getElementById("setTickerCustom").value.trim(),
-        broadcast: state.settings.broadcast || null
+        broadcast: state.settings.broadcast || null,
+        sponsorEnabled: !!document.getElementById("setSponsorEnabled")?.checked,
+        sponsorLabel: (document.getElementById("setSponsorLabel")?.value || "SPONSORED").trim(),
+        sponsorTitle: (document.getElementById("setSponsorTitle")?.value || "").trim(),
+        sponsorLink: (document.getElementById("setSponsorLink")?.value || "").trim(),
+        sponsorCta: (document.getElementById("setSponsorCta")?.value || "").trim(),
+        sponsorImg: (document.getElementById("setSponsorImg")?.value || "").trim()
       };
       await fbPut("settings", s); state.settings = s; toast("Saved!"); loadAllData();
     }
