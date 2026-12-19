@@ -262,29 +262,42 @@
     .detail-cover-box.book-stage {
       position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      padding: 24px 16px;
-      background: radial-gradient(circle at 50% 35%, rgba(200, 155, 84, 0.16) 0%, rgba(15, 37, 74, 0.08) 58%, rgba(15, 37, 74, 0.14) 100%);
+      padding: 26px 16px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(200, 155, 84, 0.28) 0%, rgba(200, 155, 84, 0) 56%),
+        linear-gradient(145deg, #0B1B36 0%, #15315E 52%, #0C1F3D 100%);
+      border-color: rgba(200, 155, 84, 0.28);
     }
     body[data-theme="dark"] .detail-cover-box.book-stage {
-      background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.18) 0%, rgba(15, 23, 42, 0.65) 60%, rgba(10, 15, 28, 0.92) 100%);
+      background:
+        radial-gradient(circle at 50% 38%, rgba(59, 130, 246, 0.26) 0%, rgba(59, 130, 246, 0) 56%),
+        linear-gradient(145deg, #090F1E 0%, #142038 52%, #0A1020 100%);
+      border-color: rgba(59, 130, 246, 0.24);
     }
     body[data-theme="cream"] .detail-cover-box.book-stage {
-      background: radial-gradient(circle at 50% 35%, rgba(166, 124, 82, 0.18) 0%, rgba(122, 84, 62, 0.08) 60%, rgba(111, 78, 55, 0.15) 100%);
+      background:
+        radial-gradient(circle at 50% 38%, rgba(212, 163, 89, 0.28) 0%, rgba(212, 163, 89, 0) 56%),
+        linear-gradient(145deg, #4E3424 0%, #6F4E37 52%, #472E1F 100%);
+      border-color: rgba(166, 124, 82, 0.32);
     }
-    .detail-cover-box.book-stage::after {
-      content: "ARIFON";
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg);
-      font-family: 'Space Grotesk', sans-serif; font-size: 3.4rem; font-weight: 800; letter-spacing: 0.18em;
-      color: transparent; -webkit-text-stroke: 1.5px rgba(15, 37, 74, 0.09);
+    .detail-cover-box.book-stage::before {
+      content: "ARIFON   ARIFON";
+      position: absolute; left: 50%; top: 18%; transform: translate(-50%, -50%) rotate(-10deg);
+      font-family: 'Space Grotesk', sans-serif; font-size: 2.3rem; font-weight: 800; letter-spacing: 0.22em;
+      color: transparent; -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.11);
       pointer-events: none; user-select: none; z-index: 0; white-space: nowrap;
     }
-    body[data-theme="dark"] .detail-cover-box.book-stage::after {
-      -webkit-text-stroke: 1.5px rgba(248, 250, 252, 0.08);
+    .detail-cover-box.book-stage::after {
+      content: "ARIFON   ARIFON";
+      position: absolute; left: 50%; top: 82%; transform: translate(-50%, -50%) rotate(-10deg);
+      font-family: 'Space Grotesk', sans-serif; font-size: 2.3rem; font-weight: 800; letter-spacing: 0.22em;
+      color: transparent; -webkit-text-stroke: 1.2px rgba(200, 155, 84, 0.14);
+      pointer-events: none; user-select: none; z-index: 0; white-space: nowrap;
     }
-    body[data-theme="cream"] .detail-cover-box.book-stage::after {
-      -webkit-text-stroke: 1.5px rgba(111, 78, 55, 0.10);
+    .detail-cover-box.book-stage .detail-book-3d {
+      position: relative; z-index: 2;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
     }
-    .detail-cover-box.book-stage .detail-book-3d { position: relative; z-index: 2; }
     .rate-stars-row { display: flex; justify-content: center; gap: 8px; margin: 10px 0 14px; }
     .rate-star-btn {
       width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border);
