@@ -229,10 +229,54 @@
       grid-template-columns: 98px 1fr; gap: 13px; align-items: start; cursor: pointer;
     }
     .book-cover-wrap {
-      width: 98px; height: 136px; border-radius: 12px;
+      position: relative; width: 98px; height: 136px; border-radius: 12px;
       overflow: hidden; background: var(--surface-soft); cursor: pointer;
     }
     .book-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Realistic 3D Book Spine & Glossy Cover Effect (Auto-applied to Books only) */
+    .book-cover-wrap.book-fx {
+      border-radius: 4px 12px 12px 4px;
+      box-shadow: -3px 6px 14px rgba(15, 37, 74, 0.22), 0 2px 5px rgba(0, 0, 0, 0.12);
+    }
+    .book-cover-wrap.book-fx::before,
+    .pin-img-wrap.book-fx::before,
+    .detail-book-3d::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background: linear-gradient(90deg,
+        rgba(0, 0, 0, 0.34) 0%,
+        rgba(255, 255, 255, 0.45) 3.2%,
+        rgba(0, 0, 0, 0.16) 6.5%,
+        rgba(255, 255, 255, 0.26) 9.2%,
+        rgba(0, 0, 0, 0.14) 11.8%,
+        rgba(0, 0, 0, 0) 16.5%,
+        rgba(255, 255, 255, 0.05) 82%,
+        rgba(0, 0, 0, 0.12) 100%
+      );
+    }
+    .book-cover-wrap.book-fx::after,
+    .detail-book-3d::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+      border-radius: inherit;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.36), inset -2px 0 3px rgba(0, 0, 0, 0.12);
+    }
+    .detail-cover-box.book-stage {
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px 16px;
+      background: radial-gradient(circle at 50% 42%, var(--surface) 0%, var(--surface-soft) 100%);
+    }
+    .detail-book-3d {
+      position: relative; display: inline-block; max-width: 225px;
+      border-radius: 5px 14px 14px 5px; overflow: hidden;
+      box-shadow: -8px 14px 26px rgba(15, 37, 74, 0.28), 0 4px 10px rgba(0, 0, 0, 0.14);
+    }
+    body[data-theme="dark"] .detail-book-3d {
+      box-shadow: -8px 16px 32px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .detail-book-3d .detail-cover-img {
+      width: auto; max-width: 100%; max-height: 300px; object-fit: cover;
+      background: transparent; display: block;
+    }
     .book-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     .book-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .book-title { font-size: 0.96rem; font-weight: 800; line-height: 1.28; cursor: pointer; flex: 1; }
@@ -2384,9 +2428,10 @@
       const items = pinned.length >= 2 ? [...pinned, ...pinned] : pinned;
       track.innerHTML = items.map(p => {
         const cover = (p.images && p.images[0]) || p.coverUrl || "https://via.placeholder.com/200x160/ECEAE3/0F254A?text=ARIFON";
+        const pinFx = isBookProduct(p) ? "book-fx" : "";
         return `
           <div class="pin-card" onclick="openProductDetail('${esc(p.id)}')">
-            <div class="pin-img-wrap"><img class="pin-img" src="${esc(cover)}" loading="lazy" /></div>
+            <div class="pin-img-wrap ${pinFx}"><img class="pin-img" src="${esc(cover)}" loading="lazy" /></div>
             <div class="pin-body">
               <div class="pin-title">${esc(p.name)}</div>
               <div class="pin-price mono">${(p.type !== "PHYSICAL" && (p.isFree || Number(p.price) === 0)) ? t("freeBtn") : fmtETB(p.price)}</div>
@@ -2456,6 +2501,12 @@
       const isFree = p?.type !== "PHYSICAL" && (p?.isFree || Number(p?.price) === 0);
       const isArifonOwned = (p?.sellerId || "ARIFON_ADMIN") === "ARIFON_ADMIN";
       return (isFree && isArifonOwned) ? raw * 3 : raw;
+    }
+
+    function isBookProduct(p) {
+      if (!p || p.type === "PHYSICAL") return false;
+      const bookCats = ["E-books", "Poetry", "Study Notes"];
+      return bookCats.includes(p.category) || Number(p.pageCount || 0) > 0;
     }
 
     function getSellerTrustInfo(sellerId) {
@@ -2543,9 +2594,11 @@
       const trust = getSellerTrustInfo(sellerId);
       const prt = getAvgRating(p.id);
 
+      const bookFxCls = isBookProduct(p) ? "book-fx" : "";
+
       return `
         <div class="book-card" onclick="openProductDetail('${esc(p.id)}')">
-          <div class="book-cover-wrap">
+          <div class="book-cover-wrap ${bookFxCls}">
             <img class="book-cover" src="${esc(cover)}" loading="lazy" />
           </div>
           <div class="book-info">
@@ -2688,9 +2741,14 @@
       const selfUrl = buildProductLink(pid);
       const revs = Object.values(state.reviews[pid] || {}).filter(Boolean).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
 
+      const isBookFx = isBookProduct(p);
+
       document.getElementById("productDetailContent").innerHTML = `
-        <div class="detail-cover-box">
-          <img id="detailMainImg" class="detail-cover-img" src="${esc(imgs[0])}" />
+        <div class="detail-cover-box ${isBookFx ? 'book-stage' : ''}">
+          ${isBookFx
+            ? `<div class="detail-book-3d"><img id="detailMainImg" class="detail-cover-img" src="${esc(imgs[0])}" /></div>`
+            : `<img id="detailMainImg" class="detail-cover-img" src="${esc(imgs[0])}" />`
+          }
         </div>
         ${imgs.length > 1 ? `<div style="display:flex; gap:8px; overflow-x:auto; margin-bottom:12px;">
           ${imgs.map(src => `<img src="${esc(src)}" onclick="document.getElementById('detailMainImg').src='${esc(src)}'" style="width:62px; height:62px; object-fit:cover; border-radius:11px; border:2px solid var(--border); cursor:pointer;" />`).join("")}
