@@ -530,7 +530,14 @@
     .more-seller-track::-webkit-scrollbar { display: none; }
     .more-seller-card { flex: 0 0 132px; width: 132px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; }
     .more-seller-img { width: 100%; height: 92px; object-fit: cover; display: block; background: var(--surface); }
-    .sponsor-card { background: var(--surface); border: 1px dashed color-mix(in srgb, var(--gold) 60%, var(--border)); border-radius: 16px; padding: 12px 13px; margin-bottom: 12px; display: flex; align-items: center; gap: 11px; }
+    .sponsor-wrap { margin-bottom: 12px; }
+    .sponsor-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 3px 6px; }
+    .sponsor-label { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .sponsor-adv-link { font-size: 0.7rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+    .sponsor-card { background: var(--surface); border: 1px dashed color-mix(in srgb, var(--gold) 60%, var(--border)); border-radius: 16px; padding: 12px 13px; display: flex; align-items: center; gap: 11px; box-shadow: var(--shadow-sm); }
+    .sponsor-banner-box { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm); cursor: pointer; }
+    .sponsor-banner-box img { width: 100%; max-height: 210px; object-fit: cover; display: block; }
+    .sponsor-ad-pill { position: absolute; top: 9px; left: 9px; background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 0.62rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; backdrop-filter: blur(4px); }
     .seller-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
     .seller-stat-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 13px; padding: 11px; }
     .seller-stat-lbl { font-size: 0.64rem; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
@@ -1215,17 +1222,41 @@
               <button type="button" class="btn btn-accent btn-sm" onclick="publishTickerOnly()">Ticker ልቀቅ</button>
             </div>
 
-            <div class="divider">Sponsored Slot (Text-Only — 0 Load)</div>
+            <div class="divider">Sponsored Slot (Text-Only ወይም Image Banner)</div>
             <div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--surface-soft); padding:9px 11px; border-radius:11px;">
               <input type="checkbox" id="setSponsorEnabled" style="width:auto;" />
-              <label for="setSponsorEnabled" style="margin:0; color:var(--ink);">በምርት ገጽ ስር Text-Only Sponsored አሳይ</label>
+              <label for="setSponsorEnabled" style="margin:0; color:var(--ink);">በምርት ገጽ ስር Sponsored ቦታ አሳይ</label>
             </div>
             <div class="grid-2">
-              <div class="form-group"><label>Sponsor Label</label><input type="text" id="setSponsorLabel" placeholder="SPONSORED" /></div>
-              <div class="form-group"><label>CTA Button</label><input type="text" id="setSponsorCta" placeholder="ይመልከቱ" /></div>
+              <div class="form-group"><label>Sponsor Label</label><input type="text" id="setSponsorLabel" placeholder="SPONSORED • ARIFON" /></div>
+              <div class="form-group"><label>CTA Button (Text-Only)</label><input type="text" id="setSponsorCta" placeholder="ይመልከቱ" /></div>
             </div>
-            <div class="form-group"><label>Title</label><input type="text" id="setSponsorTitle" placeholder="የማስታወቂያ ርዕስ" /></div>
+            <div class="form-group"><label>Title (ለText-Only ወይም Caption)</label><input type="text" id="setSponsorTitle" placeholder="የማስታወቂያ ርዕስ" /></div>
             <div class="form-group"><label>Link (https://...)</label><input type="text" id="setSponsorLink" placeholder="https://t.me/ArifonDigital" /></div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Banner ፎቶ (Optional — Image Mode)</label>
+                <input type="file" id="setSponsorImgFile" accept="image/*" onchange="handleSponsorImg(event)" />
+              </div>
+              <div class="form-group">
+                <label>የሚቆይበት ጊዜ (Expiry)</label>
+                <select id="setSponsorExpiryHours">
+                  <option value="0">ያለ ገደብ</option>
+                  <option value="24">24 ሰዓት (1 ቀን)</option>
+                  <option value="48">48 ሰዓት (2 ቀን)</option>
+                  <option value="72">72 ሰዓት (3 ቀን)</option>
+                  <option value="168">7 ቀን (1 ሳምንት)</option>
+                </select>
+              </div>
+            </div>
+            <div id="setSponsorImgPreviewWrap" style="display:none; position:relative; margin-bottom:10px;">
+              <img id="setSponsorImgPreview" style="width:100%; max-height:140px; object-fit:cover; border-radius:12px; border:1px solid var(--border); display:block;" />
+              <button type="button" class="btn btn-danger btn-sm" style="position:absolute; top:7px; right:7px; padding:4px 9px;" onclick="clearSponsorImg()">× ፎቶ አጥፋ</button>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <button type="button" class="btn btn-gold btn-sm" onclick="publishSponsorOnly()">Sponsor ልቀቅ</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="clearSponsorOnly()">አጥፋ</button>
+            </div>
 
             <div class="divider">Payment & Bot Links</div>
             <div class="grid-2">
@@ -1827,7 +1858,7 @@
       chkProduct: null, chkPlan: "BUY", chkPayMethod: "Telebirr", chkReceiptBase64: "",
       // Horizontal Book Reader State
       readerRawText: "", readerPages: [], readerPageIdx: 0, readerFontSize: 16, readerPaper: "white", readerLayout: "standard", readerBookId: "", readerTitle: "", readerIsPreview: false, readerPreviewProdId: null, adminOrderFilter: "Pending",
-      editingAsSeller: false, tempProdImgs: [], tempSellerAvatar: "", tempRegLogo: "", tempBroadcastImg: "",
+      editingAsSeller: false, tempProdImgs: [], tempSellerAvatar: "", tempRegLogo: "", tempBroadcastImg: "", tempSponsorImg: "", sponsorImgCleared: false,
       endRatingValue: 0,
       pinScrollPaused: false
     };
@@ -4496,6 +4527,13 @@
         document.getElementById("setSponsorTitle").value = state.settings.sponsorTitle || "";
         document.getElementById("setSponsorLink").value = state.settings.sponsorLink || "";
         document.getElementById("setSponsorCta").value = state.settings.sponsorCta || "";
+        const spWrap = document.getElementById("setSponsorImgPreviewWrap");
+        const spPrev = document.getElementById("setSponsorImgPreview");
+        const curSpImg = state.sponsorImgCleared ? "" : (state.tempSponsorImg || state.settings.sponsorImg || "");
+        if (spWrap && spPrev) {
+          if (curSpImg) { spPrev.src = curSpImg; spWrap.style.display = "block"; }
+          else { spPrev.src = ""; spWrap.style.display = "none"; }
+        }
       }
     }
 
@@ -4953,20 +4991,110 @@
     }
     function renderSponsoredSlotHTML() {
       const s = state.settings || {};
-      if (!s.sponsorEnabled || !(s.sponsorTitle || "").trim()) return "";
+      if (!s.sponsorEnabled) return "";
+      if (s.sponsorExpiresAt && Date.now() > Number(s.sponsorExpiresAt)) return "";
+      const hasImg = !!(s.sponsorImg && String(s.sponsorImg).trim());
+      const hasTitle = !!(s.sponsorTitle && String(s.sponsorTitle).trim());
+      if (!hasImg && !hasTitle) return "";
       const supportUrl = `https://t.me/${esc(s.supportTg || "sorataju1")}`;
       const linkUrl = normalizeUrl(s.sponsorLink || "");
-      return `
-        <div class="sponsor-card">
-          <div style="min-width:0; flex:1;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
-              <span class="badge badge-warn" style="font-size:0.58rem; padding:1px 6px;">${esc(s.sponsorLabel || "SPONSORED")}</span>
-              <a href="${supportUrl}" target="_blank" style="font-size:0.66rem; color:var(--muted); text-decoration:none; font-weight:700;">Advertise here →</a>
+      const label = esc(s.sponsorLabel || "SPONSORED");
+
+      if (hasImg) {
+        const clickAttr = linkUrl ? `onclick="openExternalOrTg('${esc(linkUrl)}')"` : "";
+        return `
+          <div class="sponsor-wrap">
+            <div class="sponsor-top">
+              <span class="sponsor-label">${label}</span>
+              <a class="sponsor-adv-link" href="${supportUrl}" target="_blank">Advertise here →</a>
             </div>
-            <div style="font-size:0.84rem; font-weight:800; line-height:1.35;">${esc(s.sponsorTitle)}</div>
+            <div class="sponsor-banner-box" ${clickAttr}>
+              <span class="sponsor-ad-pill">AD</span>
+              <img src="${esc(s.sponsorImg)}" loading="lazy" alt="Sponsored" />
+              ${hasTitle ? `<div style="padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="font-size:0.8rem; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(s.sponsorTitle)}</div>
+                ${linkUrl ? `<span class="badge badge-blue" style="flex-shrink:0;">${esc(s.sponsorCta || "Open")}</span>` : ""}
+              </div>` : ""}
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="sponsor-wrap">
+          <div class="sponsor-top">
+            <span class="sponsor-label">${label}</span>
+            <a class="sponsor-adv-link" href="${supportUrl}" target="_blank">Advertise here →</a>
           </div>
-          ${linkUrl ? `<button type="button" class="btn btn-soft btn-sm" onclick="openExternalOrTg('${esc(linkUrl)}')">${esc(s.sponsorCta || "Open")}</button>` : ""}
+          <div class="sponsor-card">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:0.84rem; font-weight:800; line-height:1.35;">${esc(s.sponsorTitle)}</div>
+            </div>
+            ${linkUrl ? `<button type="button" class="btn btn-soft btn-sm" onclick="openExternalOrTg('${esc(linkUrl)}')">${esc(s.sponsorCta || "Open")}</button>` : ""}
+          </div>
         </div>`;
+    }
+
+    async function handleSponsorImg(e) {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        state.tempSponsorImg = await compressImg(f, 720);
+        state.sponsorImgCleared = false;
+        const wrap = document.getElementById("setSponsorImgPreviewWrap");
+        const prev = document.getElementById("setSponsorImgPreview");
+        if (prev && wrap) { prev.src = state.tempSponsorImg; wrap.style.display = "block"; }
+      } catch (_) { toast("Image upload failed"); }
+    }
+    function clearSponsorImg() {
+      state.tempSponsorImg = "";
+      state.sponsorImgCleared = true;
+      const inp = document.getElementById("setSponsorImgFile");
+      if (inp) inp.value = "";
+      const wrap = document.getElementById("setSponsorImgPreviewWrap");
+      const prev = document.getElementById("setSponsorImgPreview");
+      if (prev) prev.src = "";
+      if (wrap) wrap.style.display = "none";
+    }
+    function buildSponsorPatch() {
+      const hrs = Number(document.getElementById("setSponsorExpiryHours")?.value || 0);
+      const sponsorExpiresAt = hrs > 0 ? (Date.now() + hrs * 3600000) : 0;
+      const finalImg = state.sponsorImgCleared ? "" : (state.tempSponsorImg || state.settings.sponsorImg || "");
+      return {
+        sponsorEnabled: !!document.getElementById("setSponsorEnabled")?.checked,
+        sponsorLabel: (document.getElementById("setSponsorLabel")?.value || "SPONSORED").trim(),
+        sponsorTitle: (document.getElementById("setSponsorTitle")?.value || "").trim(),
+        sponsorLink: (document.getElementById("setSponsorLink")?.value || "").trim(),
+        sponsorCta: (document.getElementById("setSponsorCta")?.value || "").trim(),
+        sponsorImg: finalImg,
+        sponsorExpiresAt
+      };
+    }
+    async function publishSponsorOnly() {
+      if (!isAdminAuth()) return toast("Admin only");
+      const patch = buildSponsorPatch();
+      if (!patch.sponsorImg && !patch.sponsorTitle) {
+        return toast("እባክዎ Title ወይም Banner ፎቶ ያስገቡ!");
+      }
+      patch.sponsorEnabled = true;
+      if (document.getElementById("setSponsorEnabled")) document.getElementById("setSponsorEnabled").checked = true;
+      try {
+        await fbPatch("settings", patch);
+        Object.assign(state.settings, patch);
+        state.tempSponsorImg = "";
+        state.sponsorImgCleared = false;
+        toast(patch.sponsorImg ? "Sponsored Banner published!" : "Sponsored Text published!");
+        renderAdminAll();
+      } catch (err) { toast("Error: " + err.message); }
+    }
+    async function clearSponsorOnly() {
+      if (!isAdminAuth()) return toast("Admin only");
+      const patch = { sponsorEnabled: false, sponsorImg: "", sponsorExpiresAt: 0 };
+      try {
+        await fbPatch("settings", patch);
+        Object.assign(state.settings, patch);
+        clearSponsorImg();
+        if (document.getElementById("setSponsorEnabled")) document.getElementById("setSponsorEnabled").checked = false;
+        toast("Sponsored slot hidden.");
+      } catch (err) { toast("Error: " + err.message); }
     }
 
     function openSellerAnalytics(pid = null) {
@@ -5119,11 +5247,7 @@
         tickerEnabled: document.getElementById("setTickerEnabled").checked,
         tickerCustom: document.getElementById("setTickerCustom").value.trim(),
         broadcast: state.settings.broadcast || null,
-        sponsorEnabled: !!document.getElementById("setSponsorEnabled")?.checked,
-        sponsorLabel: (document.getElementById("setSponsorLabel")?.value || "SPONSORED").trim(),
-        sponsorTitle: (document.getElementById("setSponsorTitle")?.value || "").trim(),
-        sponsorLink: (document.getElementById("setSponsorLink")?.value || "").trim(),
-        sponsorCta: (document.getElementById("setSponsorCta")?.value || "").trim()
+        ...buildSponsorPatch()
       };
       await fbPut("settings", s); state.settings = s; toast("Saved!"); loadAllData();
     }
