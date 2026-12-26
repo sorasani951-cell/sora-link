@@ -210,7 +210,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-in">
-      <a class="brand" href="index.html">
+      <a class="brand" href="index.html?tab=seller">
         <div class="brand-mark">
           <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
             <path d="M32 10L11 50H21.5L26 41L32 29.5L38 41L42.5 50H53L32 10Z" fill="#FFFFFF"/>
@@ -396,7 +396,7 @@
       <h2 data-am="የመጀመሪያውን ምርትዎን ዛሬ ይጀምሩ!" data-en="Launch your first digital product today!"></h2>
       <p data-am="ትልቅ ነገር አይጠብቁ — አንድ ችግር የሚፈታ ቀላል PDF ወይም Template ዛሬ ይጫኑ።" data-en="Start small, solve one real problem, and grow from your very first sale."></p>
       <div class="cta-btns">
-        <a class="btn btn-gold" href="index.html" data-am="🛍️ ወደ ARIFON ተመለስ" data-en="🛍️ Back to ARIFON"></a>
+        <a class="btn btn-gold" href="index.html?tab=seller" data-am="🛍️ ወደ ARIFON ተመለስ" data-en="🛍️ Back to ARIFON"></a>
         <a class="btn btn-ghost" href="promo.html" data-am="🎨 Promo Kit ክፈት" data-en="🎨 Open Promo Kit"></a>
       </div>
     </section>
@@ -404,7 +404,18 @@
 
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
+    if (tg) {
+      try {
+        tg.ready(); tg.expand();
+        if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+        if (tg.BackButton) {
+          tg.BackButton.show();
+          tg.BackButton.onClick(() => { window.location.href = "index.html?tab=seller"; });
+        }
+      } catch (_) {}
+    }
+    try { history.replaceState({ v: "g" }, "", location.pathname + location.search); history.pushState({ v: "guard" }, "", "#guide"); } catch (_) {}
+    window.addEventListener("popstate", () => { window.location.href = "index.html?tab=seller"; });
 
     let lang = localStorage.getItem("arifon_lang") || "am";
     let theme = localStorage.getItem("arifon_theme") === "dark" ? "dark" : "cream";
