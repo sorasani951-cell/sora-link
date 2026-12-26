@@ -1937,6 +1937,33 @@
     function buildBotGrantLink(buyerId, pid) { return `${getBotDmBase()}?start=grant_${encodeURIComponent(buyerId)}_${encodeURIComponent(pid)}`; }
     function buildBotCardLink(pid) { return `${getBotDmBase()}?start=card_${encodeURIComponent(pid)}`; }
     function buildBotUploadLink(pid) { return `${getBotDmBase()}?start=upload_${encodeURIComponent(pid)}`; }
+    function getNumericTgId() {
+      const id = String(currentUser.id || "").trim();
+      return /^\d+$/.test(id) ? id : "";
+    }
+    function resolveSellerTgId(sellerId, obj = null) {
+      const cands = [
+        obj?.sellerTgId,
+        obj?.productId ? state.products[obj.productId]?.sellerTgId : "",
+        sellerId ? state.sellerPages[safeKey(sellerId)]?.tgId : "",
+        sellerId ? state.sellerAccounts[safeKey(sellerId)]?.tgId : ""
+      ];
+      for (const c of cands) {
+        const s = String(c || "").trim();
+        if (/^\d+$/.test(s)) return s;
+      }
+      return "0";
+    }
+    function buildBotNotifyOrderLink(mode, buyerId, sellerTgId, pid) {
+      const b = /^\d+$/.test(String(buyerId || "").trim()) ? String(buyerId).trim() : "0";
+      const s = /^\d+$/.test(String(sellerTgId || "").trim()) ? String(sellerTgId).trim() : "0";
+      return `${getBotDmBase()}?start=ntf_${mode}_${b}_${s}_${encodeURIComponent(pid)}`;
+    }
+    function buildBotNotifyWithdrawLink(mode, sellerTgId, amount) {
+      const s = /^\d+$/.test(String(sellerTgId || "").trim()) ? String(sellerTgId).trim() : "0";
+      const amt = Math.max(0, Math.round(Number(amount || 0)));
+      return `${getBotDmBase()}?start=nwd_${mode}_${s}_${amt}`;
+    }
     function openExternalOrTg(rawUrl) {
       const url = normalizeUrl(rawUrl);
       if (!url) return;
@@ -3879,6 +3906,7 @@
         id: oid, productId: p.id, productName: p.name, productType: p.type,
         sellerId: p.sellerId || "ARIFON_ADMIN",
         sellerAuthUid: p.sellerAuthUid || ADMIN_AUTH_UID,
+        sellerTgId: resolveSellerTgId(p.sellerId, p),
         planType: state.chkPlan, rentDays: isRent ? Number(p.rentDays || 10) : 0,
         total, platformCommission: commission, sellerNet,
         customerId: String(currentUser.id),
@@ -4053,8 +4081,9 @@
         const authUid = authRes.localId;
 
         const sellerId = `SLR-${Date.now().toString().slice(-6)}`;
-        const account = { sellerId, authUid, email, shopName, handle, phone, createdAt: new Date().toISOString() };
-        const page = { sellerId, authUid, name: shopName, handle, category, bio, avatar: state.tempRegLogo || "", verified: isAdminAuth(), updatedAt: new Date().toISOString() };
+        const sellerTg = getNumericTgId();
+        const account = { sellerId, authUid, tgId: sellerTg, email, shopName, handle, phone, createdAt: new Date().toISOString() };
+        const page = { sellerId, authUid, tgId: sellerTg, name: shopName, handle, category, bio, avatar: state.tempRegLogo || "", verified: isAdminAuth(), updatedAt: new Date().toISOString() };
 
         await Promise.all([
           fbPut(`seller_accounts/${sellerId}`, account),
@@ -4090,6 +4119,12 @@
 
         state.activeSellerId = matched.sellerId;
         localStorage.setItem(uKey("seller_id"), matched.sellerId);
+        const curTg = getNumericTgId();
+        if (curTg && !matched.tgId) {
+          const mk = safeKey(matched.sellerId);
+          fbPatch(`seller_accounts/${mk}`, { tgId: curTg }).catch(() => {});
+          fbPatch(`seller_pages/${mk}`, { tgId: curTg }).catch(() => {});
+        }
         document.getElementById("sellerLoginForm").reset();
         toast(`Welcome, ${matched.shopName}!`);
         await loadAllData();
@@ -4315,6 +4350,7 @@
       const wid = `WD-${Date.now().toString().slice(-6)}`;
       const wd = {
         id: wid, sellerId: state.activeSellerId, sellerAuthUid: authState.uid || "", sellerWalletKey: sKey,
+        sellerTgId: getNumericTgId() || resolveSellerTgId(state.activeSellerId),
         sellerName: state.sellerPages[sKey]?.name || state.activeSellerId,
         amount, method: document.getElementById("wdMethod").value,
         account: document.getElementById("wdAccount").value.trim(),
@@ -4433,7 +4469,9 @@
           ${o.paymentReceipt ? `<img src="${o.paymentReceipt}" style="width:100%; max-height:190px; object-fit:contain; border-radius:12px; background:var(--surface-soft); margin-bottom:9px;" />` : ''}
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${o.paymentStatus !== "Approved" ? `<button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveOrder('${esc(o.id)}')">Approve & Credit 90%</button>` : ''}
-            ${(o.paymentStatus === "Approved" && o.productType !== "PHYSICAL" && (prod?.isBotPdf || (o.digitalUrl && o.digitalUrl.includes("?start=pdf_")))) ? `<button class="btn btn-gold btn-sm" style="flex:1;" onclick="adminGrantPdfInBot('${esc(o.customerId)}', '${esc(o.productId)}')">Grant PDF (1-Tap)</button>` : ''}
+            ${o.paymentStatus === "Approved" ? `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="adminNotifyOrderDM('${esc(o.id)}')">📩 Notify DM</button>` : ''}
+            ${(o.paymentStatus === "Approved" && o.productType !== "PHYSICAL" && (prod?.isBotPdf || (o.digitalUrl && o.digitalUrl.includes("?start=pdf_")))) ? `<button class="btn btn-gold btn-sm" style="flex:1;" onclick="adminGrantPdfInBot('${esc(o.customerId)}', '${esc(o.productId)}')">Grant PDF</button>` : ''}
+            ${o.paymentStatus === "Rejected" ? `<button class="btn btn-soft btn-sm" style="flex:1;" onclick="adminNotifyOrderDM('${esc(o.id)}')">📩 Notify Reject</button>` : ''}
             ${o.paymentStatus !== "Rejected" ? `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="adminRejectOrder('${esc(o.id)}')">Reject</button>` : ''}
           </div>
         </div>`;
@@ -4445,7 +4483,9 @@
         return `<div class="card" style="${overBal ? 'border-color:var(--danger);' : ''}">
           <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong class="mono">${esc(w.id)} — ${fmtETB(w.amount)}</strong><div style="display:flex; gap:4px;">${overBal ? `<span class="badge badge-red">Exceeds Balance!</span>` : ''}<span class="badge ${w.status==='Paid'?'badge-green':(w.status==='Rejected'?'badge-red':'badge-warn')}">${esc(w.status)}</span></div></div>
           <div style="font-size:0.77rem; color:var(--muted); margin-bottom:8px;">${esc(w.sellerName)} • Current Balance: <b class="mono" style="color:${overBal?'var(--danger)':'var(--accent)'};">${fmtETB(curBal)}</b><br/>${esc(w.method)}: <code class="mono" style="color:var(--ink); font-weight:800;">${esc(w.account)}</code> (${esc(w.holder)})</div>
-          ${w.status === "Pending" ? `<div style="display:flex; gap:7px;"><button class="btn btn-soft btn-sm" onclick="copyText('${esc(w.account)}', t('acctCopied'))">Copy</button><button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveWithdrawal('${esc(w.id)}')">Mark Paid</button><button class="btn btn-danger btn-sm" onclick="adminRejectWithdrawal('${esc(w.id)}')">Reject</button></div>` : ''}
+          ${w.status === "Pending"
+            ? `<div style="display:flex; gap:7px;"><button class="btn btn-soft btn-sm" onclick="copyText('${esc(w.account)}', t('acctCopied'))">Copy</button><button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveWithdrawal('${esc(w.id)}')">Mark Paid</button><button class="btn btn-danger btn-sm" onclick="adminRejectWithdrawal('${esc(w.id)}')">Reject</button></div>`
+            : `<div style="display:flex; gap:7px;"><button class="btn btn-primary btn-sm" onclick="adminNotifyWithdrawDM('${esc(w.id)}')">📩 Notify Seller DM</button></div>`}
         </div>`;
       }).join("") || `<div class="card" style="text-align:center; color:var(--muted);">No withdrawals.</div>`;
 
@@ -4663,6 +4703,21 @@
       if (!/^\d+$/.test(bid)) return toast("Invalid Telegram User ID: " + bid);
       openExternalOrTg(buildBotGrantLink(bid, pid));
     }
+    function adminNotifyOrderDM(oid) {
+      if (!isAdminAuth()) return toast("Admin only");
+      const o = state.orders[oid]; if (!o) return;
+      const mode = o.paymentStatus === "Rejected" ? "x" : (o.planType === "RENT" ? "r" : "b");
+      const sellerTg = resolveSellerTgId(o.sellerId, o);
+      openExternalOrTg(buildBotNotifyOrderLink(mode, o.customerId, sellerTg, o.productId));
+    }
+    function adminNotifyWithdrawDM(wid) {
+      if (!isAdminAuth()) return toast("Admin only");
+      const w = state.withdrawals[wid]; if (!w) return;
+      const sellerTg = resolveSellerTgId(w.sellerId, w);
+      if (sellerTg === "0") return toast("Seller Telegram ID not saved yet.");
+      const mode = w.status === "Paid" ? "p" : "x";
+      openExternalOrTg(buildBotNotifyWithdrawLink(mode, sellerTg, w.amount));
+    }
     async function adminApproveOrder(oid) {
       if (!isAdminAuth()) return toast("Admin login required");
       const o = state.orders[oid]; if (!o) return;
@@ -4699,6 +4754,9 @@
 
         sendNotif(o.buyerAuthUid, `Approved (${oid})`, `${o.productName} is now unlocked in your Library!`);
         toast("Approved!"); renderSalesTicker(); renderAdminAll(); renderCatalog(); renderProfile();
+        if (await uiConfirm("በቦቱ DM ማሳወቂያ ይላክ?", "ለገዢውና ለሻጩ ወዲያውኑ በ@Arifon_bot DM እንዲደርሳቸው ይላክ?", false, "📩 አሁን ላክ")) {
+          adminNotifyOrderDM(oid);
+        }
       } catch (err) { toast(err.message); }
     }
     async function adminRejectOrder(oid) {
@@ -4708,6 +4766,9 @@
       await fbPatch(`orders/${oid}`, patch); Object.assign(state.orders[oid], patch);
       sendNotif(state.orders[oid].buyerAuthUid, `Rejected (${oid})`, patch.rejectReason);
       renderAdminAll();
+      if (await uiConfirm("በቦቱ DM ማሳወቂያ ይላክ?", "ለገዢው ክፍያው አለመጽደቁን በ@Arifon_bot DM ይላክ?", false, "📩 አሁን ላክ")) {
+        adminNotifyOrderDM(oid);
+      }
     }
     async function adminApproveWithdrawal(wid) {
       if (!isAdminAuth()) return toast("Admin login required");
@@ -4730,6 +4791,9 @@
       }
       sendNotif(w.sellerAuthUid || state.sellerAccounts[w.sellerWalletKey]?.authUid, `Payout Sent (${wid})`, `${fmtETB(w.amount)} sent to ${w.account}.`);
       toast("Marked Paid!"); renderAdminAll(); renderProfile();
+      if (resolveSellerTgId(w.sellerId, w) !== "0" && await uiConfirm("ለሻጩ DM ይላክ?", `ለ${w.sellerName} ክፍያው መላኩን በ@Arifon_bot DM ያሳውቁ?`, false, "📩 አሁን ላክ")) {
+        adminNotifyWithdrawDM(wid);
+      }
     }
     async function adminRejectWithdrawal(wid) {
       if (!isAdminAuth()) return toast("Admin login required");
@@ -4922,8 +4986,9 @@
         const chosenLayout = document.getElementById("peReaderLayout")?.value || (document.getElementById("peCat").value === "Poetry" ? "poetry" : "standard");
         const ownerAuthUid = existing?.sellerAuthUid || authState.uid || ADMIN_AUTH_UID;
         const internalCost = (!state.editingAsSeller && isAdminAuth()) ? (Number(document.getElementById("peCost").value) || 0) : 0;
+        const ownerTgId = existing?.sellerTgId || (state.editingAsSeller ? (getNumericTgId() || resolveSellerTgId(ownerSellerId)) : String(ADMIN_ID));
         const prod = {
-          id, sellerId: ownerSellerId, sellerAuthUid: ownerAuthUid, name: document.getElementById("peName").value.trim(),
+          id, sellerId: ownerSellerId, sellerAuthUid: ownerAuthUid, sellerTgId: ownerTgId, name: document.getElementById("peName").value.trim(),
           type, category: document.getElementById("peCat").value, readerLayout: chosenLayout,
           isFree: isFreeProd,
           isBotPdf: type !== "PHYSICAL" && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked),
