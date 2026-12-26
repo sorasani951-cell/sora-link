@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ARIFON Promo Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+Ethiopic:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070C17;
+      --panel: #10182B;
+      --surface: #18233C;
+      --input: #0B1222;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.18);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --gold: #F4B844;
+      --emerald: #10B981;
+      --blue: #2563EB;
+      --danger: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; min-height: 100dvh;
+      background: var(--bg); color: var(--text);
+      font-family: "Inter", "Noto Sans Ethiopic", -apple-system, sans-serif;
+      font-size: 14px; overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(10, 16, 30, 0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #0F254A, #204DD9);
+      border: 1px solid rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand strong { font-size: 14.5px; font-weight: 800; display: block; line-height: 1.15; }
+    .brand span { font-size: 10.5px; color: var(--emerald); font-weight: 700; display: block; }
+
+    button {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 13px; font-size: 12.5px; font-weight: 700; font-family: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: linear-gradient(135deg, #F4B844, #E5A024); color: #090D16; border-color: transparent; font-weight: 800; }
+    button.emerald { background: var(--emerald); color: #04140E; border-color: transparent; font-weight: 800; }
+    button.ghost { background: transparent; border-color: var(--border-hi); color: var(--text); padding: 7px 11px; font-size: 12px; border-radius: 999px; }
+    button.danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #FCA5A5; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* =========================================
+       VIEW 1: NETFLIX-STYLE SHELVES
+       ========================================= */
+    .home-wrap { padding: 14px 14px 36px; display: flex; flex-direction: column; gap: 18px; max-width: 680px; margin: 0 auto; }
+    .hero-note { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .hero-note strong { color: var(--text); }
+
+    .cat-strip {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex-shrink: 0; border-radius: 999px; padding: 7px 14px; font-size: 12px;
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    }
+    .cat-chip.active { background: var(--gold); color: #090D16; border-color: var(--gold); font-weight: 800; }
+
+    .shelves { display: flex; flex-direction: column; gap: 20px; }
+    .shelf { display: flex; flex-direction: column; gap: 10px; }
+    .shelf-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+    .shelf-head strong { font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .shelf-head span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .shelf-row {
+      display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 6px;
+      scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+    }
+    .shelf-row::-webkit-scrollbar { display: none; }
+
+    .tpl-card {
+      flex: 0 0 162px; width: 162px; scroll-snap-align: start;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+      transition: transform 0.14s ease, border-color 0.15s ease;
+    }
+    .tpl-card:active { transform: scale(0.97); border-color: var(--gold); }
+    .tpl-thumb {
+      width: 100%; aspect-ratio: 4 / 5; background: #0B1222;
+      position: relative; overflow: hidden;
+    }
+    .tpl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tpl-badge {
+      position: absolute; top: 7px; left: 7px;
+      background: rgba(7, 12, 23, 0.78); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.14); color: #E2E8F0;
+      padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 800;
+    }
+    .tpl-meta { padding: 9px 10px 10px; }
+    .tpl-meta strong { font-size: 12px; font-weight: 800; display: block; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tpl-meta span { font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* =========================================
+       PREVIEW MODAL (TAP CARD -> PREVIEW FIRST)
+       ========================================= */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(4, 8, 16, 0.80); backdrop-filter: blur(6px);
+      display: none; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 440px; max-height: 90dvh;
+      background: var(--panel); border: 1px solid var(--border-hi);
+      border-radius: 22px; overflow: hidden; display: flex; flex-direction: column;
+      animation: sheetUp 0.18s ease-out;
+    }
+    @keyframes sheetUp { from { transform: translateY(28px); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+    .modal-head {
+      padding: 13px 15px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head strong { font-size: 14px; font-weight: 800; }
+    .modal-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .preview-img-box {
+      width: 100%; max-height: 52dvh; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); background: #040812;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .preview-img-box img { max-width: 100%; max-height: 52dvh; object-fit: contain; display: block; }
+
+    /* =========================================
+       VIEW 2: SIMPLE VISUAL EDITOR (ZERO JSON)
+       ========================================= */
+    .editor-wrap {
+      padding: 12px 14px 96px; max-width: 560px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .stage-box {
+      width: 100%; display: flex; justify-content: center;
+      background: #040812; border: 1px solid var(--border-hi);
+      border-radius: 16px; padding: 10px;
+    }
+    #editor-canvas {
+      max-width: 100%; max-height: 44dvh; width: auto; height: auto;
+      border-radius: 10px; display: block;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.48);
+    }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-lbl { font-size: 11.5px; font-weight: 800; color: var(--gold); letter-spacing: 0.03em; display: flex; justify-content: space-between; align-items: center; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    input[type="text"], select {
+      width: 100%; background: var(--input); color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 10px 12px; font-size: 13px; font-family: inherit; outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--emerald); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cdot {
+      width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.22); transition: transform 0.12s;
+    }
+    .cdot.active { border-color: #FFFFFF; transform: scale(1.12); }
+    input[type="color"] {
+      width: 34px; height: 30px; border: 1px solid var(--border-hi);
+      border-radius: 8px; background: var(--input); padding: 2px; cursor: pointer;
+    }
+
+    .row { display: flex; align-items: center; gap: 8px; }
+
+    /* Sticky Bottom Action Bar */
+    .sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(10, 16, 30, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-hi);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: none; justify-content: center;
+    }
+    .sticky-bar.open { display: flex; }
+    .sticky-bar-in { width: 100%; max-width: 560px; display: flex; gap: 8px; }
+
+    #toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      background: #0F172A; color: #FFFFFF; border: 1px solid var(--emerald);
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      z-index: 100; transition: transform 0.22s ease; pointer-events: none;
+      max-width: 92vw; text-align: center;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+          <path d="M32 10L11 50H21.5L26 41L32 29.5L38 41L42.5 50H53L32 10Z" fill="#FFFFFF"/>
+          <circle cx="32" cy="43" r="5.2" fill="#10B981"/>
+        </svg>
+      </div>
+      <div>
+        <strong id="top-title">ARIFON Promo Kit</strong>
+        <span id="top-sub">1-Tap Share Card Studio</span>
+      </div>
+    </div>
+    <button type="button" class="ghost" id="btn-back" style="display:none;">← ተመለስ</button>
+  </header>
+
+  <!-- VIEW 1: NETFLIX-STYLE TEMPLATE SHELVES -->
+  <main id="view-home" class="view active">
+    <div class="home-wrap">
+      <p class="hero-note">
+        ለምርትዎ የሚመጥን <strong>ዲዛይን ይምረጡ</strong> → ጽሑፍና ቀለም ያስተካክሉ → በ1 ንክኪ ወደ <strong>@Arifon_bot</strong> ከነ መግዣ ቁልፉ (Share Card) ይላኩ።
+      </p>
+
+      <div class="cat-strip" id="cat-strip">
+        <button type="button" class="cat-chip active" data-cat="all">✨ ሁሉም</button>
+        <button type="button" class="cat-chip" data-cat="book">📚 አዲስ መጽሐፍ</button>
+        <button type="button" class="cat-chip" data-cat="quote">💬 ጥቅስ &amp; ሀሳብ</button>
+        <button type="button" class="cat-chip" data-cat="promo">⭐ አስተያየት &amp; ቅናሽ</button>
+      </div>
+
+      <div class="shelves" id="shelves-container"></div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: SIMPLE VISUAL EDITOR (NO JSON) -->
+  <main id="view-editor" class="view">
+    <div class="editor-wrap">
+      <div class="stage-box">
+        <canvas id="editor-canvas" width="900" height="1125"></canvas>
+      </div>
+
+      <!-- 1. Select ARIFON Product (Auto-fills everything + Deep Link) -->
+      <div class="card">
+        <div class="card-lbl">
+          <span>📦 1. ምርት ይምረጡ (Auto-Fill &amp; Link)</span>
+          <span id="prod-count" style="color:var(--muted);font-weight:600;">በመጫን ላይ...</span>
+        </div>
+        <select id="sel-product">
+          <option value="">— ምርት ሳይመርጡ (Manual) —</option>
+        </select>
+      </div>
+
+      <!-- 2. Texts -->
+      <div class="card">
+        <div class="card-lbl"><span>📝 2. ጽሑፎች</span></div>
+        <div class="field">
+          <label>ዋና ርዕስ / ጥቅስ (Headline)</label>
+          <input type="text" id="inp-title" placeholder="የመጽሐፉ ስም ወይም ዋና ሀሳብ" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>ዋጋ / CTA</label>
+            <input type="text" id="inp-price" placeholder="150 ብር" />
+          </div>
+          <div class="field">
+            <label>የላይ ባጅ (Top Badge)</label>
+            <input type="text" id="inp-badge" placeholder="አዲስ መጽሐፍ" />
+          </div>
+        </div>
+        <div class="field">
+          <label>ግርጌ (Footer / Channel)</label>
+          <input type="text" id="inp-footer" value="@Arifon_bot" />
+        </div>
+      </div>
+
+      <!-- 3. Color, Photo & Logo -->
+      <div class="card">
+        <div class="card-lbl"><span>🎨 3. ቀለም፣ ፎቶ እና ሎጎ</span></div>
+        <div class="color-row" id="color-dots">
+          <div class="cdot active" data-col="#204DD9" style="background:#204DD9;"></div>
+          <div class="cdot" data-col="#0DBA85" style="background:#0DBA85;"></div>
+          <div class="cdot" data-col="#F4B844" style="background:#F4B844;"></div>
+          <div class="cdot" data-col="#DC2626" style="background:#DC2626;"></div>
+          <div class="cdot" data-col="#7C3AED" style="background:#7C3AED;"></div>
+          <input type="color" id="inp-accent" value="#204DD9" title="Custom Color" />
+        </div>
+        <div class="grid-2">
+          <button type="button" id="btn-up-cover">📷 Cover ፎቶ ቀይር</button>
+          <button type="button" id="btn-up-logo">🖼️ ሎጎ ጨምር</button>
+        </div>
+        <div class="row" id="logo-controls" style="display:none;justify-content:space-between;">
+          <span style="font-size:11.5px;color:var(--emerald);font-weight:700;">✓ ሎጎ ገብቷል</span>
+          <button type="button" class="danger" id="btn-rm-logo" style="padding:5px 10px;font-size:11px;">🗑 ሎጎ አጥፋ</button>
+        </div>
+        <input type="file" id="inp-cover-file" accept="image/*" style="display:none;" />
+        <input type="file" id="inp-logo-file" accept="image/*" style="display:none;" />
+      </div>
+    </div>
+  </main>
+
+  <!-- STICKY BOTTOM EXPORT BAR (EDITOR ONLY) -->
+  <div class="sticky-bar" id="sticky-bar">
+    <div class="sticky-bar-in">
+      <button type="button" class="primary" id="btn-send-bot" style="flex:1;padding:12px;">📤 Share Card ወደ Bot ላክ</button>
+      <button type="button" id="btn-dl-png" style="padding:12px 14px;" title="Save PNG">⬇</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW MODAL -->
+  <div class="modal-bg" id="preview-modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong id="prev-title">Template Preview</strong>
+        <button type="button" class="ghost" id="btn-close-prev">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="preview-img-box">
+          <img id="prev-img" alt="Preview" />
+        </div>
+        <button type="button" class="emerald" id="btn-use-tpl" style="width:100%;padding:12px;font-size:13.5px;">✏️ ይህንን አስተካክል (Edit)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* =====================================================================
+       CONFIGURATION (1. ImgBB API Key  2. Single GitHub Custom Font)
+       ===================================================================== */
+    const IMGBB_API_KEY = "00537984db6cf1347305abf5b9d892e8"; // https://api.imgbb.com (Free, 30 sec)
+    const BOT_USERNAME  = "Arifon_bot";
+    const FIREBASE_PRODUCTS_URL = "https://sora-link-90ffc-default-rtdb.firebaseio.com/arifon/products.json";
+
+    // 1 ምርጥ የአማርኛ ፎንት GitHub ላይ "font.ttf" ብለህ ስታስገባ ራሱ ይጭነዋል
+    const CUSTOM_FONT_NAME = "ArifonFont";
+    const CUSTOM_FONT_URL  = "font.ttf";
+    let ACTIVE_FONT = '"Noto Sans Ethiopic", "Inter", sans-serif';
+
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
+
+    const urlParams = new URLSearchParams(location.search);
+    const SELLER_UID = urlParams.get("uid") || (tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "");
+    const INIT_PID   = urlParams.get("pid") || "";
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /* =====================================================================
+       CANVAS HELPERS (Clean 2D / 2.5D Primitives)
+       ===================================================================== */
+    function rr(ctx, x, y, w, h, r) {
+      const c = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + c, y);
+      ctx.arcTo(x + w, y, x + w, y + h, c);
+      ctx.arcTo(x + w, y + h, x, y + h, c);
+      ctx.arcTo(x, y + h, x, y, c);
+      ctx.arcTo(x, y, x + w, y, c);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, maxW, maxLines) {
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = "";
+      for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.slice(0, maxLines || 3);
+    }
+
+    function drawArifonMark(ctx, cx, cy, sz, colA, colDot, bgCut) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const s = sz / 64;
+      ctx.scale(s, s);
+      ctx.translate(-32, -32);
+      ctx.beginPath();
+      ctx.moveTo(32, 10); ctx.lineTo(11, 50); ctx.lineTo(21.5, 50);
+      ctx.lineTo(26, 41); ctx.lineTo(32, 29.5); ctx.lineTo(38, 41);
+      ctx.lineTo(42.5, 50); ctx.lineTo(53, 50); ctx.closePath();
+      ctx.fillStyle = colA || "#FFFFFF";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(32, 43, 5.4, 0, Math.PI * 2);
+      ctx.fillStyle = colDot || "#10B981";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLogo(ctx, W, H, logoImg) {
+      if (!logoImg || !logoImg.complete || !logoImg.naturalWidth) return;
+      const sz = W * 0.125;
+      const cx = W - sz * 0.82;
+      const cy = sz * 0.82;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, sz / 2, 0, Math.PI * 2); ctx.clip();
+      const sc = Math.max(sz / logoImg.width, sz / logoImg.height);
+      ctx.drawImage(logoImg, cx - logoImg.width * sc / 2, cy - logoImg.height * sc / 2, logoImg.width * sc, logoImg.height * sc);
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx, cy, sz / 2, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = W * 0.004; ctx.stroke();
+    }
+
+    /* =====================================================================
+       HIDDEN JSON TEMPLATE CATALOG (Sellers never see code!)
+       ===================================================================== */
+    const CATEGORIES = [
+      { id: "book",  title: "📚 አዲስ መጽሐፍ & ምርት", sub: "3D Book & Showcase" },
+      { id: "quote", title: "💬 ከመጽሐፍ ሀሳብ & ጥቅስ", sub: "Viral Reading Cards" },
+      { id: "promo", title: "⭐ አስተያየት & ቅናሽ", sub: "Reviews & Flash Alerts" }
+    ];
+
+    const TEMPLATES = [
+      {
+        id: "book_3d_launch",
+        name: "3D Hardcover Launch",
+        tag: "3D Book",
+        category: "book",
+        defaultAccent: "#204DD9",
+        sample: { badge: "NEW RELEASE • አዲስ መጽሐፍ", title: "የስኬት መንገድ", price: "150 ብር", footer: "@Arifon_bot" },
+        render(ctx, W, H, d) {
+          const s = W / 900, accent = d.accent || "#204DD9", navy = "#0E2648", green = "#0DBA85";
+          ctx.fillStyle = "#FAFBFD"; ctx.fillRect(0, 0, W, H);
+
+          // Top Navy Architectural Block
+          rr(ctx, W * 0.07, 108 * s, W * 0.86, 310 * s, 32 * s);
+          ctx.fillStyle = navy; ctx.fill();
+
+          // Brand Top Left
+          drawArifonMark(ctx, 76 * s, 56 * s, 44 * s, accent, green);
+          ctx.textAlign = "left"; ctx.fillStyle = navy;
+          ctx.font = `900 ${26 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText("ARIFON", 110 * s, 66 * s);
+
+          // Badge & Headline
+          ctx.fillStyle = green;
+          ctx.font = `800 ${21 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(d.badge || "አዲስ መጽሐፍ", 104 * s, 174 * s, W * 0.76);
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `900 ${48 * s}px ${ACTIVE_FONT}`;
+          wrapText(ctx, d.title || "አዲስ መጽሐፍ", W * 0.76, 2).forEach((ln, i) => {
+            ctx.fillText(ln, 104 * s, (246 + i * 64) * s, W * 0.76);
+          });
+
+          // 3D Hardcover Book
+          const bx = W * 0.5, by = H * 0.61, fw = 360 * s, fh = 480 * s;
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(-0.04);
+          // Soft shadow
+          for (let i = 4; i >= 1; i--) {
+            rr(ctx, -fw / 2 + 20 * s + i * 7 * s, -fh / 2 + 24 * s + i * 8 * s, fw, fh, 14 * s);
+            ctx.fillStyle = "rgba(14,38,72,0.08)"; ctx.fill();
+          }
+          // Back board + Pages
+          rr(ctx, -fw / 2 + 24 * s, -fh / 2 + 16 * s, fw, fh, 12 * s);
+          ctx.fillStyle = "#08172E"; ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(fw / 2 - 4 * s, -fh / 2 + 10 * s);
+          ctx.lineTo(fw / 2 + 24 * s, -fh / 2 + 20 * s);
+          ctx.lineTo(fw / 2 + 24 * s, fh / 2 + 12 * s);
+          ctx.lineTo(-fw / 2 + 24 * s, fh / 2 + 12 * s);
+          ctx.lineTo(-fw / 2 + 4 * s, fh / 2 - 2 * s);
+          ctx.closePath();
+          ctx.fillStyle = "#F3EFE6"; ctx.fill();
+
+          // Cover face
+          ctx.save();
+          rr(ctx, -fw / 2, -fh / 2, fw, fh, 12 * s);
+          ctx.fillStyle = navy; ctx.fill(); ctx.clip();
+          if (d.coverImg && d.coverImg.complete && d.coverImg.naturalWidth > 0) {
+            const sc = Math.max(fw / d.coverImg.width, fh / d.coverImg.height);
+            ctx.drawImage(d.coverImg, -d.coverImg.width * sc / 2, -d.coverImg.height * sc / 2, d.coverImg.width * sc, d.coverImg.height * sc);
+          } else {
+            ctx.fillStyle = accent; ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
+            ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
+            ctx.font = `900 ${38 * s}px ${ACTIVE_FONT}`;
+            wrapText(ctx, d.title || "ARIFON", fw - 54 * s, 3).forEach((ln, i) => {
+              ctx.fillText(ln, 0, (-20 + i * 50) * s, fw - 54 * s);
+            });
+          }
+          // Spine highlight
+          const sp = ctx.createLinearGradient(-fw / 2, 0, -fw / 2 + 26 * s, 0);
+          sp.addColorStop(0, "rgba(0,0,0,0.35)"); sp.addColorStop(0.5, "rgba(255,255,255,0.22)"); sp.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = sp; ctx.fillRect(-fw / 2, -fh / 2, 28 * s, fh);
+          ctx.restore();
+          ctx.restore();
+
+          // Price & Bot CTA Pill
+          const pillW = W * 0.76, pillH = 88 * s;
+          rr(ctx, (W - pillW) / 2, H - 148 * s, pillW, pillH, 44 * s);
+          ctx.fillStyle = accent; ctx.fill();
+          ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
+          ctx.font = `900 ${32 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(`${d.price || "150 ብር"}  •  ${d.footer || "@Arifon_bot"}`, W / 2, H - 93 * s, pillW - 44 * s);
+          drawLogo(ctx, W, H, d.logoImg);
+        }
+      },
+      {
+        id: "book_dark_gold",
+        name: "Obsidian Gold Spotlight",
+        tag: "Premium",
+        category: "book",
+        defaultAccent: "#F4B844",
+        sample: { badge: "BESTSELLER • ተወዳጅ", title: "ዲጂታል ገበያ መመሪያ", price: "200 ብር", footer: "@Arifon_bot" },
+        render(ctx, W, H, d) {
+          const s = W / 900, accent = d.accent || "#F4B844";
+          const bg = ctx.createRadialGradient(W / 2, H * 0.34, 30 * s, W / 2, H / 2, H * 0.85);
+          bg.addColorStop(0, "#1A2540"); bg.addColorStop(0.55, "#0B1120"); bg.addColorStop(1, "#050810");
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+          // Glow ring behind book
+          const gl = ctx.createRadialGradient(W / 2, H * 0.42, 20 * s, W / 2, H * 0.42, 340 * s);
+          gl.addColorStop(0, accent + "44"); gl.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+
+          // Top Badge Pill
+          ctx.font = `800 ${21 * s}px ${ACTIVE_FONT}`;
+          const bTxt = d.badge || "BESTSELLER";
+          const bw = Math.min(W - 120 * s, ctx.measureText(bTxt).width + 58 * s);
+          rr(ctx, (W - bw) / 2, 56 * s, bw, 48 * s, 24 * s);
+          ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
+          ctx.strokeStyle = accent; ctx.lineWidth = 2 * s; ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillStyle = accent;
+          ctx.fillText(bTxt, W / 2, 88 * s, bw - 28 * s);
+
+          // Cover Card
+          const cw = 390 * s, ch = 510 * s, cx = (W - cw) / 2, cy = 148 * s;
+          rr(ctx, cx, cy, cw, ch, 22 * s);
+          ctx.fillStyle = "#111A2E"; ctx.fill();
+          ctx.save();
+          rr(ctx, cx, cy, cw, ch, 22 * s); ctx.clip();
+          if (d.coverImg && d.coverImg.complete && d.coverImg.naturalWidth > 0) {
+            const sc = Math.max(cw / d.coverImg.width, ch / d.coverImg.height);
+            ctx.drawImage(d.coverImg, W / 2 - d.coverImg.width * sc / 2, cy + ch / 2 - d.coverImg.height * sc / 2, d.coverImg.width * sc, d.coverImg.height * sc);
+          } else {
+            ctx.fillStyle = "#162442"; ctx.fillRect(cx, cy, cw, ch);
+            drawArifonMark(ctx, W / 2, cy + ch / 2, 130 * s, accent, "#10B981");
+          }
+          ctx.restore();
+          rr(ctx, cx, cy, cw, ch, 22 * s);
+          ctx.strokeStyle = accent; ctx.lineWidth = 3 * s; ctx.stroke();
+
+          // Title
+          ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
+          ctx.font = `900 ${46 * s}px ${ACTIVE_FONT}`;
+          wrapText(ctx, d.title || "የምርቱ ስም", W - 110 * s, 2).forEach((ln, i) => {
+            ctx.fillText(ln, W / 2, (740 + i * 60) * s, W - 110 * s);
+          });
+
+          // Price Button
+          const pw = 420 * s, ph = 84 * s;
+          rr(ctx, (W - pw) / 2, H - 210 * s, pw, ph, 42 * s);
+          ctx.fillStyle = accent; ctx.fill();
+          ctx.fillStyle = "#080C16";
+          ctx.font = `900 ${36 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(d.price || "200 ብር", W / 2, H - 156 * s, pw - 36 * s);
+
+          // Footer
+          ctx.fillStyle = "#94A3B8";
+          ctx.font = `700 ${22 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(`${d.footer || "@Arifon_bot"} • ቀጥታ Telegram ውስጥ ያንብቡ`, W / 2, H - 64 * s, W - 90 * s);
+          drawLogo(ctx, W, H, d.logoImg);
+        }
+      },
+      {
+        id: "quote_open_book",
+        name: "Open Book Quote",
+        tag: "Quote",
+        category: "quote",
+        defaultAccent: "#204DD9",
+        sample: { badge: "#ከመጽሐፍ_አንድ_ሀሳብ", title: "ወደ ግብህ ደረጃ አትወጣም፤ ወደ ስርዓትህ ደረጃ ትወርዳለህ።", price: "Atomic Habits", footer: "@Arifon_bot" },
+        render(ctx, W, H, d) {
+          const s = W / 900, accent = d.accent || "#204DD9", navy = "#0E2648", green = "#0DBA85";
+          const bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, "#FAFBFD"); bg.addColorStop(1, "#EAE4D9");
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+          drawArifonMark(ctx, 74 * s, 60 * s, 42 * s, accent, green);
+          ctx.textAlign = "left"; ctx.fillStyle = navy;
+          ctx.font = `900 ${24 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText("ARIFON", 106 * s, 69 * s);
+          ctx.textAlign = "right"; ctx.fillStyle = accent;
+          ctx.font = `800 ${20 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(d.badge || "#ከመጽሐፍ_አንድ_ሀሳብ", W - 52 * s, 69 * s, W * 0.56);
+
+          // Open Book Card
+          const cx = W / 2, cy = H * 0.50, hw = 375 * s, bh = 620 * s, by = cy - bh / 2;
+          rr(ctx, cx - hw - 16 * s, by + 10 * s, (hw + 16 * s) * 2, bh + 24 * s, 18 * s);
+          ctx.fillStyle = navy; ctx.fill();
+
+          // Left & Right Pages
+          rr(ctx, cx - hw, by, hw - 2 * s, bh, 12 * s); ctx.fillStyle = "#FFFFFF"; ctx.fill();
+          rr(ctx, cx + 2 * s, by, hw - 2 * s, bh, 12 * s); ctx.fillStyle = "#FCFBF7"; ctx.fill();
+          ctx.fillStyle = "rgba(14,38,72,0.18)"; ctx.fillRect(cx - 2 * s, by, 4 * s, bh);
+
+          // Bookmark Ribbon
+          ctx.beginPath();
+          ctx.moveTo(cx - 8 * s, by + bh); ctx.lineTo(cx + 12 * s, by + bh);
+          ctx.lineTo(cx + 12 * s, by + bh + 66 * s); ctx.lineTo(cx + 2 * s, by + bh + 50 * s);
+          ctx.lineTo(cx - 8 * s, by + bh + 66 * s); ctx.closePath();
+          ctx.fillStyle = green; ctx.fill();
+
+          // Left Page: Cover
+          const lcx = cx - hw / 2, iw = hw * 0.72, ih = bh * 0.58;
+          ctx.save();
+          rr(ctx, lcx - iw / 2, by + 58 * s, iw, ih, 12 * s); ctx.clip();
+          if (d.coverImg && d.coverImg.complete && d.coverImg.naturalWidth > 0) {
+            const sc = Math.max(iw / d.coverImg.width, ih / d.coverImg.height);
+            ctx.drawImage(d.coverImg, lcx - d.coverImg.width * sc / 2, by + 58 * s + ih / 2 - d.coverImg.height * sc / 2, d.coverImg.width * sc, d.coverImg.height * sc);
+          } else {
+            ctx.fillStyle = navy; ctx.fillRect(lcx - iw / 2, by + 58 * s, iw, ih);
+            drawArifonMark(ctx, lcx, by + 58 * s + ih / 2, 92 * s, "#FFFFFF", green);
+          }
+          ctx.restore();
+          ctx.textAlign = "center"; ctx.fillStyle = navy;
+          ctx.font = `900 ${26 * s}px ${ACTIVE_FONT}`;
+          wrapText(ctx, d.price || "ARIFON Book", hw - 44 * s, 2).forEach((ln, i) => {
+            ctx.fillText(ln, lcx, by + bh - 115 * s + i * 36 * s, hw - 44 * s);
+          });
+
+          // Right Page: Quote
+          const rx = cx + 32 * s, rMax = hw - 56 * s;
+          ctx.textAlign = "left"; ctx.fillStyle = accent;
+          ctx.font = `900 ${78 * s}px Georgia, serif`;
+          ctx.fillText("“", rx, by + 110 * s);
+          ctx.fillStyle = navy;
+          ctx.font = `900 ${32 * s}px ${ACTIVE_FONT}`;
+          wrapText(ctx, d.title || "አንድ ጥሩ መጽሐፍ ሕይወትን ይቀይራል።", rMax, 7).forEach((ln, i) => {
+            ctx.fillText(ln, rx, by + 158 * s + i * 48 * s, rMax);
+          });
+
+          ctx.textAlign = "center"; ctx.fillStyle = navy;
+          ctx.font = `800 ${23 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(`${d.footer || "@Arifon_bot"} • ሙሉውን በARIFON ያንብቡ`, W / 2, H - 56 * s, W - 80 * s);
+          drawLogo(ctx, W, H, d.logoImg);
+        }
+      },
+      {
+        id: "quote_minimal_dark",
+        name: "Minimal Dark Quote",
+        tag: "Clean",
+        category: "quote",
+        defaultAccent: "#0DBA85",
+        sample: { badge: "#አንድ_ሀሳብ", title: "ትልቅ ውጤት የሚመጣው ማንም በማያይህ ጊዜ ከምትቀጥለው ጽናት ነው።", price: "100 ብር • ARIFON", footer: "@Arifon_bot" },
+        render(ctx, W, H, d) {
+          const s = W / 900, accent = d.accent || "#0DBA85";
+          ctx.fillStyle = "#070D19"; ctx.fillRect(0, 0, W, H);
+
+          // Subtle Grid
+          ctx.strokeStyle = "rgba(255,255,255,0.035)"; ctx.lineWidth = 1.5 * s;
+          for (let x = 0; x < W; x += 64 * s) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+          for (let y = 0; y < H; y += 64 * s) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+          // Accent vertical bar
+          rr(ctx, 74 * s, 170 * s, 10 * s, 620 * s, 5 * s);
+          ctx.fillStyle = accent; ctx.fill();
+
+          ctx.textAlign = "left";
+          ctx.fillStyle = accent;
+          ctx.font = `800 ${24 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(d.badge || "#አንድ_ሀሳብ", 114 * s, 210 * s, W - 180 * s);
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `900 ${48 * s}px ${ACTIVE_FONT}`;
+          wrapText(ctx, d.title || "አንድ ጠንካራ ሀሳብ...", W - 180 * s, 6).forEach((ln, i) => {
+            ctx.fillText(ln, 114 * s, (310 + i * 70) * s, W - 180 * s);
+          });
+
+          // Bottom Cover Thumb + Price
+          const by = H - 245 * s;
+          if (d.coverImg && d.coverImg.complete && d.coverImg.naturalWidth > 0) {
+            ctx.save();
+            rr(ctx, 114 * s, by, 100 * s, 134 * s, 12 * s); ctx.clip();
+            const sc = Math.max(100 * s / d.coverImg.width, 134 * s / d.coverImg.height);
+            ctx.drawImage(d.coverImg, 164 * s - d.coverImg.width * sc / 2, by + 67 * s - d.coverImg.height * sc / 2, d.coverImg.width * sc, d.coverImg.height * sc);
+            ctx.restore();
+          } else {
+            rr(ctx, 114 * s, by, 100 * s, 134 * s, 12 * s); ctx.fillStyle = "#132340"; ctx.fill();
+            drawArifonMark(ctx, 164 * s, by + 67 * s, 54 * s, "#FFFFFF", accent);
+          }
+
+          ctx.fillStyle = accent;
+          ctx.font = `900 ${32 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(d.price || "150 ብር", 242 * s, by + 56 * s, W - 290 * s);
+          ctx.fillStyle = "#94A3B8";
+          ctx.font = `700 ${23 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(d.footer || "@Arifon_bot", 242 * s, by + 102 * s, W - 290 * s);
+          drawLogo(ctx, W, H, d.logoImg);
+        }
+      },
+      {
+        id: "promo_review_5star",
+        name: "5★ Reader Review",
+        tag: "Social Proof",
+        category: "promo",
+        defaultAccent: "#F4B844",
+        sample: { badge: "የአንባቢ አስተያየት", title: "ይህን መጽሐፍ በARIFON ካነበብኩ በኋላ አመለካከቴ ሙሉ በሙሉ ተቀይሯል!", price: "150 ብር • ARIFON", footer: "@Arifon_bot" },
+        render(ctx, W, H, d) {
+          const s = W / 900, accent = d.accent || "#F4B844";
+          const bg = ctx.createRadialGradient(W / 2, H * 0.25, 30 * s, W / 2, H / 2, H * 0.85);
+          bg.addColorStop(0, "#16366B"); bg.addColorStop(0.6, "#0E2648"); bg.addColorStop(1, "#061124");
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#10B981";
+          ctx.font = `800 ${22 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(d.badge || "የአንባቢ አስተያየት", W / 2, 108 * s);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `900 ${48 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText("የአንባቢዎች ሃሳብ", W / 2, 176 * s);
+
+          // Glass Review Card
+          const cx = 64 * s, cy = 248 * s, cw = W - 128 * s, ch = 640 * s;
+          rr(ctx, cx, cy, cw, ch, 34 * s);
+          ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2.5 * s; ctx.stroke();
+
+          // 5 Stars Pill
+          rr(ctx, W / 2 - 140 * s, cy - 30 * s, 280 * s, 60 * s, 30 * s);
+          ctx.fillStyle = "#0E2648"; ctx.fill();
+          ctx.strokeStyle = accent; ctx.lineWidth = 2.5 * s; ctx.stroke();
+          ctx.fillStyle = accent; ctx.font = `900 ${32 * s}px sans-serif`;
+          ctx.fillText("★ ★ ★ ★ ★", W / 2, cy + 12 * s);
+
+          // Cover Circle
+          const avR = 76 * s, avY = cy + 130 * s;
+          ctx.save();
+          ctx.beginPath(); ctx.arc(W / 2, avY, avR, 0, Math.PI * 2); ctx.clip();
+          if (d.coverImg && d.coverImg.complete && d.coverImg.naturalWidth > 0) {
+            const sc = Math.max((avR * 2) / d.coverImg.width, (avR * 2) / d.coverImg.height);
+            ctx.drawImage(d.coverImg, W / 2 - d.coverImg.width * sc / 2, avY - d.coverImg.height * sc / 2, d.coverImg.width * sc, d.coverImg.height * sc);
+          } else {
+            ctx.fillStyle = "#183C75"; ctx.fillRect(W / 2 - avR, avY - avR, avR * 2, avR * 2);
+            drawArifonMark(ctx, W / 2, avY, 80 * s, "#FFFFFF", "#10B981");
+          }
+          ctx.restore();
+          ctx.beginPath(); ctx.arc(W / 2, avY, avR, 0, Math.PI * 2);
+          ctx.strokeStyle = "#10B981"; ctx.lineWidth = 4 * s; ctx.stroke();
+
+          // Quote text
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `800 ${34 * s}px ${ACTIVE_FONT}`;
+          wrapText(ctx, `“${d.title || "በጣም ጠቃሚ መጽሐፍ ነው!"}”`, cw - 88 * s, 5).forEach((ln, i) => {
+            ctx.fillText(ln, W / 2, cy + 286 * s + i * 50 * s, cw - 88 * s);
+          });
+
+          ctx.fillStyle = accent;
+          ctx.font = `900 ${28 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(d.price || "ARIFON Reader", W / 2, cy + ch - 46 * s, cw - 80 * s);
+
+          // Footer
+          ctx.fillStyle = "rgba(255,255,255,0.8)";
+          ctx.font = `800 ${24 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(`${d.footer || "@Arifon_bot"} • በቀጥታ Telegram ውስጥ ያንብቡ`, W / 2, H - 72 * s, W - 90 * s);
+          drawLogo(ctx, W, H, d.logoImg);
+        }
+      },
+      {
+        id: "promo_flash_alert",
+        name: "Flash Offer / Alert",
+        tag: "Promo",
+        category: "promo",
+        defaultAccent: "#DC2626",
+        sample: { badge: "ልዩ ቅናሽ • FLASH OFFER", title: "ለ48 ሰዓት ብቻ በልዩ ዋጋ!", price: "99 ብር ብቻ", footer: "@Arifon_bot" },
+        render(ctx, W, H, d) {
+          const s = W / 900, accent = d.accent || "#DC2626", navy = "#0B1324";
+          const bg = ctx.createLinearGradient(0, 0, W, H);
+          bg.addColorStop(0, accent); bg.addColorStop(0.55, "#152242"); bg.addColorStop(1, navy);
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+          // Background Kinetic Watermark Text
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.font = `900 ${110 * s}px ${ACTIVE_FONT}`;
+          ctx.textAlign = "center";
+          ctx.fillText("ARIFON • OFFER", W / 2, 180 * s);
+          ctx.fillText("ARIFON • OFFER", W / 2, H - 70 * s);
+
+          // Main Card
+          const cx = 62 * s, cy = 200 * s, cw = W - 124 * s, ch = 720 * s;
+          rr(ctx, cx, cy, cw, ch, 34 * s);
+          ctx.fillStyle = "rgba(11, 19, 36, 0.94)"; ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2.5 * s; ctx.stroke();
+
+          // Alert Pill
+          rr(ctx, cx + 40 * s, cy + 40 * s, cw - 80 * s, 56 * s, 28 * s);
+          ctx.fillStyle = accent; ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `900 ${24 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(d.badge || "ልዩ ቅናሽ", W / 2, cy + 77 * s, cw - 110 * s);
+
+          // Cover Thumbnail (if present)
+          let textStartY = cy + 170 * s;
+          if (d.coverImg && d.coverImg.complete && d.coverImg.naturalWidth > 0) {
+            const iw = 210 * s, ih = 270 * s;
+            ctx.save();
+            rr(ctx, W / 2 - iw / 2, cy + 124 * s, iw, ih, 16 * s); ctx.clip();
+            const sc = Math.max(iw / d.coverImg.width, ih / d.coverImg.height);
+            ctx.drawImage(d.coverImg, W / 2 - d.coverImg.width * sc / 2, cy + 124 * s + ih / 2 - d.coverImg.height * sc / 2, d.coverImg.width * sc, d.coverImg.height * sc);
+            ctx.restore();
+            textStartY = cy + 450 * s;
+          }
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `900 ${42 * s}px ${ACTIVE_FONT}`;
+          wrapText(ctx, d.title || "ልዩ ቅናሽ ጀመረ!", cw - 90 * s, 2).forEach((ln, i) => {
+            ctx.fillText(ln, W / 2, textStartY + i * 54 * s, cw - 90 * s);
+          });
+
+          // CTA Pill inside card
+          rr(ctx, cx + 44 * s, cy + ch - 116 * s, cw - 88 * s, 78 * s, 39 * s);
+          ctx.fillStyle = "#10B981"; ctx.fill();
+          ctx.fillStyle = "#04140E";
+          ctx.font = `900 ${32 * s}px ${ACTIVE_FONT}`;
+          ctx.fillText(`${d.price || "አሁኑኑ ይክፈቱ"} • ${d.footer || "@Arifon_bot"}`, W / 2, cy + ch - 66 * s, cw - 120 * s);
+          drawLogo(ctx, W, H, d.logoImg);
+        }
+      }
+    ];
+
+    /* =====================================================================
+       STATE & DATA
+       ===================================================================== */
+    let activeCat = "all";
+    let activeTpl = TEMPLATES[0];
+    let previewTpl = null;
+    let productsList = [];
+    const editorData = {
+      pid: "",
+      title: "",
+      price: "",
+      badge: "",
+      footer: "@Arifon_bot",
+      accent: "#204DD9",
+      coverImg: null,
+      logoImg: null
+    };
+
+    const edCanvas = document.getElementById("editor-canvas");
+    const edCtx = edCanvas.getContext("2d");
+
+    /* =====================================================================
+       LOAD 1 CUSTOM GITHUB FONT (font.ttf)
+       ===================================================================== */
+    async function loadSingleCustomFont() {
+      try {
+        const absUrl = new URL(CUSTOM_FONT_URL, location.href).href;
+        const resp = await fetch(absUrl);
+        if (!resp.ok) return;
+        const buf = await resp.arrayBuffer();
+        const face = new FontFace(CUSTOM_FONT_NAME, buf);
+        document.fonts.add(await face.load());
+        await document.fonts.ready;
+        ACTIVE_FONT = `"${CUSTOM_FONT_NAME}", "Noto Sans Ethiopic", "Inter", sans-serif`;
+        renderShelves();
+        if (document.getElementById("view-editor").classList.contains("active")) renderEditor();
+      } catch (_) {}
+    }
+
+    /* =====================================================================
+       RENDER NETFLIX SHELVES & PREVIEW MODAL
+       ===================================================================== */
+    function renderTemplateToDataUrl(tpl, w = 450, h = 562) {
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const x = c.getContext("2d");
+      tpl.render(x, w, h, {
+        ...tpl.sample,
+        accent: tpl.defaultAccent,
+        coverImg: null,
+        logoImg: null
+      });
+      return c.toDataURL("image/jpeg", 0.82);
+    }
+
+    function renderShelves() {
+      const wrap = document.getElementById("shelves-container");
+      wrap.innerHTML = "";
+      const visibleCats = activeCat === "all" ? CATEGORIES : CATEGORIES.filter(c => c.id === activeCat);
+
+      visibleCats.forEach(cat => {
+        const items = TEMPLATES.filter(t => t.category === cat.id);
+        if (!items.length) return;
+
+        const shelf = document.createElement("section");
+        shelf.className = "shelf";
+        shelf.innerHTML = `
+          <div class="shelf-head">
+            <strong>${cat.title}</strong>
+            <span>${cat.sub}</span>
+          </div>
+          <div class="shelf-row"></div>
+        `;
+        const row = shelf.querySelector(".shelf-row");
+
+        items.forEach(tpl => {
+          const thumbUrl = renderTemplateToDataUrl(tpl, 360, 450);
+          const card = document.createElement("div");
+          card.className = "tpl-card";
+          card.innerHTML = `
+            <div class="tpl-thumb">
+              <img src="${thumbUrl}" alt="${tpl.name}" />
+              <span class="tpl-badge">${tpl.tag}</span>
+            </div>
+            <div class="tpl-meta">
+              <strong>${tpl.name}</strong>
+              <span>Tap to preview</span>
+            </div>
+          `;
+          card.onclick = () => openPreviewModal(tpl);
+          row.appendChild(card);
+        });
+        wrap.appendChild(shelf);
+      });
+    }
+
+    function openPreviewModal(tpl) {
+      previewTpl = tpl;
+      document.getElementById("prev-title").textContent = tpl.name;
+      document.getElementById("prev-img").src = renderTemplateToDataUrl(tpl, 640, 800);
+      document.getElementById("preview-modal").classList.add("open");
+    }
+
+    document.getElementById("btn-close-prev").onclick = () => {
+      document.getElementById("preview-modal").classList.remove("open");
+    };
+    document.getElementById("preview-modal").onclick = (e) => {
+      if (e.target.id === "preview-modal") document.getElementById("preview-modal").classList.remove("open");
+    };
+
+    document.getElementById("btn-use-tpl").onclick = () => {
+      document.getElementById("preview-modal").classList.remove("open");
+      if (previewTpl) openEditor(previewTpl);
+    };
+
+    /* =====================================================================
+       OPEN EDITOR & LIVE CANVAS RENDER
+       ===================================================================== */
+    function openEditor(tpl) {
+      activeTpl = tpl;
+      if (!editorData.pid) {
+        editorData.title  = tpl.sample.title;
+        editorData.price  = tpl.sample.price;
+        editorData.badge  = tpl.sample.badge;
+        editorData.footer = tpl.sample.footer;
+      }
+      editorData.accent = tpl.defaultAccent;
+      syncEditorInputs();
+
+      document.getElementById("view-home").classList.remove("active");
+      document.getElementById("view-editor").classList.add("active");
+      document.getElementById("sticky-bar").classList.add("open");
+      document.getElementById("btn-back").style.display = "inline-flex";
+      document.getElementById("top-title").textContent = tpl.name;
+      document.getElementById("top-sub").textContent = "Edit & Send to @Arifon_bot";
+      window.scrollTo(0, 0);
+      renderEditor();
+    }
+
+    document.getElementById("btn-back").onclick = () => {
+      document.getElementById("view-editor").classList.remove("active");
+      document.getElementById("sticky-bar").classList.remove("open");
+      document.getElementById("view-home").classList.add("active");
+      document.getElementById("btn-back").style.display = "none";
+      document.getElementById("top-title").textContent = "ARIFON Promo Kit";
+      document.getElementById("top-sub").textContent = "1-Tap Share Card Studio";
+    };
+
+    function syncEditorInputs() {
+      document.getElementById("inp-title").value  = editorData.title;
+      document.getElementById("inp-price").value  = editorData.price;
+      document.getElementById("inp-badge").value  = editorData.badge;
+      document.getElementById("inp-footer").value = editorData.footer;
+      document.getElementById("inp-accent").value = editorData.accent;
+      document.querySelectorAll(".cdot").forEach(dot => {
+        dot.classList.toggle("active", dot.dataset.col.toLowerCase() === editorData.accent.toLowerCase());
+      });
+    }
+
+    function renderEditor() {
+      activeTpl.render(edCtx, edCanvas.width, edCanvas.height, editorData);
+    }
+
+    ["inp-title", "inp-price", "inp-badge", "inp-footer"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        editorData.title  = document.getElementById("inp-title").value;
+        editorData.price  = document.getElementById("inp-price").value;
+        editorData.badge  = document.getElementById("inp-badge").value;
+        editorData.footer = document.getElementById("inp-footer").value;
+        renderEditor();
+      });
+    });
+
+    document.querySelectorAll(".cdot").forEach(dot => {
+      dot.onclick = () => {
+        editorData.accent = dot.dataset.col;
+        syncEditorInputs();
+        renderEditor();
+      };
+    });
+    document.getElementById("inp-accent").oninput = (e) => {
+      editorData.accent = e.target.value;
+      syncEditorInputs();
+      renderEditor();
+    };
+
+    /* File Uploads (Cover & Logo) */
+    document.getElementById("btn-up-cover").onclick = () => document.getElementById("inp-cover-file").click();
+    document.getElementById("inp-cover-file").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => { editorData.coverImg = im; renderEditor(); showToast("✅ Cover ፎቶ ተቀይሯል"); };
+        im.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+
+    document.getElementById("btn-up-logo").onclick = () => document.getElementById("inp-logo-file").click();
+    document.getElementById("inp-logo-file").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          editorData.logoImg = im;
+          document.getElementById("logo-controls").style.display = "flex";
+          renderEditor();
+          showToast("✅ ሎጎ ተጨምሯል");
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+    document.getElementById("btn-rm-logo").onclick = () => {
+      editorData.logoImg = null;
+      document.getElementById("logo-controls").style.display = "none";
+      renderEditor();
+    };
+
+    /* =====================================================================
+       FETCH ARIFON PRODUCTS FROM FIREBASE (READ-ONLY, 0 WRITES)
+       ===================================================================== */
+    async function loadProducts() {
+      const sel = document.getElementById("sel-product");
+      const cnt = document.getElementById("prod-count");
+      try {
+        const res = await fetch(FIREBASE_PRODUCTS_URL);
+        const data = await res.json();
+        if (!data || typeof data !== "object") { cnt.textContent = "0 ምርቶች"; return; }
+
+        const all = Object.entries(data).map(([id, p]) => ({ id, ...p })).filter(p => p && p.name);
+        // Put seller's own products at the top if SELLER_UID is present
+        all.sort((a, b) => {
+          const aMine = SELLER_UID && String(a.sellerTgId || a.sellerId || "") === SELLER_UID ? 1 : 0;
+          const bMine = SELLER_UID && String(b.sellerTgId || b.sellerId || "") === SELLER_UID ? 1 : 0;
+          return bMine - aMine;
+        });
+        productsList = all;
+        cnt.textContent = `${all.length} ምርቶች`;
+
+        all.forEach(p => {
+          const mine = SELLER_UID && String(p.sellerTgId || p.sellerId || "") === SELLER_UID;
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          const priceStr = (p.isFree || Number(p.price || 0) === 0) ? "ነጻ" : `${Number(p.price).toLocaleString()} ብር`;
+          opt.textContent = `${mine ? "⭐ " : ""}${p.name} (${priceStr})`;
+          sel.appendChild(opt);
+        });
+
+        if (INIT_PID) {
+          sel.value = INIT_PID;
+          applyProductSelection(INIT_PID);
+        }
+      } catch (_) {
+        cnt.textContent = "Manual Mode";
+      }
+    }
+
+    function applyProductSelection(pid) {
+      editorData.pid = pid || "";
+      const p = productsList.find(x => x.id === pid);
+      if (!p) return;
+
+      editorData.title = p.name || "";
+      editorData.price = (p.isFree || Number(p.price || 0) === 0) ? "ነጻ (Free)" : `${Number(p.price).toLocaleString()} ብር`;
+      editorData.badge = p.category || "ARIFON";
+      syncEditorInputs();
+
+      if (p.coverUrl && /^https?:\/\//i.test(p.coverUrl)) {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => { editorData.coverImg = im; renderEditor(); };
+        im.onerror = () => { editorData.coverImg = null; renderEditor(); };
+        im.src = p.coverUrl;
+      } else {
+        editorData.coverImg = null;
+        renderEditor();
+      }
+    }
+
+    document.getElementById("sel-product").onchange = (e) => applyProductSelection(e.target.value);
+
+    /* =====================================================================
+       ZERO-FIREBASE IMGBB UPLOAD -> OPEN @Arifon_bot SHARE CARD
+       ===================================================================== */
+    document.getElementById("btn-send-bot").onclick = async () => {
+      if (!IMGBB_API_KEY || IMGBB_API_KEY.includes("PASTE_YOUR")) {
+        showToast("⚠️ መጀመሪያ IMGBB_API_KEY በpromo.html ውስጥ አስገባ!");
+        return;
+      }
+      const btn = document.getElementById("btn-send-bot");
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ በመላክ ላይ...";
+
+      try {
+        // Compress to fast ~100KB JPEG
+        let dataUrl;
+        try {
+          dataUrl = edCanvas.toDataURL("image/jpeg", 0.85);
+        } catch (corsErr) {
+          // If external cover image tainted canvas, re-render without external cover or ask user to upload
+          showToast("⚠️ የምርቱ Cover CORS አግዶታል — Cover ፎቶውን ከስልክ ይምረጡ");
+          btn.disabled = false; btn.textContent = origTxt;
+          return;
+        }
+        const base64 = dataUrl.split(",")[1];
+        const fd = new FormData();
+        fd.append("image", base64);
+        fd.append("name", "p");
+
+        // expiration=600 -> Auto-deletes from ImgBB after 10 minutes (0 Firebase MB used!)
+        const resp = await fetch(`https://api.imgbb.com/1/upload?expiration=600&key=${encodeURIComponent(IMGBB_API_KEY)}`, {
+          method: "POST",
+          body: fd
+        });
+        const json = await resp.json();
+        if (!json.success || !json.data || !json.data.url) throw new Error("ImgBB upload failed");
+
+        // Encode ImgBB path safely for Telegram ?start= (only A-Z a-z 0-9 _ -)
+        // Example: https://i.ibb.co/7xK9m2P/p.jpg -> 7xK9m2P--p-jpg
+        const rel = json.data.url.replace(/^https?:\/\/i\.ibb\.co\//i, "");
+        const parts = rel.split("/");
+        const hash = parts[0] || "";
+        const fname = (parts[1] || "p.jpg").replace(/\./g, "-");
+        const safePid = (editorData.pid || "NONE").replace(/[^A-Za-z0-9-]/g, "");
+        const deepParam = `pc_${safePid}_${hash}--${fname}`;
+        const botUrl = `https://t.me/${BOT_USERNAME}?start=${deepParam}`;
+
+        showToast("✅ ዝግጁ! ወደ @Arifon_bot እየተላከ ነው...");
+        if (tg && typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink(botUrl);
+        } else {
+          window.location.href = botUrl;
+        }
+      } catch (err) {
+        showToast("❌ መላክ አልተቻለም — ኢንተርኔትዎን ወይም ImgBB Key ያረጋግጡ");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    };
+
+    document.getElementById("btn-dl-png").onclick = () => {
+      try {
+        const a = document.createElement("a");
+        a.href = edCanvas.toDataURL("image/png");
+        a.download = `arifon-promo-${Date.now()}.png`;
+        a.click();
+        showToast("⬇ ፖስተሩ ወርዷል");
+      } catch (_) {
+        showToast("⚠️ ቀጥታ ለማውረድ Cover ፎቶውን ከስልክ ይምረጡ");
+      }
+    };
+
+    /* Category Filter Chips */
+    document.querySelectorAll(".cat-chip").forEach(ch => {
+      ch.onclick = () => {
+        document.querySelectorAll(".cat-chip").forEach(x => x.classList.remove("active"));
+        ch.classList.add("active");
+        activeCat = ch.dataset.cat;
+        renderShelves();
+      };
+    });
+
+    /* Init */
+    renderShelves();
+    loadSingleCustomFont();
+    loadProducts();
+  </script>
+</body>
+</html>
