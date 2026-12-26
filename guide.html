@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ARIFON — Seller Masterguide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&family=Noto+Sans+Ethiopic:wght@400;600;700;800&family=Noto+Serif+Ethiopic:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFDF9;
+      --soft: #ECE5D8;
+      --navy: #0F254A;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --gold: #A87628;
+      --gold-soft: rgba(168, 118, 40, 0.13);
+      --emerald: #1B7F64;
+      --emerald-soft: rgba(27, 127, 100, 0.12);
+      --border: rgba(28, 25, 23, 0.10);
+      --shadow: 0 4px 18px rgba(15, 37, 74, 0.06);
+      --radius: 18px;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0A0F1C;
+      --surface: #131B2E;
+      --soft: #1C2740;
+      --navy: #3B82F6;
+      --ink: #F8FAFC;
+      --muted: #94A3B8;
+      --gold: #F4B844;
+      --gold-soft: rgba(244, 184, 68, 0.14);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --border: rgba(255, 255, 255, 0.09);
+      --shadow: 0 6px 22px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: "Inter", "Noto Sans Ethiopic", -apple-system, sans-serif;
+      background: var(--bg); color: var(--ink);
+      line-height: 1.65; font-size: 14.5px;
+      padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+      transition: background 0.2s, color 0.2s;
+    }
+    h1, h2, h3 {
+      font-family: "Noto Serif Ethiopic", Georgia, serif;
+      letter-spacing: -0.02em; line-height: 1.25;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(246, 243, 236, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    body[data-theme="dark"] .topbar { background: rgba(10, 15, 28, 0.92); }
+    .topbar-in {
+      max-width: 680px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: #0F254A; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand strong { font-size: 15px; font-weight: 800; display: block; line-height: 1.1; }
+    .brand span { font-size: 10px; color: var(--muted); font-weight: 600; display: block; }
+
+    .actions { display: flex; align-items: center; gap: 6px; }
+    .lang-toggle {
+      display: inline-flex; background: var(--soft); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .lang-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--gold); color: #FFFDF9; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+    }
+
+    .wrap { max-width: 680px; margin: 0 auto; padding: 18px 15px; }
+
+    /* Hero */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 13px; border-radius: 999px;
+      background: var(--gold-soft); border: 1px solid rgba(168, 118, 40, 0.28);
+      color: var(--gold); font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: 29px; font-weight: 700; margin-bottom: 12px; color: var(--ink); }
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero p { font-size: 14.5px; color: var(--muted); margin-bottom: 18px; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+    }
+    .stat-card strong {
+      font-family: "Noto Serif Ethiopic", Georgia, serif;
+      font-size: 23px; font-weight: 700; color: var(--gold); display: block; line-height: 1.15; margin-bottom: 4px;
+    }
+    .stat-card span { font-size: 12px; color: var(--muted); display: block; line-height: 1.35; }
+
+    /* Section Headers */
+    .sec { margin-bottom: 30px; }
+    .sec-num {
+      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+      color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px;
+    }
+    .sec h2 { font-size: 23px; margin-bottom: 10px; }
+    .sec-lead { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+
+    /* Cards & Callouts */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .callout {
+      background: linear-gradient(180deg, var(--gold-soft), rgba(168, 118, 40, 0.04));
+      border: 1px solid rgba(168, 118, 40, 0.30);
+      border-radius: var(--radius); padding: 16px; margin: 16px 0;
+    }
+    .callout h3 { font-size: 17px; color: var(--gold); margin-bottom: 10px; }
+    .check-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .check-list li { display: flex; gap: 9px; font-size: 13.5px; color: var(--ink); }
+    .check-list li::before { content: "✓"; color: var(--emerald); font-weight: 900; flex-shrink: 0; }
+
+    .type-card .type-ico {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: var(--soft); display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 10px;
+    }
+    .type-card h3 { font-size: 18px; margin-bottom: 3px; }
+    .type-card .type-sub {
+      font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--gold);
+      margin-bottom: 10px; display: block;
+    }
+    .arrow-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .arrow-list li { font-size: 13.5px; color: var(--muted); padding-left: 14px; position: relative; }
+    .arrow-list li::before { content: "›"; position: absolute; left: 0; color: var(--gold); font-weight: 800; }
+
+    /* Idea Bank */
+    .search-box {
+      width: 100%; padding: 11px 14px; border-radius: 13px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+      font-size: 13.5px; font-family: inherit; outline: none; margin-bottom: 10px;
+    }
+    .search-box:focus { border-color: var(--gold); }
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+    }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .idea-grid { display: flex; flex-direction: column; gap: 8px; }
+    .idea-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+      padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .idea-item strong { font-size: 13.5px; display: block; line-height: 1.3; }
+    .idea-item small { font-size: 11.5px; color: var(--muted); }
+    .idea-tag {
+      font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: var(--emerald-soft); color: var(--emerald); white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Steps */
+    .step-row { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    .step-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 9px;
+      background: var(--navy); color: #fff; font-weight: 800; font-size: 12.5px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+    }
+
+    /* CTA Footer */
+    .cta-box {
+      background: linear-gradient(135deg, #0F254A 0%, #1B3B73 100%);
+      color: #FFFFFF; border-radius: 20px; padding: 22px 18px; text-align: center;
+      box-shadow: 0 12px 30px rgba(15, 37, 74, 0.22);
+    }
+    .cta-box h2 { color: #FFFFFF; font-size: 21px; margin-bottom: 7px; }
+    .cta-box p { color: rgba(255, 255, 255, 0.80); font-size: 13px; margin-bottom: 16px; }
+    .cta-btns { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 800;
+      text-decoration: none; cursor: pointer; border: none;
+    }
+    .btn-gold { background: #F4B844; color: #090D16; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.24); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+            <path d="M32 10L11 50H21.5L26 41L32 29.5L38 41L42.5 50H53L32 10Z" fill="#FFFFFF"/>
+            <circle cx="32" cy="43" r="5.2" fill="#10B981"/>
+          </svg>
+        </div>
+        <div>
+          <strong>ARIFON</strong>
+          <span id="topSub">የሻጮች መመሪያ</span>
+        </div>
+      </a>
+      <div class="actions">
+        <div class="lang-toggle">
+          <button type="button" class="lang-btn active" id="btnAm" onclick="setLang('am')">አማ</button>
+          <button type="button" class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
+        </div>
+        <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow" data-am="● የARIFON ዲጂታል ሽያጭ ሙሉ መመሪያ • 🇪🇹" data-en="● THE ARIFON DIGITAL SELLER MASTERGUIDE • 🇪🇹"></div>
+      <h1 data-am="ዕውቀትዎንና ክህሎትዎን ወደ <em>ቋሚ ገቢ</em> ይቀይሩ።" data-en="Turn your skill and knowledge into <em>steady income</em>."></h1>
+      <p data-am="ዲጂታል ምርት ምንድን ነው? ኢትዮጵያ ውስጥ በብዛት የሚሸጡ ምርቶች የትኞቹ ናቸው? በARIFON ላይ ሳይሰረቅብዎት እንዴት 90% ገቢ ይዘው ይሸጣሉ? ሁሉም በአንድ ንጹሕ ገጽ።"
+         data-en="What a digital product really is, proven product ideas that sell in Ethiopia, and how to publish, protect, and keep 90% of every sale on ARIFON — all in one clear page."></p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <strong>90%</strong>
+          <span data-am="ከእያንዳንዱ ሽያጭ ለእርስዎ የሚገባ ገቢ" data-en="Revenue share you keep on every sale"></span>
+        </div>
+        <div class="stat-card">
+          <strong>100%</strong>
+          <span data-am="PDF Forward Block &amp; In-App Watermark ጥበቃ" data-en="Protected PDF &amp; In-App Watermark security"></span>
+        </div>
+        <div class="stat-card">
+          <strong>3 min</strong>
+          <span data-am="የራስዎን ሱቅ ለመክፈት የሚወስደው ጊዜ" data-en="To set up your shop and publish"></span>
+        </div>
+        <div class="stat-card">
+          <strong>40+</strong>
+          <span data-am="ኢትዮጵያ ውስጥ የሚሸጡ የዲጂታል ምርት ሃሳቦች" data-en="Proven digital product ideas for Ethiopia"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 THE BASICS -->
+    <section class="sec">
+      <div class="sec-num" data-am="01 — መሠረታዊ ዕውቀት" data-en="01 — THE BASICS"></div>
+      <h2 data-am="ዲጂታል ምርት ምንድን ነው?" data-en="What is a digital product?"></h2>
+      <p class="sec-lead"
+         data-am="ዲጂታል ምርት አንድ ጊዜ ብቻ ፈጥረው ያለ ገደብ በተደጋጋሚ መሸጥ የሚችሉት ጠቃሚ ፋይል ነው — ህትመት፣ መጋዘን ወይም የትራንስፖርት ወጪ ሳያስፈልገው። መጽሐፍ (E-book)፣ የጥናት ማስታወሻ፣ Template፣ ኮርስ ወይም የዲዛይን ፓክ ሊሆን ይችላል።"
+         data-en="A digital product is something valuable you create once and sell unlimited times — without printing, shipping, or inventory. It can be an E-book, study notes, design templates, a course, or a toolkit."></p>
+      <p class="sec-lead"
+         data-am="አንድ ዳቦ ጋጋሪ ለእያንዳንዱ ደንበኛ አዲስ ዳቦ መጋገር አለበት። የምግብ አዘገጃጀት E-book የጻፈ ሰው ግን አንዴ ጽፎ እየተኛ እንኳ ለሺዎች መሸጥ ይችላል። ለኢትዮጵያ ፈጣሪዎች ትልቁ ዕድል ይህ ነው — ሱቅና ካፒታል ሳይሆን ክህሎትና ስልክ ብቻ ይበቃል።"
+         data-en="A baker must bake a new loaf for every customer. A creator who writes a recipe ebook creates it once and can sell it to thousands while sleeping. You don't need capital or a physical shop — just a skill and a phone."></p>
+
+      <div class="callout">
+        <h3 data-am="💻 ለምን በARIFON ላይ መሸጥ ይሻላል?" data-en="💻 Why sell on ARIFON?"></h3>
+        <ul class="check-list">
+          <li data-am="ዜሮ ካፒታል — ፋይሉ በTelegram እና በCloud ላይ ይቀመጣል" data-en="Zero inventory — your files live securely on Telegram &amp; Cloud"></li>
+          <li data-am="ከፍተኛ ትርፍ — 90% ገቢ በቀጥታ ወደ ሂሳብዎ (Telebirr / CBE)" data-en="High margins — keep 90% of every sale via Telebirr / CBE"></li>
+          <li data-am="የስርቆት መከላከያ — In-App Watermark Reader እና Forward-Blocked PDF" data-en="Anti-piracy built in — Watermarked In-App Reader &amp; Protected PDF"></li>
+          <li data-am="የኪራይ (Rent) አማራጭ — ለተማሪዎች በቅናሽ የ10 ቀን ኪራይ ማቅረብ" data-en="Flexible Rent option — let buyers rent books for 7–15 days"></li>
+          <li data-am="ዝግጁ Promo Kit — በ1 ንክኪ ፖስተር እና Share Card መሥራት" data-en="Built-in Promo Kit — generate branded Share Cards in 1 tap"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 02 MAIN TYPES -->
+    <section class="sec">
+      <div class="sec-num" data-am="02 — የምርት ዓይነቶች" data-en="02 — THE MAP"></div>
+      <h2 data-am="5ቱ ዋና የዲጂታል ምርት ዓይነቶች" data-en="The 5 main families of digital products"></h2>
+      <p class="sec-lead" data-am="ከክህሎትዎ ጋር የሚስማማውን አንዱን ይምረጡና ዛሬ ይጀምሩ።" data-en="Almost every digital product that sells fits into one of these five families."></p>
+
+      <div class="card type-card">
+        <div class="type-ico">📚</div>
+        <h3 data-am="ትምህርታዊ (Educational)" data-en="Educational"></h3>
+        <span class="type-sub">// teach what you know</span>
+        <ul class="arrow-list">
+          <li data-am="E-books፣ ልቦለዶች እና የግጥም መድብሎች" data-en="E-books, novels &amp; Amharic poetry"></li>
+          <li data-am="የዩኒቨርሲቲ Freshman / Remedial / Exit Exam ማስታወሻዎች" data-en="University Freshman, Remedial &amp; Exit Exam study notes"></li>
+          <li data-am="የቋንቋ እና የሙያ መማሪያ PDF መመሪያዎች" data-en="Language &amp; practical skill PDF guides"></li>
+        </ul>
+      </div>
+
+      <div class="card type-card">
+        <div class="type-ico">🎨</div>
+        <h3 data-am="የዲዛይን ፋይሎች (Design Assets)" data-en="Design Assets"></h3>
+        <span class="type-sub">// sell your eye</span>
+        <ul class="arrow-list">
+          <li data-am="የPixelLab (.plp)፣ Photoshop እና Illustrator ቴምፕሌቶች" data-en="PixelLab (.plp), Photoshop &amp; Illustrator templates"></li>
+          <li data-am="የአማርኛ ፎንት ጥቅሎች፣ Mockups እና Logo Kits" data-en="Ethiopic font packs, mockups &amp; logo kits"></li>
+          <li data-am="የማህበራዊ ሚዲያ ፖስተር እና CV ቴምፕሌቶች" data-en="Social media poster &amp; CV templates"></li>
+        </ul>
+      </div>
+
+      <div class="card type-card">
+        <div class="type-ico">⚙️</div>
+        <h3 data-am="የቢዝነስ መሣሪያዎች (Business Tools)" data-en="Business Tools"></h3>
+        <span class="type-sub">// solve a workflow</span>
+        <ul class="arrow-list">
+          <li data-am="የExcel / Google Sheets የሂሳብ እና የሱቅ መከታተያዎች" data-en="Excel / Google Sheets budget &amp; shop trackers"></li>
+          <li data-am="የቢዝነስ ፕላን እና የፕሮፖዛል ናሙናዎች" data-en="Business plan &amp; proposal templates"></li>
+          <li data-am="የAI Prompt ጥቅሎች (ለንግድ፣ ለትምህርት፣ ለዲዛይን)" data-en="Curated AI prompt packs for work &amp; creators"></li>
+        </ul>
+      </div>
+
+      <div class="card type-card">
+        <div class="type-ico">🎬</div>
+        <h3 data-am="ሚዲያ እና ቪዲዮ (Media &amp; Audio)" data-en="Media &amp; Audio"></h3>
+        <span class="type-sub">// art you can license</span>
+        <ul class="arrow-list">
+          <li data-am="የCapCut / VN / Alight Motion ፕሪሴቶች እና LUTs" data-en="CapCut / VN / Alight Motion presets &amp; LUTs"></li>
+          <li data-am="የድምጽ ውጤቶች (SFX)፣ ቢቶች እና የVoiceover መመሪያዎች" data-en="Sound effects (SFX), beats &amp; voiceover packs"></li>
+          <li data-am="የዶክመንተሪ እና የTikTok ስክሪፕት ናሙናዎች" data-en="Documentary &amp; TikTok script bundles"></li>
+        </ul>
+      </div>
+
+      <div class="card type-card">
+        <div class="type-ico">🤝</div>
+        <h3 data-am="አገልግሎት እና VIP (Services &amp; Access)" data-en="Services &amp; Access"></h3>
+        <span class="type-sub">// your time, productized</span>
+        <ul class="arrow-list">
+          <li data-am="የVIP Telegram ቻናል አባልነት እና የማማከር አገልግሎት" data-en="VIP Telegram channel access &amp; coaching"></li>
+          <li data-am="የCV ጽሕፈት፣ የሎጎ ዲዛይን እና የቪዲዮ ኤዲቲንግ ጥቅሎች" data-en="CV writing, logo design &amp; video editing packages"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 03 IDEA BANK -->
+    <section class="sec">
+      <div class="sec-num" data-am="03 — የሃሳብ ባንክ" data-en="03 — THE IDEA BANK"></div>
+      <h2 data-am="ኢትዮጵያ ውስጥ የሚሸጡ 40+ የዲጂታል ምርት ሃሳቦች" data-en="40+ digital products that sell in Ethiopia"></h2>
+      <p class="sec-lead" data-am="በፍለጋ ወይም በምድብ መርጠው የመጀመሪያ ምርትዎን ያግኙ።" data-en="Search or filter by category to pick your first product."></p>
+
+      <input type="text" id="ideaSearch" class="search-box" placeholder="🔍 ሃሳብ ይፈልጉ (ለምሳሌ: Exam, PixelLab, CV)..." oninput="renderIdeas()" />
+      <div class="pills" id="ideaPills"></div>
+      <div class="idea-grid" id="ideaList"></div>
+    </section>
+
+    <!-- 04 HOW TO START ON ARIFON -->
+    <section class="sec">
+      <div class="sec-num" data-am="04 — በARIFON ላይ እንዴት ይጀምራሉ?" data-en="04 — START IN 4 STEPS"></div>
+      <h2 data-am="ከዜሮ እስከ መጀመሪያ ሽያጭ (4 ደረጃዎች)" data-en="From zero to your first sale"></h2>
+      <div class="card">
+        <div class="step-row">
+          <div class="step-num">1</div>
+          <div>
+            <strong data-am="በ3 ደቂቃ ሱቅዎን ይክፈቱ" data-en="Open your shop in 3 minutes"></strong>
+            <div style="font-size:13px; color:var(--muted);" data-am="ARIFON ውስጥ ፕሮፋይል → የሻጭ Dashboard ገብተው የሱቅዎን ስም፣ @handle እና መግለጫ ያስገቡ።" data-en="Go to Profile → Seller Dashboard in ARIFON and enter your shop name, @handle, and bio."></div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">2</div>
+          <div>
+            <strong data-am="ምርትዎን ይጫኑ (+ Add File)" data-en="Upload your first product"></strong>
+            <div style="font-size:13px; color:var(--muted);" data-am="ጽሑፍ ከሆነ በIn-App Reader፣ ፋይል ከሆነ በProtected PDF (Forward የተከለከለ) ይጫኑ።" data-en="Paste book text for the In-App Reader, or upload a Forward-Blocked PDF via @Arifon_bot."></div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">3</div>
+          <div>
+            <strong data-am="በPromo Kit ፖስተር ሠርተው ያጋሩ" data-en="Promote with 1-Tap Promo Kit"></strong>
+            <div style="font-size:13px; color:var(--muted);" data-am="ከDashboard ላይ Promo Kit ነክተው ዝግጁ Share Card ወደ ቻናልዎ፣ ግሩፖች እና TikTok ያጋሩ።" data-en="Tap Promo Kit in your Dashboard to generate a Share Card with your direct ARIFON buy button."></div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">4</div>
+          <div>
+            <strong data-am="90% ገቢዎን በTelebirr / CBE ይውሰዱ" data-en="Withdraw your 90% earnings"></strong>
+            <div style="font-size:13px; color:var(--muted);" data-am="ሽያጭ ሲፈጸም 90% ወዲያውኑ ወደ ሂሳብዎ ይገባል፤ በፈለጉት ጊዜ Withdraw ይጠይቁ።" data-en="Every approved order credits 90% to your Seller Balance — request Telebirr or CBE payout anytime."></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="cta-box">
+      <h2 data-am="የመጀመሪያውን ምርትዎን ዛሬ ይጀምሩ!" data-en="Launch your first digital product today!"></h2>
+      <p data-am="ትልቅ ነገር አይጠብቁ — አንድ ችግር የሚፈታ ቀላል PDF ወይም Template ዛሬ ይጫኑ።" data-en="Start small, solve one real problem, and grow from your very first sale."></p>
+      <div class="cta-btns">
+        <a class="btn btn-gold" href="index.html" data-am="🛍️ ወደ ARIFON ተመለስ" data-en="🛍️ Back to ARIFON"></a>
+        <a class="btn btn-ghost" href="promo.html" data-am="🎨 Promo Kit ክፈት" data-en="🎨 Open Promo Kit"></a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
+
+    let lang = localStorage.getItem("arifon_lang") || "am";
+    let theme = localStorage.getItem("arifon_theme") === "dark" ? "dark" : "cream";
+    let activeCat = "All";
+
+    const IDEAS = [
+      { cat: "Education", am: "የFreshman ኮርሶች አጭር ማስታወሻ (Logic, Psych, Geo)", en: "Freshman Course Short Notes (Logic, Psych, Geo)", price: "50–120 ETB" },
+      { cat: "Education", am: "የExit Exam ያለፉ ጥያቄዎችና ማብራሪያ (በዲፓርትመንት)", en: "Exit Exam Past Papers & Explanations by Dept", price: "100–200 ETB" },
+      { cat: "Education", am: "የGrade 12 / Remedial ፈተና ዝግጅት ፓክ", en: "Grade 12 & Remedial Exam Prep Pack", price: "80–150 ETB" },
+      { cat: "Education", am: "የእንግሊዝኛ ንግግር እና ሰዋሰው 30 ቀን መመሪያ", en: "30-Day Spoken English & Grammar Guide", price: "100–180 ETB" },
+      { cat: "Education", am: "የኮዲንግ (HTML/CSS/Python) ለጀማሪዎች በአማርኛ", en: "Beginner Coding (HTML/CSS/Python) in Amharic", price: "150–300 ETB" },
+      { cat: "Education", am: "የግጥም መድብል እና አጫጭር ልቦለዶች (In-App Reader)", en: "Original Amharic Poetry & Short Stories", price: "60–150 ETB" },
+      { cat: "Education", am: "የመጽሐፍት ማጠቃለያ (Atomic Habits, Rich Dad በአማርኛ)", en: "Amharic Book Summaries Bundle", price: "80–150 ETB" },
+      { cat: "Education", am: "የግብርና / የእንስሳት እርባታ (ዶሮ፣ ወተት ላም) ቢዝነስ መመሪያ", en: "Poultry & Dairy Farming Practical Guide", price: "150–350 ETB" },
+      { cat: "Education", am: "የIELTS / Scholarship ማመልከቻ እና SOP ናሙናዎች", en: "Scholarship & SOP Winning Templates", price: "150–300 ETB" },
+      { cat: "Education", am: "የመንጃ ፈቃድ የንድፈ ሃሳብ ፈተና ጥያቄና መልስ", en: "Driving License Theory Exam Q&A Pack", price: "70–120 ETB" },
+
+      { cat: "Design", am: "50+ የPixelLab (.plp) የንግድ ፖስተር ቴምፕሌቶች", en: "50+ PixelLab (.plp) Business Poster Templates", price: "150–300 ETB" },
+      { cat: "Design", am: "የYouTube Thumbnail (.plp / .psd) ቴምፕሌት ፓክ", en: "YouTube Thumbnail (.plp / .psd) Pack", price: "120–250 ETB" },
+      { cat: "Design", am: "የተመረጡ የአማርኛ ፎንቶች ጥቅል (ለዲዛይነሮች)", en: "Curated Ethiopic Font Bundle for Designers", price: "100–200 ETB" },
+      { cat: "Design", am: "የሠርግ፣ የምርቃት እና የበዓል መጋበዣ ካርድ Templates", en: "Wedding, Graduation & Holiday Card Templates", price: "100–200 ETB" },
+      { cat: "Design", am: "ዘመናዊ የCV እና Resume ቴምፕሌቶች (Word / Canva)", en: "Modern CV & Resume Templates", price: "80–150 ETB" },
+      { cat: "Design", am: "የካፌና ሬስቶራንት ሜኑ (Menu) ዲዛይን ፓክ", en: "Cafe & Restaurant Menu Design Pack", price: "150–250 ETB" },
+      { cat: "Design", am: "የሎጎ Mockup እና Brand Guidelines ናሙና", en: "Logo Mockup & Brand Guidelines Template", price: "150–300 ETB" },
+      { cat: "Design", am: "የTelegram ቻናል እና TikTok ባነር ቴምፕሌቶች", en: "Telegram Channel & TikTok Banner Kit", price: "100–180 ETB" },
+
+      { cat: "Business", am: "የትንሽ ሱቅ ገቢና ወጪ መከታተያ (Excel / Sheets)", en: "Small Shop Income & Expense Tracker (Excel)", price: "100–250 ETB" },
+      { cat: "Business", am: "የግል የወር በጀት እና ቁጠባ መከታተያ", en: "Personal Monthly Budget & Savings Sheet", price: "60–120 ETB" },
+      { cat: "Business", am: "የቢዝነስ ፕላን እና የብድር ፕሮፖዛል ናሙና (በአማርኛ)", en: "Amharic Business Plan & Proposal Template", price: "200–400 ETB" },
+      { cat: "Business", am: "100+ የChatGPT & AI Prompt ጥቅል (ለማርኬቲንግና ጽሑፍ)", en: "100+ ChatGPT & AI Prompts for Marketing", price: "100–200 ETB" },
+      { cat: "Business", am: "የFreelancing ጅማሮ መመሪያ (Upwork / Fiverr / Local)", en: "Freelancing Starter Guide for Ethiopians", price: "120–250 ETB" },
+      { cat: "Business", am: "የTelegram ንግድ እና ቻናል ማሳደጊያ Playbook", en: "Telegram Commerce & Channel Growth Playbook", price: "120–250 ETB" },
+      { cat: "Business", am: "የደረሰኝ (Invoice) እና የኮንትራት ናሙና ፋይሎች", en: "Freelancer Invoice & Contract Templates", price: "80–150 ETB" },
+      { cat: "Business", am: "የTikTok ኮንተንት ካላንደር እና 50 የHook ሃሳቦች", en: "TikTok Content Calendar & 50 Viral Hooks", price: "100–180 ETB" },
+
+      { cat: "Media", am: "የCapCut / VN ቪዲዮ ኤዲቲንግ ፕሪሴቶች እና LUTs", en: "CapCut / VN Editing Presets & Color LUTs", price: "120–250 ETB" },
+      { cat: "Media", am: "የዶክመንተሪ ቪዲዮ SFX (Whoosh, Riser, Hit) ጥቅል", en: "Documentary Video SFX Sound Pack", price: "100–200 ETB" },
+      { cat: "Media", am: "የAlight Motion XML Animation ቴምፕሌቶች", en: "Alight Motion XML Motion Templates", price: "100–220 ETB" },
+      { cat: "Media", am: "የስልክ HD Wallpaper እና የኢትዮጵያ ጥበብ ምስሎች", en: "Ethiopian Art & Minimalist HD Wallpapers", price: "50–100 ETB" },
+      { cat: "Media", am: "የFaceless YouTube / TikTok ቪዲዮ አሠራር መመሪያ", en: "Faceless YouTube & TikTok Channel Guide", price: "150–300 ETB" },
+      { cat: "Media", am: "የድምጽ ጥራት ማስተካከያ (Voiceover) መመሪያ", en: "Mobile Voiceover & Audio Mastering Guide", price: "100–200 ETB" },
+
+      { cat: "Services", am: "የግል CV ማስተካከያ እና LinkedIn ፕሮፋይል አገልግሎት", en: "Custom CV Makeover & LinkedIn Optimization", price: "200–500 ETB" },
+      { cat: "Services", am: "የVIP የጥናት ወይም የቢዝነስ Telegram ቻናል አባልነት", en: "VIP Study or Business Telegram Channel Access", price: "150–400 ETB" },
+      { cat: "Services", am: "የሎጎ እና 3 የማስታወቂያ ፖስተር ዲዛይን ጥቅል", en: "Logo + 3 Promo Posters Design Bundle", price: "400–900 ETB" },
+      { cat: "Services", am: "የ1-ለ-1 የ30 ደቂቃ የሙያ/ቢዝነስ ማማከር", en: "1-on-1 30-Min Career or Business Consultation", price: "250–600 ETB" },
+      { cat: "Services", am: "የTelegram Bot መሥራት አገልግሎት (ለሱቆች)", en: "Custom Telegram Shop Bot Setup Service", price: "500–1500 ETB" },
+      { cat: "Services", am: "የመጽሐፍ Cover ዲዛይን እና PDF ቅርጽ ማስተካከያ", en: "Book Cover Design & PDF Formatting Service", price: "300–700 ETB" }
+    ];
+
+    const CATS = [
+      { id: "All", am: "ሁሉም", en: "All" },
+      { id: "Education", am: "📚 ትምህርት", en: "📚 Education" },
+      { id: "Design", am: "🎨 ዲዛይን", en: "🎨 Design" },
+      { id: "Business", am: "⚙️ ቢዝነስ", en: "⚙️ Business" },
+      { id: "Media", am: "🎬 ሚዲያ", en: "🎬 Media" },
+      { id: "Services", am: "🤝 አገልግሎት", en: "🤝 Services" }
+    ];
+
+    function applyTheme() {
+      document.body.setAttribute("data-theme", theme);
+      document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+    function toggleTheme() {
+      theme = theme === "dark" ? "cream" : "dark";
+      applyTheme();
+    }
+
+    function setLang(l) {
+      lang = l;
+      localStorage.setItem("arifon_lang", lang);
+      document.documentElement.lang = lang;
+      document.getElementById("btnAm").classList.toggle("active", lang === "am");
+      document.getElementById("btnEn").classList.toggle("active", lang === "en");
+      document.getElementById("topSub").textContent = lang === "am" ? "የሻጮች መመሪያ" : "Seller Masterguide";
+      document.getElementById("ideaSearch").placeholder = lang === "am"
+        ? "🔍 ሃሳብ ይፈልጉ (ለምሳሌ: Exam, PixelLab, CV)..."
+        : "🔍 Search ideas (e.g. Exam, PixelLab, CV)...";
+
+      document.querySelectorAll("[data-am]").forEach(el => {
+        el.innerHTML = el.getAttribute(lang === "am" ? "data-am" : "data-en");
+      });
+      renderPills();
+      renderIdeas();
+    }
+
+    function renderPills() {
+      document.getElementById("ideaPills").innerHTML = CATS.map(c =>
+        `<button type="button" class="pill ${activeCat === c.id ? 'active' : ''}" onclick="activeCat='${c.id}';renderPills();renderIdeas();">${c[lang]}</button>`
+      ).join("");
+    }
+
+    function renderIdeas() {
+      const q = (document.getElementById("ideaSearch").value || "").trim().toLowerCase();
+      const filtered = IDEAS.filter(it => {
+        if (activeCat !== "All" && it.cat !== activeCat) return false;
+        if (!q) return true;
+        return it.am.toLowerCase().includes(q) || it.en.toLowerCase().includes(q) || it.cat.toLowerCase().includes(q);
+      });
+      const box = document.getElementById("ideaList");
+      box.innerHTML = filtered.length ? filtered.map(it => `
+        <div class="idea-item">
+          <div>
+            <strong>${it[lang]}</strong>
+            <small>${it.cat}</small>
+          </div>
+          <span class="idea-tag mono">${it.price}</span>
+        </div>
+      `).join("") : `<div class="card" style="text-align:center;color:var(--muted);">${lang === "am" ? "የፈለጉት ሃሳብ አልተገኘም" : "No matching ideas found"}</div>`;
+    }
+
+    applyTheme();
+    setLang(lang);
+  </script>
+</body>
+</html>
