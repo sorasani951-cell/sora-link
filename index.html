@@ -639,6 +639,84 @@
     }
     body.admin-unrestricted .reader-watermark { display: none !important; }
     @media print { body:not(.admin-unrestricted) { display: none !important; } }
+    /* V17: Smart First-Time Intro & Random Tips Loader */
+    .arifon-splash {
+      position: fixed; inset: 0; z-index: 99990;
+      background: radial-gradient(circle at 50% 25%, #163366 0%, #0A162C 55%, #050A14 100%);
+      color: #F8FAFC; display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 18px; transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .arifon-splash.open { display: flex; }
+    .arifon-splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-logo-ring {
+      width: 68px; height: 68px; border-radius: 22px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 34px rgba(16, 185, 129, 0.24); margin-bottom: 14px;
+      animation: splashFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes splashFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .splash-intro-card {
+      width: 100%; max-width: 390px;
+      background: rgba(255,255,255,0.06); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 24px; padding: 20px 18px;
+      box-shadow: 0 20px 48px rgba(0,0,0,0.45);
+    }
+    .splash-feat-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 18px; }
+    .splash-feat {
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+      border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.09);
+      opacity: 0; transform: translateY(10px); animation: splashSlideUp 0.45s ease forwards;
+    }
+    .splash-feat:nth-child(2) { animation-delay: 0.14s; }
+    .splash-feat:nth-child(3) { animation-delay: 0.28s; }
+    @keyframes splashSlideUp { to { opacity: 1; transform: translateY(0); } }
+    .splash-feat-ico {
+      width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+      background: rgba(16, 185, 129, 0.16); color: #34D399;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .splash-tip-box {
+      max-width: 340px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .splash-tip-pill {
+      padding: 10px 15px; border-radius: 15px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.8rem; line-height: 1.48; color: rgba(248,250,252,0.92);
+    }
+    .splash-bar { width: 130px; height: 3px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .splash-bar i { display: block; width: 45%; height: 100%; background: linear-gradient(90deg, #10B981, #F4B844); animation: splashLoad 1.1s ease-in-out infinite; }
+    @keyframes splashLoad { 0% { transform: translateX(-110%); } 100% { transform: translateX(250%); } }
+
+    /* V17: Seller Earnings Graph & Quick Tools */
+    .seller-tools-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .seller-tool-btn {
+      padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 0.78rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+      box-shadow: var(--shadow-sm); text-decoration: none;
+    }
+    .seller-tool-btn.promo { background: linear-gradient(135deg, rgba(244,184,68,0.18), rgba(244,184,68,0.06)); border-color: rgba(200,155,84,0.45); color: var(--ink); }
+    .earn-range-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      background: var(--surface-soft); padding: 4px; border-radius: 11px; margin: 10px 0 12px;
+    }
+    .earn-range-btn {
+      border: none; background: transparent; color: var(--muted); padding: 6px 4px;
+      border-radius: 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+    .earn-range-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+    .earn-svg-wrap {
+      width: 100%; height: 116px; border-radius: 13px; background: var(--surface-soft);
+      border: 1px solid var(--border); padding: 8px 6px 4px; margin: 10px 0 11px; overflow: hidden;
+    }
+    .earn-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .earn-mini-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 11px;
+    }
+    .earn-mini-lbl { font-size: 0.67rem; font-weight: 700; color: var(--muted); }
+    .earn-mini-val { font-size: 0.86rem; font-weight: 800; margin-top: 2px; }
   </style>
 </head>
 <body data-theme="navy">
@@ -658,6 +736,52 @@
     </defs>
   </svg>
   <div id="toast" class="toast"></div>
+
+  <!-- V17: SMART FIRST-TIME APPLE-STYLE INTRO + RANDOM TIPS LOADER -->
+  <div id="arifonSplash" class="arifon-splash" aria-hidden="true">
+    <!-- Mode A: First-Time User Showcase -->
+    <div id="splashFirstIntro" class="splash-intro-card" style="display:none;">
+      <div style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+        <div class="splash-logo-ring">
+          <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+            <path d="M32 10L11 50H21.5L26 41L32 29.5L38 41L42.5 50H53L32 10Z" fill="#FFFFFF"/>
+            <circle cx="32" cy="43" r="5.4" fill="#10B981"/>
+          </svg>
+        </div>
+        <h2 style="font-size:1.3rem; color:#FFFFFF; margin-bottom:4px;">እንኳን ወደ ARIFON በደህና መጡ</h2>
+        <p style="font-size:0.78rem; color:#94A3B8;">የኢትዮጵያ ዲጂታል መጽሐፍት እና የፈጣሪዎች ገበያ</p>
+      </div>
+      <div class="splash-feat-list">
+        <div class="splash-feat">
+          <div class="splash-feat-ico">📖</div>
+          <div><strong style="font-size:0.83rem; display:block;">ቀጥታ Telegram ውስጥ ያንብቡ</strong><span style="font-size:0.71rem; color:#94A3B8;">ሳያወርዱ በዘመናዊ In-App Reader ወይም በኪራይ</span></div>
+        </div>
+        <div class="splash-feat">
+          <div class="splash-feat-ico">🔒</div>
+          <div><strong style="font-size:0.83rem; display:block;">100% የቅጂ መብት ጥበቃ</strong><span style="font-size:0.71rem; color:#94A3B8;">Forward የማይደረግ PDF + Watermark ጥበቃ</span></div>
+        </div>
+        <div class="splash-feat">
+          <div class="splash-feat-ico">💰</div>
+          <div><strong style="font-size:0.83rem; display:block;">90% ገቢ ለጸሐፊዎች &amp; Promo Kit</strong><span style="font-size:0.71rem; color:#94A3B8;">ሱቅዎን በ3 ደቂቃ ከፍተው በTelebirr/CBE ይሽጡ</span></div>
+        </div>
+      </div>
+      <button type="button" class="btn" id="btnSplashStart" onclick="dismissFirstIntro()" style="background:linear-gradient(135deg,#F4B844,#E5A024); color:#090D16; padding:12px; font-weight:800;">🛍️ ገበያውን ጀምር (Browse)</button>
+      <div id="splashCountdownNote" style="text-align:center; font-size:0.68rem; color:#94A3B8; margin-top:8px;">በ 7 ሰከንድ ውስጥ በራሱ ይከፈታል...</div>
+    </div>
+
+    <!-- Mode B: Returning User Fast Random Tip Loader -->
+    <div id="splashTipLoader" class="splash-tip-box" style="display:none;">
+      <div class="splash-logo-ring" style="margin-bottom:4px;">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+          <path d="M32 10L11 50H21.5L26 41L32 29.5L38 41L42.5 50H53L32 10Z" fill="#FFFFFF"/>
+          <circle cx="32" cy="43" r="5.4" fill="#10B981"/>
+        </svg>
+      </div>
+      <strong style="font-size:1.05rem; letter-spacing:0.06em;">ARIFON</strong>
+      <div class="splash-bar"><i></i></div>
+      <div id="splashRandomTip" class="splash-tip-pill"></div>
+    </div>
+  </div>
 
   <!-- ==================== HEADER ==================== -->
   <header id="mainHeader">
@@ -1006,6 +1130,9 @@
             <div id="slRegErr" class="err-box"></div>
             <button type="submit" id="slRegBtn" class="btn btn-accent" data-i18n="createSellerBtn">የሻጭ አካውንት ክፈት</button>
           </form>
+          <div style="margin-top:14px; padding-top:11px; border-top:1px solid var(--border); text-align:center;">
+            <a href="guide.html" style="font-size:0.78rem; font-weight:800; color:var(--primary); text-decoration:none;">📘 አዲስ ነዎት? የARIFON የሻጭ መመሪያ ያንብቡ →</a>
+          </div>
         </div>
 
         <!-- B2. Direct Seller Dashboard -->
@@ -1034,6 +1161,40 @@
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
               <button class="btn btn-gold btn-sm" style="width:100%;" onclick="openWithdrawModal()" data-i18n="withdrawBtn">Withdraw</button>
               <button class="btn btn-soft btn-sm" style="width:100%; background:rgba(255,255,255,0.16); color:#fff; border:none;" onclick="openProductEditor(null, true)" data-i18n="addFileBtn">+ Add File / ዕቃ</button>
+            </div>
+          </div>
+
+          <!-- V17: Promo Kit & Seller Masterguide Quick Tools -->
+          <div class="seller-tools-row">
+            <button type="button" class="seller-tool-btn promo" onclick="openSellerPromoKit()">🎨 Promo Kit</button>
+            <a class="seller-tool-btn" href="guide.html">📘 የሻጭ መመሪያ</a>
+          </div>
+
+          <!-- V17: Seller Earnings SVG Graph Card -->
+          <div class="card" id="sellerEarningsCard" style="padding:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong style="font-size:0.9rem;">Earnings Overview</strong>
+                <div style="font-size:0.69rem; color:var(--muted);">Net income after 10% ARIFON fee</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" style="padding:5px 9px;" onclick="loadAllData()">↻</button>
+            </div>
+            <div class="earn-range-bar" id="sellerChartRangeBar">
+              <button type="button" class="earn-range-btn" onclick="setSellerChartRange('today', this)">Today</button>
+              <button type="button" class="earn-range-btn active" onclick="setSellerChartRange('30d', this)">30 days</button>
+              <button type="button" class="earn-range-btn" onclick="setSellerChartRange('90d', this)">90 days</button>
+              <button type="button" class="earn-range-btn" onclick="setSellerChartRange('all', this)">All time</button>
+            </div>
+            <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
+              <div id="sellerChartTotal" class="mono" style="font-size:1.45rem; font-weight:800; color:var(--ink);">0 ETB</div>
+              <span id="sellerChartSub" class="badge badge-green">0 sales</span>
+            </div>
+            <div class="earn-svg-wrap" id="sellerChartSvgWrap"></div>
+            <div class="earn-mini-grid">
+              <div class="earn-mini-box"><div class="earn-mini-lbl">📘 Buy (ግዢ)</div><div id="scBuyVal" class="earn-mini-val mono">0 ETB</div></div>
+              <div class="earn-mini-box"><div class="earn-mini-lbl">⏱️ Rent (ኪራይ)</div><div id="scRentVal" class="earn-mini-val mono">0 ETB</div></div>
+              <div class="earn-mini-box"><div class="earn-mini-lbl">🧾 Approved Sales</div><div id="scSalesVal" class="earn-mini-val mono">0</div></div>
+              <div class="earn-mini-box"><div class="earn-mini-lbl">🏛️ 10% Fee</div><div id="scFeeVal" class="earn-mini-val mono">0 ETB</div></div>
             </div>
           </div>
 
@@ -1860,6 +2021,7 @@
       readerRawText: "", readerPages: [], readerPageIdx: 0, readerFontSize: 16, readerPaper: "white", readerLayout: "standard", readerBookId: "", readerTitle: "", readerIsPreview: false, readerPreviewProdId: null, adminOrderFilter: "Pending",
       editingAsSeller: false, tempProdImgs: [], tempSellerAvatar: "", tempRegLogo: "", tempBroadcastImg: "", tempSponsorImg: "", sponsorImgCleared: false,
       endRatingValue: 0,
+      sellerChartRange: "30d",
       pinScrollPaused: false
     };
 
@@ -4267,6 +4429,7 @@
       document.getElementById("sellerTotalWithdrawn").innerText = fmtETB(wallet.totalWithdrawn || 0);
       document.getElementById("sellerSalesCount").innerText = Number(wallet.salesCount || 0);
       document.getElementById("sellerLinkInput").value = buildSellerLink(sid);
+      renderSellerEarningsChart(sid);
 
       const myProds = Object.values(state.products).filter(p => p && !p.archived && String(p.sellerId) === String(sid));
       document.getElementById("sellerMyProductsList").innerHTML = myProds.length ? myProds.map(p => {
@@ -5439,8 +5602,150 @@
       });
     });
 
+    // ---------- V17: SELLER PROMO KIT & SVG EARNINGS GRAPH ----------
+    function openSellerPromoKit() {
+      const uid = getNumericTgId() || state.activeSellerId || "";
+      window.location.href = `promo.html?uid=${encodeURIComponent(uid)}`;
+    }
+    function setSellerChartRange(range, btn) {
+      state.sellerChartRange = range;
+      document.querySelectorAll("#sellerChartRangeBar .earn-range-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (state.activeSellerId) renderSellerEarningsChart(state.activeSellerId);
+    }
+    function renderSellerEarningsChart(sid) {
+      const wrap = document.getElementById("sellerChartSvgWrap");
+      if (!wrap || !sid) return;
+      const range = state.sellerChartRange || "30d";
+      const now = Date.now();
+      const dayMs = 86400000;
+      const daysMap = { today: 1, "30d": 30, "90d": 90, all: 365 };
+      const windowDays = daysMap[range] || 30;
+      const cutoff = range === "all" ? 0 : (now - windowDays * dayMs);
+
+      const approved = Object.values(state.orders || {}).filter(o => {
+        if (!o || String(o.sellerId) !== String(sid) || o.paymentStatus !== "Approved") return false;
+        const ts = new Date(o.createdAt || 0).getTime();
+        return !cutoff || ts >= cutoff;
+      });
+
+      let netTotal = 0, buyTotal = 0, rentTotal = 0, feeTotal = 0;
+      approved.forEach(o => {
+        const tot = Number(o.total || 0);
+        const comm = Number(o.platformCommission ?? Math.round(tot * PLATFORM_FEE_RATE));
+        const net = Number(o.sellerNet ?? (tot - comm));
+        netTotal += net;
+        feeTotal += comm;
+        if (o.planType === "RENT") rentTotal += net;
+        else buyTotal += net;
+      });
+
+      document.getElementById("sellerChartTotal").innerText = fmtETB(netTotal);
+      document.getElementById("sellerChartSub").innerText = `${approved.length} ${t("soldWord")}`;
+      document.getElementById("scBuyVal").innerText = fmtETB(buyTotal);
+      document.getElementById("scRentVal").innerText = fmtETB(rentTotal);
+      document.getElementById("scSalesVal").innerText = String(approved.length);
+      document.getElementById("scFeeVal").innerText = fmtETB(feeTotal);
+
+      // Build 12 time buckets for clean SVG line/area chart
+      const buckets = 12;
+      const vals = new Array(buckets).fill(0);
+      const minTs = range === "all"
+        ? (approved.length ? Math.min(...approved.map(o => new Date(o.createdAt || now).getTime())) : now - 30 * dayMs)
+        : (now - windowDays * dayMs);
+      const span = Math.max(dayMs, now - minTs);
+      approved.forEach(o => {
+        const ts = new Date(o.createdAt || now).getTime();
+        const tot = Number(o.total || 0);
+        const comm = Number(o.platformCommission ?? Math.round(tot * PLATFORM_FEE_RATE));
+        const net = Number(o.sellerNet ?? (tot - comm));
+        const idx = Math.min(buckets - 1, Math.max(0, Math.floor(((ts - minTs) / span) * buckets)));
+        vals[idx] += net;
+      });
+
+      const maxVal = Math.max(1, ...vals);
+      const W = 320, H = 96, padX = 8, padY = 12;
+      const stepX = (W - padX * 2) / (buckets - 1);
+      const pts = vals.map((v, i) => {
+        const x = padX + i * stepX;
+        const y = H - padY - ((v / maxVal) * (H - padY * 2));
+        return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+      });
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ");
+      const areaPath = `${linePath} L${pts[pts.length - 1][0]},${H - padY} L${pts[0][0]},${H - padY} Z`;
+      const startLbl = new Date(minTs).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      const endLbl = new Date(now).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H + 14}" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="arifonEarnGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="var(--border)" stroke-dasharray="3 3"/>
+          <line x1="${padX}" y1="${(H/2).toFixed(0)}" x2="${W - padX}" y2="${(H/2).toFixed(0)}" stroke="var(--border)" stroke-dasharray="3 3"/>
+          <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="var(--border)"/>
+          <path d="${areaPath}" fill="url(#arifonEarnGrad)"/>
+          <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${pts.filter((_, i) => vals[i] > 0).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="var(--accent)"/>`).join("")}
+          <text x="${padX}" y="${H + 10}" font-size="9" fill="var(--muted)" font-family="Inter,sans-serif">${startLbl}</text>
+          <text x="${W - padX}" y="${H + 10}" text-anchor="end" font-size="9" fill="var(--muted)" font-family="Inter,sans-serif">${endLbl}</text>
+        </svg>`;
+    }
+
+    // ---------- V17: SMART FIRST-TIME INTRO + RANDOM TIPS LOADER ----------
+    const ARIFON_TIPS = [
+      "💡 5 ጓደኛ ጋብዘው 1 ሙሉ መጽሐፍ በነጻ ይውሰዱ — ቦቱ ላይ /ref ይንኩ!",
+      "🔒 ARIFON ላይ የተሸጠ PDF Forward አይደረግም — የጸሐፊዎች መብት የተጠበቀ ነው።",
+      "💰 90% ገቢ ለጸሐፊዎችና ፈጣሪዎች — ሱቅዎን በ3 ደቂቃ በነጻ ይክፈቱ!",
+      "📖 ማንኛውንም ዲጂታል መጽሐፍ ከመግዛትዎ በፊት 2 ገጽ በነጻ ማንበብ ይችላሉ።",
+      "🎨 ሻጮች በPromo Kit በ1 ንክኪ ፖስተር እና Share Card መሥራት ይችላሉ!",
+      "⏱️ መጽሐፍትን በቅናሽ ለ10 ቀን ተከራይተው ቀጥታ Telegram ውስጥ ያንብቡ።"
+    ];
+    let _introTimer = null, _isFirstIntroOpen = false;
+    function initSplashAndIntro() {
+      const overlay = document.getElementById("arifonSplash");
+      if (!overlay) return;
+      const seen = localStorage.getItem("arifon_intro_seen_v1");
+      overlay.classList.add("open");
+      if (!seen) {
+        _isFirstIntroOpen = true;
+        document.getElementById("splashFirstIntro").style.display = "block";
+        document.getElementById("splashTipLoader").style.display = "none";
+        let sec = 7;
+        const noteEl = document.getElementById("splashCountdownNote");
+        _introTimer = setInterval(() => {
+          sec--;
+          if (sec <= 0) { dismissFirstIntro(); }
+          else if (noteEl) { noteEl.innerText = `በ ${sec} ሰከንድ ውስጥ በራሱ ይከፈታል...`; }
+        }, 1000);
+      } else {
+        _isFirstIntroOpen = false;
+        document.getElementById("splashFirstIntro").style.display = "none";
+        document.getElementById("splashTipLoader").style.display = "flex";
+        const tip = ARIFON_TIPS[Math.floor(Math.random() * ARIFON_TIPS.length)];
+        const tipEl = document.getElementById("splashRandomTip");
+        if (tipEl) tipEl.innerText = tip;
+      }
+    }
+    function dismissFirstIntro() {
+      clearInterval(_introTimer);
+      localStorage.setItem("arifon_intro_seen_v1", "1");
+      _isFirstIntroOpen = false;
+      const overlay = document.getElementById("arifonSplash");
+      if (overlay) { overlay.classList.add("hide"); setTimeout(() => overlay.classList.remove("open"), 360); }
+    }
+    function hideSplashLoader() {
+      if (_isFirstIntroOpen) return; // Don't cut off first-time intro early
+      const overlay = document.getElementById("arifonSplash");
+      if (overlay) { overlay.classList.add("hide"); setTimeout(() => overlay.classList.remove("open"), 360); }
+    }
+
     (async function init() {
       applyUI();
+      initSplashAndIntro();
       setupReaderContentProtection();
       if (tg && tg.onEvent) {
         tg.onEvent("themeChanged", () => {
@@ -5458,6 +5763,7 @@
       trackAppUser();
       updateAdminHeaderVisibility();
       await loadAllData();
+      hideSplashLoader();
       const deepLinked = await handleDeepLinks();
       startPinnedAutoScroll();
       startTickerAutoScroll();
