@@ -1964,6 +1964,9 @@
       const amt = Math.max(0, Math.round(Number(amount || 0)));
       return `${getBotDmBase()}?start=nwd_${mode}_${s}_${amt}`;
     }
+    function buildBotPaidAlertLink(oid, pid) {
+      return `${getBotDmBase()}?start=paid_${encodeURIComponent(oid)}_${encodeURIComponent(pid)}`;
+    }
     function openExternalOrTg(rawUrl) {
       const url = normalizeUrl(rawUrl);
       if (!url) return;
@@ -2439,6 +2442,21 @@
           state.wallets = (sKey && myWallet && Object.keys(myWallet).length) ? { [sKey]: myWallet } : {};
           state.withdrawals = myWds;
           state.sellerAccounts = (sKey && mySellerAcc && Object.keys(mySellerAcc).length) ? { [sKey]: mySellerAcc } : {};
+        }
+
+        // Auto-save numeric Telegram ID for already-logged-in sellers (no Sign Out needed)
+        if (sid && sKey) {
+          const curTg = getNumericTgId();
+          if (curTg) {
+            if (state.sellerAccounts[sKey] && String(state.sellerAccounts[sKey].tgId || "") !== curTg) {
+              state.sellerAccounts[sKey].tgId = curTg;
+              fbPatch(`seller_accounts/${sKey}`, { tgId: curTg }).catch(() => {});
+            }
+            if (state.sellerPages[sKey] && String(state.sellerPages[sKey].tgId || "") !== curTg) {
+              state.sellerPages[sKey].tgId = curTg;
+              fbPatch(`seller_pages/${sKey}`, { tgId: curTg }).catch(() => {});
+            }
+          }
         }
 
         // Merge Cloud User Data (favorites, freeLibrary, readProgress) with localStorage
@@ -3927,6 +3945,15 @@
         sendNotif(ADMIN_AUTH_UID, `New Payment: ${oid}`, `${p.name} • ${fmtETB(total)} (${order.paymentMethod})`);
         closeModal("checkoutModal"); toast("Payment sent!");
         switchView("orders"); switchMyTab("tab-orders", document.querySelectorAll("#myOrdersTabs .seg-btn")[1]);
+        const isAm = state.lang === "am";
+        if (await uiConfirm(
+          isAm ? "ደረሰኝ ተልኳል! ✅" : "Receipt Sent! ✅",
+          isAm ? "አድሚን ክፍያዎን ወዲያውኑ አይቶ እንዲያጸድቅልዎ ከታች ያለውን ቁልፍ ይንኩ።" : "Tap below to alert Admin on @Arifon_bot for faster approval.",
+          false,
+          isAm ? "🔔 አድሚንን አሳውቅ" : "🔔 Alert Admin"
+        )) {
+          openExternalOrTg(buildBotPaidAlertLink(oid, p.id));
+        }
       } catch (err) { errBox.innerText = err.message; errBox.style.display = "block"; }
       finally { btn.disabled = false; btn.innerText = "Complete Payment"; }
     }
@@ -4027,6 +4054,7 @@
           </div>
           <div style="font-size:0.84rem; font-weight:700;">${esc(o.productName)}</div>
           <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">${fmtETB(o.total)} • ${esc(o.paymentMethod)}</div>
+          ${o.paymentStatus === "Pending" ? `<button type="button" class="btn btn-gold btn-sm" style="margin-top:8px;" onclick="openExternalOrTg(buildBotPaidAlertLink('${esc(o.id)}', '${esc(o.productId)}'))">${state.lang === "am" ? "🔔 አድሚንን አሳውቅ (ቶሎ ይጸድቅ)" : "🔔 Alert Admin Now"}</button>` : ''}
           ${o.rejectReason ? `<div style="background:var(--danger-soft); color:var(--danger); padding:8px; border-radius:9px; font-size:0.76rem; margin-top:7px;">Reason: ${esc(o.rejectReason)}</div>` : ''}
         </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">${t("noOrders")}</div>`;
 
