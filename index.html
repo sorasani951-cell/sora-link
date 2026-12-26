@@ -688,15 +688,35 @@
     .splash-bar i { display: block; width: 45%; height: 100%; background: linear-gradient(90deg, #10B981, #F4B844); animation: splashLoad 1.1s ease-in-out infinite; }
     @keyframes splashLoad { 0% { transform: translateX(-110%); } 100% { transform: translateX(250%); } }
 
-    /* V17: Seller Earnings Graph & Quick Tools */
-    .seller-tools-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    /* V17.1: Prominent Seller Tool Cards & Interactive Blue Smooth Earnings Graph */
+    .seller-tools-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .seller-tool-btn {
-      padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--ink); font-size: 0.78rem; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
-      box-shadow: var(--shadow-sm); text-decoration: none;
+      padding: 12px; border-radius: 16px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--ink);
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+      box-shadow: var(--shadow-sm); text-decoration: none; text-align: left;
+      transition: transform 0.14s ease, border-color 0.15s ease;
     }
-    .seller-tool-btn.promo { background: linear-gradient(135deg, rgba(244,184,68,0.18), rgba(244,184,68,0.06)); border-color: rgba(200,155,84,0.45); color: var(--ink); }
+    .seller-tool-btn:active { transform: scale(0.97); }
+    .seller-tool-btn.promo {
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+      border-color: rgba(59, 130, 246, 0.55); color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24);
+    }
+    .seller-tool-btn.guide {
+      background: linear-gradient(135deg, #0F254A 0%, #1B7F64 100%);
+      border-color: rgba(16, 185, 129, 0.45); color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(15, 37, 74, 0.20);
+    }
+    .seller-tool-ico {
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .seller-tool-meta { min-width: 0; flex: 1; }
+    .seller-tool-meta strong { display: block; font-size: 0.82rem; font-weight: 800; line-height: 1.2; color: #FFFFFF; }
+    .seller-tool-meta span { display: block; font-size: 0.67rem; color: rgba(255, 255, 255, 0.82); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .earn-range-bar {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
       background: var(--surface-soft); padding: 4px; border-radius: 11px; margin: 10px 0 12px;
@@ -705,10 +725,20 @@
       border: none; background: transparent; color: var(--muted); padding: 6px 4px;
       border-radius: 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
     }
-    .earn-range-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+    .earn-range-btn.active { background: var(--surface); color: #2563EB; box-shadow: var(--shadow-sm); }
+    .earn-point-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 11px; border-radius: 11px; margin-top: 8px;
+      background: rgba(37, 99, 235, 0.09); border: 1px solid rgba(37, 99, 235, 0.22);
+      font-size: 0.73rem; font-weight: 700; color: var(--ink);
+    }
+    body[data-theme="dark"] .earn-point-pill {
+      background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.30);
+    }
     .earn-svg-wrap {
-      width: 100%; height: 116px; border-radius: 13px; background: var(--surface-soft);
-      border: 1px solid var(--border); padding: 8px 6px 4px; margin: 10px 0 11px; overflow: hidden;
+      width: 100%; height: 136px; border-radius: 14px; background: var(--surface-soft);
+      border: 1px solid var(--border); padding: 8px 6px 4px; margin: 8px 0 11px; overflow: hidden;
+      touch-action: manipulation;
     }
     .earn-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .earn-mini-box {
@@ -1164,13 +1194,25 @@
             </div>
           </div>
 
-          <!-- V17: Promo Kit & Seller Masterguide Quick Tools -->
+          <!-- V17.1: Prominent Seller Tool Cards -->
           <div class="seller-tools-row">
-            <button type="button" class="seller-tool-btn promo" onclick="openSellerPromoKit()">🎨 Promo Kit</button>
-            <a class="seller-tool-btn" href="guide.html">📘 የሻጭ መመሪያ</a>
+            <button type="button" class="seller-tool-btn promo" onclick="openSellerPromoKit()">
+              <div class="seller-tool-ico">🎨</div>
+              <div class="seller-tool-meta">
+                <strong>Promo Kit</strong>
+                <span>ፖስተር &amp; Share Card</span>
+              </div>
+            </button>
+            <a class="seller-tool-btn guide" href="guide.html">
+              <div class="seller-tool-ico">📘</div>
+              <div class="seller-tool-meta">
+                <strong>የሻጭ መመሪያ</strong>
+                <span>40+ የምርት ሃሳቦች</span>
+              </div>
+            </a>
           </div>
 
-          <!-- V17: Seller Earnings SVG Graph Card -->
+          <!-- V17.1: Seller Earnings Smooth Blue Interactive Graph Card -->
           <div class="card" id="sellerEarningsCard" style="padding:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <div>
@@ -1187,8 +1229,9 @@
             </div>
             <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
               <div id="sellerChartTotal" class="mono" style="font-size:1.45rem; font-weight:800; color:var(--ink);">0 ETB</div>
-              <span id="sellerChartSub" class="badge badge-green">0 sales</span>
+              <span id="sellerChartSub" class="badge badge-blue">0 sales</span>
             </div>
+            <div id="sellerChartPointInfo" class="earn-point-pill" style="display:none;"></div>
             <div class="earn-svg-wrap" id="sellerChartSvgWrap"></div>
             <div class="earn-mini-grid">
               <div class="earn-mini-box"><div class="earn-mini-lbl">📘 Buy (ግዢ)</div><div id="scBuyVal" class="earn-mini-val mono">0 ETB</div></div>
@@ -5591,6 +5634,7 @@
       }
       const pid = qs.get("p") || (startParam.startsWith("p_") ? startParam.slice(2) : "");
       const sid = qs.get("seller") || (startParam.startsWith("s_") ? startParam.slice(2) : "");
+      if (qs.get("tab") === "seller") { openSellerDashboard(); return true; }
       if (pid && state.products[pid]) { openProductDetail(pid); return true; }
       if (sid) { openPublicSellerPage(sid); return true; }
       return false;
@@ -5647,13 +5691,16 @@
       document.getElementById("scSalesVal").innerText = String(approved.length);
       document.getElementById("scFeeVal").innerText = fmtETB(feeTotal);
 
-      // Build 12 time buckets for clean SVG line/area chart
+      // Build 12 time buckets with exact dates & sales counts for interactive smooth blue SVG chart
       const buckets = 12;
       const vals = new Array(buckets).fill(0);
+      const cnts = new Array(buckets).fill(0);
       const minTs = range === "all"
         ? (approved.length ? Math.min(...approved.map(o => new Date(o.createdAt || now).getTime())) : now - 30 * dayMs)
         : (now - windowDays * dayMs);
       const span = Math.max(dayMs, now - minTs);
+      const bucketStep = span / buckets;
+
       approved.forEach(o => {
         const ts = new Date(o.createdAt || now).getTime();
         const tot = Number(o.total || 0);
@@ -5661,37 +5708,114 @@
         const net = Number(o.sellerNet ?? (tot - comm));
         const idx = Math.min(buckets - 1, Math.max(0, Math.floor(((ts - minTs) / span) * buckets)));
         vals[idx] += net;
+        cnts[idx] += 1;
       });
 
+      const bucketLabels = vals.map((_, i) => {
+        const bStart = new Date(minTs + i * bucketStep);
+        const bEnd = new Date(minTs + (i + 1) * bucketStep);
+        if (range === "today") {
+          return bStart.toLocaleTimeString("en-US", { hour: "numeric", hour12: true });
+        }
+        const s1 = bStart.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const s2 = bEnd.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        return s1 === s2 ? s1 : `${s1} – ${s2}`;
+      });
+
+      let peakIdx = -1, peakVal = 0;
+      vals.forEach((v, i) => { if (v > peakVal) { peakVal = v; peakIdx = i; } });
+
+      window._sellerChartData = { vals, cnts, bucketLabels, minTs, now, peakIdx, selectedIdx: peakIdx };
+      drawSellerChartSVG();
+    }
+
+    function selectSellerChartPoint(idx) {
+      if (!window._sellerChartData) return;
+      window._sellerChartData.selectedIdx = idx;
+      drawSellerChartSVG();
+    }
+
+    function drawSellerChartSVG() {
+      const wrap = document.getElementById("sellerChartSvgWrap");
+      const infoEl = document.getElementById("sellerChartPointInfo");
+      const cd = window._sellerChartData;
+      if (!wrap || !cd) return;
+
+      const { vals, cnts, bucketLabels, minTs, now, peakIdx, selectedIdx } = cd;
+      const buckets = vals.length;
       const maxVal = Math.max(1, ...vals);
-      const W = 320, H = 96, padX = 8, padY = 12;
+      const W = 320, H = 108, padX = 12, padY = 16;
+      const baseLine = H - padY;
       const stepX = (W - padX * 2) / (buckets - 1);
       const pts = vals.map((v, i) => {
         const x = padX + i * stepX;
-        const y = H - padY - ((v / maxVal) * (H - padY * 2));
+        const y = baseLine - ((v / maxVal) * (H - padY * 2));
         return [Number(x.toFixed(1)), Number(y.toFixed(1))];
       });
-      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ");
-      const areaPath = `${linePath} L${pts[pts.length - 1][0]},${H - padY} L${pts[0][0]},${H - padY} Z`;
+
+      // Smooth rounded cubic Bezier curve (clamped so it never dips below baseline)
+      let linePath = `M${pts[0][0]},${pts[0][1]}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(pts.length - 1, i + 2)];
+        const t = 0.22;
+        const cp1x = Number((p1[0] + (p2[0] - p0[0]) * t).toFixed(1));
+        const cp1y = Number(Math.min(baseLine, Math.max(padY - 4, p1[1] + (p2[1] - p0[1]) * t)).toFixed(1));
+        const cp2x = Number((p2[0] - (p3[0] - p1[0]) * t).toFixed(1));
+        const cp2y = Number(Math.min(baseLine, Math.max(padY - 4, p2[1] - (p3[1] - p1[1]) * t)).toFixed(1));
+        linePath += ` C${cp1x},${cp1y} ${cp2x},${cp2y} ${p2[0]},${p2[1]}`;
+      }
+      const areaPath = `${linePath} L${pts[pts.length - 1][0]},${baseLine} L${pts[0][0]},${baseLine} Z`;
       const startLbl = new Date(minTs).toLocaleDateString("en-US", { month: "short", day: "numeric" });
       const endLbl = new Date(now).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
+      if (infoEl) {
+        if (selectedIdx >= 0 && vals[selectedIdx] >= 0 && peakIdx >= 0) {
+          const isPeak = selectedIdx === peakIdx && vals[selectedIdx] > 0;
+          infoEl.style.display = "flex";
+          infoEl.innerHTML = `
+            <span style="color:#2563EB;">${isPeak ? "📈 Peak • " : "📅 "}${esc(bucketLabels[selectedIdx])}</span>
+            <span class="mono" style="color:var(--ink);">${fmtETB(vals[selectedIdx])} (${cnts[selectedIdx]} ${t("soldWord")})</span>`;
+        } else {
+          infoEl.style.display = "none";
+        }
+      }
+
+      const selPt = selectedIdx >= 0 ? pts[selectedIdx] : null;
+      const dotsHtml = pts.map((p, i) => {
+        const isSel = i === selectedIdx;
+        const hasVal = vals[i] > 0;
+        return `
+          ${isSel ? `<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#3B82F6" fill-opacity="0.22"/>` : ""}
+          ${(hasVal || isSel) ? `<circle cx="${p[0]}" cy="${p[1]}" r="${isSel ? 4.8 : 3.2}" fill="${isSel ? '#1D4ED8' : '#3B82F6'}" stroke="#FFFFFF" stroke-width="${isSel ? 1.8 : 1.2}"/>` : ""}
+          <circle cx="${p[0]}" cy="${p[1]}" r="14" fill="transparent" style="cursor:pointer;" onclick="selectSellerChartPoint(${i})"/>`;
+      }).join("");
+
       wrap.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H + 14}" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+        <svg viewBox="0 0 ${W} ${H + 16}" width="100%" height="100%" preserveAspectRatio="none" aria-label="Earnings Graph">
           <defs>
-            <linearGradient id="arifonEarnGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34"/>
-              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
+            <linearGradient id="arifonBlueArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2563EB" stop-opacity="0.38"/>
+              <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.01"/>
+            </linearGradient>
+            <linearGradient id="arifonBlueStroke" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1D4ED8"/>
+              <stop offset="50%" stop-color="#2563EB"/>
+              <stop offset="100%" stop-color="#38BDF8"/>
             </linearGradient>
           </defs>
           <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="var(--border)" stroke-dasharray="3 3"/>
-          <line x1="${padX}" y1="${(H/2).toFixed(0)}" x2="${W - padX}" y2="${(H/2).toFixed(0)}" stroke="var(--border)" stroke-dasharray="3 3"/>
-          <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="var(--border)"/>
-          <path d="${areaPath}" fill="url(#arifonEarnGrad)"/>
-          <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          ${pts.filter((_, i) => vals[i] > 0).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="var(--accent)"/>`).join("")}
-          <text x="${padX}" y="${H + 10}" font-size="9" fill="var(--muted)" font-family="Inter,sans-serif">${startLbl}</text>
-          <text x="${W - padX}" y="${H + 10}" text-anchor="end" font-size="9" fill="var(--muted)" font-family="Inter,sans-serif">${endLbl}</text>
+          <line x1="${padX}" y1="${((padY + baseLine) / 2).toFixed(0)}" x2="${W - padX}" y2="${((padY + baseLine) / 2).toFixed(0)}" stroke="var(--border)" stroke-dasharray="3 3"/>
+          <line x1="${padX}" y1="${baseLine}" x2="${W - padX}" y2="${baseLine}" stroke="var(--border)"/>
+          ${selPt ? `<line x1="${selPt[0]}" y1="${padY - 4}" x2="${selPt[0]}" y2="${baseLine}" stroke="#2563EB" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3"/>` : ""}
+          <path d="${areaPath}" fill="url(#arifonBlueArea)"/>
+          <path d="${linePath}" fill="none" stroke="url(#arifonBlueStroke)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dotsHtml}
+          <text x="${padX}" y="${H + 12}" font-size="9.5" fill="var(--muted)" font-family="Inter,sans-serif">${startLbl}</text>
+          <text x="${W - padX}" y="${H + 12}" text-anchor="end" font-size="9.5" fill="var(--muted)" font-family="Inter,sans-serif">${endLbl}</text>
         </svg>`;
     }
 
