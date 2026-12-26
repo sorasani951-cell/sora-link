@@ -25,12 +25,20 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body {
+    html {
+      width: 100%;
+      background: var(--bg);
+      -webkit-overflow-scrolling: touch;
+    }
+    body {
       width: 100%; min-height: 100dvh;
       background: var(--bg); color: var(--text);
       font-family: "Inter", "Noto Sans Ethiopic", -apple-system, sans-serif;
-      font-size: 14px; overflow-x: hidden;
-      overscroll-behavior-y: none;
+      font-size: 14px;
+      overflow-x: clip;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
     }
 
     /* Header */
@@ -95,6 +103,7 @@
     .shelf-row {
       display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 6px;
       scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
     }
     .shelf-row::-webkit-scrollbar { display: none; }
 
@@ -233,7 +242,7 @@
         <span id="top-sub">1-Tap Share Card Studio</span>
       </div>
     </div>
-    <button type="button" class="ghost" id="btn-back" style="display:none;">← ተመለስ</button>
+    <button type="button" class="ghost" id="btn-back">← ARIFON</button>
   </header>
 
   <!-- VIEW 1: NETFLIX-STYLE TEMPLATE SHELVES -->
@@ -360,7 +369,13 @@
     let ACTIVE_FONT = '"Noto Sans Ethiopic", "Inter", sans-serif';
 
     const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-    if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+      } catch (_) {}
+    }
 
     const urlParams = new URLSearchParams(location.search);
     const SELLER_UID = urlParams.get("uid") || (tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "");
@@ -989,21 +1004,59 @@
       document.getElementById("view-home").classList.remove("active");
       document.getElementById("view-editor").classList.add("active");
       document.getElementById("sticky-bar").classList.add("open");
-      document.getElementById("btn-back").style.display = "inline-flex";
+      document.getElementById("btn-back").textContent = "← ዲዛይኖች";
       document.getElementById("top-title").textContent = tpl.name;
       document.getElementById("top-sub").textContent = "Edit & Send to @Arifon_bot";
+      try { history.pushState({ view: "editor" }, "", "#editor"); } catch (_) {}
       window.scrollTo(0, 0);
       renderEditor();
     }
 
-    document.getElementById("btn-back").onclick = () => {
+    function goBackToShelves() {
       document.getElementById("view-editor").classList.remove("active");
       document.getElementById("sticky-bar").classList.remove("open");
       document.getElementById("view-home").classList.add("active");
-      document.getElementById("btn-back").style.display = "none";
+      document.getElementById("btn-back").textContent = "← ARIFON";
       document.getElementById("top-title").textContent = "ARIFON Promo Kit";
       document.getElementById("top-sub").textContent = "1-Tap Share Card Studio";
-    };
+      window.scrollTo(0, 0);
+    }
+
+    function handlePromoBack() {
+      const prevModal = document.getElementById("preview-modal");
+      if (prevModal && prevModal.classList.contains("open")) {
+        prevModal.classList.remove("open");
+        return;
+      }
+      if (document.getElementById("view-editor").classList.contains("active")) {
+        goBackToShelves();
+        return;
+      }
+      window.location.href = "index.html?tab=seller";
+    }
+
+    document.getElementById("btn-back").onclick = handlePromoBack;
+
+    // Intercept Telegram BackButton & Android swipe-back so it NEVER closes the Mini App
+    try { history.replaceState({ view: "home" }, "", location.pathname + location.search); } catch (_) {}
+    try { history.pushState({ view: "guard" }, "", "#promo"); } catch (_) {}
+    window.addEventListener("popstate", () => {
+      if (document.getElementById("preview-modal").classList.contains("open")) {
+        document.getElementById("preview-modal").classList.remove("open");
+        try { history.pushState({ view: "guard" }, "", "#promo"); } catch (_) {}
+      } else if (document.getElementById("view-editor").classList.contains("active")) {
+        goBackToShelves();
+        try { history.pushState({ view: "guard" }, "", "#promo"); } catch (_) {}
+      } else {
+        window.location.href = "index.html?tab=seller";
+      }
+    });
+    if (tg && tg.BackButton) {
+      try {
+        tg.BackButton.show();
+        tg.BackButton.onClick(handlePromoBack);
+      } catch (_) {}
+    }
 
     function syncEditorInputs() {
       document.getElementById("inp-title").value  = editorData.title;
