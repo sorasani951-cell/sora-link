@@ -100,7 +100,7 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg); color: var(--ink); min-height: 100vh;
       padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-      line-height: 1.5; transition: background 0.22s, color 0.22s;
+      line-height: 1.5; transition: background 0.22s, color 0.22s; -webkit-overflow-scrolling: touch;
     }
     h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.02em; }
     .mono { font-family: 'JetBrains Mono', monospace; }
@@ -236,7 +236,8 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
       padding: 0; overflow: hidden; box-shadow: var(--shadow-sm);
       display: flex; flex-direction: column; cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.15s ease;
+      content-visibility: auto; contain-intrinsic-size: 270px;
+      transition: transform 0.12s ease, border-color 0.14s ease;
     }
     .book-card:active { transform: scale(0.98); border-color: var(--primary); }
     .book-cover-wrap {
@@ -247,42 +248,62 @@
     .card-float-badge {
       position: absolute; top: 7px; left: 7px; z-index: 4;
       padding: 3px 8px; border-radius: 999px; font-size: 0.62rem; font-weight: 800;
-      backdrop-filter: blur(6px); line-height: 1.25; max-width: 72%;
+      line-height: 1.25; max-width: 82%;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .card-float-badge.free { background: rgba(27, 127, 100, 0.92); color: #fff; }
-    .card-float-badge.rent { background: rgba(200, 155, 84, 0.94); color: #0F172A; }
-    .card-float-badge.owned { background: rgba(15, 37, 74, 0.88); color: #fff; }
-    .card-float-badge.svc { background: rgba(15, 23, 42, 0.84); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
-    .card-like-fab {
-      position: absolute; top: 6px; right: 6px; z-index: 4;
-      width: 32px; height: 32px; min-width: 32px; min-height: 32px;
-      border-radius: 50%; border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(15, 23, 42, 0.56); color: #FFFFFF; backdrop-filter: blur(6px);
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; padding: 0; margin: 0; transition: transform 0.14s, background 0.16s;
-    }
-    .card-like-fab svg { width: 15px; height: 15px; }
-    .card-like-fab:active { transform: scale(0.84); }
-    .card-like-fab.liked { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
-    .card-like-fab.liked svg { fill: #FFFFFF; stroke: #FFFFFF; }
+    .card-float-badge.free { background: #1B7F64; color: #fff; }
+    .card-float-badge.rent { background: #C89B54; color: #0F172A; }
+    .card-float-badge.owned { background: #0F254A; color: #fff; }
+    .card-float-badge.bundle { background: #1D4ED8; color: #fff; }
+    .card-float-badge.svc { background: #0F172A; color: #fff; border: 1px solid rgba(255,255,255,0.22); }
     .book-card .book-info {
       padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0;
     }
+    .book-card .book-title-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; min-width: 0;
+    }
     .book-card .book-title {
-      font-size: 0.83rem; font-weight: 800; line-height: 1.28; min-height: 2.1em;
+      font-size: 0.82rem; font-weight: 800; line-height: 1.28; min-height: 2.1em; flex: 1; min-width: 0;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
+    .card-like-inline {
+      width: 28px; height: 28px; min-width: 28px; min-height: 28px;
+      border: none; background: transparent; padding: 3px; margin: -2px -3px 0 0;
+      color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: transform 0.12s, color 0.15s;
+    }
+    .card-like-inline svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+    .card-like-inline:active { transform: scale(0.84); }
+    .card-like-inline.liked { color: var(--primary); }
+    .card-like-inline.liked svg { fill: var(--primary); stroke: var(--primary); }
     .book-meta-mini {
-      display: flex; align-items: center; gap: 4px; font-size: 0.68rem; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 0.68rem; color: var(--muted);
+    }
+    .book-meta-creator {
+      display: inline-flex; align-items: center; gap: 3px; min-width: 0;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .book-meta-rate {
+      display: inline-flex; align-items: center; gap: 2px; color: var(--gold);
+      font-weight: 800; font-size: 0.66rem; flex-shrink: 0;
+    }
     .book-card .book-price-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
       margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border);
     }
-    .book-card .price-main { font-size: 0.84rem; font-weight: 800; color: var(--ink); }
-    .book-card-stat { font-size: 0.66rem; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .book-card .price-main { font-size: 0.83rem; font-weight: 800; color: var(--ink); white-space: nowrap; }
+    .book-card-stat { font-size: 0.65rem; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; white-space: nowrap; }
+    .bundle-item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px 12px; cursor: pointer;
+    }
+    .bundle-item-row:active { transform: scale(0.98); border-color: var(--primary); }
+    .bundle-edit-item {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px;
+    }
     #adminOrderFilterTabs { gap: 5px; }
     #adminOrderFilterTabs .seg-btn { flex: 0 0 auto; padding: 8px 11px; }
     .pin-preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
@@ -1751,6 +1772,10 @@
             <textarea id="peBookText" rows="5" placeholder="ርዕስ በ # ወይም 1.1 ፣ ነጥብ በ • ፣ ሳጥን በ > መጀመር ይችላሉ..."></textarea>
           </div>
           <div class="form-group"><label data-i18n="peNoteLbl">Access Note</label><input type="text" id="peDigitalNote" /></div>
+          <div class="divider">📦 ፓኬጅ / ጥቅል መጽሐፍት (Bundle — አማራጭ)</div>
+          <p style="font-size:0.72rem; color:var(--muted); margin:-4px 0 8px;">ከ1 በላይ መጽሐፍት ወይም ኖቶችን በአንድ ፓኬጅ ለመሸጥ እዚህ ይጨምሩ። ለPDF ፓኬጅ ግን በቦቱ ብዙ PDF አከታትለው መላክ ይችላሉ።</p>
+          <div id="peBundleList"></div>
+          <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-bottom:6px;" onclick="addPeBundleRow()">+ መጽሐፍ / ኖት ወደ ፓኬጅ ጨምር</button>
         </div>
 
         <div id="peServiceBox" style="display:none;">
@@ -1960,6 +1985,16 @@
       <h3 id="tyTitle" style="font-size:1.08rem; margin-bottom:6px;">እናመሰግናለን!</h3>
       <p id="tyMsg" style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">አስተያየትዎና ደረጃዎ በተሳካ ሁኔታ ተመዝግቧል።</p>
       <button type="button" class="btn btn-primary" onclick="closeModal('thankYouModal')" data-i18n="closeBtn">ዝጋ</button>
+    </div>
+  </div>
+
+  <!-- Bundle / Package Books Picker Modal -->
+  <div id="bundlePickerModal" class="modal" style="z-index:10059;">
+    <div class="modal-sheet" style="max-width:430px; margin-top:12vh;">
+      <button class="close-btn" onclick="closeModal('bundlePickerModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 id="bundleModalTitle" style="font-size:1.04rem; margin-bottom:4px;">📦 Package Contents</h3>
+      <p id="bundleModalSub" style="font-size:0.76rem; color:var(--muted); margin-bottom:12px;">ለማንበብ ከታች ያሉትን መጽሐፍት አንዱን ይንኩ።</p>
+      <div id="bundleModalList" style="display:flex; flex-direction:column; gap:8px; max-height:58vh; overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -2689,7 +2724,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal","bundlePickerModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -3271,10 +3306,73 @@
         isResuming: !!(prog && prog.pageIdx > 0)
       };
     }
+    function hasOfflineCache(pid) {
+      try { return !!localStorage.getItem(uKey("off_v_" + pid)); } catch (_) { return false; }
+    }
+    async function saveBookOffline(pid, title) {
+      toast(state.lang === "am" ? "📥 ለOffline በማስቀመጥ ላይ..." : "📥 Caching for offline...");
+      try {
+        const vault = await fbGet(`digital_vault/${pid}`);
+        if (!vault || (!vault.bookText && !(Array.isArray(vault.books) && vault.books.length))) {
+          return toast(state.lang === "am" ? "የጽሑፍ ይዘት አልተገኘም።" : "No text content to cache.");
+        }
+        localStorage.setItem(uKey("off_v_" + pid), JSON.stringify({ ...vault, cachedAt: new Date().toISOString() }));
+        toast(state.lang === "am" ? `✅ «${title}» ያለ ኢንተርኔት ለማንበብ ዝግጁ ነው!` : `✅ "${title}" saved for offline reading!`);
+        renderMyLibraryAndOrders();
+      } catch (err) {
+        toast(state.lang === "am" ? "⚠️ ማስቀመጥ አልተቻለም (Storage ሞልቷል ወይም ኢንተርኔት የለም)" : "⚠️ Could not save offline.");
+      }
+    }
+    async function openBundlePicker(orderId, pid, title) {
+      toast(state.lang === "am" ? "ፓኬጁን በመክፈት ላይ..." : "Opening package...");
+      try {
+        let vault = null;
+        try { vault = await fbGet(`digital_vault/${pid}`); } catch (_) {}
+        if (!vault || (!Array.isArray(vault.books) || !vault.books.length)) {
+          const off = localStorage.getItem(uKey("off_v_" + pid));
+          if (off) vault = JSON.parse(off);
+        }
+        const books = (vault && Array.isArray(vault.books)) ? vault.books.filter(b => b && b.bookText) : [];
+        if (!books.length) {
+          if (vault && vault.bookText) return openBookReader(orderId, pid, title, vault);
+          return toast(state.lang === "am" ? "ፓኬጁ ውስጥ መጽሐፍ አልተገኘም።" : "No books found in package.");
+        }
+        document.getElementById("bundleModalTitle").innerText = `📦 ${title}`;
+        document.getElementById("bundleModalSub").innerText = state.lang === "am"
+          ? `${books.length} መጽሐፍት / ኖቶች ተካተዋል — ለማንበብ አንዱን ይንኩ።`
+          : `${books.length} items included — tap any item to read.`;
+        document.getElementById("bundleModalList").innerHTML = books.map((bk, idx) => {
+          const subKey = `${pid}__b${idx}`;
+          const prog = state.readProgress[subKey];
+          const pTxt = prog && prog.totalPages > 0 ? `${prog.percent}% • ገጽ ${prog.pageIdx + 1}/${prog.totalPages}` : (state.lang === "am" ? "አልተጀመረም" : "Not started");
+          return `
+            <div class="bundle-item-row" onclick="openBundleChapter('${esc(orderId)}','${esc(pid)}',${idx})">
+              <div style="min-width:0; flex:1;">
+                <strong style="font-size:0.86rem; display:block;">${idx + 1}. ${esc(bk.title || ('Book ' + (idx + 1)))}</strong>
+                <span style="font-size:0.71rem; color:var(--muted);">${esc(pTxt)}</span>
+              </div>
+              <span class="badge badge-blue">${state.lang === 'am' ? 'አንብብ' : 'Read'} →</span>
+            </div>`;
+        }).join("");
+        window._activeBundleCache = { orderId, pid, title, vault, books };
+        document.getElementById("bundlePickerModal").style.display = "block";
+        syncTelegramBackButton();
+      } catch (err) {
+        toast("Failed to open package.");
+      }
+    }
+    function openBundleChapter(orderId, pid, idx) {
+      const cache = window._activeBundleCache;
+      if (!cache || !cache.books[idx]) return;
+      const bk = cache.books[idx];
+      closeModal("bundlePickerModal");
+      openBookReader(orderId, `${pid}__b${idx}`, bk.title || cache.title, { bookText: bk.bookText }, false);
+    }
     function openOwnedProduct(pid) {
       const owned = getOwnedDigitalAccess(pid);
       const p = state.products[pid];
       if (!owned || !p) return;
+      if (Number(p.bundleCount || 0) > 1) { openBundlePicker(owned.orderId, pid, p.name); return; }
       if (owned.hasInAppBook) openBookReader(owned.orderId, pid, p.name);
       else if (owned.digitalUrl) openExternalOrTg(owned.digitalUrl);
       else switchView("orders");
@@ -3295,36 +3393,46 @@
       const prt = getAvgRating(p.id);
       const bookFxCls = isBookProduct(p) ? "book-fx" : "";
 
+      const isBundle = Number(p.bundleCount || 0) > 1;
       let floatBadge = "";
       if (isService) {
         const dt = (p.deliveryTime || "").trim() || "Escrow";
         floatBadge = `<span class="card-float-badge svc">⏱ ${esc(dt)}</span>`;
+      } else if (isBundle) {
+        floatBadge = `<span class="card-float-badge bundle">📦 ${p.bundleCount} ${state.lang === 'am' ? 'መጽሐፍ' : 'items'}</span>`;
       } else if (isFree) {
         floatBadge = `<span class="card-float-badge free">${t("freeBtn")}</span>`;
       } else if (owned) {
         floatBadge = `<span class="card-float-badge owned">✓</span>`;
       } else if (hasRent) {
-        floatBadge = `<span class="card-float-badge rent">${p.rentDays||10}d ${t("rentDaysWord")}</span>`;
+        const rDays = p.rentDays || 10;
+        const rLbl = state.lang === "am" ? `${rDays} ቀን ኪራይ` : `${rDays}d Rent`;
+        floatBadge = `<span class="card-float-badge rent">${rLbl}</span>`;
       }
 
-      const statHtml = prt.count > 0
-        ? `<span class="book-card-stat" style="color:var(--gold);">${SVG.star}${prt.avg}</span>`
-        : `<span class="book-card-stat">${getDisplayedMetricCount(p)} ${isFree ? t("readsWord") : t("soldWord")}</span>`;
+      const soldCountVal = getDisplayedMetricCount(p);
+      const statHtml = `<span class="book-card-stat">${soldCountVal} ${isFree ? t("readsWord") : t("soldWord")}</span>`;
+      const rateHtml = prt.count > 0 ? `<span class="book-meta-rate">${SVG.star}${prt.avg}</span>` : '';
 
       return `
         <div class="book-card" onclick="openProductDetail('${esc(p.id)}')">
           <div class="book-cover-wrap ${bookFxCls}">
-            <img class="book-cover" src="${esc(cover)}" loading="lazy" />
+            <img class="book-cover" src="${esc(cover)}" loading="lazy" decoding="async" />
             ${floatBadge}
-            <button class="card-like-fab ${isFav ? 'liked' : ''}" onclick="toggleFav('${esc(p.id)}', event)" aria-label="Like">
-              ${SVG.heart}
-            </button>
           </div>
           <div class="book-info">
-            <div class="book-title">${esc(p.name)}</div>
-            <div class="book-meta-mini" onclick="event.stopPropagation();openPublicSellerPage('${esc(sellerId)}')">
-              <span style="overflow:hidden;text-overflow:ellipsis;">${esc(creatorLabel)}</span>
-              ${trust.badge}
+            <div class="book-title-row">
+              <div class="book-title">${esc(p.name)}</div>
+              <button class="card-like-inline ${isFav ? 'liked' : ''}" onclick="toggleFav('${esc(p.id)}', event)" aria-label="Like">
+                ${SVG.heart}
+              </button>
+            </div>
+            <div class="book-meta-mini">
+              <span class="book-meta-creator" onclick="event.stopPropagation();openPublicSellerPage('${esc(sellerId)}')">
+                <span style="overflow:hidden;text-overflow:ellipsis;">${esc(creatorLabel)}</span>
+                ${trust.badge}
+              </span>
+              ${rateHtml}
             </div>
             <div class="book-price-row">
               <div class="price-main mono" style="${isFree ? 'color:var(--accent);' : ''}">${isFree ? t("freeBtn") : fmtETB(p.price)}</div>
@@ -3974,7 +4082,17 @@
           const allowed = await acquireReaderDeviceLock(orderId, prodId, title, prefetchedVault, false);
           if (!allowed) return;
         }
-        const vault = prefetchedVault || await fbGet(`digital_vault/${prodId}`);
+        let vault = prefetchedVault;
+        if (!vault) {
+          try { vault = await fbGet(`digital_vault/${prodId}`); } catch (_) {}
+          if (!vault || !vault.bookText) {
+            const offRaw = localStorage.getItem(uKey("off_v_" + prodId));
+            if (offRaw) { try { vault = JSON.parse(offRaw); } catch (_) {} }
+          }
+        }
+        if (vault && Array.isArray(vault.books) && vault.books.length > 0 && !vault.bookText) {
+          return openBundlePicker(orderId, prodId, title);
+        }
         if (!vault || !vault.bookText) return toast("Book text not found.");
         const pObj = state.products[prodId] || {};
         state.readerRawText = vault.bookText;
@@ -4464,10 +4582,25 @@
                   <div class="lib-prog-bar"><div class="lib-prog-fill" style="width:${prog.percent}%;"></div></div>
                 </div>` : ''}
               ${item.digitalNote ? `<div style="font-size:0.78rem; color:var(--muted); margin-bottom:9px;">${esc(item.digitalNote)}</div>` : ''}
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                ${item.hasInAppBook ? `<button class="btn btn-primary btn-sm" onclick="openBookReader('${esc(item.id)}', '${esc(item.productId)}', '${esc(item.productName)}')">${SVG.book}<span>${isResuming ? t("continueReading") : t("readBook")}</span></button>` : ''}
-                ${item.digitalUrl ? `<button type="button" class="btn btn-accent btn-sm" onclick="openExternalOrTg('${esc(item.digitalUrl)}')">${SVG.link}<span>${item.digitalUrl.includes('?start=pdf_') ? t("openPdfBot") : t("openLink")}</span></button>` : ''}
-              </div>` : `<p style="font-size:0.78rem; color:var(--danger);">Rental period expired.</p>`}
+              ${(() => {
+                const prodRef = state.products[item.productId] || {};
+                const isBundleItem = Number(prodRef.bundleCount || 0) > 1;
+                const isPdfLink = !!(item.digitalUrl && item.digitalUrl.includes('?start=pdf_'));
+                const cachedOff = hasOfflineCache(item.productId);
+                return `<div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+                  ${isBundleItem
+                    ? `<button class="btn btn-primary btn-sm" onclick="openBundlePicker('${esc(item.id)}', '${esc(item.productId)}', '${esc(item.productName)}')">📦 <span>${state.lang === 'am' ? `ፓኬጁን ክፈት (${prodRef.bundleCount})` : `Open Package (${prodRef.bundleCount})`}</span></button>`
+                    : (item.hasInAppBook ? `<button class="btn btn-primary btn-sm" onclick="openBookReader('${esc(item.id)}', '${esc(item.productId)}', '${esc(item.productName)}')">${SVG.book}<span>${isResuming ? t("continueReading") : t("readBook")}</span></button>` : '')}
+                  ${item.digitalUrl ? `<button type="button" class="btn btn-accent btn-sm" onclick="openExternalOrTg('${esc(item.digitalUrl)}')">${SVG.link}<span>${isPdfLink ? t("openPdfBot") : t("openLink")}</span></button>` : ''}
+                  ${(item.hasInAppBook || isBundleItem)
+                    ? (cachedOff
+                      ? `<span class="badge badge-green">✓ Offline ዝግጁ</span>`
+                      : `<button type="button" class="btn btn-soft btn-sm" onclick="saveBookOffline('${esc(item.productId)}', '${esc(item.productName)}')">📥 Offline አንብብ</button>`)
+                    : (isPdfLink
+                      ? `<button type="button" class="btn btn-soft btn-sm" onclick="openExternalOrTg('${esc(item.digitalUrl)}')">📥 Offline (Bot)</button>`
+                      : '')}
+                </div>`;
+              })()}` : `<p style="font-size:0.78rem; color:var(--danger);">Rental period expired.</p>`}
           </div>`;
       }).join("") : `<div class="card" style="text-align:center; padding:26px; color:var(--muted); font-size:0.84rem;">${t("noUnlocked")}</div>`;
 
@@ -5384,6 +5517,43 @@
       renderAdminAll(); renderProfile();
     }
 
+    // ---------- Bundle / Package Editor Helpers ----------
+    function renderPeBundleRows(booksArr) {
+      const box = document.getElementById("peBundleList");
+      if (!box) return;
+      const list = Array.isArray(booksArr) ? booksArr : [];
+      box.innerHTML = list.map((b, i) => `
+        <div class="bundle-edit-item" data-bidx="${i}">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" class="pe-bundle-title" placeholder="የመጽሐፉ / ምዕራፉ ስም #${i + 1}" value="${esc(b.title || '')}" style="flex:1;" />
+            <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.bundle-edit-item').remove()">✕</button>
+          </div>
+          <textarea class="pe-bundle-text" rows="3" placeholder="የዚህ መጽሐፍ ጽሑፍ...">${esc(b.bookText || '')}</textarea>
+        </div>`).join("");
+    }
+    function addPeBundleRow() {
+      const box = document.getElementById("peBundleList");
+      if (!box) return;
+      const idx = box.querySelectorAll(".bundle-edit-item").length;
+      const div = document.createElement("div");
+      div.className = "bundle-edit-item";
+      div.innerHTML = `
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="text" class="pe-bundle-title" placeholder="የመጽሐፉ / ምዕራፉ ስም #${idx + 1}" style="flex:1;" />
+          <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.bundle-edit-item').remove()">✕</button>
+        </div>
+        <textarea class="pe-bundle-text" rows="3" placeholder="የዚህ መጽሐፍ ጽሑፍ..."></textarea>`;
+      box.appendChild(div);
+    }
+    function collectPeBundleRows() {
+      const box = document.getElementById("peBundleList");
+      if (!box) return [];
+      return Array.from(box.querySelectorAll(".bundle-edit-item")).map((row, idx) => ({
+        title: (row.querySelector(".pe-bundle-title")?.value || "").trim() || `Book ${idx + 1}`,
+        bookText: (row.querySelector(".pe-bundle-text")?.value || "").trim()
+      })).filter(b => b.bookText);
+    }
+
     // ---------- PRODUCT EDITOR ----------
     function toggleFreeFields() {
       const isFree = document.getElementById("peIsFree").checked;
@@ -5505,6 +5675,7 @@
       document.getElementById("peCostWrap").style.display = (!asSeller && isAdminAuth()) ? "block" : "none";
       document.getElementById("peCreator").value = (asSeller ? state.sellerPages[safeKey(state.activeSellerId)]?.handle : "@arifon") || "@arifon";
       state.tempProdImgs = []; document.getElementById("peImgRow").innerHTML = "";
+      renderPeBundleRows([]);
       if (document.getElementById("peIsBotPdf")) document.getElementById("peIsBotPdf").checked = false;
       const urlInp = document.getElementById("peDigitalUrl");
       const lockBar = document.getElementById("peUrlLockBar");
@@ -5543,6 +5714,7 @@
         }
         document.getElementById("peBookText").value = v.bookText || "";
         document.getElementById("peDigitalNote").value = v.note || "";
+        renderPeBundleRows(Array.isArray(v.books) ? v.books : []);
         document.getElementById("peCreator").value = p.creator || "@arifon";
         document.getElementById("peStatus").value = p.status || "PUBLISHED";
         document.getElementById("peDeliveryTime").value = p.deliveryTime || "በ2 ቀን ውስጥ";
@@ -5570,7 +5742,9 @@
         const isSvc = type === "SERVICE";
         const isNonDig = isSvc || type === "PHYSICAL";
         const bookText = document.getElementById("peBookText").value.trim();
-        const pageCount = (!isNonDig && bookText) ? splitTextToPages(bookText).length : 0;
+        const bundleBooks = !isNonDig ? collectPeBundleRows() : [];
+        const hasAnyText = !!bookText || bundleBooks.length > 0;
+        const pageCount = (!isNonDig && bookText) ? splitTextToPages(bookText).length : (bundleBooks.length ? splitTextToPages(bundleBooks[0].bookText).length : 0);
         const ownerSellerId = existing?.sellerId || (state.editingAsSeller ? state.activeSellerId : "ARIFON_ADMIN");
 
         const isFreeProd = !isNonDig && (document.getElementById("peIsFree").checked || Number(document.getElementById("pePrice").value) === 0);
@@ -5595,7 +5769,7 @@
           rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
           rentDays: Number(document.getElementById("peRentDays").value) || 10,
           coverUrl: normalizeUrl(document.getElementById("peCoverUrl").value),
-          images: state.tempProdImgs, pageCount,
+          images: state.tempProdImgs, pageCount, isBundle: bundleBooks.length > 1, bundleCount: bundleBooks.length,
           creator: document.getElementById("peCreator").value.trim() || "@arifon",
           verified: (!state.editingAsSeller && isAdminAuth()) ? document.getElementById("peVerified").checked : (existing?.verified || !!state.sellerPages[safeKey(ownerSellerId)]?.verified),
           pinned: pinChecked,
@@ -5616,10 +5790,11 @@
           const existingVaultUrl = (state.digitalVault[id] && state.digitalVault[id].url) || "";
           const rawUrlVal = (state.editingAsSeller && existingVaultUrl && !prod.isBotPdf) ? existingVaultUrl : document.getElementById("peDigitalUrl").value;
           const finalDigitalUrl = prod.isBotPdf ? buildBotPdfLink(id) : normalizeUrl(rawUrlVal);
-          const vault = { url: finalDigitalUrl, note: document.getElementById("peDigitalNote").value.trim(), bookText };
+          const vault = { url: finalDigitalUrl, note: document.getElementById("peDigitalNote").value.trim(), bookText, books: bundleBooks };
           await fbPut(`digital_vault/${id}`, vault); state.digitalVault[id] = vault;
-          if (bookText) {
-            await fbPut(`digital_previews/${id}`, { previewPages: splitTextToPages(bookText, BASE_PAGE_WEIGHT).slice(0, 2) }).catch(() => {});
+          const prevSrc = bookText || (bundleBooks[0] && bundleBooks[0].bookText) || "";
+          if (prevSrc) {
+            await fbPut(`digital_previews/${id}`, { previewPages: splitTextToPages(prevSrc, BASE_PAGE_WEIGHT).slice(0, 2) }).catch(() => {});
           }
         }
         closeModal("productEditorModal");
@@ -6191,7 +6366,25 @@
       "💰 90% ገቢ ለጸሐፊዎችና ፈጣሪዎች — ሱቅዎን በ3 ደቂቃ በነጻ ይክፈቱ!",
       "📖 ማንኛውንም ዲጂታል መጽሐፍ ከመግዛትዎ በፊት 2 ገጽ በነጻ ማንበብ ይችላሉ።",
       "🎨 ሻጮች በPromo Kit በ1 ንክኪ ፖስተር እና Share Card መሥራት ይችላሉ!",
-      "⏱️ መጽሐፍትን በቅናሽ ለ10 ቀን ተከራይተው ቀጥታ Telegram ውስጥ ያንብቡ።"
+      "⏱️ መጽሐፍትን በቅናሽ ለ10 ቀን ተከራይተው ቀጥታ Telegram ውስጥ ያንብቡ።",
+      "📥 «ቤተ-መጻሕፍት» ውስጥ Offline አንብብ በመንካት መጽሐፍትዎን ያለ ኢንተርኔት ያንብቡ!",
+      "🛡️ አገልግሎት (Service) ሲያዙ ክፍያዎ ሥራውን እስኪረከቡ በEscrow አደራ ይያዛል።",
+      "📦 ብዙ መጽሐፍት ወይም ኖቶች ካሉዎት በአንድ ፓኬጅ (Bundle) አድርገው መሸጥ ይችላሉ!",
+      "🔍 ከመነሻው ገጽ «ነጻ» ወይም «ተወዳጅ» Filter በመንካት ቶሎ የሚፈልጉትን ያግኙ።",
+      "🌙 ፕሮፋይል ውስጥ Navy Blue፣ Dark እና Cream Brown የቀለም ምርጫዎች አሉ!",
+      "⭐ መጽሐፍ አንብበው ሲጨርሱ ደረጃ መስጠት ሌሎች አንባቢዎችን ይረዳል!",
+      "🔖 የወደዱትን መጽሐፍ ልብ ቅርፁን ነክተው በኋላ ለመግዛት «የተወደዱ» ውስጥ ያስቀምጡ።",
+      "📌 ምርትዎ ከላይ በPinned Strip ለ24/48/72 ሰዓት እንዲታይ Admin-ን ያግኙ።",
+      "📘 አዲስ ሻጭ ከሆኑ «የሻጭ መመሪያ» ላይ 40+ የዲጂታል ምርት ሃሳቦችን ያገኛሉ።",
+      "💬 ስለ አገልግሎት ወይም ዲዛይን ጥያቄ ካለዎት ቀጥታ «ሻጩን አውራ» ይንኩ።",
+      "📖 በIn-App Reader ሲያነቡ የጽሑፍ መጠን (A-/A+) እና የወረቀት ቀለም መቀየር ይችላሉ።",
+      "🚀 ገዢዎች ሲከፍሉ በTelebirr እና CBE ደረሰኝ ብቻ ቶሎ ይጸድቃል።",
+      "🏆 10+ ሽያጭ ያገኙ ታማኝ ሻጮች ወርቃማው Trusted Badge ይሰጣቸዋል።",
+      "🔗 የራስዎን የምርት ወይም የሱቅ ሊንክ Copy አድርገው በTikTok እና Telegram ያጋሩ!",
+      "📚 ካቆሙበት ገጽ በራሱ ይቀጥላል — በስልክዎ ላይ Progress ይመዘገባል።",
+      "🧾 ያላገኙት መጽሐፍ ወይም ኖት ካለ «ልዩ ጥያቄ» ላይ ይጠይቁን!",
+      "📊 ሻጮች የገቢ ግራፋቸውን እና ሽያጮቻቸውን በDashboard በቀጥታ ይከታተላሉ።",
+      "✨ ARIFON ላይ በየሳምንቱ አዳዲስ ነጻ እና ተወዳጅ መጽሐፍት ይጫናሉ!"
     ];
     let _introTimer = null, _isFirstIntroOpen = false;
     function initSplashAndIntro() {
@@ -6214,7 +6407,11 @@
         _isFirstIntroOpen = false;
         document.getElementById("splashFirstIntro").style.display = "none";
         document.getElementById("splashTipLoader").style.display = "flex";
-        const tip = ARIFON_TIPS[Math.floor(Math.random() * ARIFON_TIPS.length)];
+        const lastIdx = Number(localStorage.getItem("arifon_last_tip_idx") ?? -1);
+        let tipIdx = Math.floor(Math.random() * ARIFON_TIPS.length);
+        if (ARIFON_TIPS.length > 1 && tipIdx === lastIdx) tipIdx = (tipIdx + 1 + Math.floor(Math.random() * (ARIFON_TIPS.length - 1))) % ARIFON_TIPS.length;
+        localStorage.setItem("arifon_last_tip_idx", String(tipIdx));
+        const tip = ARIFON_TIPS[tipIdx];
         const tipEl = document.getElementById("splashRandomTip");
         if (tipEl) tipEl.innerText = tip;
       }
