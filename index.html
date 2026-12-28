@@ -226,18 +226,66 @@
     }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* ==================== CLEAN PRODUCT CARDS (STROKE HEART NEXT TO TITLE) ==================== */
-    .book-list { display: flex; flex-direction: column; gap: 11px; }
-    .book-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 12px; box-shadow: var(--shadow-sm); display: grid;
-      grid-template-columns: 98px 1fr; gap: 13px; align-items: start; cursor: pointer;
+    /* ==================== 2-COLUMN KINDLE / WATTPAD GRID ==================== */
+    .book-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
+    .book-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+      padding: 0; overflow: hidden; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease;
+    }
+    .book-card:active { transform: scale(0.98); border-color: var(--primary); }
     .book-cover-wrap {
-      position: relative; width: 98px; height: 136px; border-radius: 12px;
+      position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 0;
       overflow: hidden; background: var(--surface-soft); cursor: pointer;
     }
     .book-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-float-badge {
+      position: absolute; top: 7px; left: 7px; z-index: 4;
+      padding: 3px 8px; border-radius: 999px; font-size: 0.62rem; font-weight: 800;
+      backdrop-filter: blur(6px); line-height: 1.25; max-width: 72%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .card-float-badge.free { background: rgba(27, 127, 100, 0.92); color: #fff; }
+    .card-float-badge.rent { background: rgba(200, 155, 84, 0.94); color: #0F172A; }
+    .card-float-badge.owned { background: rgba(15, 37, 74, 0.88); color: #fff; }
+    .card-float-badge.svc { background: rgba(15, 23, 42, 0.84); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
+    .card-like-fab {
+      position: absolute; top: 6px; right: 6px; z-index: 4;
+      width: 32px; height: 32px; min-width: 32px; min-height: 32px;
+      border-radius: 50%; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.56); color: #FFFFFF; backdrop-filter: blur(6px);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0; margin: 0; transition: transform 0.14s, background 0.16s;
+    }
+    .card-like-fab svg { width: 15px; height: 15px; }
+    .card-like-fab:active { transform: scale(0.84); }
+    .card-like-fab.liked { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
+    .card-like-fab.liked svg { fill: #FFFFFF; stroke: #FFFFFF; }
+    .book-card .book-info {
+      padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0;
+    }
+    .book-card .book-title {
+      font-size: 0.83rem; font-weight: 800; line-height: 1.28; min-height: 2.1em;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .book-meta-mini {
+      display: flex; align-items: center; gap: 4px; font-size: 0.68rem; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .book-card .book-price-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border);
+    }
+    .book-card .price-main { font-size: 0.84rem; font-weight: 800; color: var(--ink); }
+    .book-card-stat { font-size: 0.66rem; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    #adminOrderFilterTabs { gap: 5px; }
+    #adminOrderFilterTabs .seg-btn { flex: 0 0 auto; padding: 8px 11px; }
+    .pin-preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
 
     /* Realistic 3D Book Spine & Glossy Cover Effect (Android WebView GPU-Safe) */
     .book-cover-wrap.book-fx {
@@ -881,15 +929,15 @@
         </button>
       </div>
 
-      <!-- ONLY Digital & Physical Tabs (No "All") -->
+      <!-- Digital & Service Tabs -->
       <div class="segmented" id="typeTabs">
         <button class="seg-btn active" onclick="setTypeFilter('DIGITAL', this)">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span data-i18n="tabDigital">ዲጂታል</span>
         </button>
-        <button class="seg-btn" onclick="setTypeFilter('PHYSICAL', this)">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-          <span data-i18n="tabPhysical">አካላዊ ዕቃዎች</span>
+        <button class="seg-btn" onclick="setTypeFilter('SERVICE', this)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span data-i18n="tabService">አገልግሎት</span>
         </button>
       </div>
 
@@ -1188,6 +1236,7 @@
               <div style="background:rgba(255,255,255,0.11); padding:8px; border-radius:10px;"><div style="color:rgba(255,255,255,0.72);" data-i18n="withdrawnLbl">የወጣ</div><b id="sellerTotalWithdrawn" class="mono">0</b></div>
               <div style="background:rgba(255,255,255,0.11); padding:8px; border-radius:10px;"><div style="color:rgba(255,255,255,0.72);" data-i18n="salesCountLbl">ሽያጭ</div><b id="sellerSalesCount" class="mono">0</b></div>
             </div>
+            <div id="sellerEscrowBanner" style="display:none; background:rgba(255,255,255,0.14); border-radius:10px; padding:7px 10px; font-size:0.72rem; font-weight:700; margin-bottom:11px;"></div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
               <button class="btn btn-gold btn-sm" style="width:100%;" onclick="openWithdrawModal()" data-i18n="withdrawBtn">Withdraw</button>
               <button class="btn btn-soft btn-sm" style="width:100%; background:rgba(255,255,255,0.16); color:#fff; border:none;" onclick="openProductEditor(null, true)" data-i18n="addFileBtn">+ Add File / ዕቃ</button>
@@ -1337,9 +1386,10 @@
       <div id="adm-orders" class="adm-pane" style="display:none;">
         <div class="segmented" id="adminOrderFilterTabs">
           <button class="seg-btn active" onclick="setAdminOrderFilter('Pending', this)">Pending (<span id="admPendingCnt">0</span>)</button>
-          <button class="seg-btn" onclick="setAdminOrderFilter('All', this)">All</button>
+          <button class="seg-btn" onclick="setAdminOrderFilter('Escrow', this)">🔒 Escrow (<span id="admEscrowCnt">0</span>)</button>
           <button class="seg-btn" onclick="setAdminOrderFilter('Approved', this)">Approved</button>
           <button class="seg-btn" onclick="setAdminOrderFilter('Rejected', this)">Rejected</button>
+          <button class="seg-btn" onclick="setAdminOrderFilter('All', this)">All</button>
         </div>
         <div id="adminOrdersList"></div>
         <div id="adminOrdersLoadMoreWrap" style="display:none; text-align:center; margin-top:10px;"><button class="btn btn-soft btn-sm" onclick="loadMoreAdminOrders()">Load More Orders</button></div>
@@ -1528,6 +1578,16 @@
             <button type="button" class="pay-toggle-btn active" id="chkPlanBuy" onclick="selectCheckoutPlan('BUY')">Buy</button>
             <button type="button" class="pay-toggle-btn" id="chkPlanRent" onclick="selectCheckoutPlan('RENT')">Rent</button>
           </div>
+          <div id="chkServiceBox" style="display:none; margin-bottom:12px;">
+            <div style="background:var(--accent-soft); color:var(--ink); border:1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius:12px; padding:9px 11px; font-size:0.74rem; line-height:1.45; margin-bottom:10px;">
+              🔒 <b>Escrow ጥበቃ፦</b> ክፍያዎ ሥራውን ተቀብለው እስኪያረጋግጡ በARIFON አደራ ይያዛል።<br/>
+              <span id="chkSvcDeliveryLbl" style="color:var(--accent); font-weight:800;"></span>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label id="chkSvcBriefLbl">የሥራው ዝርዝር (Order Brief) *</label>
+              <textarea id="chkOrderBrief" rows="2" placeholder="ለምሳሌ: የድርጅት ስም፣ ቀለም፣ ዝርዝር ፍላጎት..."></textarea>
+            </div>
+          </div>
           <div style="background:var(--surface-soft); padding:12px 14px; border-radius:13px; display:flex; justify-content:space-between; align-items:center; margin-bottom:13px;">
             <span style="font-size:0.82rem; font-weight:700; color:var(--muted);">Total Amount</span>
             <strong id="chkTotalAmount" class="mono" style="font-size:1.12rem; color:var(--primary);">0 ETB</strong>
@@ -1546,7 +1606,7 @@
 
         <!-- STEP 2: Account Copy + Receipt Upload -->
         <div id="chkStep2" style="display:none;">
-          <div style="background:var(--primary-soft); color:var(--ink); padding:9px 11px; border-radius:12px; font-size:0.73rem; line-height:1.45; margin-bottom:11px;" data-i18n="chkNotice">
+          <div id="chkNoticeBox" style="background:var(--primary-soft); color:var(--ink); padding:9px 11px; border-radius:12px; font-size:0.73rem; line-height:1.45; margin-bottom:11px;" data-i18n="chkNotice">
             ከከፈሉ በኋላ የደረሰኝ ፎቶ (Screenshot) እዚህ ይላኩ። አድሚን እንዳረጋገጠ ምርቱ ወዲያውኑ «ቤተ-መጻሕፍት» ውስጥ ይከፈትልዎታል።
           </div>
           <div style="background:var(--surface-soft); padding:9px 13px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:11px;">
@@ -1625,7 +1685,7 @@
         <input type="hidden" id="peId" />
         <div class="form-group"><label data-i18n="peNameLbl">የምርቱ ርዕስ *</label><input type="text" id="peName" required /></div>
         <div class="grid-2">
-          <div class="form-group"><label data-i18n="peTypeLbl">ዓይነት *</label><select id="peType" onchange="toggleProductTypeFields()"><option value="DIGITAL">Digital / E-Book</option><option value="PHYSICAL">Physical Product (Chat)</option><option value="SERVICE">Digital Service</option></select></div>
+          <div class="form-group"><label data-i18n="peTypeLbl">ዓይነት *</label><select id="peType" onchange="toggleProductTypeFields()"><option value="DIGITAL">Digital / E-Book</option><option value="SERVICE">Service (Escrow)</option></select></div>
           <div class="form-group">
             <label data-i18n="peCatLbl">ምድብ *</label>
             <input type="hidden" id="peCat" value="E-books" />
@@ -1693,13 +1753,45 @@
           <div class="form-group"><label data-i18n="peNoteLbl">Access Note</label><input type="text" id="peDigitalNote" /></div>
         </div>
 
+        <div id="peServiceBox" style="display:none;">
+          <div class="divider">አገልግሎት &amp; Escrow መረጃ</div>
+          <div style="background:var(--accent-soft); color:var(--ink); border-radius:11px; padding:9px 11px; font-size:0.73rem; line-height:1.45; margin-bottom:10px;">
+            🔒 <b>Escrow ጥበቃ፦</b> ገዢው ሲከፍል ገንዘቡ በአደራ ይያዛል፤ ሥራውን ጨርሰው ገዢው ሲያረጋግጥ 90% ወዲያውኑ ወደ ባላንስዎ ይገባል።
+          </div>
+          <div class="form-group">
+            <label>የማስረከቢያ ጊዜ (Delivery Time) *</label>
+            <input type="text" id="peDeliveryTime" placeholder="ለምሳሌ: በ2 ቀን ውስጥ" value="በ2 ቀን ውስጥ" />
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('peDeliveryTime').value='24 ሰዓት'">24 ሰዓት</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('peDeliveryTime').value='በ2 ቀን ውስጥ'">2 ቀን</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('peDeliveryTime').value='በ3 ቀን ውስጥ'">3 ቀን</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('peDeliveryTime').value='በ5 ቀን ውስጥ'">5 ቀን</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('peDeliveryTime').value='በ1 ሳምንት ውስጥ'">1 ሳምንት</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ከደንበኛው የሚያስፈልጉ መረጃዎች (Brief Prompt)</label>
+            <textarea id="peServiceBrief" rows="2" placeholder="ምሳሌ: የድርጅት ስም፣ የሚወዱት ቀለም፣ ናሙና..."></textarea>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="form-group"><label>Creator (@handle)</label><input type="text" id="peCreator" /></div>
           <div class="form-group"><label>Status</label><select id="peStatus"><option value="PUBLISHED">Published</option><option value="PAUSED">Paused</option></select></div>
         </div>
         <div id="peAdminFlags" style="display:none; flex-direction:column; gap:8px; margin-bottom:12px;">
           <div style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="peVerified" style="width:auto;" checked /><label for="peVerified" style="margin:0;">Verified Badge</label></div>
-          <div style="display:flex; align-items:center; gap:8px; background:var(--gold-soft); padding:8px 10px; border-radius:10px;"><input type="checkbox" id="pePinned" style="width:auto;" /><label for="pePinned" style="margin:0; color:var(--ink);">Pin to Top Auto-Scroll</label></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--gold-soft); padding:8px 10px; border-radius:10px;">
+            <div style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="pePinned" style="width:auto;" onchange="document.getElementById('pePinHoursWrap').style.display=this.checked?'block':'none';" /><label for="pePinned" style="margin:0; color:var(--ink);">Pin to Top</label></div>
+            <div id="pePinHoursWrap" style="display:none; width:132px;">
+              <select id="pePinHours" style="padding:6px 8px; font-size:0.75rem;">
+                <option value="24">24 ሰዓት (1 ቀን)</option>
+                <option value="48">48 ሰዓት (2 ቀን)</option>
+                <option value="72">72 ሰዓት (3 ቀን)</option>
+                <option value="0">ያለ ገደብ</option>
+              </select>
+            </div>
+          </div>
         </div>
         <div class="form-group"><label data-i18n="peDescLbl">መግለጫ (Description) *</label><textarea id="peDesc" rows="3" required></textarea></div>
         <div id="peErrorBox" class="err-box"></div>
@@ -1871,6 +1963,22 @@
     </div>
   </div>
 
+  <!-- Timed Pin Duration Modal -->
+  <div id="pinDurationModal" class="modal" style="z-index:10058;">
+    <div class="modal-sheet" style="max-width:380px; margin-top:18vh;">
+      <button class="close-btn" onclick="closeModal('pinDurationModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 style="font-size:1.02rem; margin-bottom:4px;">📌 Timed Pin (የቆይታ ጊዜ)</h3>
+      <p id="pinModalProdName" style="font-size:0.78rem; color:var(--muted);"></p>
+      <div class="pin-preset-grid">
+        <button type="button" class="btn btn-gold" onclick="applyTimedPin(24)">⏱️ 24 ሰዓት (1 ቀን)</button>
+        <button type="button" class="btn btn-gold" onclick="applyTimedPin(48)">⏱️ 48 ሰዓት (2 ቀን)</button>
+        <button type="button" class="btn btn-gold" onclick="applyTimedPin(72)">⏱️ 72 ሰዓት (3 ቀን)</button>
+        <button type="button" class="btn btn-soft" onclick="applyTimedPin(0)">∞ ያለ ገደብ</button>
+      </div>
+      <button type="button" id="pinModalUnpinBtn" class="btn btn-danger" style="display:none;" onclick="unpinProductNow()">Unpin Now</button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // ARIFON V6 — 3 THEMES (NAVY / DARK / CREAM-BROWN), 100% SVG ICONS,
@@ -1926,8 +2034,30 @@
     // Security: Purge legacy unscoped keys so switching Telegram accounts on the same device never leaks sessions
     ["arifon_seller_id", "arifon_profile", "arifon_role", "arifon_favs", "arifon_free_lib", "arifon_read_progress"].forEach(k => localStorage.removeItem(k));
 
-    const DIGITAL_CATS = ["All", "E-books", "Poetry", "Study Notes", "Courses", "Templates", "Software", "Services"];
+    const DIGITAL_CATS = ["All", "E-books", "Poetry", "Study Notes", "Courses", "Templates", "Software"];
+    const SERVICE_CATS = ["All", "Graphic Design", "Video Editing", "Writing & CV", "Bot & Web", "Consulting", "Other"];
     const PHYSICAL_CATS = ["All", "Electronics", "Fashion", "Study & Dorm", "Home & Living", "Other"];
+    const DIGITAL_SMART_FILTERS = [
+      { id: "All", am: "ሁሉም", en: "All" },
+      { id: "POPULAR", am: "🔥 ተወዳጅ", en: "🔥 Popular" },
+      { id: "FREE", am: "🆓 ነጻ", en: "🆓 Free" },
+      { id: "E-books", am: "📖 ልቦለድ", en: "📖 E-books" },
+      { id: "Study Notes", am: "🎓 የጥናት ኖት", en: "🎓 Study Notes" },
+      { id: "Poetry", am: "✍️ ግጥም", en: "✍️ Poetry" },
+      { id: "RENT", am: "⏳ ኪራይ", en: "⏳ Rentable" },
+      { id: "Courses", am: "🎬 ኮርሶች", en: "🎬 Courses" },
+      { id: "Templates", am: "🧩 ቴምፕሌት", en: "🧩 Templates" },
+      { id: "Software", am: "💻 ሶፍትዌር", en: "💻 Software" }
+    ];
+    const SERVICE_SMART_FILTERS = [
+      { id: "All", am: "ሁሉም", en: "All" },
+      { id: "Graphic Design", am: "🎨 ግራፊክ ዲዛይን", en: "🎨 Graphic Design" },
+      { id: "Video Editing", am: "🎬 ቪዲዮ ኤዲቲንግ", en: "🎬 Video Editing" },
+      { id: "Writing & CV", am: "📝 CV & ጽሑፍ", en: "📝 Writing & CV" },
+      { id: "Bot & Web", am: "🤖 ቦት & ዌብ", en: "🤖 Bot & Web" },
+      { id: "Consulting", am: "💡 ማማከር", en: "💡 Consulting" },
+      { id: "Other", am: "✨ ሌሎች", en: "✨ Other" }
+    ];
 
     const I18N = {
       am: {
@@ -1936,7 +2066,7 @@
         roleBuyerTitle: "ገዥ ነኝ (Browse & Buy)", roleBuyerDesc: "ያለ ምዝገባ ቀጥታ ገብተው መጻሕፍት፣ ዲጂታል ፋይሎች እና ዕቃዎችን ይመልከቱ።",
         roleSellerTitle: "ሻጭ ነኝ (Seller Dashboard)", roleSellerDesc: "የራስዎን ገጽ ክፍተው ፋይሎችና ዕቃዎችን ይሽጡ (90% ድርሻ)።",
         pinnedTitle: "የተመረጡ (Pinned)", searchPh: "መጽሐፍ፣ ኮርስ ወይም ዕቃ ይፈልጉ...",
-        tabDigital: "ዲጂታል", tabPhysical: "አካላዊ ዕቃዎች",
+        tabDigital: "ዲጂታል", tabPhysical: "አካላዊ ዕቃዎች", tabService: "አገልግሎት", orderServiceBtn: "አገልግሎቱን እዘዝ (Escrow)", escrowBadge: "🔒 በአደራ (Escrow)", chkNoticeService: "ከከፈሉ በኋላ ደረሰኙን (Screenshot) እዚህ ይላኩ። አድሚን እንዳረጋገጠ ገንዘቡ በEscrow ተይዞ ሻጩ ሥራውን ይጀምራል።",
         loadingCatalog: "ምርቶችን በመጫን ላይ...", emptyTitle: "የፈለጉት ምርት አልተገኘም",
         emptySub: "በCustom Request ይጠይቁን — ፈልገን ዋጋ እንልክልዎታለን።", ctaRequest: "የሌለ ዕቃ ይጠይቁ",
         shopsTitle: "የሻጮች ገጾች", shopsSub: "የተመዘገቡ ደራሲዎች እና ሻጮች", openShopBtn: "+ ገጽ ክፈት",
@@ -1977,7 +2107,7 @@
         visitPage: "ገጹን እይ", copyProdLink: "የምርቱን ሊንክ Copy", prodSelfLink: "የምርቱ ቀጥታ Telegram ሊንክ",
         noUnlocked: "እስካሁን የተከፈተ ዲጂታል ምርት የለዎትም።", noOrders: "ምንም ትዕዛዝ የለዎትም።",
         noProductsYet: "ገና ምንም ምርት አላስገቡም።", noSalesYet: "ገና ምንም ሽያጭ የለም።", noWithdrawsYet: "ምንም ታሪክ የለም።",
-        noChatsYet: "ምንም ውይይት የለም። በአካላዊ ዕቃዎች ላይ «ሻጩን አውራ» በመንካት ውይይት ይጀምሩ።",
+        noChatsYet: "ምንም ውይይት የለም። በአገልግሎቶች ላይ «ሻጩን አውራ» በመንካት ውይይት ይጀምሩ።",
         reviewsTitle: "የገዢዎች አስተያየት", noReviews: "ገና አስተያየት አልተሰጠም!", postReview: "ላክ", readBook: "በአፑ ውስጥ አንብብ", continueReading: "ካቆሙበት ቀጥል", openLink: "ፋይሉን ይክፈቱ", freeTag: "ነጻ (Free)", freeBtn: "Free", peIsFreeLbl: "ነጻ መጽሐፍ / ፋይል (Free)", peLayoutLbl: "የንባብ Template ቅርጽ", layoutStandard: "Standard Book (መደበኛ መጽሐፍ)", layoutPoetry: "Poetry / ግጥም (መሃል የተሰለፈ ስንኝ)", recentlyRead: "መጨረሻ የተነበበ", pageWord: "ገጽ", freeSampleBtn: "ነጻ 2 ገጽ ናሙና (Preview)", previewLockTitle: "ነጻው ናሙና እዚህ ላይ አልቋል", previewLockSub: "ሙሉውን መጽሐፍ ለማንበብ ይግዙ ወይም ይከራዩ።", tocTitle: "የምዕራፍ ዝርዝር እና ገጽ መዝለያ", jumpGoBtn: "ወደ ገጹ ሂድ", chaptersLbl: "ምዕራፎች (Chapters)", noChapters: "ርዕስ/ምዕራፍ አልተገኘም — ከላይ ገጽ ቁጥር ጽፈው መዝለል ይችላሉ።", favPageTitle: "የተወደዱ ምርቶች", noFavsYet: "ገና ምንም ምርት አልወደዱም።", forgotLink: "Password ወይም Email ረሱ?", recTitle: "የሻጭ አካውንት መመለሻ", recSub: "Email ወይም Password ከረሱ የሱቅዎን ስም እና ስልክ ቁጥር ይላኩልን — አድሚን አረጋግጦ ወዲያውኑ አዲስ የይለፍ ቃል ይሰጥዎታል።", recIssueLbl: "የረሱት ምንድነው?", recSubmitBtn: "ለአድሚን ጥያቄ ላክ", recTgBtn: "በTelegram አድሚንን አግኝ", loadMoreBtn: "ተጨማሪ አሳይ (Load More)", recInstantSub: "የተመዘገቡበትን Email ያስገቡ — የPassword መቀየሪያ ሊንክ ወዲያውኑ ይላክልዎታል።", recSendLinkBtn: "የPassword መቀየሪያ ሊንክ ላክ", recOtherIssueBtn: "Email ረሳሁ / ሌላ ችግር አለኝ?", recAdminDiv: "ለአድሚን ጥያቄ ላክ", cancelBtn: "ተወው", buyToReview: "አስተያየት (Review) ለመጻፍ መጽሐፉን መግዛት ያስፈልጋል።", peBotPdfLbl: "በቦቱ የሚላክ Protected PDF (Auto-Link)", openPdfBot: "PDF-ኡን ይክፈቱ", shareCardBtn: "Share Card"
       },
       en: {
@@ -1986,7 +2116,7 @@
         roleBuyerTitle: "I'm a Buyer (Browse & Shop)", roleBuyerDesc: "Enter straight into the store to browse books, digital files, and physical items.",
         roleSellerTitle: "I'm a Seller (Creator Dashboard)", roleSellerDesc: "Build your shop page, publish files or items, and keep 90% per sale.",
         pinnedTitle: "Pinned Picks", searchPh: "Search books, courses, or items...",
-        tabDigital: "Digital", tabPhysical: "Physical",
+        tabDigital: "Digital", tabPhysical: "Physical", tabService: "Services", orderServiceBtn: "Order Service (Escrow)", escrowBadge: "🔒 Escrow Held", chkNoticeService: "Upload your payment screenshot. Once Admin verifies, funds are held in Escrow until you confirm delivery.",
         loadingCatalog: "Loading products...", emptyTitle: "No products found",
         emptySub: "Submit a Custom Request and we will source and quote it for you.", ctaRequest: "Request an Item",
         shopsTitle: "Creator & Seller Shops", shopsSub: "Explore registered creators and sellers", openShopBtn: "+ Open Shop",
@@ -2027,7 +2157,7 @@
         visitPage: "Visit Page", copyProdLink: "Copy Product Link", prodSelfLink: "Direct Telegram Product Link",
         noUnlocked: "No unlocked digital items yet.", noOrders: "No orders yet.",
         noProductsYet: "No products added yet.", noSalesYet: "No sales yet.", noWithdrawsYet: "No history yet.",
-        noChatsYet: "No conversations yet. Tap 'Chat with Seller' on any physical item to start.",
+        noChatsYet: "No conversations yet. Tap 'Chat with Seller' on any service to start.",
         reviewsTitle: "What Buyers Say", noReviews: "No reviews yet!", postReview: "Post", readBook: "Read In-App", continueReading: "Continue Reading", openLink: "Open File", freeTag: "Free", freeBtn: "Free", peIsFreeLbl: "Free Book / File", peLayoutLbl: "Reading Template Layout", layoutStandard: "Standard Book (Prose)", layoutPoetry: "Poetry (Centered Stanzas)", recentlyRead: "Recently Read", pageWord: "Page", freeSampleBtn: "Free 2-Page Preview", previewLockTitle: "Free Sample Ended", previewLockSub: "Buy or rent this book to unlock all remaining pages.", tocTitle: "Table of Contents & Jump", jumpGoBtn: "Go to Page", chaptersLbl: "Chapters", noChapters: "No chapter headings found — type a page number above to jump.", favPageTitle: "Saved Products", noFavsYet: "You have not saved any products yet.", forgotLink: "Forgot Password or Email?", recTitle: "Seller Account Recovery", recSub: "Forgot your email or password? Submit your shop name and phone number — Admin will verify and reset it for you.", recIssueLbl: "What did you forget?", recSubmitBtn: "Send Recovery Request", recTgBtn: "Contact Admin on Telegram", loadMoreBtn: "Load More", recInstantSub: "Enter your registered email — we will send you a password reset link immediately.", recSendLinkBtn: "Send Password Reset Link", recOtherIssueBtn: "Forgot Email / Other Issue?", recAdminDiv: "Send Recovery Request to Admin", cancelBtn: "Cancel", buyToReview: "Purchase this item to leave a verified review.", peBotPdfLbl: "Bot Protected PDF (Auto-Link)", openPdfBot: "Open PDF", shareCardBtn: "Share Card"
       }
     };
@@ -2065,7 +2195,8 @@
       editingAsSeller: false, tempProdImgs: [], tempSellerAvatar: "", tempRegLogo: "", tempBroadcastImg: "", tempSponsorImg: "", sponsorImgCleared: false,
       endRatingValue: 0,
       sellerChartRange: "30d",
-      pinScrollPaused: false
+      pinScrollPaused: false,
+      pinTargetId: null
     };
 
     const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.am[key] || key;
@@ -2183,7 +2314,8 @@
       const link = buildProductLink(pid);
       if (!p) return link;
       const isPhys = p.type === "PHYSICAL";
-      const isFree = !isPhys && (p.isFree || Number(p.price) === 0);
+      const isSvc = p.type === "SERVICE";
+      const isFree = !isPhys && !isSvc && (p.isFree || Number(p.price) === 0);
       const priceStr = isFree ? t("freeTag") : fmtETB(p.price);
       const descClean = String(p.description || "").trim();
       const shortDesc = descClean.length > 260 ? descClean.slice(0, 257).trim() + "..." : descClean;
@@ -2557,7 +2689,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -2898,9 +3030,58 @@
       } catch (err) { toast("Error: " + err.message); }
     }
 
+    // ---------- Timed Pin Helpers (24h / 48h / 72h Auto-Expire) ----------
+    function isProductPinnedActive(p) {
+      if (!p || !p.pinned) return false;
+      const until = Number(p.pinnedUntil || 0);
+      if (until > 0 && Date.now() > until) return false;
+      return true;
+    }
+    function formatPinRemaining(p) {
+      if (!p || !p.pinned) return "";
+      const until = Number(p.pinnedUntil || 0);
+      if (!until) return state.lang === "am" ? "ያለ ገደብ" : "∞";
+      const msLeft = until - Date.now();
+      if (msLeft <= 0) return state.lang === "am" ? "ጊዜው አልፏል" : "Expired";
+      const hrs = Math.floor(msLeft / 3600000);
+      const mins = Math.floor((msLeft % 3600000) / 60000);
+      if (hrs >= 1) return state.lang === "am" ? `${hrs}ሰ ${mins}ደ` : `${hrs}h ${mins}m`;
+      return state.lang === "am" ? `${Math.max(1, mins)}ደ` : `${Math.max(1, mins)}m`;
+    }
+    function openPinDurationModal(pid) {
+      if (!isAdminAuth()) return toast("Admin only");
+      const p = state.products[pid]; if (!p) return;
+      state.pinTargetId = pid;
+      document.getElementById("pinModalProdName").innerText = p.name || pid;
+      document.getElementById("pinModalUnpinBtn").style.display = isProductPinnedActive(p) ? "inline-flex" : "none";
+      document.getElementById("pinDurationModal").style.display = "block";
+      syncTelegramBackButton();
+    }
+    async function applyTimedPin(hours) {
+      if (!isAdminAuth() || !state.pinTargetId) return;
+      const pid = state.pinTargetId;
+      const pinnedUntil = hours > 0 ? (Date.now() + hours * 3600000) : 0;
+      await fbPatch(`products/${pid}`, { pinned: true, pinnedUntil });
+      state.products[pid].pinned = true;
+      state.products[pid].pinnedUntil = pinnedUntil;
+      closeModal("pinDurationModal");
+      toast(hours > 0 ? `📌 Pinned for ${hours}h!` : "📌 Pinned (Unlimited)!");
+      renderPinnedStrip(); renderCatalog(); renderAdminAll();
+    }
+    async function unpinProductNow(pidArg) {
+      if (!isAdminAuth()) return toast("Admin only");
+      const pid = pidArg || state.pinTargetId; if (!pid) return;
+      await fbPatch(`products/${pid}`, { pinned: false, pinnedUntil: 0 });
+      state.products[pid].pinned = false;
+      state.products[pid].pinnedUntil = 0;
+      closeModal("pinDurationModal");
+      toast("Unpinned");
+      renderPinnedStrip(); renderCatalog(); renderAdminAll();
+    }
+
     // ---------- Compact Pinned Auto-Scroll ----------
     function renderPinnedStrip() {
-      const pinned = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && p.pinned && !isSellerSuspended(p.sellerId));
+      const pinned = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && isProductPinnedActive(p) && !isSellerSuspended(p.sellerId));
       const sec = document.getElementById("pinnedSection");
       const track = document.getElementById("pinnedTrack");
       if (!pinned.length) { sec.style.display = "none"; return; }
@@ -2909,12 +3090,13 @@
       track.innerHTML = items.map(p => {
         const cover = (p.images && p.images[0]) || p.coverUrl || "https://via.placeholder.com/200x160/ECEAE3/0F254A?text=ARIFON";
         const pinFx = isBookProduct(p) ? "book-fx" : "";
+        const isFree = p.type !== "PHYSICAL" && p.type !== "SERVICE" && (p.isFree || Number(p.price) === 0);
         return `
           <div class="pin-card" onclick="openProductDetail('${esc(p.id)}')">
             <div class="pin-img-wrap ${pinFx}"><img class="pin-img" src="${esc(cover)}" loading="lazy" /></div>
             <div class="pin-body">
               <div class="pin-title">${esc(p.name)}</div>
-              <div class="pin-price mono">${(p.type !== "PHYSICAL" && (p.isFree || Number(p.price) === 0)) ? t("freeBtn") : fmtETB(p.price)}</div>
+              <div class="pin-price mono">${isFree ? t("freeBtn") : fmtETB(p.price)}</div>
             </div>
           </div>`;
       }).join("");
@@ -2963,10 +3145,20 @@
       document.getElementById("sortLbl").innerText = modes[idx].lbl;
       renderCatalog();
     }
+    function isServiceProduct(p) { return !!(p && p.type === "SERVICE"); }
+    function hasCompletedServiceOrder(pid) {
+      const uid = String(currentUser.id);
+      const aUid = authState.uid || "";
+      return Object.values(state.orders || {}).some(o =>
+        o && o.productId === pid && o.productType === "SERVICE" &&
+        o.paymentStatus === "Approved" &&
+        (String(o.customerId) === uid || (aUid && o.buyerAuthUid === aUid))
+      );
+    }
     function renderCategoryPills() {
-      const cats = state.typeFilter === "PHYSICAL" ? PHYSICAL_CATS : DIGITAL_CATS;
-      document.getElementById("categoryPills").innerHTML = cats.map(c =>
-        `<button class="pill ${state.category===c?'active':''}" onclick="state.category='${esc(c)}';renderCategoryPills();renderCatalog();">${esc(c)}</button>`
+      const pills = state.typeFilter === "SERVICE" ? SERVICE_SMART_FILTERS : DIGITAL_SMART_FILTERS;
+      document.getElementById("categoryPills").innerHTML = pills.map(c =>
+        `<button class="pill ${state.category===c.id?'active':''}" onclick="state.category='${esc(c.id)}';state.catalogLimit=16;renderCategoryPills();renderCatalog();">${esc(c[state.lang] || c.am)}</button>`
       ).join("");
     }
     function getAvgRating(pid) {
@@ -2978,13 +3170,13 @@
 
     function getDisplayedMetricCount(p) {
       const raw = Number(p?.soldCount || 0);
-      const isFree = p?.type !== "PHYSICAL" && (p?.isFree || Number(p?.price) === 0);
+      const isFree = p?.type !== "PHYSICAL" && p?.type !== "SERVICE" && (p?.isFree || Number(p?.price) === 0);
       const isArifonOwned = (p?.sellerId || "ARIFON_ADMIN") === "ARIFON_ADMIN";
       return (isFree && isArifonOwned) ? raw * 3 : raw;
     }
 
     function isBookProduct(p) {
-      if (!p || p.type === "PHYSICAL") return false;
+      if (!p || p.type === "PHYSICAL" || p.type === "SERVICE") return false;
       const bookCats = ["E-books", "Poetry", "Study Notes"];
       return bookCats.includes(p.category) || Number(p.pageCount || 0) > 0;
     }
@@ -2993,7 +3185,7 @@
       const sid = String(sellerId || "ARIFON_ADMIN");
       const sp = state.sellerPages[safeKey(sid)] || {};
       const sellerProds = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && String(p.sellerId || "ARIFON_ADMIN") === sid);
-      const isFreeProd = (p) => p.type !== "PHYSICAL" && (p.isFree || Number(p.price) === 0);
+      const isFreeProd = (p) => p.type !== "PHYSICAL" && p.type !== "SERVICE" && (p.isFree || Number(p.price) === 0);
       const totalSales = sellerProds.filter(p => !isFreeProd(p)).reduce((sum, p) => sum + Number(p.soldCount || 0), 0);
       const totalReads = sellerProds.filter(p => isFreeProd(p)).reduce((sum, p) => sum + getDisplayedMetricCount(p), 0);
       const hasPaid = sellerProds.some(p => !isFreeProd(p));
@@ -3091,53 +3283,52 @@
     function renderProductCardHTML(p) {
       const cover = (p.images && p.images[0]) || p.coverUrl || "https://via.placeholder.com/300x400/ECEAE3/0F254A?text=ARIFON";
       const isPhysical = p.type === "PHYSICAL";
-      const isFree = !isPhysical && (p.isFree || Number(p.price) === 0);
-      const owned = !isPhysical && !isFree ? getOwnedDigitalAccess(p.id) : null;
+      const isService = isServiceProduct(p);
+      const isFree = !isPhysical && !isService && (p.isFree || Number(p.price) === 0);
+      const owned = !isPhysical && !isService && !isFree ? getOwnedDigitalAccess(p.id) : null;
       const isFav = state.favorites.includes(p.id);
-      const hasRent = !isPhysical && !isFree && !owned && p.allowRent && Number(p.rentPrice) > 0;
+      const hasRent = !isPhysical && !isService && !isFree && !owned && p.allowRent && Number(p.rentPrice) > 0;
       const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
       const creatorLabel = sp?.name || (p.creator && !p.creator.startsWith("@") ? p.creator : "ARIFON");
       const trust = getSellerTrustInfo(sellerId);
       const prt = getAvgRating(p.id);
-
       const bookFxCls = isBookProduct(p) ? "book-fx" : "";
+
+      let floatBadge = "";
+      if (isService) {
+        const dt = (p.deliveryTime || "").trim() || "Escrow";
+        floatBadge = `<span class="card-float-badge svc">⏱ ${esc(dt)}</span>`;
+      } else if (isFree) {
+        floatBadge = `<span class="card-float-badge free">${t("freeBtn")}</span>`;
+      } else if (owned) {
+        floatBadge = `<span class="card-float-badge owned">✓</span>`;
+      } else if (hasRent) {
+        floatBadge = `<span class="card-float-badge rent">${p.rentDays||10}d ${t("rentDaysWord")}</span>`;
+      }
+
+      const statHtml = prt.count > 0
+        ? `<span class="book-card-stat" style="color:var(--gold);">${SVG.star}${prt.avg}</span>`
+        : `<span class="book-card-stat">${getDisplayedMetricCount(p)} ${isFree ? t("readsWord") : t("soldWord")}</span>`;
 
       return `
         <div class="book-card" onclick="openProductDetail('${esc(p.id)}')">
           <div class="book-cover-wrap ${bookFxCls}">
             <img class="book-cover" src="${esc(cover)}" loading="lazy" />
+            ${floatBadge}
+            <button class="card-like-fab ${isFav ? 'liked' : ''}" onclick="toggleFav('${esc(p.id)}', event)" aria-label="Like">
+              ${SVG.heart}
+            </button>
           </div>
           <div class="book-info">
-            <div class="book-title-row">
-              <div class="book-title">${esc(p.name)}</div>
-              <button class="like-btn ${isFav ? 'liked' : ''}" onclick="toggleFav('${esc(p.id)}', event)" aria-label="Like">
-                ${SVG.heart}
-              </button>
-            </div>
-            <div class="book-meta-row">
-              <span class="book-cat-tag">${p.pageCount > 0 ? `${p.pageCount} ${t("pagesWord")}` : esc(p.category)}</span>
-              <span>${getDisplayedMetricCount(p)} ${isFree ? t("readsWord") : t("soldWord")}</span>
-            </div>
-            <div class="book-desc">${esc(p.description)}</div>
-            <div class="book-creator" onclick="event.stopPropagation();openPublicSellerPage('${esc(sellerId)}')">
-              ${SVG.shop}<span>${esc(creatorLabel)}</span>
+            <div class="book-title">${esc(p.name)}</div>
+            <div class="book-meta-mini" onclick="event.stopPropagation();openPublicSellerPage('${esc(sellerId)}')">
+              <span style="overflow:hidden;text-overflow:ellipsis;">${esc(creatorLabel)}</span>
               ${trust.badge}
-              ${prt.count > 0 ? `<span style="display:inline-flex; align-items:center; gap:2px; color:var(--gold); margin-left:4px;">${SVG.star}${prt.avg}</span>` : ''}
             </div>
             <div class="book-price-row">
-              <div>
-                <div class="price-main mono" style="${isFree ? 'color:var(--accent);' : ''}">${isFree ? t("freeTag") : fmtETB(p.price)}</div>
-                ${hasRent ? `<div class="price-rent-sub">${SVG.clock} ${fmtETB(p.rentPrice)} (${p.rentDays||10}${t("rentDaysWord")})</div>` : ''}
-              </div>
-              ${isPhysical
-                ? `<button class="btn btn-accent btn-sm" onclick="event.stopPropagation();startProductChat('${esc(p.id)}')">${SVG.chat}<span>Chat</span></button>`
-                : (isFree
-                  ? `<button class="btn btn-accent btn-sm" onclick="event.stopPropagation();accessFreeProduct('${esc(p.id)}')">${SVG.book}<span>${t("freeBtn")}</span></button>`
-                  : (owned
-                    ? (() => { const m = getDigitalOpenBtnMeta(p, owned); return `<button class="btn btn-accent btn-sm" onclick="event.stopPropagation();openOwnedProduct('${esc(p.id)}')">${m.icon}<span>${m.label}</span></button>`; })()
-                    : `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")}</span></button>`))
-              }
+              <div class="price-main mono" style="${isFree ? 'color:var(--accent);' : ''}">${isFree ? t("freeBtn") : fmtETB(p.price)}</div>
+              ${statHtml}
             </div>
           </div>
         </div>`;
@@ -3146,16 +3337,20 @@
     function renderCatalog() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       let list = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && !isSellerSuspended(p.sellerId));
-      if (state.typeFilter === "DIGITAL") list = list.filter(p => p.type !== "PHYSICAL");
-      else list = list.filter(p => p.type === "PHYSICAL");
+      if (state.typeFilter === "SERVICE") list = list.filter(p => p.type === "SERVICE");
+      else list = list.filter(p => p.type !== "PHYSICAL" && p.type !== "SERVICE");
 
-      if (state.category !== "All") list = list.filter(p => p.category === state.category);
+      if (state.category === "FREE") list = list.filter(p => p.isFree || Number(p.price) === 0);
+      else if (state.category === "RENT") list = list.filter(p => p.allowRent && Number(p.rentPrice) > 0 && !p.isFree && Number(p.price) > 0);
+      else if (state.category !== "All" && state.category !== "POPULAR") list = list.filter(p => p.category === state.category);
+
       if (q) list = list.filter(p => (p.name||"").toLowerCase().includes(q) || (p.description||"").toLowerCase().includes(q) || (p.creator||"").toLowerCase().includes(q) || (p.id||"").toLowerCase().includes(q));
 
-      if (state.sort === "price_asc") list.sort((a,b) => Number(a.price) - Number(b.price));
+      if (state.category === "POPULAR") list.sort((a,b) => Number(b.soldCount||0) - Number(a.soldCount||0));
+      else if (state.sort === "price_asc") list.sort((a,b) => Number(a.price) - Number(b.price));
       else if (state.sort === "price_desc") list.sort((a,b) => Number(b.price) - Number(a.price));
       else if (state.sort === "latest") list.sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
-      else list.sort((a,b) => (b.pinned?1:0)-(a.pinned?1:0) || (Number(b.soldCount||0) - Number(a.soldCount||0)) || (b.createdAt||"").localeCompare(a.createdAt||""));
+      else list.sort((a,b) => (isProductPinnedActive(b)?1:0)-(isProductPinnedActive(a)?1:0) || (Number(b.soldCount||0) - Number(a.soldCount||0)) || (b.createdAt||"").localeCompare(a.createdAt||""));
 
       const el = document.getElementById("productList");
       const empty = document.getElementById("emptyCatalog");
@@ -3237,12 +3432,13 @@
       const p = state.products[pid]; if (!p) return;
       state.activeDetailId = pid;
       const isPhysical = p.type === "PHYSICAL";
-      const isFree = !isPhysical && (p.isFree || Number(p.price) === 0);
-      const owned = !isPhysical && !isFree ? getOwnedDigitalAccess(p.id) : null;
+      const isService = isServiceProduct(p);
+      const isFree = !isPhysical && !isService && (p.isFree || Number(p.price) === 0);
+      const owned = !isPhysical && !isService && !isFree ? getOwnedDigitalAccess(p.id) : null;
       const isFav = state.favorites.includes(p.id);
       const imgs = (p.images && p.images.length) ? p.images : (p.coverUrl ? [p.coverUrl] : ["https://via.placeholder.com/400x400/ECEAE3/0F254A?text=ARIFON"]);
       const rt = getAvgRating(pid);
-      const hasRent = !isPhysical && !isFree && !owned && p.allowRent && Number(p.rentPrice) > 0;
+      const hasRent = !isPhysical && !isService && !isFree && !owned && p.allowRent && Number(p.rentPrice) > 0;
       const sellerId = p.sellerId || "ARIFON_ADMIN";
       const sp = state.sellerPages[safeKey(sellerId)];
       const creatorLabel = sp?.name || (p.creator && !p.creator.startsWith("@") ? p.creator : "ARIFON");
@@ -3264,15 +3460,18 @@
         </div>` : ''}
 
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
-          ${isPhysical
-            ? `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>${t("chatSellerBtn")} — ${fmtETB(p.price)}</span></button>`
-            : (isFree
-              ? (() => { const m = getDigitalOpenBtnMeta(p, null); return `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="accessFreeProduct('${esc(p.id)}')">${m.icon}<span>${t("freeBtn")} — ${m.label}</span></button>`; })()
-              : (owned
-                ? (() => { const m = getDigitalOpenBtnMeta(p, owned); return `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="openOwnedProduct('${esc(p.id)}')">${m.icon}<span>${m.label}</span></button>`; })()
-                : `<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")} — ${fmtETB(p.price)}</span></button>
-                   ${hasRent ? `<button class="btn btn-gold" style="padding:12px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'RENT')">${SVG.clock}<span>${p.rentDays||10} ${t("rentDaysWord")} — ${fmtETB(p.rentPrice)}</span></button>` : ''}
-                   ${Number(p.pageCount || 0) > 0 ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`))
+          ${isService
+            ? `<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')"><span>🛠️ ${t("orderServiceBtn")} — ${fmtETB(p.price)}</span></button>
+               <button class="btn btn-accent" style="padding:12px; border-radius:14px;" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>${t("chatSellerBtn")}</span></button>`
+            : (isPhysical
+              ? `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>${t("chatSellerBtn")} — ${fmtETB(p.price)}</span></button>`
+              : (isFree
+                ? (() => { const m = getDigitalOpenBtnMeta(p, null); return `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="accessFreeProduct('${esc(p.id)}')">${m.icon}<span>${t("freeBtn")} — ${m.label}</span></button>`; })()
+                : (owned
+                  ? (() => { const m = getDigitalOpenBtnMeta(p, owned); return `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="openOwnedProduct('${esc(p.id)}')">${m.icon}<span>${m.label}</span></button>`; })()
+                  : `<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")} — ${fmtETB(p.price)}</span></button>
+                     ${hasRent ? `<button class="btn btn-gold" style="padding:12px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'RENT')">${SVG.clock}<span>${p.rentDays||10} ${t("rentDaysWord")} — ${fmtETB(p.rentPrice)}</span></button>` : ''}
+                     ${Number(p.pageCount || 0) > 0 ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`)))
           }
         </div>
 
@@ -3292,6 +3491,10 @@
             <span class="badge mono">${esc(p.id)}</span>
             <span style="display:inline-flex; align-items:center; gap:3px; color:var(--gold);">${SVG.star} <b>${rt.avg}</b> (${rt.count})</span>
           </div>
+          ${isService ? `<div style="background:var(--accent-soft); border-radius:12px; padding:10px 12px; font-size:0.78rem; margin-bottom:10px; line-height:1.5;">
+            <b>⏱️ ${esc(p.deliveryTime || "በስምምነት")} • 🔒 Escrow ጥበቃ</b><br/>
+            ${p.serviceBrief ? `<span style="color:var(--muted);">የሚያስፈልጉ መረጃዎች፦ ${esc(p.serviceBrief)}</span>` : ''}
+          </div>` : ''}
           <div style="font-size:0.85rem; white-space:pre-wrap; line-height:1.7;">${esc(p.description)}</div>
 
           <div style="margin-top:13px;">
@@ -3329,7 +3532,7 @@
               </div>
               <div style="color:var(--muted); margin-top:2px;">${esc(r.comment)}</div>
             </div>`).join("") : `<p style="font-size:0.79rem; color:var(--muted); margin-bottom:10px;">${t("noReviews")}</p>`}
-          ${(isAdminAuth() || isPhysical || isFree || owned)
+          ${(isAdminAuth() || isPhysical || isFree || owned || hasCompletedServiceOrder(pid))
             ? `<form onsubmit="submitReview(event, '${esc(p.id)}')" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; gap:6px;">
                 <select id="revStars" style="width:76px;"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
                 <input type="text" id="revText" placeholder="..." required />
@@ -4048,8 +4251,17 @@
       document.getElementById("chkName").value = state.userProfile.name || currentUser.first_name || "";
       document.getElementById("chkPhone").value = state.userProfile.phone || "";
 
-      const hasRent = p.allowRent && Number(p.rentPrice) > 0;
+      const isSvc = isServiceProduct(p);
+      const hasRent = !isSvc && p.allowRent && Number(p.rentPrice) > 0;
       document.getElementById("chkPlanToggle").style.display = hasRent ? "grid" : "none";
+      document.getElementById("chkServiceBox").style.display = isSvc ? "block" : "none";
+      if (isSvc) {
+        document.getElementById("chkSvcDeliveryLbl").innerText = `⏱️ የማስረከቢያ ጊዜ፦ ${p.deliveryTime || 'በስምምነት'}`;
+        document.getElementById("chkOrderBrief").value = "";
+        document.getElementById("chkOrderBrief").placeholder = p.serviceBrief || "ለምሳሌ: የድርጅት ስም፣ ቀለም፣ ዝርዝር ፍላጎት...";
+      }
+      const noticeBox = document.getElementById("chkNoticeBox");
+      if (noticeBox) noticeBox.innerText = isSvc ? t("chkNoticeService") : t("chkNotice");
       if (hasRent) {
         document.getElementById("chkPlanBuy").innerText = `${t("fullBuy")} (${p.price})`;
         document.getElementById("chkPlanRent").innerText = `${p.rentDays||10}${t("rentDaysWord")} (${p.rentPrice})`;
@@ -4065,6 +4277,10 @@
         const phoneEl = document.getElementById("chkPhone");
         if (!nameEl.value.trim()) { nameEl.focus(); return toast(isAm ? "እባክዎ ሙሉ ስምዎን ያስገቡ" : "Please enter your full name"); }
         if (!phoneEl.value.trim()) { phoneEl.focus(); return toast(isAm ? "እባክዎ ስልክ ቁጥርዎን ያስገቡ" : "Please enter your phone number"); }
+        if (state.chkProduct && isServiceProduct(state.chkProduct) && !document.getElementById("chkOrderBrief").value.trim()) {
+          document.getElementById("chkOrderBrief").focus();
+          return toast(isAm ? "እባክዎ የሥራውን ዝርዝር (Order Brief) ያስገቡ" : "Please enter your order brief");
+        }
       }
       document.getElementById("chkStep1").style.display = step === 1 ? "block" : "none";
       document.getElementById("chkStep2").style.display = step === 2 ? "block" : "none";
@@ -4119,7 +4335,8 @@
       const btn = document.getElementById("chkSubmitBtn"); btn.disabled = true; btn.innerText = "Sending...";
 
       const p = state.chkProduct;
-      const isRent = state.chkPlan === "RENT";
+      const isSvc = isServiceProduct(p);
+      const isRent = !isSvc && state.chkPlan === "RENT";
       const total = isRent ? Number(p.rentPrice) : Number(p.price);
       const commission = Math.round(total * PLATFORM_FEE_RATE);
       const sellerNet = total - commission;
@@ -4130,7 +4347,10 @@
         sellerId: p.sellerId || "ARIFON_ADMIN",
         sellerAuthUid: p.sellerAuthUid || ADMIN_AUTH_UID,
         sellerTgId: resolveSellerTgId(p.sellerId, p),
-        planType: state.chkPlan, rentDays: isRent ? Number(p.rentDays || 10) : 0,
+        planType: isSvc ? "SERVICE" : state.chkPlan, rentDays: isRent ? Number(p.rentDays || 10) : 0,
+        escrowStatus: isSvc ? "PENDING_PAYMENT" : "",
+        deliveryTime: isSvc ? (p.deliveryTime || "") : "",
+        orderBrief: isSvc ? document.getElementById("chkOrderBrief").value.trim() : "", 
         total, platformCommission: commission, sellerNet,
         customerId: String(currentUser.id),
         buyerAuthUid: authState.uid || "", 
@@ -4191,7 +4411,7 @@
           addedAt: f.claimedAt || ""
         };
       });
-      myOrders.filter(o => o.productType !== "PHYSICAL" && o.accessGranted).forEach(o => {
+      myOrders.filter(o => o.productType !== "PHYSICAL" && o.productType !== "SERVICE" && o.accessGranted).forEach(o => {
         libMap[o.productId] = {
           id: o.id,
           productId: o.productId,
@@ -4251,17 +4471,29 @@
           </div>`;
       }).join("") : `<div class="card" style="text-align:center; padding:26px; color:var(--muted); font-size:0.84rem;">${t("noUnlocked")}</div>`;
 
-      document.getElementById("tab-orders").innerHTML = myOrders.length ? myOrders.map(o => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+      document.getElementById("tab-orders").innerHTML = myOrders.length ? myOrders.map(o => {
+        const isEsc = o.paymentStatus === "Escrow";
+        const bCls = o.paymentStatus === "Approved" ? "badge-green" : (o.paymentStatus === "Rejected" ? "badge-red" : (isEsc ? "badge-blue" : "badge-warn"));
+        const bLbl = isEsc ? t("escrowBadge") : o.paymentStatus;
+        const confirmed = !!localStorage.getItem(uKey("esc_ok_" + o.id));
+        return `
+        <div class="card" style="${isEsc ? 'border-color:var(--primary);' : ''}">
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px; gap:6px;">
             <strong class="mono" style="font-size:0.84rem;">${esc(o.id)}</strong>
-            <span class="badge ${o.paymentStatus==='Approved'?'badge-green':(o.paymentStatus==='Rejected'?'badge-red':'badge-warn')}">${esc(o.paymentStatus)}</span>
+            <span class="badge ${bCls}">${esc(bLbl)}</span>
           </div>
           <div style="font-size:0.84rem; font-weight:700;">${esc(o.productName)}</div>
-          <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">${fmtETB(o.total)} • ${esc(o.paymentMethod)}</div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">${fmtETB(o.total)} • ${esc(o.paymentMethod)}${o.deliveryTime ? ' • ⏱ ' + esc(o.deliveryTime) : ''}</div>
+          ${o.orderBrief ? `<div style="background:var(--surface-soft); padding:7px 9px; border-radius:9px; font-size:0.74rem; margin-top:7px;"><b>Brief:</b> ${esc(o.orderBrief)}</div>` : ''}
           ${o.paymentStatus === "Pending" ? `<button type="button" class="btn btn-gold btn-sm" style="margin-top:8px;" onclick="openExternalOrTg(buildBotPaidAlertLink('${esc(o.id)}', '${esc(o.productId)}'))">${state.lang === "am" ? "🔔 አድሚንን አሳውቅ (ቶሎ ይጸድቅ)" : "🔔 Alert Admin Now"}</button>` : ''}
+          ${isEsc ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:9px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="startProductChat('${esc(o.productId)}')">${SVG.chat}<span>${t("chatSellerBtn")}</span></button>
+            ${confirmed ? `<span class="badge badge-green">✓ ማረጋገጫ ተልኳል</span>` : `<button type="button" class="btn btn-accent btn-sm" onclick="buyerConfirmServiceDelivery('${esc(o.id)}')">✅ ሥራውን ተቀብያለሁ</button>`}
+            <button type="button" class="btn btn-danger btn-sm" onclick="openTicketModal('${esc(o.id)}')">⚠️ ችግር</button>
+          </div>` : ''}
           ${o.rejectReason ? `<div style="background:var(--danger-soft); color:var(--danger); padding:8px; border-radius:9px; font-size:0.76rem; margin-top:7px;">Reason: ${esc(o.rejectReason)}</div>` : ''}
-        </div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">${t("noOrders")}</div>`;
+        </div>`;
+      }).join("") : `<div class="card" style="text-align:center; color:var(--muted);">${t("noOrders")}</div>`;
 
       document.getElementById("mySourcingList").innerHTML = mySrc.map(s => `
         <div class="card">
@@ -4269,6 +4501,37 @@
           <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">${esc(s.id)} • ${esc(s.location)}</div>
           ${s.quotedPrice > 0 ? `<div style="background:var(--accent-soft); padding:9px; border-radius:10px; font-size:0.8rem; margin-top:8px;"><b>Quote:</b> ${fmtETB(s.quotedPrice)}<br/>${esc(s.quoteNote||'')}</div>` : ''}
         </div>`).join("");
+    }
+
+    async function buyerConfirmServiceDelivery(oid) {
+      const o = state.orders[oid]; if (!o) return;
+      if (!(await uiConfirm("ሥራውን ተቀብያለሁ?", `«${o.productName}» በትክክል እንደተረከቡ ያረጋግጣሉ? አድሚን 90%-ኡን ለሻጩ ይለቀዋል።`, false, "✅ አዎ፣ ልቀቅ"))) return;
+      const tid = `ESC-${Date.now().toString().slice(-6)}`;
+      await fbPut(`tickets/${tid}`, {
+        id: tid, refId: oid, type: "Escrow Release Confirmed",
+        message: `Buyer confirmed delivery for ${o.productName} (${fmtETB(o.total)}). Please release 90% to ${o.sellerId}.`,
+        customerName: o.customerName || currentUser.first_name || "Buyer",
+        status: "Open", createdAt: new Date().toISOString()
+      });
+      await sendNotif(ADMIN_AUTH_UID, `✅ Escrow Confirmed: ${oid}`, `${o.customerName} confirmed delivery of ${o.productName}. Release 90%!`);
+      localStorage.setItem(uKey("esc_ok_" + oid), "1");
+      toast("✅ ማረጋገጫዎ ለአድሚን ተልኳል!");
+      renderMyLibraryAndOrders();
+    }
+    async function sellerMarkServiceDelivered(oid) {
+      const o = state.orders[oid]; if (!o) return;
+      if (!(await uiConfirm("ሥራውን አስረክበዋል?", `ለ${o.customerName} «${o.productName}» መላክዎን ያረጋግጣሉ?`, false, "📤 አስረክቤያለሁ"))) return;
+      const tid = `DLV-${Date.now().toString().slice(-6)}`;
+      await fbPut(`tickets/${tid}`, {
+        id: tid, refId: oid, type: "Service Delivered (Escrow)",
+        message: `Seller marked ${o.productName} as delivered to ${o.customerName} (${o.phone}). Waiting for buyer confirmation.`,
+        customerName: o.sellerId, status: "Open", createdAt: new Date().toISOString()
+      });
+      await sendNotif(o.buyerAuthUid, `📤 ሥራው ደርሷል (${oid})`, `ሻጩ «${o.productName}» መላኩን ገልጿል — ከደረሰዎት ትዕዛዞቼ ላይ «ሥራውን ተቀብያለሁ» ይንኩ።`);
+      await sendNotif(ADMIN_AUTH_UID, `📤 Service Delivered: ${oid}`, `${o.sellerId} delivered ${o.productName}.`);
+      localStorage.setItem(uKey("esc_dlv_" + oid), "1");
+      toast("📤 ለገዢው እና ለአድሚን ተልኳል!");
+      renderProfile();
     }
 
     // ---------- PERSISTENT SELLER AUTH (DIRECT ACCESS AFTER FIRST LOGIN) ----------
@@ -4472,6 +4735,17 @@
       document.getElementById("sellerTotalWithdrawn").innerText = fmtETB(wallet.totalWithdrawn || 0);
       document.getElementById("sellerSalesCount").innerText = Number(wallet.salesCount || 0);
       document.getElementById("sellerLinkInput").value = buildSellerLink(sid);
+      const escBanner = document.getElementById("sellerEscrowBanner");
+      if (escBanner) {
+        const escHeld = Object.values(state.orders || {}).filter(o => o && String(o.sellerId) === String(sid) && o.paymentStatus === "Escrow");
+        if (escHeld.length) {
+          const escSum = escHeld.reduce((sum, o) => sum + Number(o.sellerNet ?? Math.round((o.total||0)*(1-PLATFORM_FEE_RATE))), 0);
+          escBanner.style.display = "block";
+          escBanner.innerText = `🔒 በEscrow የተያዘ፦ ${fmtETB(escSum)} (${escHeld.length} ትእዛዝ)`;
+        } else {
+          escBanner.style.display = "none";
+        }
+      }
       renderSellerEarningsChart(sid);
 
       const myProds = Object.values(state.products).filter(p => p && !p.archived && String(p.sellerId) === String(sid));
@@ -4501,9 +4775,18 @@
       document.getElementById("sellerSalesList").innerHTML = mySales.length ? mySales.map(o => {
         const comm = Number(o.platformCommission ?? Math.round((o.total||0)*PLATFORM_FEE_RATE));
         const net = Number(o.sellerNet ?? ((o.total||0) - comm));
+        const isEsc = o.paymentStatus === "Escrow";
+        const dlvDone = !!localStorage.getItem(uKey("esc_dlv_" + o.id));
         return `<div style="padding:9px 0; border-bottom:1px solid var(--border); font-size:0.78rem;">
-          <div style="display:flex; justify-content:space-between;"><strong>${esc(o.productName)}</strong><span class="badge ${o.paymentStatus==='Approved'?'badge-green':'badge-warn'}">${esc(o.paymentStatus)}</span></div>
+          <div style="display:flex; justify-content:space-between; gap:6px;"><strong>${esc(o.productName)}</strong><span class="badge ${o.paymentStatus==='Approved'?'badge-green':(isEsc?'badge-blue':'badge-warn')}">${esc(isEsc ? t("escrowBadge") : o.paymentStatus)}</span></div>
           <div style="color:var(--muted); margin-top:3px;">Total: ${fmtETB(o.total)} • 10%: ${fmtETB(comm)} • <b style="color:var(--accent);">+${fmtETB(net)}</b></div>
+          ${isEsc ? `<div style="background:var(--surface-soft); padding:7px 9px; border-radius:9px; margin-top:6px; font-size:0.73rem;">
+            <div>ገዢ፦ <b>${esc(o.customerName)}</b> (<span class="mono">${esc(o.phone)}</span>)</div>
+            ${o.orderBrief ? `<div style="margin-top:2px;"><b>Brief:</b> ${esc(o.orderBrief)}</div>` : ''}
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              ${dlvDone ? `<span class="badge badge-green">✓ ተላክ ተብሏል</span>` : `<button type="button" class="btn btn-accent btn-sm" onclick="sellerMarkServiceDelivered('${esc(o.id)}')">📤 ሥራውን አስረክቤያለሁ</button>`}
+            </div>
+          </div>` : ''}
         </div>`;
       }).join("") : `<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:12px;">${t("noSalesYet")}</p>`;
 
@@ -4675,6 +4958,7 @@
         <div class="stat-box"><div class="stat-val" style="color:var(--primary);">${allUsers.length}</div><div class="stat-lbl">Total Users</div></div>
         <div class="stat-box"><div class="stat-val" style="color:var(--accent);">${activeToday}</div><div class="stat-lbl">Active Today</div></div>
         <div class="stat-box"><div class="stat-val" style="color:var(--gold);">${orders.filter(o=>o.paymentStatus==='Pending').length}</div><div class="stat-lbl">Pending Verify</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--primary);">${orders.filter(o=>o.paymentStatus==='Escrow').length}</div><div class="stat-lbl">🔒 Escrow Held</div></div>
         <div class="stat-box"><div class="stat-val" style="color:var(--danger);">${wds.filter(w=>w.status==='Pending').length}</div><div class="stat-lbl">Withdrawals</div></div>
         <div class="stat-box"><div class="stat-val mono">${fmtETB(rev)}</div><div class="stat-lbl">Gross Sales</div></div>
         <div class="stat-box"><div class="stat-val mono" style="color:var(--accent);">${fmtETB(totalComm)}</div><div class="stat-lbl">ARIFON 10% Fee</div></div>`;
@@ -4682,8 +4966,11 @@
       document.getElementById("adminTicketsList").innerHTML = tks.length ? tks.slice(0,8).map(t => `<div style="background:var(--surface-soft); padding:9px; border-radius:10px; margin-bottom:7px; font-size:0.78rem;"><b>${esc(t.type)} (${esc(t.refId)})</b> — ${esc(t.customerName)}<br/><span style="color:var(--muted);">${esc(t.message)}</span></div>`).join("") : `<p style="font-size:0.78rem; color:var(--muted);">No tickets.</p>`;
 
       const pendingOrdersCount = orders.filter(o => o.paymentStatus === "Pending").length;
+      const escrowOrdersCount = orders.filter(o => o.paymentStatus === "Escrow").length;
       const pcEl = document.getElementById("admPendingCnt");
       if (pcEl) pcEl.innerText = pendingOrdersCount;
+      const ecEl = document.getElementById("admEscrowCnt");
+      if (ecEl) ecEl.innerText = escrowOrdersCount;
       const filteredAdminOrders = state.adminOrderFilter === "All"
         ? orders
         : orders.filter(o => o.paymentStatus === state.adminOrderFilter);
@@ -4701,12 +4988,15 @@
           <div style="font-size:0.82rem; font-weight:700;">${esc(o.productName)}</div>
           <div style="font-size:0.74rem; color:var(--muted); margin:4px 0 8px;">${esc(o.customerName)} (${esc(o.phone)}) • <b>${fmtETB(o.total)}</b> • 10%: ${fmtETB(comm)} | 90%: ${fmtETB(net)}</div>
           ${o.paymentReceipt ? `<img src="${o.paymentReceipt}" style="width:100%; max-height:190px; object-fit:contain; border-radius:12px; background:var(--surface-soft); margin-bottom:9px;" />` : ''}
+          ${o.orderBrief ? `<div style="background:var(--surface-soft); padding:7px 9px; border-radius:9px; font-size:0.74rem; margin-bottom:8px;"><b>Brief:</b> ${esc(o.orderBrief)}</div>` : ''}
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${o.paymentStatus !== "Approved" ? `<button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveOrder('${esc(o.id)}')">Approve & Credit 90%</button>` : ''}
+            ${(o.paymentStatus === "Pending" && o.productType === "SERVICE") ? `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="adminHoldEscrowOrder('${esc(o.id)}')">🔒 Approve (Hold in Escrow)</button>` : ''}
+            ${(o.paymentStatus === "Pending" && o.productType !== "SERVICE") ? `<button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminApproveOrder('${esc(o.id)}')">Approve & Credit 90%</button>` : ''}
+            ${o.paymentStatus === "Escrow" ? `<button class="btn btn-accent btn-sm" style="flex:1;" onclick="adminReleaseEscrowOrder('${esc(o.id)}')">✅ Release 90% to Seller</button>` : ''}
             ${o.paymentStatus === "Approved" ? `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="adminNotifyOrderDM('${esc(o.id)}')">📩 Notify DM</button>` : ''}
-            ${(o.paymentStatus === "Approved" && o.productType !== "PHYSICAL" && (prod?.isBotPdf || (o.digitalUrl && o.digitalUrl.includes("?start=pdf_")))) ? `<button class="btn btn-gold btn-sm" style="flex:1;" onclick="adminGrantPdfInBot('${esc(o.customerId)}', '${esc(o.productId)}')">Grant PDF</button>` : ''}
+            ${(o.paymentStatus === "Approved" && o.productType !== "PHYSICAL" && o.productType !== "SERVICE" && (prod?.isBotPdf || (o.digitalUrl && o.digitalUrl.includes("?start=pdf_")))) ? `<button class="btn btn-gold btn-sm" style="flex:1;" onclick="adminGrantPdfInBot('${esc(o.customerId)}', '${esc(o.productId)}')">Grant PDF</button>` : ''}
             ${o.paymentStatus === "Rejected" ? `<button class="btn btn-soft btn-sm" style="flex:1;" onclick="adminNotifyOrderDM('${esc(o.id)}')">📩 Notify Reject</button>` : ''}
-            ${o.paymentStatus !== "Rejected" ? `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="adminRejectOrder('${esc(o.id)}')">Reject</button>` : ''}
+            ${o.paymentStatus !== "Rejected" ? `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="adminRejectOrder('${esc(o.id)}', ${o.paymentStatus === 'Escrow'})">${o.paymentStatus === 'Escrow' ? '↩️ Refund / Cancel' : 'Reject'}</button>` : ''}
           </div>
         </div>`;
       }).join("") || `<p style="text-align:center; color:var(--muted);">No orders.</p>`;
@@ -4748,17 +5038,23 @@
         </div>`;
       }).join("") || `<div class="card" style="text-align:center; color:var(--muted);">No sellers yet.</div>`;
 
-      document.getElementById("adminProductsList").innerHTML = prods.map(p => `
+      document.getElementById("adminProductsList").innerHTML = prods.map(p => {
+        const pinActive = isProductPinnedActive(p);
+        const pinExpired = p.pinned && !pinActive;
+        return `
         <div class="card">
-          <div style="margin-bottom:7px;"><strong>${esc(p.name)}</strong> ${p.pinned?'<span class="badge badge-warn">Pinned</span>':''} <span class="badge">${esc(p.type)}</span><div style="font-size:0.73rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)} • ${Number(p.soldCount||0)} real${getDisplayedMetricCount(p) !== Number(p.soldCount||0) ? ` (${getDisplayedMetricCount(p)} shown)` : ''}</div></div>
+          <div style="margin-bottom:7px;"><strong>${esc(p.name)}</strong> ${pinActive ? `<span class="badge badge-warn">Pinned • ${esc(formatPinRemaining(p))}</span>` : (pinExpired ? `<span class="badge badge-red">Pin Expired</span>` : '')} <span class="badge">${esc(p.type)}</span><div style="font-size:0.73rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${fmtETB(p.price)} • ${Number(p.soldCount||0)} real${getDisplayedMetricCount(p) !== Number(p.soldCount||0) ? ` (${getDisplayedMetricCount(p)} shown)` : ''}</div></div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn ${p.pinned?'btn-gold':'btn-soft'} btn-sm" onclick="togglePinProduct('${esc(p.id)}', ${!p.pinned})">${p.pinned?'Unpin':'Pin'}</button>
+            ${pinActive
+              ? `<button class="btn btn-gold btn-sm" onclick="openPinDurationModal('${esc(p.id)}')">⏱ Time</button><button class="btn btn-soft btn-sm" onclick="unpinProductNow('${esc(p.id)}')">Unpin</button>`
+              : `<button class="btn btn-soft btn-sm" onclick="openPinDurationModal('${esc(p.id)}')">Pin</button>`}
             <button class="btn btn-soft btn-sm" onclick="openExternalOrTg(buildBotCardLink('${esc(p.id)}'))">Card</button>
             <button class="btn btn-soft btn-sm" onclick="copyText(buildProductShareText('${esc(p.id)}'), t('linkCopied'))">Link</button>
             <button class="btn btn-soft btn-sm" onclick="openProductEditor('${esc(p.id)}', false)">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="archiveProduct('${esc(p.id)}')">Archive</button>
           </div>
-        </div>`).join("") || `<p style="text-align:center; color:var(--muted);">No products.</p>`;
+        </div>`;
+      }).join("") || `<p style="text-align:center; color:var(--muted);">No products.</p>`;
 
       document.getElementById("adminSourcingList").innerHTML = srcs.map(s => `<div class="card"><strong>${esc(s.itemName)}</strong> (${esc(s.status)})<div style="font-size:0.76rem; color:var(--muted); margin:4px 0;">${esc(s.customerName)} (${esc(s.phone)}) • ${esc(s.location)}</div><button class="btn btn-primary btn-sm" onclick="openAdminSourcing('${esc(s.id)}')">Quote</button></div>`).join("") || `<p style="text-align:center; color:var(--muted);">No requests.</p>`;
 
@@ -4952,9 +5248,58 @@
       const mode = w.status === "Paid" ? "p" : "x";
       openExternalOrTg(buildBotNotifyWithdrawLink(mode, sellerTg, w.amount));
     }
+    async function adminHoldEscrowOrder(oid) {
+      if (!isAdminAuth()) return toast("Admin login required");
+      const o = state.orders[oid]; if (!o) return;
+      try {
+        const patch = { paymentStatus: "Escrow", escrowStatus: "HELD", accessGranted: false, walletCredited: false, escrowHeldAt: new Date().toISOString(), rejectReason: "" };
+        await fbPatch(`orders/${oid}`, patch);
+        Object.assign(state.orders[oid], patch);
+        const sellerUid = o.sellerAuthUid || state.sellerAccounts[safeKey(o.sellerId)]?.authUid;
+        if (String(o.sellerId) !== "ARIFON_ADMIN") {
+          sendNotif(sellerUid, `🔒 አዲስ Escrow ትእዛዝ (${oid})`, `${o.productName} • ${fmtETB(o.total)} በአደራ ተይዟል! ገዢ፦ ${o.customerName} (${o.phone})${o.orderBrief ? '\nBrief: ' + o.orderBrief : ''}`);
+        }
+        sendNotif(o.buyerAuthUid, `🔒 ክፍያዎ በEscrow ተይዟል (${oid})`, `አድሚን ክፍያዎን አረጋግጧል። ሻጩ ሥራውን ሲያስረክብ «ሥራውን ተቀብያለሁ» ይንኩ።`);
+        toast("🔒 Held in Escrow!");
+        renderAdminAll(); renderProfile();
+      } catch (err) { toast(err.message); }
+    }
+    async function adminReleaseEscrowOrder(oid) {
+      if (!isAdminAuth()) return toast("Admin login required");
+      const o = state.orders[oid]; if (!o || o.paymentStatus !== "Escrow") return;
+      const total = Number(o.total || 0);
+      const commission = Number(o.platformCommission ?? Math.round(total * PLATFORM_FEE_RATE));
+      const sellerNet = Number(o.sellerNet ?? (total - commission));
+      if (!(await uiConfirm("Release Escrow Funds", `Release 90% (${fmtETB(sellerNet)}) to seller for ${o.productName}?`, false, "✅ Release 90%"))) return;
+      try {
+        const patch = { paymentStatus: "Approved", escrowStatus: "RELEASED", accessGranted: true, walletCredited: true, releasedAt: new Date().toISOString() };
+        await fbPatch(`orders/${oid}`, patch);
+        if (o.buyerAuthUid && o.productId) {
+          await fbPut(`access_grants/${o.buyerAuthUid}/${o.productId}`, { granted: true, orderId: oid, expiresAt: "", expiresAtMs: 0, grantedAt: new Date().toISOString() });
+        }
+        if (!o.walletCredited && o.sellerId) {
+          const sKey = safeKey(o.sellerId);
+          const curW = await fbGet(`wallets/${sKey}`);
+          const updatedW = { sellerId: String(o.sellerId), balance: Number(curW.balance||0) + sellerNet, totalEarned: Number(curW.totalEarned||0) + sellerNet, totalWithdrawn: Number(curW.totalWithdrawn||0), salesCount: Number(curW.salesCount||0) + 1, updatedAt: new Date().toISOString() };
+          await fbPut(`wallets/${sKey}`, updatedW); state.wallets[sKey] = updatedW;
+          if (String(o.sellerId) !== "ARIFON_ADMIN") sendNotif(o.sellerAuthUid || state.sellerAccounts[safeKey(o.sellerId)]?.authUid, `✅ Escrow Released (+${fmtETB(sellerNet)})`, `${o.productName} ተጠናቋል — 90% ወደ ባላንስዎ ገብቷል!`);
+        }
+        Object.assign(state.orders[oid], patch);
+        const prod = state.products[o.productId];
+        if (prod) { prod.soldCount = Number(prod.soldCount||0) + 1; fbPatch(`products/${o.productId}`, { soldCount: prod.soldCount }).catch(()=>{}); }
+        const spFeed = state.sellerPages[safeKey(o.sellerId || "ARIFON_ADMIN")];
+        const feedItem = { id: oid, shopName: spFeed?.name || "ARIFON", productName: o.productName || "", productId: o.productId || "", sellerId: o.sellerId || "ARIFON_ADMIN", createdAt: new Date().toISOString() };
+        await fbPut(`public_feed/${oid}`, feedItem).catch(() => {});
+        state.publicFeed[oid] = feedItem;
+        sendNotif(o.buyerAuthUid, `✅ ትእዛዝ ተጠናቋል (${oid})`, `ስለ ${o.productName} ግዢዎ እናመሰግናለን — አሁን Review መጻፍ ይችላሉ!`);
+        toast("✅ 90% Released to Seller!");
+        renderSalesTicker(); renderAdminAll(); renderCatalog(); renderProfile();
+      } catch (err) { toast(err.message); }
+    }
     async function adminApproveOrder(oid) {
       if (!isAdminAuth()) return toast("Admin login required");
       const o = state.orders[oid]; if (!o) return;
+      if (o.productType === "SERVICE" && o.paymentStatus === "Pending") return adminHoldEscrowOrder(oid);
       try {
         const vault = state.digitalVault[o.productId] || await fbGet(`digital_vault/${o.productId}`).catch(() => ({}));
         const expMs = o.planType === "RENT" ? (Date.now() + Number(o.rentDays || 10) * 86400000) : 0;
@@ -4993,10 +5338,10 @@
         }
       } catch (err) { toast(err.message); }
     }
-    async function adminRejectOrder(oid) {
+    async function adminRejectOrder(oid, isRefund = false) {
       if (!isAdminAuth()) return toast("Admin login required");
-      const reason = await uiPrompt("Reject Order", "Enter rejection reason for the buyer:", "e.g. Receipt not verified", "Reject"); if (reason === null) return;
-      const patch = { paymentStatus: "Rejected", accessGranted: false, rejectReason: reason || "Not verified" };
+      const reason = await uiPrompt(isRefund ? "Refund / Cancel Escrow" : "Reject Order", "Enter reason for the buyer:", "e.g. Receipt not verified", isRefund ? "Cancel Escrow" : "Reject"); if (reason === null) return;
+      const patch = { paymentStatus: "Rejected", escrowStatus: isRefund ? "REFUNDED" : "", accessGranted: false, rejectReason: reason || "Not verified" };
       await fbPatch(`orders/${oid}`, patch); Object.assign(state.orders[oid], patch);
       sendNotif(state.orders[oid].buyerAuthUid, `Rejected (${oid})`, patch.rejectReason);
       renderAdminAll();
@@ -5042,9 +5387,10 @@
     // ---------- PRODUCT EDITOR ----------
     function toggleFreeFields() {
       const isFree = document.getElementById("peIsFree").checked;
-      const isPhys = document.getElementById("peType").value === "PHYSICAL";
+      const tVal = document.getElementById("peType").value;
+      const isNonDig = tVal === "PHYSICAL" || tVal === "SERVICE";
       const priceEl = document.getElementById("pePrice");
-      if (isFree && !isPhys) {
+      if (isFree && !isNonDig) {
         priceEl.value = 0;
         priceEl.readOnly = true;
         document.getElementById("peAllowRent").checked = false;
@@ -5052,7 +5398,7 @@
         toggleRentFields();
       } else {
         priceEl.readOnly = false;
-        if (!isPhys) document.getElementById("peRentToggleWrap").style.display = "flex";
+        if (!isNonDig) document.getElementById("peRentToggleWrap").style.display = "flex";
       }
       updateCommissionPreview();
     }
@@ -5068,8 +5414,8 @@
     }
 
     function openCategoryPickerModal() {
-      const isPhys = document.getElementById("peType").value === "PHYSICAL";
-      const cats = (isPhys ? PHYSICAL_CATS : DIGITAL_CATS).filter(c => c !== "All");
+      const tVal = document.getElementById("peType").value;
+      const cats = (tVal === "SERVICE" ? SERVICE_CATS : (tVal === "PHYSICAL" ? PHYSICAL_CATS : DIGITAL_CATS)).filter(c => c !== "All");
       const current = document.getElementById("peCat").value;
       document.getElementById("catPickerGrid").innerHTML = cats.map(c =>
         `<button type="button" class="cat-chip-btn ${c === current ? 'active' : ''}" onclick="setPeCategoryValue('${esc(c)}');closeModal('categoryPickerModal');">${esc(c)}</button>`
@@ -5079,8 +5425,8 @@
     }
 
     function updateDigitalDeliveryRules() {
-      const isPhys = document.getElementById("peType").value === "PHYSICAL";
-      if (isPhys) return;
+      const tVal = document.getElementById("peType").value;
+      if (tVal === "PHYSICAL" || tVal === "SERVICE") return;
       const cat = document.getElementById("peCat").value || "";
       const isBookFileCat = BOOK_FILE_CATS.includes(cat);
       const pdfWrap = document.getElementById("peBotPdfWrap");
@@ -5102,17 +5448,21 @@
     }
 
     function toggleProductTypeFields() {
-      const isPhys = document.getElementById("peType").value === "PHYSICAL";
-      document.getElementById("peDigitalBox").style.display = isPhys ? "none" : "block";
-      document.getElementById("peFreeToggleWrap").style.display = isPhys ? "none" : "flex";
-      document.getElementById("peRentToggleWrap").style.display = isPhys ? "none" : "flex";
-      if (isPhys) {
+      const tVal = document.getElementById("peType").value;
+      const isPhys = tVal === "PHYSICAL";
+      const isSvc = tVal === "SERVICE";
+      const isNonDig = isPhys || isSvc;
+      document.getElementById("peDigitalBox").style.display = isNonDig ? "none" : "block";
+      document.getElementById("peServiceBox").style.display = isSvc ? "block" : "none";
+      document.getElementById("peFreeToggleWrap").style.display = isNonDig ? "none" : "flex";
+      document.getElementById("peRentToggleWrap").style.display = isNonDig ? "none" : "flex";
+      if (isNonDig) {
         document.getElementById("peIsFree").checked = false;
         document.getElementById("peAllowRent").checked = false;
         toggleRentFields();
       }
       toggleFreeFields();
-      const cats = (isPhys ? PHYSICAL_CATS : DIGITAL_CATS).filter(c => c !== "All");
+      const cats = (isSvc ? SERVICE_CATS : (isPhys ? PHYSICAL_CATS : DIGITAL_CATS)).filter(c => c !== "All");
       const curCat = document.getElementById("peCat").value;
       setPeCategoryValue(cats.includes(curCat) ? curCat : cats[0]);
     }
@@ -5160,6 +5510,8 @@
       const lockBar = document.getElementById("peUrlLockBar");
       if (urlInp) urlInp.readOnly = false;
       if (lockBar) lockBar.style.display = "none";
+      document.getElementById("peType").value = state.typeFilter === "SERVICE" ? "SERVICE" : "DIGITAL";
+      document.getElementById("pePinHoursWrap").style.display = "none";
       toggleProductTypeFields(); toggleRentFields(); toggleBotPdfFields(); updateCommissionPreview();
 
       if (id && state.products[id]) {
@@ -5193,8 +5545,11 @@
         document.getElementById("peDigitalNote").value = v.note || "";
         document.getElementById("peCreator").value = p.creator || "@arifon";
         document.getElementById("peStatus").value = p.status || "PUBLISHED";
+        document.getElementById("peDeliveryTime").value = p.deliveryTime || "በ2 ቀን ውስጥ";
+        document.getElementById("peServiceBrief").value = p.serviceBrief || "";
         document.getElementById("peVerified").checked = p.verified !== false;
-        document.getElementById("pePinned").checked = !!p.pinned;
+        document.getElementById("pePinned").checked = isProductPinnedActive(p);
+        document.getElementById("pePinHoursWrap").style.display = isProductPinnedActive(p) ? "block" : "none";
         document.getElementById("peDesc").value = p.description || "";
         state.tempProdImgs = p.images || [];
         document.getElementById("peImgRow").innerHTML = state.tempProdImgs.map(s => `<img src="${s}" style="width:56px;height:74px;object-fit:cover;border-radius:8px;"/>`).join("");
@@ -5212,32 +5567,42 @@
         const id = document.getElementById("peId").value || `PRD-${Date.now().toString().slice(-6)}`;
         const existing = state.products[id];
         const type = document.getElementById("peType").value;
+        const isSvc = type === "SERVICE";
+        const isNonDig = isSvc || type === "PHYSICAL";
         const bookText = document.getElementById("peBookText").value.trim();
-        const pageCount = (type !== "PHYSICAL" && bookText) ? splitTextToPages(bookText).length : 0;
+        const pageCount = (!isNonDig && bookText) ? splitTextToPages(bookText).length : 0;
         const ownerSellerId = existing?.sellerId || (state.editingAsSeller ? state.activeSellerId : "ARIFON_ADMIN");
 
-        const isFreeProd = type !== "PHYSICAL" && (document.getElementById("peIsFree").checked || Number(document.getElementById("pePrice").value) === 0);
+        const isFreeProd = !isNonDig && (document.getElementById("peIsFree").checked || Number(document.getElementById("pePrice").value) === 0);
         const chosenLayout = document.getElementById("peReaderLayout")?.value || (document.getElementById("peCat").value === "Poetry" ? "poetry" : "standard");
         const ownerAuthUid = existing?.sellerAuthUid || authState.uid || ADMIN_AUTH_UID;
         const internalCost = (!state.editingAsSeller && isAdminAuth()) ? (Number(document.getElementById("peCost").value) || 0) : 0;
         const ownerTgId = existing?.sellerTgId || (state.editingAsSeller ? (getNumericTgId() || resolveSellerTgId(ownerSellerId)) : String(ADMIN_ID));
+        const pinChecked = (!state.editingAsSeller && isAdminAuth()) ? document.getElementById("pePinned").checked : (existing?.pinned || false);
+        const pinHrs = Number(document.getElementById("pePinHours")?.value || 0);
+        const pinUntilVal = (!state.editingAsSeller && isAdminAuth())
+          ? (pinChecked ? (pinHrs > 0 ? Date.now() + pinHrs * 3600000 : 0) : 0)
+          : (existing?.pinnedUntil || 0);
         const prod = {
           id, sellerId: ownerSellerId, sellerAuthUid: ownerAuthUid, sellerTgId: ownerTgId, name: document.getElementById("peName").value.trim(),
           type, category: document.getElementById("peCat").value, readerLayout: chosenLayout,
+          deliveryTime: isSvc ? (document.getElementById("peDeliveryTime").value.trim() || "በ2 ቀን ውስጥ") : "",
+          serviceBrief: isSvc ? document.getElementById("peServiceBrief").value.trim() : "",
           isFree: isFreeProd,
-          isBotPdf: type !== "PHYSICAL" && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked),
+          isBotPdf: !isNonDig && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked),
           price: isFreeProd ? 0 : (Number(document.getElementById("pePrice").value) || 0),
-          allowRent: !isFreeProd && type !== "PHYSICAL" && document.getElementById("peAllowRent").checked,
+          allowRent: !isFreeProd && !isNonDig && document.getElementById("peAllowRent").checked,
           rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
           rentDays: Number(document.getElementById("peRentDays").value) || 10,
           coverUrl: normalizeUrl(document.getElementById("peCoverUrl").value),
           images: state.tempProdImgs, pageCount,
           creator: document.getElementById("peCreator").value.trim() || "@arifon",
           verified: (!state.editingAsSeller && isAdminAuth()) ? document.getElementById("peVerified").checked : (existing?.verified || !!state.sellerPages[safeKey(ownerSellerId)]?.verified),
-          pinned: (!state.editingAsSeller && isAdminAuth()) ? document.getElementById("pePinned").checked : (existing?.pinned || false),
+          pinned: pinChecked,
+          pinnedUntil: pinUntilVal,
           pdfUploaded: existing?.pdfUploaded || (!state.editingAsSeller && isAdminAuth()),
-          pdfStatus: (type !== "PHYSICAL" && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked) && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PENDING_UPLOAD" : (existing?.pdfStatus || "ACTIVE"),
-          status: (type !== "PHYSICAL" && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked) && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PAUSED" : document.getElementById("peStatus").value,
+          pdfStatus: (!isNonDig && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked) && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PENDING_UPLOAD" : (existing?.pdfStatus || "ACTIVE"),
+          status: (!isNonDig && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked) && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PAUSED" : document.getElementById("peStatus").value,
           description: document.getElementById("peDesc").value.trim(),
           soldCount: existing?.soldCount || 0, archived: false,
           createdAt: existing?.createdAt || new Date().toISOString()
@@ -5247,7 +5612,7 @@
           await fbPut(`admin_product_meta/${id}`, { cost: internalCost, updatedAt: new Date().toISOString() }).catch(() => {});
           state.adminProductMeta[id] = { cost: internalCost };
         }
-        if (type !== "PHYSICAL") {
+        if (!isNonDig) {
           const existingVaultUrl = (state.digitalVault[id] && state.digitalVault[id].url) || "";
           const rawUrlVal = (state.editingAsSeller && existingVaultUrl && !prod.isBotPdf) ? existingVaultUrl : document.getElementById("peDigitalUrl").value;
           const finalDigitalUrl = prod.isBotPdf ? buildBotPdfLink(id) : normalizeUrl(rawUrlVal);
@@ -5462,7 +5827,7 @@
       if (!others.length) return "";
       const cards = others.map(p => {
         const cov = (p.images && p.images[0]) || p.coverUrl || "https://via.placeholder.com/200x160/ECEAE3/0F254A?text=ARIFON";
-        const isFree = p.type !== "PHYSICAL" && (p.isFree || Number(p.price) === 0);
+        const isFree = p.type !== "PHYSICAL" && p.type !== "SERVICE" && (p.isFree || Number(p.price) === 0);
         return `
           <div class="more-seller-card" onclick="openProductDetail('${esc(p.id)}')">
             <img class="more-seller-img" src="${esc(cov)}" loading="lazy" />
