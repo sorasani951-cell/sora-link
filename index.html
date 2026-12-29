@@ -6,7 +6,10 @@
   <title>ARIFON — Digital-First Commerce</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+Ethiopic:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+Ethiopic:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+Ethiopic:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+Ethiopic:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"></noscript>
   <style>
     /* ==================== 3 CURATED THEMES ==================== */
     /* 1. NAVY BLUE (Default — Sabeel Inspired) */
@@ -816,6 +819,46 @@
     }
     .earn-mini-lbl { font-size: 0.67rem; font-weight: 700; color: var(--muted); }
     .earn-mini-val { font-size: 0.86rem; font-weight: 800; margin-top: 2px; }
+
+    /* ==================== LIGHTWEIGHT CHRISTMAS EFFECT ==================== */
+    header { overflow: clip; }
+    .header-inner { position: relative; z-index: 2; }
+    .xmas-sparkles {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+    }
+    .xmas-sparkles i {
+      position: absolute; top: -8px; width: 4px; height: 4px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      animation: xmasFall linear infinite;
+    }
+    .xmas-sparkles i:nth-child(odd) { background: rgba(253, 224, 71, 0.78); width: 3px; height: 3px; }
+    .xmas-sparkles i:nth-child(1) { left: 8%;  animation-duration: 5.5s; animation-delay: 0s; }
+    .xmas-sparkles i:nth-child(2) { left: 19%; animation-duration: 7.2s; animation-delay: 1.1s; }
+    .xmas-sparkles i:nth-child(3) { left: 31%; animation-duration: 6.1s; animation-delay: 2.3s; }
+    .xmas-sparkles i:nth-child(4) { left: 46%; animation-duration: 8.0s; animation-delay: 0.6s; }
+    .xmas-sparkles i:nth-child(5) { left: 58%; animation-duration: 5.8s; animation-delay: 1.9s; }
+    .xmas-sparkles i:nth-child(6) { left: 72%; animation-duration: 6.8s; animation-delay: 0.4s; }
+    .xmas-sparkles i:nth-child(7) { left: 84%; animation-duration: 7.5s; animation-delay: 2.7s; }
+    .xmas-sparkles i:nth-child(8) { left: 93%; animation-duration: 5.2s; animation-delay: 1.4s; }
+    @keyframes xmasFall {
+      0%   { transform: translateY(0) translateX(0); opacity: 0; }
+      15%  { opacity: 0.9; }
+      85%  { opacity: 0.75; }
+      100% { transform: translateY(72px) translateX(10px); opacity: 0; }
+    }
+    .xmas-challenge-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, #0F254A 0%, #1D4ED8 65%, #1E3A8A 100%);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #FFFFFF; border-radius: 15px; padding: 10px 12px; margin-bottom: 11px;
+      box-shadow: 0 6px 18px rgba(15, 37, 74, 0.16); cursor: pointer;
+    }
+    .xmas-challenge-bar:active { transform: scale(0.985); }
+    .xmas-ch-cta {
+      flex-shrink: 0; background: linear-gradient(135deg, #FDE047, #F59E0B);
+      color: #0F172A; font-size: 0.7rem; font-weight: 800;
+      padding: 6px 11px; border-radius: 999px; border: none; white-space: nowrap;
+    }
   </style>
 </head>
 <body data-theme="navy">
@@ -884,6 +927,7 @@
 
   <!-- ==================== HEADER ==================== -->
   <header id="mainHeader">
+    <div class="xmas-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="header-inner">
       <div class="brand" onclick="switchView('home')">
         <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
@@ -913,6 +957,16 @@
   <main class="container">
     <!-- ==================== VIEW 1: CLEAN STOREFRONT (DIGITAL & PHYSICAL ONLY) ==================== -->
     <section id="view-home" class="view active">
+      <!-- Lightweight Christmas Challenge Banner -->
+      <div id="xmasChallengeBar" class="xmas-challenge-bar" onclick="openExternalOrTg('https://t.me/Arifon_bot?start=ref')">
+        <span style="font-size:1.25rem; flex-shrink:0;">🎄</span>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:0.79rem; font-weight:800; line-height:1.25;">የገና 1,500 ብር + ነጻ መጽሐፍ ቻሌንጅ!</div>
+          <div style="font-size:0.68rem; color:rgba(255,255,255,0.82); margin-top:1px;">ጓደኞቻችሁን ጋብዛችሁ እስከ ታህሳስ 28 አሸንፉ</div>
+        </div>
+        <span class="xmas-ch-cta">ተሳተፍ →</span>
+      </div>
+
       <!-- Announcement Board (Supports Product / Deep Link) -->
       <div id="announcementBanner" class="announce-board">
         <div class="announce-ico">
@@ -2758,8 +2812,50 @@
     }
     function closeModal(id) { document.getElementById(id).style.display = "none"; syncTelegramBackButton(); }
 
-    // ---------- Load Data ----------
+    // ---------- Instant Cache-First Helpers ----------
+    const STORE_CACHE_KEY = "arifon_store_cache_v1";
+    function hydrateStoreCache() {
+      try {
+        const raw = localStorage.getItem(STORE_CACHE_KEY);
+        if (!raw) return false;
+        const c = JSON.parse(raw);
+        if (!c || !c.products || !Object.keys(c.products).length) return false;
+        state.products = c.products;
+        if (c.reviews) state.reviews = c.reviews;
+        if (c.sellerPages) state.sellerPages = c.sellerPages;
+        if (c.publicFeed) state.publicFeed = c.publicFeed;
+        if (c.settings && Object.keys(c.settings).length) state.settings = { ...state.settings, ...c.settings };
+        if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
+
+        document.getElementById("catalogLoader").style.display = "none";
+        renderAnnouncementBoard();
+        renderSalesTicker();
+        renderPinnedStrip();
+        renderCategoryPills();
+        renderCatalog();
+        renderShopsDirectory();
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function saveStoreCache() {
+      try {
+        localStorage.setItem(STORE_CACHE_KEY, JSON.stringify({
+          ts: Date.now(),
+          products: state.products,
+          reviews: state.reviews,
+          sellerPages: state.sellerPages,
+          publicFeed: state.publicFeed,
+          settings: state.settings
+        }));
+      } catch (_) {
+        try { localStorage.removeItem(STORE_CACHE_KEY); } catch (__) {}
+      }
+    }
+
+    // ---------- Fast 2-Stage Load Data ----------
     async function loadAllData() {
+      const hadCache = hydrateStoreCache();
       try {
         await ensureAuth();
         const uid = authState.uid;
@@ -2767,20 +2863,37 @@
         const sid = state.activeSellerId;
         const sKey = sid ? safeKey(sid) : null;
 
-        const [p, rv, set, sp, pf, uData, _n] = await Promise.all([
+        // STAGE 1: Public Storefront (Renders catalog immediately & hides splash)
+        const [p, rv, set, sp, pf] = await Promise.all([
           fbGet("products").catch(() => ({})),
           fbGet("reviews").catch(() => ({})),
           fbGet("settings").catch(() => ({})),
           fbGet("seller_pages").catch(() => ({})),
-          fbGet("public_feed").catch(() => ({})),
-          uid ? fbGet(`user_data/${uid}`).catch(() => ({})) : Promise.resolve({}),
-          fetchNotifs(false)
+          fbGet("public_feed").catch(() => ({}))
         ]);
-        state.products = p; state.reviews = rv; state.sellerPages = sp; state.publicFeed = pf;
+        if (p && Object.keys(p).length) state.products = p;
+        state.reviews = rv || state.reviews;
+        state.sellerPages = sp || state.sellerPages;
+        state.publicFeed = pf || state.publicFeed;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
 
-        // Role-scoped private data fetching (100% compliant with strict Firebase Security Rules)
+        saveStoreCache();
+        document.getElementById("catalogLoader").style.display = "none";
+        renderAnnouncementBoard();
+        renderSalesTicker();
+        renderPinnedStrip();
+        renderCategoryPills();
+        renderCatalog();
+        renderShopsDirectory();
+        hideSplashLoader();
+
+        // STAGE 2: Private User / Seller / Admin Data (Runs in background without blocking storefront)
+        const [uData, _n] = await Promise.all([
+          uid ? fbGet(`user_data/${uid}`).catch(() => ({})) : Promise.resolve({}),
+          fetchNotifs(false)
+        ]);
+
         if (adm) {
           const [o, s, w, wd, sa, conv, dv, tk, meta, au] = await Promise.all([
             fbGet("orders").catch(() => ({})),
@@ -2851,14 +2964,17 @@
             localStorage.setItem(uKey("read_progress"), JSON.stringify(state.readProgress));
           }
         }
-      } catch (e) { toast("Connection error"); }
 
-      document.getElementById("catalogLoader").style.display = "none";
-      renderAnnouncementBoard();
-      renderSalesTicker();
-      renderPinnedStrip(); renderCategoryPills(); renderCatalog(); renderShopsDirectory();
-      renderInboxList(); renderMyLibraryAndOrders(); renderProfile();
-      if (isAdminAuth()) renderAdminAll();
+        renderCatalog();
+        renderInboxList();
+        renderMyLibraryAndOrders();
+        renderProfile();
+        if (isAdminAuth()) renderAdminAll();
+      } catch (e) {
+        if (!hadCache) toast("Connection error");
+        document.getElementById("catalogLoader").style.display = "none";
+        hideSplashLoader();
+      }
     }
 
     function isSellerSuspended(sellerId) {
@@ -6361,6 +6477,7 @@
 
     // ---------- V17: SMART FIRST-TIME INTRO + RANDOM TIPS LOADER ----------
     const ARIFON_TIPS = [
+      "🎄 የገና 1,500 ብር ቻሌንጅ ተጀምሯል — ጓደኞቻችሁን ጋብዛችሁ እስከ ታህሳስ 28 አሸንፉ!",
       "💡 5 ጓደኛ ጋብዘው 1 ሙሉ መጽሐፍ በነጻ ይውሰዱ — ቦቱ ላይ /ref ይንኩ!",
       "🔒 ARIFON ላይ የተሸጠ PDF Forward አይደረግም — የጸሐፊዎች መብት የተጠበቀ ነው።",
       "💰 90% ገቢ ለጸሐፊዎችና ፈጣሪዎች — ሱቅዎን በ3 ደቂቃ በነጻ ይክፈቱ!",
@@ -6445,14 +6562,21 @@
         tg.BackButton.onClick(handleBackNavigation);
         syncTelegramBackButton();
       }
+      // Instant UI from cache so returning users never wait on slow networks
+      const hadInstantCache = hydrateStoreCache();
+      if (hadInstantCache) {
+        setTimeout(hideSplashLoader, 850);
+      } else {
+        setTimeout(hideSplashLoader, 2800);
+      }
+      startPinnedAutoScroll();
+      startTickerAutoScroll();
       await ensureAuth();
       trackAppUser();
       updateAdminHeaderVisibility();
       await loadAllData();
       hideSplashLoader();
       const deepLinked = await handleDeepLinks();
-      startPinnedAutoScroll();
-      startTickerAutoScroll();
       if (!deepLinked) setTimeout(checkAndShowBroadcast, 650);
       setInterval(() => {
         fetchNotifs(true);
