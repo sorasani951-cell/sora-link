@@ -541,9 +541,12 @@
         <button class="aa-opt" id="qc-cream" onclick="setQuoteCardTheme('cream')">Warm Cream</button>
       </div>
       <canvas id="quoteCanvas" width="1080" height="1080" style="width:100%; border-radius:16px; border:1px solid var(--border); display:block; margin-bottom:12px;"></canvas>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="btn btn-soft" onclick="downloadQuoteCard()">📥 ምስል አውርድ</button>
-        <button class="btn btn-primary" onclick="shareQuoteCard()">📤 አጋራ (Share)</button>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-primary" id="btnSendQuoteBot" onclick="sendQuoteCardToBot()">📤 ወደ @Arifon_bot ላክ (ከመጽሐፉ ሊንክ ጋር)</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-soft btn-sm" style="width:100%;" onclick="copyCardQuoteText()">📋 ጽሑፉን ኮፒ</button>
+          <button class="btn btn-soft btn-sm" style="width:100%;" onclick="downloadQuoteCard()">📥 አውርድ (Browser)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -647,6 +650,8 @@
     const ADMIN_ID = 8356035160;
     const PLATFORM_FEE_RATE = 0.10;
     const DEFAULT_BOT_LINK = "https://t.me/Arifon_bot/arifon";
+    // 👇 ከ promo.html ላይ ያለውን የImgBB API Key እዚህ ያስገቡ (Quote Card ወደ @Arifon_bot ለመላክ)
+    const IMGBB_API_KEY = "PASTE_YOUR_IMGBB_API_KEY_HERE";
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -1266,6 +1271,7 @@
         <div class="chapter-meta-row">
           <span class="ch-tag">${esc(ch.label)}</span>
           <span>⏱ ~${mins} ደቂቃ ንባብ</span>
+          <span style="margin-left:auto; background:var(--gold-soft); color:var(--gold); padding:2px 9px; border-radius:999px; font-weight:800; font-size:0.71rem;">🔥 ${updateDailyStreak()} ቀን</span>
         </div>
         <div class="micro-tip">💡 ጥቅስ ለማስቀመጥ አንቀጹን <b>ተጭነው ይቆዩ (Long-press)</b> ወይም 🔖 ይንኩ።</div>
         <h1 class="chapter-heading">${esc(ch.title)}</h1>
@@ -1419,6 +1425,10 @@
       ctx.fillStyle = pal.brand; ctx.font = "600 28px 'JetBrains Mono', monospace";
       ctx.fillText("✨ ARIFON • @Arifon_bot", 125, 972);
     }
+    function copyCardQuoteText() {
+      const txt = `«${rState.cardQuoteText}»\n\n📖 ${rState.book?.title || "ARIFON"}\n✨ @Arifon_bot`;
+      copyText(txt, "ጥቅሱ ኮፒ ተደርጓል!");
+    }
     function downloadQuoteCard() {
       const a = document.createElement("a");
       a.download = `arifon-quote-${Date.now()}.png`;
@@ -1426,18 +1436,61 @@
       a.click();
       toast("ምስሉ ወርዷል!");
     }
-    function shareQuoteCard() {
-      const c = document.getElementById("quoteCanvas");
-      c.toBlob(async blob => {
-        if (navigator.share && blob) {
-          try {
-            const file = new File([blob], "arifon-quote.png", { type: "image/png" });
-            await navigator.share({ files: [file], title: rState.book.title, text: `✨ @Arifon_bot` });
-            return;
-          } catch (_) {}
-        }
-        downloadQuoteCard();
-      });
+    async function sendQuoteCardToBot() {
+      const btn = document.getElementById("btnSendQuoteBot");
+      if (!IMGBB_API_KEY || IMGBB_API_KEY === "PASTE_YOUR_IMGBB_API_KEY_HERE") {
+        toast("⚠️ መጀመሪያ በreader.html ውስጥ IMGBB_API_KEY ያስገቡ!");
+        return;
+      }
+      btn.disabled = true;
+      btn.innerText = "⏳ ምስሉን ወደ ቦት በመላክ ላይ...";
+      try {
+        const dataUrl = document.getElementById("quoteCanvas").toDataURL("image/jpeg", 0.90);
+        const base64Only = dataUrl.split(",")[1];
+        const fd = new FormData();
+        fd.append("image", base64Only);
+        fd.append("name", "q");
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, {
+          method: "POST",
+          body: fd
+        });
+        const j = await res.json();
+        const imgUrl = j?.data?.url || j?.data?.display_url || "";
+        if (!j?.success || !imgUrl) throw new Error(j?.error?.message || "ImgBB upload failed");
+
+        // Encode https://i.ibb.co/{hash}/{file.ext} -> qc_{pid}_{hash}--{file-ext}
+        const m = imgUrl.match(/i\.ibb\.co\/([^\/]+)\/([^\/?#]+)/i);
+        if (!m) throw new Error("Unexpected ImgBB URL format");
+        const hPart = m[1];
+        const fPart = m[2].replace(/\./g, "-");
+        const prodId = (PID && PID !== "DEMO") ? PID : "NONE";
+        const startParam = `qc_${prodId}_${hPart}--${fPart}`;
+        const botUrl = `${getBotDmBase()}?start=${encodeURIComponent(startParam)}`;
+
+        closeSheet("cardSheet");
+        toast("✅ ወደ @Arifon_bot ተልኳል!");
+        openExternalOrTg(botUrl);
+      } catch (err) {
+        toast("❌ መላክ አልተቻለም፦ " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "📤 ወደ @Arifon_bot ላክ (ከመጽሐፉ ሊንክ ጋር)";
+      }
+    }
+
+    // ---------- Quiet Daily Reading Streak (Inside Reader Only) ----------
+    function updateDailyStreak() {
+      const key = uKey("read_streak");
+      const today = new Date().toISOString().slice(0, 10);
+      const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      let st = { count: 0, lastDay: "" };
+      try { st = JSON.parse(localStorage.getItem(key) || '{"count":0,"lastDay":""}'); } catch (_) {}
+      if (st.lastDay !== today) {
+        st.count = (st.lastDay === yest) ? (Number(st.count || 0) + 1) : 1;
+        st.lastDay = today;
+        localStorage.setItem(key, JSON.stringify(st));
+      }
+      return st.count || 1;
     }
 
     // ---------- Workbook & Tracker Auto-Save ----------
