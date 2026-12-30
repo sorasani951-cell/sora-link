@@ -2100,7 +2100,7 @@
         <button type="button" class="btn btn-primary" id="btnSendStdQuoteBot" onclick="sendStdQuoteCardToBot()">📤 ወደ @Arifon_bot ላክ (ከመጽሐፉ ሊንክ ጋር)</button>
         <div class="grid-2">
           <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="copyStdQuoteText()">📋 ጽሑፉን ኮፒ</button>
-          <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="downloadStdQuoteCard()">📥 አውርድ</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnDownloadStdQuoteCard" style="width:100%;" onclick="downloadStdQuoteCard()">📥 አውርድ</button>
         </div>
       </div>
     </div>
@@ -2117,7 +2117,7 @@
     const ADMIN_AUTH_UID = "rD2XXMRnLqgw3qmJEeUIQO2kA3P2";
     const DEFAULT_BOT_LINK = "https://t.me/Arifon_bot/arifon";
     // 👇 ከ promo.html ያለውን የImgBB API Key እዚህ ያስገቡ (በመደበኛ መጻሕፍት Quote Card ወደ @Arifon_bot ለመላክ)
-    const IMGBB_API_KEY = "PASTE_YOUR_IMGBB_API_KEY_HERE";
+    const IMGBB_API_KEY = "00537984db6cf1347305abf5b9d892e8";
     const ADMIN_ID = 8356035160;
     const PLATFORM_FEE_RATE = 0.10;
 
@@ -4485,13 +4485,59 @@
       copyText(`«${txt}»\n\n📖 ${state.readerTitle || "ARIFON"}\n🔗 ${link}`, "ጥቅሱ ኮፒ ተደርጓል!");
     }
 
-    function downloadStdQuoteCard() {
+    async function uploadStdQuoteCanvasToImgBB(c) {
+      const dataUrl = c.toDataURL("image/jpeg", 0.90);
+      const base64Only = dataUrl.split(",")[1];
+      const fd = new FormData();
+      fd.append("image", base64Only);
+      fd.append("name", "q");
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, {
+        method: "POST",
+        body: fd
+      });
+      const j = await res.json();
+      const imgUrl = j?.data?.url || j?.data?.display_url || "";
+      if (!j?.success || !imgUrl) throw new Error(j?.error?.message || "ImgBB upload failed");
+      return imgUrl;
+    }
+
+    async function downloadStdQuoteCard() {
       const c = document.getElementById("stdQuoteCanvas"); if (!c) return;
-      const a = document.createElement("a");
-      a.download = `arifon-quote-${Date.now()}.png`;
-      a.href = c.toDataURL("image/png");
-      a.click();
-      toast("ምስሉ ወርዷል!");
+      const inTg = !!(tg && tg.initData);
+      if (!inTg) {
+        const a = document.createElement("a");
+        a.download = `arifon-quote-${Date.now()}.png`;
+        a.href = c.toDataURL("image/png");
+        a.click();
+        toast("ምስሉ ወርዷል!");
+        return;
+      }
+      const btn = document.getElementById("btnDownloadStdQuoteCard");
+      if (btn) { btn.disabled = true; btn.innerText = "⏳ በማዘጋጀት ላይ..."; }
+      try {
+        const imgUrl = await uploadStdQuoteCanvasToImgBB(c);
+        const fname = `arifon-quote-${Date.now()}.jpg`;
+        if (typeof tg.downloadFile === "function") {
+          try {
+            tg.downloadFile({ url: imgUrl, file_name: fname }, (accepted) => {
+              if (!accepted && typeof tg.openLink === "function") tg.openLink(imgUrl);
+            });
+            toast("📥 ምስሉ እየወረደ ነው!");
+          } catch (_) {
+            if (typeof tg.openLink === "function") tg.openLink(imgUrl);
+            else window.open(imgUrl, "_blank");
+          }
+        } else if (typeof tg.openLink === "function") {
+          tg.openLink(imgUrl);
+          toast("🌐 ምስሉ በBrowser ተከፍቷል — Save ያድርጉ!");
+        } else {
+          window.open(imgUrl, "_blank");
+        }
+      } catch (err) {
+        toast("❌ ማውረድ አልተቻለም፦ " + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = "📥 አውርድ"; }
+      }
     }
 
     async function sendStdQuoteCardToBot() {
