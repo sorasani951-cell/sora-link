@@ -651,7 +651,7 @@
     const PLATFORM_FEE_RATE = 0.10;
     const DEFAULT_BOT_LINK = "https://t.me/Arifon_bot/arifon";
     // 👇 ከ promo.html ላይ ያለውን የImgBB API Key እዚህ ያስገቡ (Quote Card ወደ @Arifon_bot ለመላክ)
-    const IMGBB_API_KEY = "00537984db6cf1347305abf5b9d892e8";
+    const IMGBB_API_KEY = "PASTE_YOUR_IMGBB_API_KEY_HERE";
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -677,6 +677,13 @@
     const authState = { idToken: null, refreshToken: null, uid: null, email: null, isAnon: true, expiresAt: 0 };
     const isAdminAuth = () => !!(authState.uid && authState.uid === ADMIN_AUTH_UID && !authState.isAnon);
     const isUnrestrictedAdmin = () => isAdminAuth() || isTelegramAdmin;
+    function isBookSeller(prod) {
+      if (!prod) return false;
+      const mySid = localStorage.getItem(uKey("seller_id")) || "";
+      if (mySid && String(prod.sellerId || "") === String(mySid)) return true;
+      if (authState.uid && !authState.isAnon && String(prod.sellerAuthUid || "") === String(authState.uid)) return true;
+      return false;
+    }
 
     const params = new URLSearchParams(location.search);
     const PID = (params.get("pid") || "").trim();
@@ -857,7 +864,7 @@
       if (authState.uid) await fbPatch(`user_data/${authState.uid}`, { readerLock: rec }).catch(() => {});
     }
     async function verifyDeviceLock(forceTransfer = false) {
-      if (isUnrestrictedAdmin() || !rState.unlocked || (rState.product && (rState.product.isFree || Number(rState.product.price) === 0))) return true;
+      if (isUnrestrictedAdmin() || isBookSeller(rState.product) || !rState.unlocked || (rState.product && (rState.product.isFree || Number(rState.product.price) === 0))) return true;
       const myDev = getDeviceId();
       const now = Date.now();
       const existing = await readLockRecord();
@@ -899,7 +906,7 @@
       if (ok) renderAll();
     }
     setInterval(async () => {
-      if (!rState.unlocked || isUnrestrictedAdmin()) return;
+      if (!rState.unlocked || isUnrestrictedAdmin() || isBookSeller(rState.product)) return;
       const ex = await readLockRecord();
       if (ex && ex.boundDeviceId && ex.boundDeviceId !== getDeviceId()) {
         toast("መጽሐፉ በሌላ ስልክ ስለተከፈተ እዚህ ተዘግቷል።");
@@ -1029,7 +1036,7 @@
         const isFree = !!(prod.isFree || Number(prod.price) === 0);
 
         // Verify Access (Admin | Free | access_grants | Approved Order)
-        let hasAccess = !FORCE_PREVIEW && (isUnrestrictedAdmin() || isFree);
+        let hasAccess = !FORCE_PREVIEW && (isUnrestrictedAdmin() || isBookSeller(prod) || isFree);
         if (!hasAccess && !FORCE_PREVIEW && authState.uid) {
           const grant = await fbGet(`access_grants/${authState.uid}/${PID}`).catch(() => ({}));
           if (grant && grant.granted && (!grant.expiresAtMs || Date.now() < Number(grant.expiresAtMs))) {
@@ -1438,7 +1445,7 @@
     }
     async function sendQuoteCardToBot() {
       const btn = document.getElementById("btnSendQuoteBot");
-      if (!IMGBB_API_KEY || IMGBB_API_KEY === "00537984db6cf1347305abf5b9d892e8") {
+      if (!IMGBB_API_KEY || IMGBB_API_KEY === "PASTE_YOUR_IMGBB_API_KEY_HERE") {
         toast("⚠️ መጀመሪያ በreader.html ውስጥ IMGBB_API_KEY ያስገቡ!");
         return;
       }
