@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ARIFON Reader — Interactive Edition</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Ethiopic:wght@400;600;700;800&family=Noto+Serif+Ethiopic:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root, body[data-rtheme="light"] {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #EFF3F8;
+      --border: rgba(15, 23, 42, 0.10);
+      --ink: #0F172A;
+      --muted: #64748B;
+      --primary: #1D4ED8;
+      --primary-grad: linear-gradient(135deg, #0F254A 0%, #1D4ED8 100%);
+      --primary-soft: rgba(29, 78, 216, 0.10);
+      --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.13);
+      --gold: #D97706;
+      --gold-soft: rgba(217, 119, 6, 0.13);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --wm-color: rgba(15, 37, 74, 0.08);
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    body[data-rtheme="sepia"] {
+      --bg: #F5EFE6;
+      --surface: #FCF9F4;
+      --surface-soft: #EAE0D2;
+      --border: rgba(74, 52, 37, 0.12);
+      --ink: #2B2017;
+      --muted: #786454;
+      --primary: #9A4A1C;
+      --primary-grad: linear-gradient(135deg, #7A3B17 0%, #B45309 100%);
+      --primary-soft: rgba(154, 74, 28, 0.12);
+      --accent: #1B7F64;
+      --accent-soft: rgba(27, 127, 100, 0.13);
+      --gold: #B45309;
+      --gold-soft: rgba(180, 83, 9, 0.14);
+      --wm-color: rgba(74, 52, 37, 0.09);
+      --shadow-sm: 0 2px 10px rgba(62, 42, 28, 0.06);
+      --shadow-md: 0 12px 30px rgba(62, 42, 28, 0.13);
+    }
+
+    body[data-rtheme="dark"] {
+      --bg: #0A0F1C;
+      --surface: #131B2E;
+      --surface-soft: #1C2740;
+      --border: rgba(255, 255, 255, 0.10);
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --primary: #3B82F6;
+      --primary-grad: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --gold: #F59E0B;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --wm-color: rgba(248, 250, 252, 0.07);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Noto Sans Ethiopic', 'Inter', -apple-system, sans-serif;
+      background: var(--bg); color: var(--ink);
+      min-height: 100vh; line-height: 1.78;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      transition: background 0.22s, color 0.22s;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.admin-unrestricted, body.admin-unrestricted * {
+      user-select: text; -webkit-user-select: text; -webkit-touch-callout: default;
+    }
+    input, textarea { user-select: text; -webkit-user-select: text; }
+    @media print { body:not(.admin-unrestricted) { display: none !important; } }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* Traceable Watermark Layer */
+    .reader-watermark {
+      position: fixed; inset: -10%; pointer-events: none; z-index: 1;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 46px 18px;
+      align-items: center; justify-items: center;
+      color: var(--wm-color); transform: rotate(-24deg); text-align: center;
+      overflow: hidden;
+    }
+    .wm-stamp b { display: block; font-size: 0.72rem; letter-spacing: 0.12em; }
+    .wm-stamp span { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; }
+    body.admin-unrestricted .reader-watermark { display: none !important; }
+
+    /* Sticky Compact Header + Unclipped Chapter Strip */
+    .topbar-wrap {
+      position: sticky; top: 0; z-index: 100;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: transform 0.22s ease;
+    }
+    .topbar-wrap.compact .chapter-strip { padding-top: 4px; padding-bottom: 8px; }
+    .topbar-main {
+      max-width: 680px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px 6px;
+    }
+    .top-btn {
+      height: 38px; min-width: 38px; padding: 0 10px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--ink);
+      font-size: 0.8rem; font-weight: 700; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; position: relative;
+    }
+    .top-btn:active { transform: scale(0.95); }
+    .top-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .top-title {
+      flex: 1; min-width: 0; text-align: left;
+      font-size: 0.88rem; font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .top-badge {
+      position: absolute; top: -5px; right: -5px;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 999px; background: var(--primary); color: #fff;
+      font-size: 0.62rem; font-weight: 800; display: none;
+      align-items: center; justify-content: center;
+    }
+
+    /* Unclipped Horizontal Chapter Strip */
+    .chapter-strip {
+      max-width: 680px; margin: 0 auto;
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 6px 12px 10px; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chapter-strip::-webkit-scrollbar { display: none; }
+    .ch-pill {
+      flex: 0 0 auto; height: 36px; padding: 0 13px;
+      border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink);
+      font-size: 0.77rem; font-weight: 700; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; white-space: nowrap; transition: all 0.16s;
+    }
+    .ch-pill.active {
+      background: var(--primary-grad); color: #fff; border-color: transparent;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+    .ch-pill.locked {
+      background: var(--surface-soft); color: var(--muted);
+      border: 1.5px dashed color-mix(in srgb, var(--gold) 55%, var(--border));
+    }
+    .ch-pill.tracker-tab { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+
+    /* Main Reading Canvas */
+    .reader-container {
+      position: relative; z-index: 2;
+      max-width: 660px; margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+    .chapter-meta-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-bottom: 14px; font-size: 0.74rem; color: var(--muted);
+    }
+    .ch-tag {
+      background: var(--primary-soft); color: var(--primary);
+      padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 0.71rem;
+    }
+    .micro-tip {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 12px; margin-bottom: 18px;
+      font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 7px;
+    }
+
+    .chapter-heading {
+      font-size: 1.38rem; font-weight: 800; line-height: 1.35;
+      margin-bottom: 10px; color: var(--ink);
+    }
+    .chapter-divider {
+      height: 3px; width: 64px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      margin-bottom: 20px;
+    }
+
+    /* Typography Body — Left Aligned for Natural Ethiopic Spacing */
+    .reader-body {
+      text-align: left;
+      letter-spacing: 0;
+      word-spacing: normal;
+      font-size: 17px;
+    }
+    .reader-body.font-serif { font-family: 'Noto Serif Ethiopic', Georgia, serif; }
+    .reader-body.font-bold { font-weight: 600; }
+
+    .para-block {
+      position: relative;
+      padding: 10px 36px 10px 10px;
+      margin: 0 -10px 10px;
+      border-radius: 14px;
+      border-left: 3px solid transparent;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .para-block.saved {
+      background: var(--gold-soft);
+      border-left-color: var(--gold);
+    }
+    .para-block.dropcap::first-letter {
+      float: left;
+      font-size: 2.8em;
+      line-height: 0.88;
+      padding: 4px 10px 2px 0;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .para-bm-btn {
+      position: absolute; top: 10px; right: 6px;
+      width: 28px; height: 28px; border-radius: 8px;
+      border: none; background: transparent; color: var(--muted);
+      opacity: 0.42; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .para-block.saved .para-bm-btn { opacity: 1; color: var(--gold); }
+
+    .subhead-block {
+      font-size: 1.06em; font-weight: 800; color: var(--ink);
+      border-left: 4px solid var(--primary); padding-left: 12px;
+      margin: 22px 0 12px; line-height: 1.4;
+    }
+
+    .quote-callout {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--primary); border-radius: 14px;
+      padding: 15px 16px; margin: 16px 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .quote-callout p { font-weight: 700; font-size: 0.98em; line-height: 1.65; }
+    .quote-callout small { display: block; margin-top: 8px; color: var(--primary); font-weight: 700; font-size: 0.78rem; }
+
+    /* Comparison Table */
+    .r-table-wrap {
+      overflow-x: auto; margin: 18px 0;
+      border-radius: 15px; border: 1px solid var(--border);
+      background: var(--surface); box-shadow: var(--shadow-sm);
+    }
+    .r-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    .r-table th {
+      background: var(--primary-grad); color: #fff;
+      padding: 11px 12px; font-weight: 800; font-size: 0.8rem;
+    }
+    .r-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .r-table tr:nth-child(even) td { background: var(--surface-soft); }
+    .r-table tr:last-child td { border-bottom: none; }
+
+    /* Key Takeaways Box */
+    .key-box {
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      border-left: 4px solid var(--accent);
+      border-radius: 16px; padding: 16px; margin: 22px 0;
+    }
+    .key-box h4 { color: var(--accent); font-size: 0.95rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .key-box li { list-style: none; position: relative; padding-left: 18px; margin-bottom: 8px; font-size: 0.9rem; }
+    .key-box li::before { content: "✦"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+
+    /* 1-Tap Interactive Workbook */
+    .wb-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin: 22px 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .wb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .wb-head h4 { font-size: 0.96rem; font-weight: 800; }
+    .wb-badge { background: var(--gold-soft); color: var(--gold); padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .wb-q { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .wb-q label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+    .wb-textarea {
+      width: 100%; min-height: 76px; padding: 11px 12px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--ink);
+      font-family: inherit; font-size: 0.86rem; outline: none; resize: vertical;
+    }
+    .wb-textarea:focus { border-color: var(--primary); background: var(--surface); }
+    .wb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .wb-chip {
+      padding: 6px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--ink); font-size: 0.74rem; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+    }
+    .wb-chip:active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+    /* Action Tracker (7-Day / 30-Day) */
+    .tracker-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .day-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px;
+      display: flex; align-items: flex-start; gap: 12px; cursor: pointer;
+    }
+    .day-card.done { border-color: var(--accent); background: var(--accent-soft); }
+    .day-chk {
+      width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0; margin-top: 2px;
+      border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 800; color: #fff;
+    }
+    .day-card.done .day-chk { background: var(--accent); border-color: var(--accent); }
+
+    /* Chapter Footer Navigation + Paywall Card */
+    .ch-nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+    .paywall-card {
+      margin-top: 22px; border-radius: 22px; padding: 22px 18px;
+      background: linear-gradient(155deg, #0F172A 0%, #172554 100%);
+      color: #F8FAFC; text-align: center;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+    }
+    .paywall-icon {
+      width: 54px; height: 54px; border-radius: 16px; margin: 0 auto 12px;
+      background: rgba(245, 158, 11, 0.16); color: #FBBF24;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    }
+    .paywall-card h3 { font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+    .paywall-card p { font-size: 0.83rem; color: #CBD5E1; line-height: 1.6; margin-bottom: 16px; }
+
+    /* Floating Live Progress Pill */
+    .progress-pill {
+      position: fixed; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 90; padding: 7px 13px; border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px); border: 1px solid var(--border);
+      box-shadow: var(--shadow-md); font-size: 0.72rem; font-weight: 700; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .progress-pill b { color: var(--primary); }
+
+    /* Buttons */
+    .btn {
+      border: none; padding: 12px 16px; border-radius: 13px;
+      font-size: 0.85rem; font-weight: 800; font-family: inherit;
+      cursor: pointer; width: 100%; display: inline-flex;
+      align-items: center; justify-content: center; gap: 7px;
+      transition: transform 0.14s, opacity 0.14s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary-grad); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #F59E0B, #D97706); color: #0F172A; }
+    .btn-soft { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 8px 12px; font-size: 0.76rem; width: auto; border-radius: 10px; }
+
+    /* Bottom Sheet Modals */
+    .sheet-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 500;
+      background: rgba(10, 15, 28, 0.60); backdrop-filter: blur(6px);
+      align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); color: var(--ink);
+      border-top-left-radius: 24px; border-top-right-radius: 24px;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+      animation: sheetUp 0.2s ease;
+    }
+    @keyframes sheetUp { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .sheet-head h3 { font-size: 1rem; font-weight: 800; }
+    .close-x {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--ink); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+
+    /* Aa Settings Controls */
+    .aa-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .aa-opt {
+      padding: 10px 8px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--surface-soft); color: var(--ink); font-size: 0.78rem; font-weight: 700;
+      font-family: inherit; cursor: pointer; text-align: center;
+    }
+    .aa-opt.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+    /* Quotes & Notes List */
+    .saved-quote-item {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-left: 4px solid var(--gold); border-radius: 14px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .saved-quote-text { font-size: 0.85rem; line-height: 1.6; margin-bottom: 6px; }
+    .saved-note-box {
+      background: var(--surface); border-radius: 9px; padding: 7px 10px;
+      font-size: 0.78rem; color: var(--primary); margin-bottom: 8px;
+    }
+    .saved-quote-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Checkout Accounts */
+    .acct-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px 13px; margin-bottom: 9px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .form-input {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--ink); font-family: inherit; font-size: 0.85rem; outline: none;
+    }
+    .form-input:focus { border-color: var(--primary); background: var(--surface); }
+    .form-lbl { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; z-index: 9999; display: none;
+      box-shadow: var(--shadow-md); max-width: 90vw; text-align: center;
+    }
+    .loader-box { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body data-rtheme="light">
+  <div id="toast" class="toast"></div>
+  <div id="wmLayer" class="reader-watermark" aria-hidden="true"></div>
+
+  <!-- Sticky Compact Topbar -->
+  <header class="topbar-wrap" id="topbarWrap">
+    <div class="topbar-main">
+      <button type="button" class="top-btn" onclick="goBackToStore()" aria-label="Back">
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="top-title" id="headerBookTitle">ARIFON Reader</div>
+      <button type="button" class="top-btn" onclick="openSheet('searchSheet')" aria-label="Search">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button type="button" class="top-btn" onclick="openQuotesSheet()" aria-label="Quotes">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span class="top-badge" id="quotesBadge">0</span>
+      </button>
+      <button type="button" class="top-btn" onclick="openSheet('aaSheet')" aria-label="Display Settings">Aa</button>
+    </div>
+    <div class="chapter-strip" id="chapterStrip"></div>
+  </header>
+
+  <!-- Main Reader Content -->
+  <main class="reader-container" id="readerMain">
+    <div class="loader-box">መጽሐፉን በመጫን ላይ...</div>
+  </main>
+
+  <!-- Floating Progress Pill -->
+  <div class="progress-pill" id="progressPill" style="display:none;">
+    <span id="progPct">የገጹ ቦታ 0%</span> • <b id="progLeft">~1 ደቂቃ</b>
+  </div>
+
+  <!-- Aa Settings Sheet -->
+  <div class="sheet-backdrop" id="aaSheet" onclick="if(event.target===this)closeSheet('aaSheet')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>⚙️ የንባብ ማስተካከያ (Aa)</h3>
+        <button class="close-x" onclick="closeSheet('aaSheet')">✕</button>
+      </div>
+      <div class="form-lbl">የገጽ ቀለም (Theme)</div>
+      <div class="aa-row">
+        <button class="aa-opt" id="th-light" onclick="setReaderTheme('light')">☀️ ነጭ</button>
+        <button class="aa-opt" id="th-sepia" onclick="setReaderTheme('sepia')">📜 ሴፒያ</button>
+        <button class="aa-opt" id="th-dark" onclick="setReaderTheme('dark')">🌙 ጨለማ</button>
+      </div>
+      <div class="form-lbl">የፊደል መጠን እና ውፍረት</div>
+      <div class="aa-row">
+        <button class="aa-opt" onclick="changeFontSize(-1)">A-</button>
+        <button class="aa-opt" onclick="changeFontSize(1)">A+</button>
+        <button class="aa-opt" id="boldBtn" onclick="toggleBold()">B Bold</button>
+      </div>
+      <div class="form-lbl">የፊደል ቅርጽ</div>
+      <div class="aa-row" style="grid-template-columns:1fr 1fr;">
+        <button class="aa-opt" id="fn-sans" onclick="setFontFace('sans')">ዘመናዊ (Sans)</button>
+        <button class="aa-opt" id="fn-serif" onclick="setFontFace('serif')">የመጽሐፍ (Serif)</button>
+      </div>
+      <div id="offlineBtnWrap" style="margin-top:8px;">
+        <button class="btn btn-soft" id="btnOfflineSave" onclick="saveCurrentBookOffline()">📥 ያለ ኢንተርኔት (Offline) አስቀምጥ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Sheet -->
+  <div class="sheet-backdrop" id="searchSheet" onclick="if(event.target===this)closeSheet('searchSheet')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>🔍 በመጽሐፉ ውስጥ ፈልግ</h3>
+        <button class="close-x" onclick="closeSheet('searchSheet')">✕</button>
+      </div>
+      <input type="text" id="searchBookInput" class="form-input" placeholder="ቃል ወይም ርዕስ ይጻፉ..." oninput="runBookSearch(this.value)" />
+      <div id="searchResults" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Saved Quotes & Notes Sheet -->
+  <div class="sheet-backdrop" id="quotesSheet" onclick="if(event.target===this)closeSheet('quotesSheet')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>🔖 የተቀመጡ ጥቅሶች እና ማስታወሻዎች</h3>
+        <button class="close-x" onclick="closeSheet('quotesSheet')">✕</button>
+      </div>
+      <div id="quotesList"></div>
+    </div>
+  </div>
+
+  <!-- Custom Note Editor Sheet (No Native prompt()) -->
+  <div class="sheet-backdrop" id="noteSheet" onclick="if(event.target===this)closeSheet('noteSheet')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>✍️ የግል ማስታወሻ</h3>
+        <button class="close-x" onclick="closeSheet('noteSheet')">✕</button>
+      </div>
+      <p id="noteQuotePreview" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px; border-left:3px solid var(--gold); padding-left:9px;"></p>
+      <textarea id="noteInput" class="wb-textarea" rows="4" placeholder="ለዚህ ጥቅስ የግል ማስታወሻዎን እዚህ ይጻፉ..."></textarea>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+        <button class="btn btn-soft" onclick="closeSheet('noteSheet')">ተወው</button>
+        <button class="btn btn-primary" onclick="saveCustomNote()">አስቀምጥ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quote Card Generator Sheet (@Arifon_bot) -->
+  <div class="sheet-backdrop" id="cardSheet" onclick="if(event.target===this)closeSheet('cardSheet')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>🖼️ የጥቅስ ምስል (Quote Card)</h3>
+        <button class="close-x" onclick="closeSheet('cardSheet')">✕</button>
+      </div>
+      <div class="aa-row" style="margin-bottom:12px;">
+        <button class="aa-opt active" id="qc-navy" onclick="setQuoteCardTheme('navy')">Navy Gold</button>
+        <button class="aa-opt" id="qc-slate" onclick="setQuoteCardTheme('slate')">Cobalt Dark</button>
+        <button class="aa-opt" id="qc-cream" onclick="setQuoteCardTheme('cream')">Warm Cream</button>
+      </div>
+      <canvas id="quoteCanvas" width="1080" height="1080" style="width:100%; border-radius:16px; border:1px solid var(--border); display:block; margin-bottom:12px;"></canvas>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-soft" onclick="downloadQuoteCard()">📥 ምስል አውርድ</button>
+        <button class="btn btn-primary" onclick="shareQuoteCard()">📤 አጋራ (Share)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Sheet (1-Tap Copy + Screenshot OR SMS Paste -> Real Firebase Order) -->
+  <div class="sheet-backdrop" id="checkoutSheet" onclick="if(event.target===this)closeSheet('checkoutSheet')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>🔓 ሙሉውን መጽሐፍ ይክፈቱ</h3>
+        <button class="close-x" onclick="closeSheet('checkoutSheet')">✕</button>
+      </div>
+      <div id="chkBannerInfo" style="background:var(--gold-soft); border-radius:13px; padding:11px 12px; font-size:0.8rem; margin-bottom:12px; line-height:1.5;"></div>
+
+      <div id="chkPlanRow" class="aa-row" style="grid-template-columns:1fr 1fr; display:none;">
+        <button type="button" class="aa-opt active" id="chkBuyOpt" onclick="setChkPlan('BUY')">ቋሚ ግዢ</button>
+        <button type="button" class="aa-opt" id="chkRentOpt" onclick="setChkPlan('RENT')">ኪራይ</button>
+      </div>
+
+      <div class="acct-box">
+        <div>
+          <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">Telebirr (ቴሌብር)</div>
+          <div id="chkTelebirrNum" class="mono" style="font-size:0.96rem; font-weight:800;">0948944979</div>
+          <div id="chkTelebirrName" style="font-size:0.72rem; color:var(--muted);">Sora Taju</div>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" onclick="copyText(document.getElementById('chkTelebirrNum').innerText, 'የቴሌብር ቁጥር ኮፒ ተደርጓል!')">ኮፒ</button>
+      </div>
+
+      <div class="acct-box">
+        <div>
+          <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">CBE (ንግድ ባንክ)</div>
+          <div id="chkCbeNum" class="mono" style="font-size:0.96rem; font-weight:800;">1000649943188</div>
+          <div id="chkCbeName" style="font-size:0.72rem; color:var(--muted);">Sora Taju</div>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" onclick="copyText(document.getElementById('chkCbeNum').innerText, 'የCBE ቁጥር ኮፒ ተደርጓል!')">ኮፒ</button>
+      </div>
+
+      <form id="readerCheckoutForm" onsubmit="submitReaderOrder(event)">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div>
+            <label class="form-lbl">ሙሉ ስም *</label>
+            <input type="text" id="rcName" class="form-input" required />
+          </div>
+          <div>
+            <label class="form-lbl">ስልክ ቁጥር *</label>
+            <input type="tel" id="rcPhone" class="form-input" placeholder="09..." required />
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="form-lbl">የከፈሉበት ዘዴ</label>
+          <select id="rcMethod" class="form-input">
+            <option value="Telebirr">Telebirr (ቴሌብር)</option>
+            <option value="CBE">CBE (ንግድ ባንክ)</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="form-lbl">📸 የደረሰኝ ስክሪንሾት (ወይም ከታች SMS ይለጥፉ)</label>
+          <input type="file" id="rcReceiptFile" accept="image/*" class="form-input" onchange="handleRcReceipt(event)" />
+          <img id="rcReceiptPrev" style="display:none; width:100%; max-height:130px; object-fit:contain; border-radius:10px; margin-top:7px; background:var(--surface-soft);" />
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="form-lbl">💬 ወይም የባንክ / ቴሌብር SMS ማረጋገጫ ጽሑፍ እዚህ ይለጥፉ</label>
+          <textarea id="rcSmsText" class="wb-textarea" style="min-height:66px;" placeholder="FT26... ወይም ከቴሌብር/CBE የደረሰዎትን SMS Paste ያድርጉ..."></textarea>
+        </div>
+
+        <div id="rcErr" style="display:none; background:var(--danger-soft); color:var(--danger); padding:9px 11px; border-radius:10px; font-size:0.78rem; font-weight:700; margin-bottom:10px;"></div>
+
+        <button type="submit" id="rcSubmitBtn" class="btn btn-accent">✅ ደረሰኝ ላክና መጽሐፉን ክፈት</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Single-Device Lock Sheet -->
+  <div class="sheet-backdrop" id="deviceLockSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>🔒 በአንድ ጊዜ አንድ ንባብ ብቻ</h3>
+        <button class="close-x" onclick="goBackToStore()">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px; line-height:1.6;">
+        ይህ መጽሐፍ በሌላ መሣሪያ ላይ ክፍት ሆኖ እየተነበበ ነው። ለቅጂ መብት ጥበቃ በአንድ ጊዜ ከአንድ Active Session በላይ መክፈት አይቻልም።
+      </p>
+      <div id="devLockInfo" style="background:var(--surface-soft); padding:10px 12px; border-radius:12px; font-size:0.78rem; margin-bottom:14px;"></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-primary" id="btnTransferDev" onclick="transferDeviceLock()">ንባቡን ወደዚህ ስልክ አዛውር</button>
+        <button class="btn btn-soft" onclick="goBackToStore()">ወደ ገበያው ተመለስ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ARIFON INTERACTIVE READER — Direct Plug-in for index.html & Firebase RTDB
+    // Shares identical Auth, DB, access_grants, Device Lock & Watermark logic
+    // =========================================================================
+    const DB_BASE = "https://sora-link-90ffc-default-rtdb.firebaseio.com/arifon";
+    const FIREBASE_API_KEY = "AIzaSyAYd-r2vXBgHOgymi-1cd07ljewM-IZwr0";
+    const ADMIN_AUTH_UID = "rD2XXMRnLqgw3qmJEeUIQO2kA3P2";
+    const ADMIN_ID = 8356035160;
+    const PLATFORM_FEE_RATE = 0.10;
+    const DEFAULT_BOT_LINK = "https://t.me/Arifon_bot/arifon";
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready(); tg.expand();
+      if (tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(() => goBackToStore());
+      }
+    }
+
+    let localId = localStorage.getItem("arifon_uid");
+    if (!localId) {
+      localId = "BUY-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("arifon_uid", localId);
+    }
+    const tgUser = tg?.initDataUnsafe?.user || null;
+    const currentUser = tgUser || { id: localId, first_name: "Guest", username: "" };
+    const isTelegramAdmin = !!(tgUser && Number(tgUser.id) === ADMIN_ID);
+    const safeKey = (s) => String(s || "unknown").replace(/[.#$\[\]\/]/g, "_");
+    const myBuyerKey = safeKey(currentUser.id);
+    const uKey = (name) => `arifon_${myBuyerKey}_${name}`;
+
+    const authState = { idToken: null, refreshToken: null, uid: null, email: null, isAnon: true, expiresAt: 0 };
+    const isAdminAuth = () => !!(authState.uid && authState.uid === ADMIN_AUTH_UID && !authState.isAnon);
+    const isUnrestrictedAdmin = () => isAdminAuth() || isTelegramAdmin;
+
+    const params = new URLSearchParams(location.search);
+    const PID = (params.get("pid") || "").trim();
+    const FORCE_PREVIEW = params.get("mode") === "preview";
+
+    const rState = {
+      product: null,
+      book: null,
+      unlocked: false,
+      activeOrderId: "",
+      activeChapterIdx: 0,
+      viewingTracker: false,
+      theme: localStorage.getItem("arifon_reader_theme") || (localStorage.getItem("arifon_theme") === "dark" ? "dark" : "light"),
+      fontSize: Number(localStorage.getItem("arifon_reader_fs") || 17),
+      fontFace: localStorage.getItem("arifon_reader_ff") || "sans",
+      bold: localStorage.getItem("arifon_reader_bold") === "1",
+      quotes: {},
+      workbook: {},
+      trackerDone: {},
+      settings: { telebirrNum: "0948944979", telebirrName: "Sora Taju", cbeNum: "1000649943188", cbeName: "Sora Taju", botLink: DEFAULT_BOT_LINK },
+      chkPlan: "BUY",
+      rcReceiptBase64: "",
+      editingQuoteId: null,
+      cardQuoteText: "",
+      cardTheme: "navy"
+    };
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const fmtETB = (n) => `${Number(n || 0).toLocaleString()} ብር`;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.innerText = msg; el.style.display = "block";
+      clearTimeout(window._rt); window._rt = setTimeout(() => el.style.display = "none", 2600);
+    }
+    function copyText(text, msg) {
+      const done = () => toast(msg || "ኮፒ ተደርጓል!");
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      else fallbackCopy(text, done);
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); cb(); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+    function goBackToStore() {
+      if (document.referrer && document.referrer.includes(location.host)) history.back();
+      else location.href = "index.html";
+    }
+    function getBotDmBase() {
+      const m = (rState.settings.botLink || DEFAULT_BOT_LINK).match(/^(https?:\/\/t\.me\/[^\/?#]+)/i);
+      return m ? m[1] : "https://t.me/Arifon_bot";
+    }
+    function openExternalOrTg(url) {
+      if (tg && /^https?:\/\/t\.me\//i.test(url) && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+    }
+
+    // ---------- Firebase Auth & RTDB (100% Shared with index.html) ----------
+    function saveAuthSession(data, isAnon = false) {
+      authState.idToken = data.idToken || data.id_token || null;
+      authState.refreshToken = data.refreshToken || data.refresh_token || authState.refreshToken;
+      authState.uid = data.localId || data.user_id || authState.uid;
+      authState.email = data.email || (isAnon ? null : authState.email);
+      authState.isAnon = isAnon;
+      const sec = Number(data.expiresIn || data.expires_in || 3600);
+      authState.expiresAt = Date.now() + (sec - 90) * 1000;
+      localStorage.setItem(uKey("fb_auth"), JSON.stringify(authState));
+      document.body.classList.toggle("admin-unrestricted", isUnrestrictedAdmin());
+    }
+    async function fbAuthCall(endpoint, body) {
+      const r = await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${FIREBASE_API_KEY}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d?.error?.message || `Auth HTTP ${r.status}`);
+      return d;
+    }
+    async function ensureAuth() {
+      if (!authState.idToken) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(uKey("fb_auth")) || "null");
+          if (cached && cached.uid && cached.refreshToken) Object.assign(authState, cached);
+        } catch (_) {}
+      }
+      if (authState.idToken && Date.now() < authState.expiresAt) {
+        document.body.classList.toggle("admin-unrestricted", isUnrestrictedAdmin());
+        return authState.idToken;
+      }
+      if (authState.refreshToken) {
+        try {
+          const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+            method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(authState.refreshToken)}`
+          });
+          const d = await r.json();
+          if (r.ok && d.id_token) { saveAuthSession(d, authState.isAnon); return authState.idToken; }
+        } catch (_) {}
+      }
+      const d = await fbAuthCall("accounts:signUp", { returnSecureToken: true });
+      saveAuthSession(d, true);
+      return authState.idToken;
+    }
+    async function fbUrl(path, queryStr = "") {
+      const tok = await ensureAuth();
+      const qs = [];
+      if (queryStr) qs.push(queryStr);
+      if (tok) qs.push(`auth=${encodeURIComponent(tok)}`);
+      return `${DB_BASE}/${path}.json${qs.length ? "?" + qs.join("&") : ""}`;
+    }
+    async function fbGet(path) {
+      const r = await fetch(await fbUrl(path));
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      return (d && !d.error) ? d : {};
+    }
+    async function fbQuery(path, child, val) {
+      const q = `orderBy=${encodeURIComponent(JSON.stringify(child))}&equalTo=${encodeURIComponent(JSON.stringify(val))}`;
+      const r = await fetch(await fbUrl(path, q));
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      return (d && !d.error) ? d : {};
+    }
+    async function fbPut(path, data) {
+      const r = await fetch(await fbUrl(path), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    }
+    async function fbPatch(path, data) {
+      const r = await fetch(await fbUrl(path), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    }
+
+    // ---------- Single-Device Lock & Traceable Watermark ----------
+    function getDeviceId() {
+      let did = localStorage.getItem("arifon_device_id");
+      if (!did) {
+        did = "DEV-" + Math.random().toString(36).slice(2, 10).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
+        localStorage.setItem("arifon_device_id", did);
+      }
+      return did;
+    }
+    function getDeviceLabel() {
+      const ua = navigator.userAgent || "";
+      if (/Android/i.test(ua)) return "Android Phone";
+      if (/iPhone|iPad/i.test(ua)) return "iPhone / iPad";
+      return "Device";
+    }
+    function shortTraceHash(str) {
+      let h = 2166136261;
+      const s = "ARF_WM::" + String(str || "");
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(36).toUpperCase().padStart(7, "0");
+    }
+    function renderWatermark() {
+      const code = rState.activeOrderId || `REF-${shortTraceHash(String(currentUser.id) + ":" + PID)}`;
+      const stamp = `<div class="wm-stamp"><b>ARIFON LICENSE</b><span>${esc(code)}</span></div>`;
+      document.getElementById("wmLayer").innerHTML = stamp.repeat(8);
+    }
+
+    async function readLockRecord() {
+      try {
+        const l = await fbGet(`reader_locks/${myBuyerKey}`);
+        if (l && l.boundDeviceId) return l;
+      } catch (_) {}
+      if (authState.uid) {
+        try {
+          const ud = await fbGet(`user_data/${authState.uid}/readerLock`);
+          if (ud && ud.boundDeviceId) return ud;
+        } catch (_) {}
+      }
+      return null;
+    }
+    async function writeLockRecord(rec) {
+      await fbPut(`reader_locks/${myBuyerKey}`, rec).catch(() => {});
+      if (authState.uid) await fbPatch(`user_data/${authState.uid}`, { readerLock: rec }).catch(() => {});
+    }
+    async function verifyDeviceLock(forceTransfer = false) {
+      if (isUnrestrictedAdmin() || !rState.unlocked || (rState.product && (rState.product.isFree || Number(rState.product.price) === 0))) return true;
+      const myDev = getDeviceId();
+      const now = Date.now();
+      const existing = await readLockRecord();
+      if (!existing || !existing.boundDeviceId || existing.boundDeviceId === myDev) {
+        await writeLockRecord({
+          buyerKey: myBuyerKey, boundDeviceId: myDev, deviceLabel: getDeviceLabel(),
+          activeBookId: PID, lastActiveAt: now,
+          lastTransferAt: existing?.lastTransferAt || 0, transferCount: Number(existing?.transferCount || 0)
+        });
+        return true;
+      }
+      const cooldown = 24 * 60 * 60 * 1000;
+      const msLeft = cooldown - (now - Number(existing.lastTransferAt || 0));
+      if (forceTransfer) {
+        if (msLeft > 0) {
+          toast(`መሣሪያ መቀየር የሚቻለው በ24 ሰዓት አንዴ ነው (${Math.ceil(msLeft / 3600000)} ሰዓት ይቀራል)።`);
+          return false;
+        }
+        await writeLockRecord({
+          buyerKey: myBuyerKey, boundDeviceId: myDev, deviceLabel: getDeviceLabel(),
+          activeBookId: PID, lastActiveAt: now, lastTransferAt: now,
+          transferCount: Number(existing.transferCount || 0) + 1
+        });
+        closeSheet("deviceLockSheet");
+        toast("ንባቡ ወደዚህ ስልክ ተዛውሯል!");
+        return true;
+      }
+      document.getElementById("devLockInfo").innerHTML =
+        `<b>ንቁው Session፦</b> ${esc(existing.deviceLabel || "Other")} (<span class="mono">${esc(String(existing.boundDeviceId).slice(0, 10))}</span>)<br/>` +
+        `<b>የአሁኑ ስልክ፦</b> ${esc(getDeviceLabel())} (<span class="mono">${esc(myDev.slice(0, 10))}</span>)`;
+      const btn = document.getElementById("btnTransferDev");
+      if (msLeft > 0) { btn.disabled = true; btn.innerText = `ለማዛወር ${Math.ceil(msLeft / 3600000)} ሰዓት ይጠብቁ`; }
+      else { btn.disabled = false; btn.innerText = "ንባቡን ወደዚህ ስልክ አዛውር"; }
+      openSheet("deviceLockSheet");
+      return false;
+    }
+    async function transferDeviceLock() {
+      const ok = await verifyDeviceLock(true);
+      if (ok) renderAll();
+    }
+    setInterval(async () => {
+      if (!rState.unlocked || isUnrestrictedAdmin()) return;
+      const ex = await readLockRecord();
+      if (ex && ex.boundDeviceId && ex.boundDeviceId !== getDeviceId()) {
+        toast("መጽሐፉ በሌላ ስልክ ስለተከፈተ እዚህ ተዘግቷል።");
+        setTimeout(goBackToStore, 1500);
+      }
+    }, 20000);
+
+    // ---------- Auto-Convert Plain bookText -> Interactive Chapters (Fallback) ----------
+    function convertPlainTextToBook(title, rawText, isFreeBook) {
+      const lines = String(rawText || "").split(/\n+/);
+      const chapters = [];
+      let cur = { id: "ch_0", label: "ምዕራፍ 1", title: title, free: true, blocks: [] };
+      lines.forEach(line => {
+        const s = line.trim();
+        if (!s) return;
+        if (s.startsWith("# ") || /^ምዕራፍ\s+\d+/.test(s)) {
+          if (cur.blocks.length) chapters.push(cur);
+          const clean = s.replace(/^#+\s*/, "");
+          const idx = chapters.length;
+          cur = { id: `ch_${idx}`, label: `ምዕራፍ ${idx + 1}`, title: clean, free: isFreeBook || idx === 0, blocks: [] };
+        } else if (s.startsWith("## ")) {
+          cur.blocks.push({ type: "subhead", text: s.replace(/^#+\s*/, "") });
+        } else if (s.startsWith(">")) {
+          cur.blocks.push({ type: "quote", text: s.replace(/^>\s*/, "") });
+        } else {
+          cur.blocks.push({ type: "p", text: s });
+        }
+      });
+      if (cur.blocks.length) chapters.push(cur);
+      return { title, subtitle: "ARIFON Edition", chapters, tracker: null };
+    }
+
+    // ---------- Demo Book Fallback (If opened directly without ?pid) ----------
+    const DEMO_BOOK = {
+      title: "ከቻናል ወደ ዲጂታል ንግድ",
+      subtitle: "በTelegram ታዳሚ መገንባት፣ በስልክ ዲጂታል ምርት ማዘጋጀትና ለገበያ ማቅረብ",
+      chapters: [
+        {
+          id: "intro", label: "ስለ መጽሐፉ", title: "ስለ መጽሐፉ", free: true,
+          blocks: [
+            { type: "p", text: "ይህ አጭርና ተግባራዊ መመሪያ በTelegram ቻናል ታዳሚ ገንብተው፣ በስልካቸው ብቻ ዲጂታል ምርት አዘጋጅተው የመጀመሪያ እውነተኛ ሽያጫቸውን ለማየት ለሚፈልጉ ፈጣሪዎች ተዘጋጅቷል።" },
+            { type: "quote", text: "«ዲጂታል ንግድ የሚጀምረው ሊንክ በመለጠፍ ወይም ምርት በመጫን አይደለም፤ ሰዎች የሚፈልጉትን በመረዳትና ለዚያ ተገቢ መፍትሔ በመፍጠር ነው።»", author: "ከቻናል ወደ ዲጂታል ንግድ — ARIFON Edition" },
+            { type: "table", headers: ["የተለመደው ስህተት (0 Sold)", "የተግባር መፍትሔ (ARIFON ዘዴ)"], rows: [
+              ["10 የተለያዩ ርዕሶችን አንድ ገጽ ላይ መጫን", "1 ግልጽ ታዳሚና 1 አስቸኳይ ችግር መምረጥ"],
+              ["ሊንክ ብቻ ኮፒ አድርጎ «ግዙ» ማለት", "ከመጽሐፉ 1 ጠቃሚ ነጥብ በነጻ አጋርቶ ሊንክ መስጠት"],
+              ["ገጽ ለማብዛት ባዶ ጽሑፍ መለጠጥ", "25–40 ገጽ ጭምቅና ተግባራዊ መመሪያ ማዘጋጀት"]
+            ]}
+          ]
+        },
+        {
+          id: "ch1", label: "ምዕራፍ 1", title: "ምዕራፍ 1 ፡ ሊንክ መለጠፍ ለምን አይሸጥም?", free: true,
+          blocks: [
+            { type: "subhead", text: "እውነታው፦ ገዢው ሊንክህን ሳይሆን መፍትሔውን ነው የሚገዛው" },
+            { type: "p", dropcap: true, text: "ብዙ ጀማሪ ሻጮች ምርታቸውን ጭነው ሊንኩን በ10 ግሩፖች ላይ ከለጠፉ በኋላ ሽያጭ ይጠብቃሉ። ነገር ግን ሰው «ይህ ምርት የእኔን ችግር እንዴት ይፈታዋል?» ብሎ ሳያምን አንድ ብርም አያወጣም።" },
+            { type: "p", text: "በየቀኑ ከምርትህ ውስጥ አንድ ትንሽ ጠቃሚ ሃሳብ በነጻ ስታጋራ፣ አንባቢው ችሎታህን በዓይኑ ያያል። ከዚያ በኋላ የምርትህን ሊንክ ስትሰጠው ሳያቅማማ ይገዛል።" },
+            { type: "workbook", title: "✍️ የአንተ የተግባር መልስ (ይሙሉት)", questions: [
+              { id: "q1", label: "1. ዛሬ የምታተኩርበት 1 ታዳሚ ማን ነው?", chips: ["+ የዩኒቨርሲቲ ተማሪዎች", "+ ጀማሪ ዲጂታል ሻጮች", "+ የንግድ ባለቤቶች"] },
+              { id: "q2", label: "2. ዛሬ በነጻ የምታጋራው 1 ጠቃሚ ነጥብ ምንድነው?", chips: ["+ 3 ዋና ስህተቶች", "+ 1 የናሙና ገጽ", "+ አጭር Poll ጥያቄ"] }
+            ]},
+            { type: "keys", title: "🔑 የምዕራፉ ቁልፍ", items: [
+              "አንድ ታዳሚ እና አንድ ትልቅ ችግር ምረጥ።",
+              "«እመኑኝ ግዙኝ» ከማለት ይልቅ ዋጋህን በነጻ ናሙና አሳይ።",
+              "የመጀመሪያውን 1 እውነተኛ ሽያጭ ሳታመጣ ሌላ ምርት አትጀምር።"
+            ]}
+          ]
+        },
+        {
+          id: "ch2", label: "ምዕራፍ 2", title: "ምዕራፍ 2 ፡ በስልክ ብቻ ጥራት ያለው ዲጂታል ምርት መሥራት", free: false,
+          blocks: [
+            { type: "p", dropcap: true, text: "ጥራት ያለው ዲጂታል መጽሐፍ ለመሥራት ላፕቶፕ አያስፈልግም። በስልክህ ብቻ ግልጽ መዋቅር፣ ንጹሕ ሽፋን እና ተግባራዊ ምሳሌዎች ያሉት ምርት ማዘጋጀት ትችላለህ።" }
+          ]
+        },
+        {
+          id: "ch3", label: "ምዕራፍ 3", title: "ምዕራፍ 3 ፡ ድምፅ-አልባ TikTok እና Telegram ማርኬቲንግ", free: false,
+          blocks: [
+            { type: "p", dropcap: true, text: "ፊትህን ሳታሳይና ድምፅ ሳታወጣ በ3–5 ገጽ ንጹሕ Carousel ብቻ በቀን በመቶዎች የሚቆጠሩ ገዢዎችን ወደ @Arifon_bot መሳብ ትችላለህ።" }
+          ]
+        }
+      ],
+      tracker: {
+        title: "📋 የ7 ቀን የመጀመሪያ ሽያጭ ዕቅድ",
+        free: false,
+        days: [
+          { id: "d1", title: "ቀን 1 ፡ 1 ታዳሚ እና 1 ችግር መምረጥ", desc: "በወረቀት ላይ ታዳሚህንና ዋና ችግሩን በ1 ዓረፍተ ነገር ጻፍ።" },
+          { id: "d2", title: "ቀን 2 ፡ የምርቱን ማውጫ (5 ምዕራፎች) መንደፍ", desc: "ረጅም ሳይሆን ተግባራዊ የሆኑ 5 ምዕራፎችን አውጣ።" },
+          { id: "d3", title: "ቀን 3 ፡ ነጻ ናሙና + ንጹሕ ሽፋን ማዘጋጀት", desc: "ምንም የAI ፊደል ስህተት የሌለበት ንጹሕ ሽፋን ሥራ።" },
+          { id: "d4", title: "ቀን 4 ፡ ARIFON ላይ መጫንና Share Card ማውጣት", desc: "ዋጋ፣ ገጽ እና ግልጽ መግለጫ ጨምረህ Publish አድርግ።" },
+          { id: "d5", title: "ቀን 5 ፡ የመጀመሪያውን Value-First Poll መልቀቅ", desc: "ታዳሚህን ስለ ችግራቸው በPoll ጠይቅ።" },
+          { id: "d6", title: "ቀን 6 ፡ ድምፅ-አልባ TikTok Carousel መልቀቅ", desc: "ከመጽሐፍህ 1 ጠቃሚ ነጥብ በ5 ስላይድ አጋራ።" },
+          { id: "d7", title: "ቀን 7 ፡ የመጀመሪያ ሽያጭና አስተያየት መሰብሰብ", desc: "ከገዢዎች ግብረ-መልስ ተቀብለህ ማስታወቂያህን አሻሽል።" }
+        ]
+      }
+    };
+
+    // ---------- Load Product, Access & Content ----------
+    async function initReader() {
+      applyDisplaySettings();
+      await ensureAuth();
+
+      // Load local quotes, workbook & tracker state for this book
+      const keySuffix = PID || "DEMO";
+      rState.quotes = JSON.parse(localStorage.getItem(uKey(`iq_${keySuffix}`)) || "{}");
+      rState.workbook = JSON.parse(localStorage.getItem(uKey(`iwb_${keySuffix}`)) || "{}");
+      rState.trackerDone = JSON.parse(localStorage.getItem(uKey(`itr_${keySuffix}`)) || "{}");
+
+      // Load settings (payment numbers)
+      try {
+        const s = await fbGet("settings");
+        if (s && Object.keys(s).length) rState.settings = { ...rState.settings, ...s };
+      } catch (_) {}
+
+      if (!PID || PID === "DEMO") {
+        rState.product = { id: "DEMO", name: DEMO_BOOK.title, price: 199, allowRent: true, rentPrice: 79, rentDays: 10, sellerId: "ARIFON_ADMIN" };
+        rState.book = DEMO_BOOK;
+        rState.unlocked = false;
+        renderAll();
+        return;
+      }
+
+      try {
+        const prod = await fbGet(`products/${PID}`);
+        if (!prod || !prod.id) {
+          document.getElementById("readerMain").innerHTML = `<div class="loader-box">መጽሐፉ አልተገኘም። <br/><br/><button class="btn btn-primary btn-sm" onclick="goBackToStore()">ወደ ገበያው ተመለስ</button></div>`;
+          return;
+        }
+        rState.product = prod;
+        const isFree = !!(prod.isFree || Number(prod.price) === 0);
+
+        // Verify Access (Admin | Free | access_grants | Approved Order)
+        let hasAccess = !FORCE_PREVIEW && (isUnrestrictedAdmin() || isFree);
+        if (!hasAccess && !FORCE_PREVIEW && authState.uid) {
+          const grant = await fbGet(`access_grants/${authState.uid}/${PID}`).catch(() => ({}));
+          if (grant && grant.granted && (!grant.expiresAtMs || Date.now() < Number(grant.expiresAtMs))) {
+            hasAccess = true;
+            rState.activeOrderId = grant.orderId || "";
+          } else {
+            const myOrders = await fbQuery("orders", "buyerAuthUid", authState.uid).catch(() => ({}));
+            const match = Object.values(myOrders).find(o =>
+              o && o.productId === PID && o.accessGranted &&
+              !(o.planType === "RENT" && o.expiresAt && new Date() > new Date(o.expiresAt))
+            );
+            if (match) { hasAccess = true; rState.activeOrderId = match.id; }
+          }
+        }
+        rState.unlocked = hasAccess;
+
+        // Device Lock Check for Unlocked Paid Books
+        if (rState.unlocked) {
+          const lockOk = await verifyDeviceLock(false);
+          if (!lockOk) return;
+        }
+
+        // Load Book Data (Vault if unlocked, Preview if locked)
+        let bookData = null;
+        if (rState.unlocked) {
+          let vault = null;
+          try { vault = await fbGet(`digital_vault/${PID}`); } catch (_) {}
+          if (!vault || (!vault.interactiveData && !vault.bookText)) {
+            const off = localStorage.getItem(uKey("off_v_" + PID));
+            if (off) { try { vault = JSON.parse(off); } catch (_) {} }
+          }
+          if (vault && vault.interactiveData) bookData = vault.interactiveData;
+          else if (vault && vault.bookText) bookData = convertPlainTextToBook(prod.name, vault.bookText, true);
+        } else {
+          const prev = await fbGet(`digital_previews/${PID}`).catch(() => ({}));
+          if (prev && prev.interactivePreview) bookData = prev.interactivePreview;
+          else if (prev && Array.isArray(prev.previewPages) && prev.previewPages.length) {
+            bookData = convertPlainTextToBook(prod.name, prev.previewPages.join("\n\n"), false);
+            bookData.chapters.push({ id: "locked_more", label: "ሙሉ መጽሐፍ", title: "ቀሪ ምዕራፎች", free: false, blocks: [] });
+          }
+        }
+
+        if (!bookData) {
+          document.getElementById("readerMain").innerHTML = `<div class="loader-box">የመጽሐፉ ይዘት ገና አልተጫነም። <br/><br/><button class="btn btn-primary btn-sm" onclick="goBackToStore()">ወደ ገበያው ተመለስ</button></div>`;
+          return;
+        }
+        rState.book = bookData;
+
+        // Restore last chapter
+        const savedProg = JSON.parse(localStorage.getItem(uKey("read_progress")) || "{}")[PID];
+        if (savedProg && typeof savedProg.pageIdx === "number" && savedProg.pageIdx < (bookData.chapters?.length || 1)) {
+          const targetCh = bookData.chapters[savedProg.pageIdx];
+          if (rState.unlocked || targetCh?.free) rState.activeChapterIdx = savedProg.pageIdx;
+        }
+
+        renderAll();
+      } catch (err) {
+        document.getElementById("readerMain").innerHTML = `<div class="loader-box">የኢንተርኔት ችግር ተፈጥሯል። <br/><br/><button class="btn btn-primary btn-sm" onclick="location.reload()">እንደገና ሞክር</button></div>`;
+      }
+    }
+
+    // ---------- Rendering ----------
+    function renderAll() {
+      renderWatermark();
+      document.getElementById("headerBookTitle").innerText = rState.book.title || rState.product?.name || "ARIFON";
+      updateQuotesBadge();
+      renderChapterStrip();
+      renderActiveView();
+    }
+
+    function renderChapterStrip() {
+      const strip = document.getElementById("chapterStrip");
+      const chs = rState.book.chapters || [];
+      let html = chs.map((ch, idx) => {
+        const isLocked = !rState.unlocked && !ch.free;
+        const isActive = !rState.viewingTracker && rState.activeChapterIdx === idx;
+        return `<button class="ch-pill ${isActive ? 'active' : ''} ${isLocked ? 'locked' : ''}" onclick="selectChapter(${idx})">${isLocked ? '🔒 ' : ''}${esc(ch.label || ('ምዕራፍ ' + (idx + 1)))}</button>`;
+      }).join("");
+
+      if (rState.book.tracker && Array.isArray(rState.book.tracker.days) && rState.book.tracker.days.length) {
+        const tLocked = !rState.unlocked && !rState.book.tracker.free;
+        html += `<button class="ch-pill tracker-tab ${rState.viewingTracker ? 'active' : ''} ${tLocked ? 'locked' : ''}" onclick="selectTracker()">${tLocked ? '🔒 ' : '📋 '}የተግባር ዕቅድ</button>`;
+      }
+      strip.innerHTML = html;
+    }
+
+    function selectChapter(idx) {
+      const ch = rState.book.chapters[idx];
+      if (!ch) return;
+      if (!rState.unlocked && !ch.free) {
+        openCheckoutSheet(ch.title || ch.label);
+        return;
+      }
+      rState.viewingTracker = false;
+      rState.activeChapterIdx = idx;
+      saveReadingProgress();
+      renderChapterStrip();
+      renderActiveView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectTracker() {
+      if (!rState.book.tracker) return;
+      if (!rState.unlocked && !rState.book.tracker.free) {
+        openCheckoutSheet(rState.book.tracker.title || "የተግባር ዕቅድ");
+        return;
+      }
+      rState.viewingTracker = true;
+      renderChapterStrip();
+      renderActiveView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function estimateReadMin(blocks) {
+      const words = (blocks || []).map(b => b.text || "").join(" ").split(/\s+/).filter(Boolean).length;
+      return Math.max(1, Math.round(words / 130));
+    }
+
+    function renderActiveView() {
+      const main = document.getElementById("readerMain");
+      const pill = document.getElementById("progressPill");
+
+      if (rState.viewingTracker && rState.book.tracker) {
+        pill.style.display = "none";
+        const days = rState.book.tracker.days || [];
+        const doneCount = days.filter(d => rState.trackerDone[d.id]).length;
+        main.innerHTML = `
+          <div class="chapter-meta-row">
+            <span class="ch-tag">📋 የተግባር ዕቅድ</span>
+            <span>${doneCount} / ${days.length} ተጠናቋል</span>
+          </div>
+          <h1 class="chapter-heading">${esc(rState.book.tracker.title)}</h1>
+          <div class="chapter-divider"></div>
+          <div class="tracker-grid">
+            ${days.map(d => {
+              const done = !!rState.trackerDone[d.id];
+              return `
+                <div class="day-card ${done ? 'done' : ''}" onclick="toggleTrackerDay('${esc(d.id)}')">
+                  <div class="day-chk">${done ? '✓' : ''}</div>
+                  <div>
+                    <strong style="font-size:0.9rem; display:block; margin-bottom:2px;">${esc(d.title)}</strong>
+                    <span style="font-size:0.8rem; color:var(--muted);">${esc(d.desc)}</span>
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>`;
+        return;
+      }
+
+      const chs = rState.book.chapters || [];
+      const ch = chs[rState.activeChapterIdx];
+      if (!ch) return;
+      const mins = estimateReadMin(ch.blocks);
+      window._currentChMins = mins;
+
+      let bodyHtml = (ch.blocks || []).map((b, bIdx) => {
+        const qid = `${ch.id}_b${bIdx}`;
+        if (b.type === "subhead") return `<h3 class="subhead-block">${esc(b.text)}</h3>`;
+        if (b.type === "quote") {
+          return `
+            <div class="quote-callout" data-qid="${esc(qid)}" data-qtext="${esc(b.text)}">
+              <p>${esc(b.text)}</p>
+              ${b.author ? `<small>— ${esc(b.author)}</small>` : ''}
+              <div style="margin-top:10px; display:flex; gap:6px;">
+                <button class="btn btn-soft btn-sm" onclick="toggleSaveQuote('${esc(qid)}', this.closest('.quote-callout').dataset.qtext)">🔖 አስቀምጥ</button>
+                <button class="btn btn-soft btn-sm" onclick="openQuoteCardModal(this.closest('.quote-callout').dataset.qtext)">🖼️ ምስል</button>
+              </div>
+            </div>`;
+        }
+        if (b.type === "table") {
+          return `
+            <div class="r-table-wrap">
+              <table class="r-table">
+                <thead><tr>${(b.headers || []).map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+                <tbody>${(b.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+              </table>
+            </div>`;
+        }
+        if (b.type === "keys") {
+          return `
+            <div class="key-box">
+              <h4>${esc(b.title || "🔑 የምዕራፉ ቁልፍ")}</h4>
+              <ul>${(b.items || []).map(it => `<li>${esc(it)}</li>`).join("")}</ul>
+            </div>`;
+        }
+        if (b.type === "workbook") {
+          const qs = b.questions || [];
+          const filled = qs.filter(q => (rState.workbook[q.id] || "").trim().length > 0).length;
+          return `
+            <div class="wb-card">
+              <div class="wb-head">
+                <h4>${esc(b.title || "✍️ የተግባር መልስ")}</h4>
+                <span class="wb-badge" id="wbCount_${bIdx}">${filled}/${qs.length} ተሞልቷል</span>
+              </div>
+              <p style="font-size:0.76rem; color:var(--muted);">ፈጣን ምርጫዎችን መንካት ወይም የራስዎን መጻፍ ይችላሉ — በራሱ ይቀመጣል።</p>
+              ${qs.map(q => `
+                <div class="wb-q">
+                  <label>${esc(q.label)}</label>
+                  <textarea class="wb-textarea" id="wb_${esc(q.id)}" placeholder="እዚህ መልስዎን ይጻፉ..." oninput="saveWorkbookAns('${esc(q.id)}', this.value, ${bIdx}, ${qs.length})">${esc(rState.workbook[q.id] || "")}</textarea>
+                  <div class="wb-chips">
+                    ${(q.chips || []).map(c => `<button type="button" class="wb-chip" onclick="appendWorkbookChip('${esc(q.id)}', '${esc(c)}', ${bIdx}, ${qs.length})">${esc(c)}</button>`).join("")}
+                  </div>
+                </div>`).join("")}
+            </div>`;
+        }
+        // Standard Paragraph (Supports Long-press & Bookmark Icon)
+        const isSaved = !!rState.quotes[qid];
+        return `
+          <div class="para-block ${b.dropcap ? 'dropcap' : ''} ${isSaved ? 'saved' : ''}" data-qid="${esc(qid)}" data-qtext="${esc(b.text)}">
+            ${esc(b.text)}
+            <button type="button" class="para-bm-btn" onclick="toggleSaveQuote('${esc(qid)}', this.parentElement.dataset.qtext)" aria-label="Bookmark">🔖</button>
+          </div>`;
+      }).join("");
+
+      // Next / Prev Buttons
+      const prevCh = rState.activeChapterIdx > 0 ? chs[rState.activeChapterIdx - 1] : null;
+      const nextCh = rState.activeChapterIdx < chs.length - 1 ? chs[rState.activeChapterIdx + 1] : null;
+      const nextLocked = nextCh && !rState.unlocked && !nextCh.free;
+
+      let navHtml = `<div class="ch-nav-row">
+        ${prevCh ? `<button class="btn btn-soft" onclick="selectChapter(${rState.activeChapterIdx - 1})">← ${esc(prevCh.label)}</button>` : `<div></div>`}
+        ${nextCh ? `<button class="btn ${nextLocked ? 'btn-gold' : 'btn-primary'}" onclick="selectChapter(${rState.activeChapterIdx + 1})">${nextLocked ? '🔒 ' : ''}${esc(nextCh.label)} →</button>` : (rState.book.tracker ? `<button class="btn btn-accent" onclick="selectTracker()">📋 የተግባር ዕቅድ →</button>` : `<div></div>`)}
+      </div>`;
+
+      // Paywall Card at bottom of last free chapter
+      let paywallHtml = "";
+      if (!rState.unlocked && nextLocked) {
+        const price = Number(rState.product?.price || 0);
+        paywallHtml = `
+          <div class="paywall-card">
+            <div class="paywall-icon">🔥</div>
+            <h3>ሙሉውን መጽሐፍ ዛሬውኑ ማንበብ ይጀምሩ!</h3>
+            <p>ሁሉንም የተቆለፉ ምዕራፎች፣ የተግባር ወርክቡክ እና የዕቅድ መከታተያ በ${fmtETB(price)} ቋሚ ግዢ ብቻ በARIFON ቤተ-መጻሕፍትዎ ለዘላለም ያግኙ።</p>
+            <button class="btn btn-gold" onclick="openCheckoutSheet('${esc(nextCh.title || nextCh.label)}')">💎 በ${fmtETB(price)} ክፈት (ሙሉ መጽሐፍ)</button>
+          </div>`;
+      }
+
+      main.innerHTML = `
+        <div class="chapter-meta-row">
+          <span class="ch-tag">${esc(ch.label)}</span>
+          <span>⏱ ~${mins} ደቂቃ ንባብ</span>
+        </div>
+        <div class="micro-tip">💡 ጥቅስ ለማስቀመጥ አንቀጹን <b>ተጭነው ይቆዩ (Long-press)</b> ወይም 🔖 ይንኩ።</div>
+        <h1 class="chapter-heading">${esc(ch.title)}</h1>
+        <div class="chapter-divider"></div>
+        <div class="reader-body ${rState.fontFace === 'serif' ? 'font-serif' : ''} ${rState.bold ? 'font-bold' : ''}" id="readerBody" style="font-size:${rState.fontSize}px;">
+          ${bodyHtml}
+        </div>
+        ${navHtml}
+        ${paywallHtml}
+      `;
+
+      attachLongPressHandlers();
+      pill.style.display = "flex";
+      updateScrollProgress();
+    }
+
+    // ---------- Long-Press to Save Quote ----------
+    function attachLongPressHandlers() {
+      document.querySelectorAll(".para-block").forEach(el => {
+        let timer;
+        const start = () => {
+          timer = setTimeout(() => {
+            if (navigator.vibrate) navigator.vibrate(25);
+            toggleSaveQuote(el.dataset.qid, el.dataset.qtext);
+          }, 520);
+        };
+        const cancel = () => clearTimeout(timer);
+        el.addEventListener("touchstart", start, { passive: true });
+        el.addEventListener("touchend", cancel);
+        el.addEventListener("touchmove", cancel);
+      });
+    }
+
+    function toggleSaveQuote(qid, text) {
+      const keySuffix = PID || "DEMO";
+      if (rState.quotes[qid]) {
+        delete rState.quotes[qid];
+        toast("ጥቅሱ ከተቀመጡት ተወግዷል");
+      } else {
+        const ch = rState.book.chapters[rState.activeChapterIdx];
+        rState.quotes[qid] = { id: qid, text, chapter: ch?.label || "", note: "", savedAt: new Date().toISOString() };
+        toast("🔖 ጥቅሱ በ«ጥቅሶች» ውስጥ ተቀምጧል!");
+      }
+      localStorage.setItem(uKey(`iq_${keySuffix}`), JSON.stringify(rState.quotes));
+      updateQuotesBadge();
+      const el = document.querySelector(`.para-block[data-qid="${CSS.escape(qid)}"]`);
+      if (el) el.classList.toggle("saved", !!rState.quotes[qid]);
+    }
+
+    function updateQuotesBadge() {
+      const cnt = Object.keys(rState.quotes).length;
+      const b = document.getElementById("quotesBadge");
+      b.innerText = cnt; b.style.display = cnt > 0 ? "inline-flex" : "none";
+    }
+
+    function openQuotesSheet() {
+      const list = Object.values(rState.quotes).sort((a, b) => (b.savedAt || "").localeCompare(a.savedAt || ""));
+      const box = document.getElementById("quotesList");
+      box.innerHTML = list.length ? list.map(q => `
+        <div class="saved-quote-item">
+          <div class="saved-quote-text">«${esc(q.text)}»</div>
+          <div style="font-size:0.72rem; color:var(--muted); margin-bottom:7px;">📖 ${esc(rState.book.title)} (${esc(q.chapter)})</div>
+          ${q.note ? `<div class="saved-note-box">📝 ${esc(q.note)}</div>` : ''}
+          <div class="saved-quote-actions">
+            <button class="btn btn-soft btn-sm" onclick="openNoteEditor('${esc(q.id)}')">✍️ ማስታወሻ</button>
+            <button class="btn btn-soft btn-sm" onclick="openQuoteCardModal(rState.quotes['${esc(q.id)}'].text)">🖼️ ምስል</button>
+            <button class="btn btn-soft btn-sm" onclick="shareQuoteText('${esc(q.id)}')">📤 አጋራ</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteQuoteFromSheet('${esc(q.id)}')">🗑️</button>
+          </div>
+        </div>`).join("") : `<p style="text-align:center; color:var(--muted); padding:24px; font-size:0.84rem;">ገና ምንም ጥቅስ አላስቀመጡም — ማንኛውንም አንቀጽ ተጭነው በመቆየት ያስቀምጡ።</p>`;
+      openSheet("quotesSheet");
+    }
+    function deleteQuoteFromSheet(qid) {
+      toggleSaveQuote(qid, "");
+      openQuotesSheet();
+    }
+    function openNoteEditor(qid) {
+      const q = rState.quotes[qid]; if (!q) return;
+      rState.editingQuoteId = qid;
+      document.getElementById("noteQuotePreview").innerText = q.text.slice(0, 120) + (q.text.length > 120 ? "..." : "");
+      document.getElementById("noteInput").value = q.note || "";
+      openSheet("noteSheet");
+    }
+    function saveCustomNote() {
+      const qid = rState.editingQuoteId;
+      if (!qid || !rState.quotes[qid]) return;
+      rState.quotes[qid].note = document.getElementById("noteInput").value.trim();
+      localStorage.setItem(uKey(`iq_${PID || "DEMO"}`), JSON.stringify(rState.quotes));
+      closeSheet("noteSheet");
+      openQuotesSheet();
+      toast("ማስታወሻው ተቀምጧል!");
+    }
+    function shareQuoteText(qid) {
+      const q = rState.quotes[qid]; if (!q) return;
+      const txt = `«${q.text}»\n\n📖 ${rState.book.title}\n✨ @Arifon_bot`;
+      copyText(txt, "ጥቅሱ ኮፒ ተደርጓል — በTelegram ያጋሩት!");
+    }
+
+    // ---------- @Arifon_bot Quote Card Canvas Generator ----------
+    function openQuoteCardModal(text) {
+      rState.cardQuoteText = text;
+      drawQuoteCard();
+      openSheet("cardSheet");
+    }
+    function setQuoteCardTheme(th) {
+      rState.cardTheme = th;
+      ["navy", "slate", "cream"].forEach(k => document.getElementById(`qc-${k}`)?.classList.toggle("active", k === th));
+      drawQuoteCard();
+    }
+    function drawQuoteCard() {
+      const c = document.getElementById("quoteCanvas");
+      const ctx = c.getContext("2d");
+      const W = 1080, H = 1080;
+      const palettes = {
+        navy:  { bg1: "#0F254A", bg2: "#172554", border: "#D97706", ink: "#F8FAFC", sub: "#FBBF24", brand: "#94A3B8" },
+        slate: { bg1: "#0A0F1C", bg2: "#1E293B", border: "#10B981", ink: "#F8FAFC", sub: "#34D399", brand: "#94A3B8" },
+        cream: { bg1: "#FAF6EE", bg2: "#EFE6D5", border: "#9A4A1C", ink: "#2B2017", sub: "#9A4A1C", brand: "#786454" }
+      };
+      const pal = palettes[rState.cardTheme] || palettes.navy;
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, pal.bg1); grad.addColorStop(1, pal.bg2);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = pal.border; ctx.lineWidth = 4;
+      ctx.strokeRect(56, 56, W - 112, H - 112);
+
+      // Quote mark
+      ctx.fillStyle = pal.sub; ctx.font = "bold 120px Georgia, serif";
+      ctx.fillText("“", 110, 210);
+
+      // Wrapped text
+      ctx.fillStyle = pal.ink;
+      ctx.font = "600 44px 'Noto Sans Ethiopic', Inter, sans-serif";
+      const words = rState.cardQuoteText.split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > 820 && line) { lines.push(line); line = w; }
+        else line = test;
+      }
+      if (line) lines.push(line);
+      const visible = lines.slice(0, 9);
+      let y = 320;
+      visible.forEach(ln => { ctx.fillText(ln, 125, y); y += 68; });
+
+      // Footer Brand (@Arifon_bot)
+      ctx.fillStyle = pal.sub; ctx.font = "700 32px 'Noto Sans Ethiopic', Inter, sans-serif";
+      ctx.fillText(`📖 ${rState.book.title}`, 125, 920);
+      ctx.fillStyle = pal.brand; ctx.font = "600 28px 'JetBrains Mono', monospace";
+      ctx.fillText("✨ ARIFON • @Arifon_bot", 125, 972);
+    }
+    function downloadQuoteCard() {
+      const a = document.createElement("a");
+      a.download = `arifon-quote-${Date.now()}.png`;
+      a.href = document.getElementById("quoteCanvas").toDataURL("image/png");
+      a.click();
+      toast("ምስሉ ወርዷል!");
+    }
+    function shareQuoteCard() {
+      const c = document.getElementById("quoteCanvas");
+      c.toBlob(async blob => {
+        if (navigator.share && blob) {
+          try {
+            const file = new File([blob], "arifon-quote.png", { type: "image/png" });
+            await navigator.share({ files: [file], title: rState.book.title, text: `✨ @Arifon_bot` });
+            return;
+          } catch (_) {}
+        }
+        downloadQuoteCard();
+      });
+    }
+
+    // ---------- Workbook & Tracker Auto-Save ----------
+    function saveWorkbookAns(qid, val, bIdx, total) {
+      const keySuffix = PID || "DEMO";
+      rState.workbook[qid] = val;
+      localStorage.setItem(uKey(`iwb_${keySuffix}`), JSON.stringify(rState.workbook));
+      const ch = rState.book.chapters[rState.activeChapterIdx];
+      const qs = ch?.blocks?.[bIdx]?.questions || [];
+      const filled = qs.filter(q => (rState.workbook[q.id] || "").trim().length > 0).length;
+      const badge = document.getElementById(`wbCount_${bIdx}`);
+      if (badge) badge.innerText = `${filled}/${total} ተሞልቷል`;
+    }
+    function appendWorkbookChip(qid, chip, bIdx, total) {
+      const ta = document.getElementById(`wb_${qid}`); if (!ta) return;
+      const clean = chip.replace(/^\+\s*/, "");
+      ta.value = ta.value.trim() ? `${ta.value.trim()}፣ ${clean}` : clean;
+      saveWorkbookAns(qid, ta.value, bIdx, total);
+    }
+    function toggleTrackerDay(dayId) {
+      rState.trackerDone[dayId] = !rState.trackerDone[dayId];
+      localStorage.setItem(uKey(`itr_${PID || "DEMO"}`), JSON.stringify(rState.trackerDone));
+      renderActiveView();
+    }
+
+    // ---------- Progress Sync (Shares read_progress with index.html Library) ----------
+    function saveReadingProgress() {
+      if (!PID || PID === "DEMO" || !rState.book) return;
+      const total = Math.max(1, (rState.book.chapters || []).length);
+      const prog = JSON.parse(localStorage.getItem(uKey("read_progress")) || "{}");
+      prog[PID] = {
+        pageIdx: rState.activeChapterIdx,
+        totalPages: total,
+        percent: Math.round(((rState.activeChapterIdx + 1) / total) * 100),
+        lastReadAt: new Date().toISOString()
+      };
+      localStorage.setItem(uKey("read_progress"), JSON.stringify(prog));
+      if (authState.uid) fbPatch(`user_data/${authState.uid}`, { readProgress: prog }).catch(() => {});
+    }
+
+    function updateScrollProgress() {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100)));
+      const mins = window._currentChMins || 1;
+      const rem = Math.max(0, Math.ceil(mins * (1 - pct / 100)));
+      document.getElementById("progPct").innerText = `የገጹ ቦታ ${pct}%`;
+      document.getElementById("progLeft").innerText = pct >= 98 ? "✓ ክፍሉ ተጠናቋል" : `ቀሪ ~${rem} ደቂቃ`;
+    }
+    window.addEventListener("scroll", () => {
+      updateScrollProgress();
+      document.getElementById("topbarWrap").classList.toggle("compact", window.scrollY > 40);
+    }, { passive: true });
+
+    // ---------- Display Settings (Aa) & Search & Offline ----------
+    function applyDisplaySettings() {
+      document.body.setAttribute("data-rtheme", rState.theme);
+      ["light", "sepia", "dark"].forEach(k => document.getElementById(`th-${k}`)?.classList.toggle("active", k === rState.theme));
+      ["sans", "serif"].forEach(k => document.getElementById(`fn-${k}`)?.classList.toggle("active", k === rState.fontFace));
+      document.getElementById("boldBtn")?.classList.toggle("active", rState.bold);
+      const body = document.getElementById("readerBody");
+      if (body) {
+        body.style.fontSize = rState.fontSize + "px";
+        body.classList.toggle("font-serif", rState.fontFace === "serif");
+        body.classList.toggle("font-bold", rState.bold);
+      }
+    }
+    function setReaderTheme(th) { rState.theme = th; localStorage.setItem("arifon_reader_theme", th); applyDisplaySettings(); }
+    function setFontFace(ff) { rState.fontFace = ff; localStorage.setItem("arifon_reader_ff", ff); applyDisplaySettings(); }
+    function toggleBold() { rState.bold = !rState.bold; localStorage.setItem("arifon_reader_bold", rState.bold ? "1" : "0"); applyDisplaySettings(); }
+    function changeFontSize(d) {
+      rState.fontSize = Math.min(24, Math.max(14, rState.fontSize + d));
+      localStorage.setItem("arifon_reader_fs", rState.fontSize);
+      applyDisplaySettings();
+    }
+    function runBookSearch(q) {
+      const box = document.getElementById("searchResults");
+      const term = (q || "").trim().toLowerCase();
+      if (!term) { box.innerHTML = ""; return; }
+      const hits = [];
+      (rState.book.chapters || []).forEach((ch, idx) => {
+        if (!rState.unlocked && !ch.free) return;
+        (ch.blocks || []).forEach(b => {
+          const txt = b.text || "";
+          if (txt.toLowerCase().includes(term)) hits.push({ idx, label: ch.label, snippet: txt.slice(0, 110) });
+        });
+      });
+      box.innerHTML = hits.length ? hits.slice(0, 12).map(h => `
+        <div class="saved-quote-item" style="cursor:pointer;" onclick="closeSheet('searchSheet');selectChapter(${h.idx})">
+          <strong style="font-size:0.78rem; color:var(--primary);">${esc(h.label)}</strong>
+          <div style="font-size:0.8rem; margin-top:3px;">${esc(h.snippet)}...</div>
+        </div>`).join("") : `<p style="font-size:0.82rem; color:var(--muted); text-align:center;">ምንም ውጤት አልተገኘም።</p>`;
+    }
+    function saveCurrentBookOffline() {
+      if (!PID || PID === "DEMO" || !rState.unlocked) return toast("መጽሐፉን ከከፈቱ በኋላ Offline ማስቀመጥ ይችላሉ።");
+      try {
+        localStorage.setItem(uKey("off_v_" + PID), JSON.stringify({ interactiveData: rState.book, cachedAt: new Date().toISOString() }));
+        toast("✅ ያለ ኢንተርኔት ለማንበብ ተቀምጧል!");
+        closeSheet("aaSheet");
+      } catch (_) { toast("ማስቀመጥ አልተቻለም።"); }
+    }
+
+    // ---------- Checkout Modal (Real Firebase Order + SMS Paste OR Screenshot) ----------
+    function openCheckoutSheet(lockedName) {
+      const p = rState.product || {};
+      const prof = JSON.parse(localStorage.getItem(uKey("profile")) || "{}");
+      document.getElementById("rcName").value = prof.name || currentUser.first_name || "";
+      document.getElementById("rcPhone").value = prof.phone || "";
+      document.getElementById("rcSmsText").value = "";
+      document.getElementById("rcReceiptPrev").style.display = "none";
+      document.getElementById("rcErr").style.display = "none";
+      rState.rcReceiptBase64 = "";
+
+      document.getElementById("chkTelebirrNum").innerText = rState.settings.telebirrNum || "0948944979";
+      document.getElementById("chkTelebirrName").innerText = rState.settings.telebirrName || "Sora Taju";
+      document.getElementById("chkCbeNum").innerText = rState.settings.cbeNum || "1000649943188";
+      document.getElementById("chkCbeName").innerText = rState.settings.cbeName || "Sora Taju";
+
+      const hasRent = !!(p.allowRent && Number(p.rentPrice) > 0);
+      document.getElementById("chkPlanRow").style.display = hasRent ? "grid" : "none";
+      if (hasRent) {
+        document.getElementById("chkBuyOpt").innerText = `ቋሚ ግዢ (${fmtETB(p.price)})`;
+        document.getElementById("chkRentOpt").innerText = `${p.rentDays || 10} ቀን ኪራይ (${fmtETB(p.rentPrice)})`;
+      }
+      rState._lockedLabel = lockedName || "";
+      setChkPlan("BUY");
+      openSheet("checkoutSheet");
+    }
+    function setChkPlan(plan) {
+      rState.chkPlan = plan;
+      const p = rState.product || {};
+      document.getElementById("chkBuyOpt").classList.toggle("active", plan === "BUY");
+      document.getElementById("chkRentOpt").classList.toggle("active", plan === "RENT");
+      const price = plan === "RENT" ? Number(p.rentPrice || 0) : Number(p.price || 0);
+      document.getElementById("chkBannerInfo").innerHTML =
+        `🔒 <b>«${esc(rState._lockedLabel)}»</b> የተቆለፈ ክፍል ነው። <b>${fmtETB(price)}</b> ከፍለው ደረሰኝ ወይም SMS ሲልኩ አድሚን አረጋግጦ ሙሉ መጽሐፉን ይከፍትልዎታል።`;
+    }
+    function handleRcReceipt(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          let w = img.width, h = img.height, max = 560;
+          if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+          else if (h > max) { w = Math.round(w * max / h); h = max; }
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          rState.rcReceiptBase64 = c.toDataURL("image/jpeg", 0.70);
+          const prev = document.getElementById("rcReceiptPrev");
+          prev.src = rState.rcReceiptBase64; prev.style.display = "block";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    }
+
+    async function submitReaderOrder(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("rcErr"); errBox.style.display = "none";
+      const smsText = document.getElementById("rcSmsText").value.trim();
+      if (!rState.rcReceiptBase64 && !smsText) {
+        errBox.innerText = "እባክዎ የደረሰኝ ስክሪንሾት ይምረጡ ወይም የባንክ/ቴሌብር SMS ጽሑፍ ይለጥፉ።";
+        errBox.style.display = "block";
+        return;
+      }
+      if (PID === "DEMO" || !PID) {
+        rState.unlocked = true;
+        closeSheet("checkoutSheet");
+        toast("🎉 Demo Mode — ሙሉ መጽሐፉ ተከፍቷል!");
+        renderAll();
+        return;
+      }
+      const btn = document.getElementById("rcSubmitBtn");
+      btn.disabled = true; btn.innerText = "በመላክ ላይ...";
+      try {
+        const p = rState.product;
+        const isRent = rState.chkPlan === "RENT";
+        const total = isRent ? Number(p.rentPrice) : Number(p.price);
+        const commission = Math.round(total * PLATFORM_FEE_RATE);
+        const sellerNet = total - commission;
+        const oid = `ARF-${Date.now().toString().slice(-6)}`;
+        const order = {
+          id: oid, productId: p.id, productName: p.name, productType: p.type || "DIGITAL",
+          sellerId: p.sellerId || "ARIFON_ADMIN",
+          sellerAuthUid: p.sellerAuthUid || ADMIN_AUTH_UID,
+          sellerTgId: p.sellerTgId || String(ADMIN_ID),
+          planType: rState.chkPlan, rentDays: isRent ? Number(p.rentDays || 10) : 0,
+          total, platformCommission: commission, sellerNet,
+          customerId: String(currentUser.id), buyerAuthUid: authState.uid || "",
+          customerName: document.getElementById("rcName").value.trim(),
+          phone: document.getElementById("rcPhone").value.trim(),
+          paymentMethod: document.getElementById("rcMethod").value,
+          paymentRef: smsText.slice(0, 240),
+          paymentSms: smsText,
+          paymentReceipt: rState.rcReceiptBase64 || "",
+          paymentStatus: "Pending", accessGranted: false, walletCredited: false,
+          hasInAppBook: true, createdAt: new Date().toISOString()
+        };
+        await fbPut(`orders/${oid}`, order);
+        const prof = JSON.parse(localStorage.getItem(uKey("profile")) || "{}");
+        localStorage.setItem(uKey("profile"), JSON.stringify({ ...prof, name: order.customerName, phone: order.phone }));
+
+        const nid = `NTF-${Date.now()}`;
+        await fbPut(`notifications/${safeKey(ADMIN_AUTH_UID)}/${nid}`, {
+          id: nid, title: `New Payment: ${oid}`,
+          message: `${p.name} • ${fmtETB(total)} (${order.paymentMethod})${smsText ? '\nSMS: ' + smsText.slice(0, 120) : ''}`,
+          read: false, createdAt: new Date().toISOString()
+        }).catch(() => {});
+
+        closeSheet("checkoutSheet");
+        toast("✅ ደረሰኝዎ ተልኳል! አድሚን እንዳረጋገጠ ይከፈታል።");
+        setTimeout(() => {
+          openExternalOrTg(`${getBotDmBase()}?start=paid_${encodeURIComponent(oid)}_${encodeURIComponent(p.id)}`);
+        }, 700);
+      } catch (err) {
+        errBox.innerText = "ስህተት፦ " + err.message; errBox.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.innerText = "✅ ደረሰኝ ላክና መጽሐፉን ክፈት";
+      }
+    }
+
+    function openSheet(id) { document.getElementById(id).classList.add("open"); }
+    function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+
+    initReader();
+  </script>
+</body>
+</html>
