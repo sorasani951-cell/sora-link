@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ARIFON — Admin Interactive Book Builder</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Ethiopic:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -236,7 +237,9 @@
         <div class="card-title">
           <span>📚 1. ነባር ምርት ምረጥ ወይም አዲስ ጀምር</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-gold btn-sm" onclick="loadSampleBook()">✨ ናሙና ጫን («ከቻናል ወደ ዲጂታል ንግድ»)</button>
+            <input type="file" id="importJsonFile" accept=".json" style="display:none;" onchange="handleImportJsonFile(event)" />
+            <button type="button" class="btn btn-accent btn-sm" onclick="document.getElementById('importJsonFile').click()">📂 JSON ፋይል ጫን (Import)</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="loadSampleBook()">✨ ናሙና ጫን</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="resetForNewBook()">+ አዲስ መጽሐፍ</button>
           </div>
         </div>
@@ -486,6 +489,20 @@
     }
 
     // ==================== AUTH ====================
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready(); tg.expand();
+      if (tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(() => { location.href = "index.html"; });
+      }
+    }
+    const safeKey = (s) => String(s || "unknown").replace(/[.#$\[\]\/]/g, "_");
+    function getSharedFbAuthKey() {
+      const uid = tg?.initDataUnsafe?.user?.id || localStorage.getItem("arifon_uid") || "";
+      return uid ? `arifon_${safeKey(uid)}_fb_auth` : "";
+    }
+
     function saveAuth(d) {
       auth.idToken = d.idToken || d.id_token;
       auth.refreshToken = d.refreshToken || d.refresh_token || auth.refreshToken;
@@ -493,7 +510,35 @@
       auth.email = d.email || auth.email;
       auth.expiresAt = Date.now() + (Number(d.expiresIn || d.expires_in || 3600) - 90) * 1000;
       auth.offlineMode = false;
-      localStorage.setItem("arifon_builder_admin_auth", JSON.stringify(auth));
+      const payload = JSON.stringify({
+        idToken: auth.idToken, refreshToken: auth.refreshToken,
+        uid: auth.uid, email: auth.email, isAnon: false, expiresAt: auth.expiresAt
+      });
+      localStorage.setItem("arifon_builder_admin_auth", payload);
+      const sharedKey = getSharedFbAuthKey();
+      if (sharedKey) localStorage.setItem(sharedKey, payload);
+    }
+
+    function findCachedAdminSession() {
+      const keysToCheck = ["arifon_builder_admin_auth"];
+      const sharedKey = getSharedFbAuthKey();
+      if (sharedKey) keysToCheck.push(sharedKey);
+      // Also scan any arifon_*_fb_auth keys stored by index.html
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && /^arifon_.*_fb_auth$/.test(k) && !keysToCheck.includes(k)) {
+          keysToCheck.push(k);
+        }
+      }
+      for (const k of keysToCheck) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || "null");
+          if (parsed && parsed.uid === ADMIN_AUTH_UID && parsed.refreshToken && parsed.isAnon !== true) {
+            return parsed;
+          }
+        } catch (_) {}
+      }
+      return null;
     }
 
     async function ensureAdminToken() {
@@ -1047,6 +1092,36 @@
       const { fullBook } = buildPayloads();
       navigator.clipboard.writeText(JSON.stringify(fullBook, null, 2)).then(() => toast("Full JSON ኮፒ ተደርጓል!"));
     }
+
+    function handleImportJsonFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const bookObj = parsed.interactiveData || parsed;
+          if (!bookObj || !Array.isArray(bookObj.chapters)) {
+            return toast("❌ ትክክለኛ የARIFON Interactive JSON ፋይል አይደለም።");
+          }
+          builderBook = JSON.parse(JSON.stringify(bookObj));
+          document.getElementById("metaTitle").value = bookObj.title || "";
+          document.getElementById("metaSubtitle").value = bookObj.subtitle || "";
+          if (parsed.storeDescription) {
+            document.getElementById("metaDesc").value = parsed.storeDescription;
+          }
+          renderVisualEditor();
+          renderTrackerEditor();
+          refreshJsonTab();
+          switchBuilderTab("tab-publish", document.querySelectorAll(".tab-btn")[3]);
+          toast(`✅ «${bookObj.title}» (${bookObj.chapters.length} ምዕራፎች) ገብቷል — Publish ይንኩ!`);
+        } catch (err) {
+          toast("❌ JSON ማንበብ አልተቻለም፦ " + err.message);
+        }
+      };
+      reader.readAsText(f, "utf-8");
+      e.target.value = "";
+    }
+
     function downloadJsonFile() {
       const { fullBook, safePreview } = buildPayloads();
       const pid = document.getElementById("metaPid").value.trim() || "arifon_book";
@@ -1126,15 +1201,16 @@
       renderTrackerEditor();
     }
 
-    // ==================== BOOT ====================
+    // ==================== BOOT (AUTO-LOGIN FROM INDEX.HTML SESSION) ====================
     (async function boot() {
       try {
-        const cached = JSON.parse(localStorage.getItem("arifon_builder_admin_auth") || "null");
-        if (cached && cached.uid === ADMIN_AUTH_UID && cached.refreshToken) {
-          Object.assign(auth, cached);
+        const cached = findCachedAdminSession();
+        if (cached) {
+          Object.assign(auth, cached, { offlineMode: false });
           await ensureAdminToken();
           showBuilderUI();
           await fetchExistingProducts();
+          toast("✅ Admin Auto-Login ተሳክቷል!");
         }
       } catch (_) {
         localStorage.removeItem("arifon_builder_admin_auth");
