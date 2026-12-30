@@ -458,7 +458,7 @@
     .sheet-content {
       flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none;
       font-family: 'Noto Serif Ethiopic', 'Inter', Georgia, serif;
-      line-height: 1.85; text-align: justify; padding-right: 2px;
+      line-height: 1.85; text-align: left; padding-right: 2px;
     }
     .sheet-content::-webkit-scrollbar { display: none; }
     .sheet-content h4 {
@@ -1472,7 +1472,10 @@
       <div id="adm-withdrawals" class="adm-pane" style="display:none;"><div id="adminWithdrawalsList"></div></div>
       <div id="adm-sellers" class="adm-pane" style="display:none;"><div id="adminSellersList"></div></div>
       <div id="adm-products" class="adm-pane" style="display:none;">
-        <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openProductEditor(null, false)">+ Add Product</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="openProductEditor(null, false)">+ Add Product</button>
+          <a class="btn btn-gold" href="admin_book_builder.html">✨ Interactive Builder</a>
+        </div>
         <div id="adminProductsList"></div>
       </div>
       <div id="adm-sourcing" class="adm-pane" style="display:none;"><div id="adminSourcingList"></div></div>
@@ -3390,7 +3393,7 @@
     }
 
     function getDigitalOpenBtnMeta(p, owned) {
-      const isInApp = owned ? !!owned.hasInAppBook : Number(p?.pageCount || 0) > 0;
+      const isInApp = owned ? (!!owned.hasInAppBook || p?.readerMode === "interactive") : (Number(p?.pageCount || 0) > 0 || p?.readerMode === "interactive");
       if (isInApp) {
         return {
           icon: SVG.book,
@@ -3429,7 +3432,7 @@
       toast(state.lang === "am" ? "📥 ለOffline በማስቀመጥ ላይ..." : "📥 Caching for offline...");
       try {
         const vault = await fbGet(`digital_vault/${pid}`);
-        if (!vault || (!vault.bookText && !(Array.isArray(vault.books) && vault.books.length))) {
+        if (!vault || (!vault.interactiveData && !vault.bookText && !(Array.isArray(vault.books) && vault.books.length))) {
           return toast(state.lang === "am" ? "የጽሑፍ ይዘት አልተገኘም።" : "No text content to cache.");
         }
         localStorage.setItem(uKey("off_v_" + pid), JSON.stringify({ ...vault, cachedAt: new Date().toISOString() }));
@@ -3488,6 +3491,7 @@
       const owned = getOwnedDigitalAccess(pid);
       const p = state.products[pid];
       if (!owned || !p) return;
+      if (p.readerMode === "interactive") { window.location.href = `reader.html?pid=${encodeURIComponent(pid)}`; return; }
       if (Number(p.bundleCount || 0) > 1) { openBundlePicker(owned.orderId, pid, p.name); return; }
       if (owned.hasInAppBook) openBookReader(owned.orderId, pid, p.name);
       else if (owned.digitalUrl) openExternalOrTg(owned.digitalUrl);
@@ -3695,7 +3699,7 @@
                   ? (() => { const m = getDigitalOpenBtnMeta(p, owned); return `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="openOwnedProduct('${esc(p.id)}')">${m.icon}<span>${m.label}</span></button>`; })()
                   : `<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")} — ${fmtETB(p.price)}</span></button>
                      ${hasRent ? `<button class="btn btn-gold" style="padding:12px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'RENT')">${SVG.clock}<span>${p.rentDays||10} ${t("rentDaysWord")} — ${fmtETB(p.rentPrice)}</span></button>` : ''}
-                     ${Number(p.pageCount || 0) > 0 ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`)))
+                     ${(Number(p.pageCount || 0) > 0 || p.readerMode === "interactive") ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`)))
           }
         </div>
 
@@ -3932,7 +3936,7 @@
       toast("Opening...");
       try {
         const vault = await fbGet(`digital_vault/${pid}`);
-        const hasBook = !!(vault && vault.bookText && vault.bookText.trim());
+        const hasBook = !!(p.readerMode === "interactive" || (vault && (vault.interactiveData || (vault.bookText && vault.bookText.trim()))));
         const url = (vault && vault.url) ? vault.url : "";
         const note = (vault && vault.note) ? vault.note : "";
         const now = new Date().toISOString();
@@ -4164,6 +4168,10 @@
 
     async function openFreePreview(prodId) {
       const p = state.products[prodId]; if (!p) return;
+      if (p.readerMode === "interactive") {
+        window.location.href = `reader.html?pid=${encodeURIComponent(prodId)}&mode=preview`;
+        return;
+      }
       toast("Opening preview...");
       try {
         let previewPages = null;
@@ -4192,6 +4200,11 @@
     }
 
     async function openBookReader(orderId, prodId, title, prefetchedVault = null, lockVerified = false) {
+      const prod = state.products[prodId];
+      if (prod && prod.readerMode === "interactive") {
+        window.location.href = `reader.html?pid=${encodeURIComponent(prodId)}`;
+        return;
+      }
       toast("Opening...");
       try {
         if (!lockVerified) {
@@ -4639,7 +4652,7 @@
           isFree: true,
           planType: "FREE",
           expiresAt: "",
-          hasInAppBook: f.hasInAppBook || (prod && Number(prod.pageCount || 0) > 0),
+          hasInAppBook: f.hasInAppBook || (prod && (Number(prod.pageCount || 0) > 0 || prod.readerMode === "interactive")),
           digitalUrl: f.digitalUrl || "",
           digitalNote: f.digitalNote || "",
           addedAt: f.claimedAt || ""
@@ -4653,7 +4666,7 @@
           isFree: false,
           planType: o.planType || "BUY",
           expiresAt: o.expiresAt || "",
-          hasInAppBook: !!o.hasInAppBook,
+          hasInAppBook: !!(o.hasInAppBook || state.products[o.productId]?.readerMode === "interactive"),
           digitalUrl: o.digitalUrl || "",
           digitalNote: o.digitalNote || "",
           addedAt: o.createdAt || ""
@@ -5556,7 +5569,7 @@
         const total = Number(o.total || 0);
         const commission = Number(o.platformCommission ?? Math.round(total * PLATFORM_FEE_RATE));
         const sellerNet = Number(o.sellerNet ?? (total - commission));
-        const patch = { paymentStatus: "Approved", accessGranted: true, expiresAt: exp, digitalUrl: vault.url || "", digitalNote: vault.note || "", hasInAppBook: !!(vault.bookText && vault.bookText.trim()), platformCommission: commission, sellerNet, walletCredited: true, rejectReason: "" };
+        const patch = { paymentStatus: "Approved", accessGranted: true, expiresAt: exp, digitalUrl: vault.url || "", digitalNote: vault.note || "", hasInAppBook: !!(vault.interactiveData || (vault.bookText && vault.bookText.trim())), platformCommission: commission, sellerNet, walletCredited: true, rejectReason: "" };
         await fbPatch(`orders/${oid}`, patch);
 
         // Grant secure server-verified read access to digital_vault for this buyer
