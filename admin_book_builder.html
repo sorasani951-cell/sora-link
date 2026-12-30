@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARIFON — Admin Interactive Book Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Ethiopic:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F7FB;
+      --surface: #FFFFFF;
+      --surface-soft: #EEF2F7;
+      --header-bg: #0F254A;
+      --border: rgba(15, 23, 42, 0.11);
+      --ink: #0F172A;
+      --muted: #64748B;
+      --primary: #1D4ED8;
+      --primary-grad: linear-gradient(135deg, #0F254A 0%, #1D4ED8 100%);
+      --primary-soft: rgba(29, 78, 216, 0.10);
+      --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.13);
+      --gold: #D97706;
+      --gold-soft: rgba(217, 119, 6, 0.13);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Ethiopic', 'Inter', -apple-system, sans-serif;
+      background: var(--bg); color: var(--ink);
+      line-height: 1.55; padding-bottom: 64px;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--header-bg); color: #fff;
+      padding: 12px 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+    }
+    .hdr-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 0.7rem; color: rgba(255,255,255,0.75); }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 16px 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 0.98rem; font-weight: 800; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none; padding: 10px 14px; border-radius: 12px;
+      font-size: 0.82rem; font-weight: 700; font-family: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s, opacity 0.12s; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary-grad); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #F59E0B, #D97706); color: #0F172A; }
+    .btn-soft { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
+    .btn-sm { padding: 6px 11px; font-size: 0.74rem; border-radius: 9px; }
+
+    /* Form Controls */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .fg { margin-bottom: 11px; }
+    .fg label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--ink); font-size: 0.84rem; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: var(--surface); }
+    textarea { resize: vertical; line-height: 1.6; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 6px; background: var(--surface-soft);
+      padding: 5px; border-radius: 14px; margin-bottom: 14px; overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1; padding: 9px 12px; border-radius: 10px; border: none;
+      background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 700;
+      font-family: inherit; cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    /* Badges & Status */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--accent-soft); color: var(--accent); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+
+    /* Chapter & Block Cards */
+    .ch-card {
+      border: 1.5px solid var(--border); border-radius: 15px;
+      background: var(--surface); margin-bottom: 12px; overflow: hidden;
+    }
+    .ch-card-head {
+      background: var(--surface-soft); padding: 11px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .ch-card-body { padding: 13px; }
+    .block-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-left: 4px solid var(--primary); border-radius: 12px;
+      padding: 11px; margin-bottom: 9px;
+    }
+    .block-item.type-quote { border-left-color: var(--gold); }
+    .block-item.type-keys { border-left-color: var(--accent); }
+    .block-item.type-workbook { border-left-color: #7C3AED; }
+    .block-item.type-table { border-left-color: #0EA5E9; }
+    .block-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 8px; font-size: 0.74rem; font-weight: 800; color: var(--muted);
+    }
+
+    .syntax-guide {
+      background: #0F172A; color: #E2E8F0; border-radius: 13px;
+      padding: 12px 14px; font-size: 0.76rem; line-height: 1.7; margin-bottom: 12px;
+    }
+    .syntax-guide code {
+      background: rgba(255,255,255,0.12); color: #38BDF8;
+      padding: 1px 6px; border-radius: 5px; font-family: 'JetBrains Mono', monospace;
+    }
+
+    pre.json-out {
+      background: #0F172A; color: #E2E8F0; border-radius: 13px;
+      padding: 13px; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem; max-height: 360px; overflow: auto;
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    .cover-prev {
+      width: 78px; height: 104px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--border); background: var(--surface-soft); display: none;
+    }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; z-index: 9999; display: none;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.3); text-align: center; max-width: 92vw;
+    }
+    .auth-box { max-width: 430px; margin: 40px auto; }
+    .err-msg {
+      display: none; background: var(--danger-soft); color: var(--danger);
+      padding: 9px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <header>
+    <div class="hdr-inner">
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+          <rect width="64" height="64" rx="14" fill="rgba(255,255,255,0.14)"/>
+          <path d="M32 11L12 49H22L26.5 40.5L32 30L37.5 40.5L42 49H52L32 11Z" fill="#FFFFFF"/>
+          <circle cx="32" cy="43" r="5" fill="#10B981"/>
+        </svg>
+        <div>
+          <div class="brand-title">ARIFON Book Builder</div>
+          <div class="brand-sub">Interactive Edition → Firebase Publisher</div>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <span id="authStatusBadge" class="badge badge-gold">Not Signed In</span>
+        <a href="index.html" class="btn btn-ghost btn-sm">← ወደ ገበያ</a>
+        <button id="btnSignOut" class="btn btn-danger btn-sm" style="display:none;" onclick="adminSignOut()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== ADMIN LOGIN GATE ==================== -->
+    <section id="loginSection" class="auth-box">
+      <div class="card">
+        <h2 style="font-size:1.12rem; margin-bottom:4px;">🔐 ARIFON Admin መግቢያ</h2>
+        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
+          ቀጥታ ወደ Firebase (<span class="mono">products / digital_previews / digital_vault</span>) ለመጫን በAdmin Email ይግቡ።
+        </p>
+        <form onsubmit="handleAdminSignIn(event)">
+          <div class="fg">
+            <label>Admin Email *</label>
+            <input type="email" id="admEmail" placeholder="admin@gmail.com" required />
+          </div>
+          <div class="fg">
+            <label>Password *</label>
+            <input type="password" id="admPass" placeholder="••••••••" required />
+          </div>
+          <div id="loginErr" class="err-msg"></div>
+          <button type="submit" id="btnLogin" class="btn btn-primary" style="width:100%;">ግባና Builder-ኡን ክፈት</button>
+        </form>
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); text-align:center;">
+          <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="enterOfflineJsonMode()">
+            ወይም ያለ Login (JSON ብቻ ለማዘጋጀት) ቀጥል →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BUILDER WORKSPACE ==================== -->
+    <section id="builderSection" style="display:none;">
+      <!-- Top Loader Bar: Load Existing Product or New -->
+      <div class="card">
+        <div class="card-title">
+          <span>📚 1. ነባር ምርት ምረጥ ወይም አዲስ ጀምር</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-gold btn-sm" onclick="loadSampleBook()">✨ ናሙና ጫን («ከቻናል ወደ ዲጂታል ንግድ»)</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="resetForNewBook()">+ አዲስ መጽሐፍ</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="existingProdSelect" style="flex:1; min-width:220px;">
+            <option value="">-- ከFirebase ነባር ምርት ለማሻሻል ምረጥ --</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" onclick="loadSelectedProduct()">📥 ጫን (Load)</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="fetchExistingProducts()">↻ አድስ</button>
+        </div>
+      </div>
+
+      <!-- Product Metadata Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>🏷️ 2. የመጽሐፉ ዋና መረጃ (Storefront Metadata)</span>
+          <span class="badge badge-blue mono" id="pidDisplayBadge">NEW</span>
+        </div>
+        <div class="grid-3">
+          <div class="fg">
+            <label>Product ID (ባዶ ከሆነ ራሱ ይፈጥራል)</label>
+            <input type="text" id="metaPid" class="mono" placeholder="PRD-XXXXXX" oninput="updatePidBadge()" />
+          </div>
+          <div class="fg">
+            <label>የመጽሐፉ ርዕስ (Title) *</label>
+            <input type="text" id="metaTitle" placeholder="ከቻናል ወደ ዲጂታል ንግድ" oninput="syncTitleFromMeta()" />
+          </div>
+          <div class="fg">
+            <label>ንዑስ ርዕስ (Subtitle)</label>
+            <input type="text" id="metaSubtitle" placeholder="በTelegram ታዳሚ መገንባትና ዲጂታል ሽያጭ..." />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="fg">
+            <label>ምድብ (Category)</label>
+            <select id="metaCategory">
+              <option value="E-books">E-books</option>
+              <option value="Study Notes">Study Notes</option>
+              <option value="Poetry">Poetry</option>
+              <option value="Courses">Courses</option>
+              <option value="Templates">Templates</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>ዋጋ (ETB — 0 ከሆነ ነጻ)</label>
+            <input type="number" id="metaPrice" value="199" min="0" />
+          </div>
+          <div class="fg">
+            <label>ደራሲ / ሻጭ (@handle)</label>
+            <input type="text" id="metaCreator" value="@arifon" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="fg">
+            <label>ኪራይ አማራጭ (Allow Rent)</label>
+            <select id="metaAllowRent" onchange="document.getElementById('rentFieldsWrap').style.display=this.value==='true'?'grid':'none'">
+              <option value="false">አይ (ቋሚ ግዢ ብቻ)</option>
+              <option value="true">አዎ (ኪራይ ይኑረው)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>ሁኔታ (Status)</label>
+            <select id="metaStatus">
+              <option value="PUBLISHED">PUBLISHED (ይታይ)</option>
+              <option value="PAUSED">PAUSED (ተደብቆ ይቆይ)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Cover ፎቶ (Upload ወይም URL)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="file" id="metaCoverFile" accept="image/*" onchange="handleCoverUpload(event)" />
+              <img id="metaCoverPrev" class="cover-prev" />
+            </div>
+          </div>
+        </div>
+
+        <div id="rentFieldsWrap" class="grid-2" style="display:none;">
+          <div class="fg"><label>የኪራይ ዋጋ (ETB)</label><input type="number" id="metaRentPrice" value="79" min="0" /></div>
+          <div class="fg"><label>የኪራይ ቀናት</label><input type="number" id="metaRentDays" value="10" min="1" /></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="fg">
+            <label>የመደብር መግለጫ (Store Description)</label>
+            <textarea id="metaDesc" rows="2" placeholder="ገዢው ከመክፈቱ በፊት የሚያየው አጭር መግለጫ..."></textarea>
+          </div>
+          <div class="fg">
+            <label>ተጨማሪ የPDF / ፋይል ሊንክ (Optional — ለVault)</label>
+            <input type="text" id="metaVaultUrl" placeholder="https://t.me/Arifon_bot?start=pdf_..." style="margin-bottom:7px;" />
+            <input type="text" id="metaCoverUrl" placeholder="ወይም Cover Image URL (https://...)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchBuilderTab('tab-auto', this)">⚡ 1. ፈጣን Text-to-JSON (Auto)</button>
+        <button class="tab-btn" onclick="switchBuilderTab('tab-visual', this)">🧱 2. ምዕራፎች &amp; ወርክቡክ Editor</button>
+        <button class="tab-btn" onclick="switchBuilderTab('tab-tracker', this)">📋 3. የ7/30 ቀን ዕቅድ</button>
+        <button class="tab-btn" onclick="switchBuilderTab('tab-publish', this)">🚀 4. JSON &amp; Publish</button>
+      </div>
+
+      <!-- TAB 1: FAST AUTO-PARSER -->
+      <div id="tab-auto" class="pane active">
+        <div class="card">
+          <div class="card-title">
+            <span>⚡ ሙሉ የመጽሐፍ ጽሑፍ እዚህ ለጥፈው በ1 ንክኪ ወደ Interactive ቀይር</span>
+          </div>
+          <div class="syntax-guide">
+            <b>ቀላል ምልክቶች (Auto-Format)፦</b><br/>
+            • <code># ስለ መጽሐፉ</code> ወይም <code># ምዕራፍ 1 ፡ ርዕስ</code> → አዲስ ምዕራፍ ይከፍታል<br/>
+            • <code>## ንዑስ ርዕስ</code> → ባለ መስመር ንዑስ ርዕስ (Subhead)<br/>
+            • <code>&gt; ጥቅስ | ደራሲ</code> → የጥቅስ ሳጥን (Quote Callout + Quote Card)<br/>
+            • <code>| ዓምድ 1 | ዓምድ 2</code> → የተዋበ ሠንጠረዥ (Table)<br/>
+            • <code>* ነጥብ</code> → የምዕራፉ ቁልፍ ነጥቦች (Key Takeaways)<br/>
+            • <code>? ጥያቄ | + ምርጫ 1 | + ምርጫ 2</code> → 1-Tap ወርክቡክ (Interactive Workbook)
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="fg" style="margin-bottom:0;">
+              <label>ስንት የመጀመሪያ ምዕራፎች በነጻ ይታዩ? (Free Preview Cutoff)</label>
+              <input type="number" id="freeCutoffCount" value="2" min="0" max="20" />
+            </div>
+            <div class="fg" style="margin-bottom:0; display:flex; align-items:flex-end;">
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="parseRawTextToChapters()">⚡ ወደ Interactive ምዕራፎች ቀይር →</button>
+            </div>
+          </div>
+
+          <textarea id="rawBookInput" rows="14" placeholder="# ስለ መጽሐፉ
+ይህ መጽሐፍ...
+
+> «ዲጂታል ንግድ የሚጀምረው...» | ARIFON Edition
+
+# ምዕራፍ 1 ፡ ሊንክ መለጠፍ ለምን አይሸጥም?
+## ዋናው እውነታ
+ብዙ ጀማሪ ሻጮች...
+
+? 1. ዛሬ የምታተኩርበት 1 ታዳሚ ማን ነው? | + የዩኒቨርሲቲ ተማሪዎች | + ጀማሪ ሻጮች
+
+* አንድ ታዳሚ ምረጥ
+* ነጻ ናሙና አጋራ"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 2: VISUAL CHAPTERS & BLOCKS EDITOR -->
+      <div id="tab-visual" class="pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:0.95rem;">ምዕራፎች (<span id="chapterCountLbl">0</span>)</strong>
+            <div style="font-size:0.74rem; color:var(--muted);">የነጻ (🆓) እና የተቆለፈ (🔒) ምርጫውን በእያንዳንዱ ምዕራፍ ላይ መቀየር ይችላሉ።</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addChapter()">+ አዲስ ምዕራፍ ጨምር</button>
+        </div>
+        <div id="chaptersContainer"></div>
+      </div>
+
+      <!-- TAB 3: OPTIONAL 7/30-DAY TRACKER -->
+      <div id="tab-tracker" class="pane">
+        <div class="card">
+          <div class="card-title">
+            <span>📋 አማራጭ የተግባር መርሐ ግብር (7-Day / 30-Day Tracker)</span>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; cursor:pointer;">
+              <input type="checkbox" id="trackerEnabled" onchange="toggleTrackerState()" />
+              <span>በዚህ መጽሐፍ ውስጥ ይካተት</span>
+            </label>
+          </div>
+          <div id="trackerEditorBody" style="display:none;">
+            <div class="grid-2">
+              <div class="fg">
+                <label>የዕቅዱ ርዕስ</label>
+                <input type="text" id="trackerTitle" placeholder="📋 የ7 ቀን የመጀመሪያ ሽያጭ ዕቅድ" oninput="builderBook.tracker.title=this.value" />
+              </div>
+              <div class="fg">
+                <label>መዳረሻ (Access)</label>
+                <select id="trackerFree" onchange="builderBook.tracker.free=(this.value==='true')">
+                  <option value="false">🔒 የተቆለፈ (ከግዢ በኋላ የሚከፈት)</option>
+                  <option value="true">🆓 ነጻ (ለሁሉም ክፍት)</option>
+                </select>
+              </div>
+            </div>
+            <div id="trackerDaysList"></div>
+            <button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="addTrackerDay()">+ ቀን ጨምር (Add Day)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: JSON & PUBLISH TO FIREBASE -->
+      <div id="tab-publish" class="pane">
+        <div class="card" style="border-color:var(--primary);">
+          <div class="card-title">
+            <span>🚀 ወደ ARIFON Firebase ጫን (Publish)</span>
+            <span id="publishSummaryBadge" class="badge badge-green">Ready</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
+            ሲጭኑ በአንድ ጊዜ 3 ቦታ ይቀመጣል፦<br/>
+            1. <code class="mono">products/{pid}</code> — <code>readerMode: "interactive"</code> + ሽፋን + ዋጋ<br/>
+            2. <code class="mono">digital_previews/{pid}/interactivePreview</code> — ነጻ ምዕራፎች ብቻ (የተቆለፉት ይዘታቸው ተደብቆ)<br/>
+            3. <code class="mono">digital_vault/{pid}/interactiveData</code> — ሙሉ መጽሐፍ + ወርክቡክ + ዕቅድ (በ<code>access_grants</code> የተጠበቀ)
+          </p>
+          <div id="publishResultBox" style="display:none; background:var(--accent-soft); border:1px solid var(--accent); border-radius:13px; padding:12px; margin-bottom:12px; font-size:0.82rem;"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnPublishFirebase" class="btn btn-accent" style="flex:1; min-width:210px;" onclick="publishToFirebase()">🚀 ወደ Firebase ጫን (Publish Now)</button>
+            <button type="button" class="btn btn-soft" onclick="downloadJsonFile()">📥 JSON አውርድ</button>
+            <button type="button" class="btn btn-soft" onclick="copyFullJson()">📋 Full JSON ኮፒ</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>🔒 digital_vault (Full InteractiveData)</span></div>
+            <pre id="jsonFullPreview" class="json-out"></pre>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>🆓 digital_previews (Safe Public Preview)</span></div>
+            <pre id="jsonSafePreview" class="json-out"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DB_BASE = "https://sora-link-90ffc-default-rtdb.firebaseio.com/arifon";
+    const FIREBASE_API_KEY = "AIzaSyAYd-r2vXBgHOgymi-1cd07ljewM-IZwr0";
+    const ADMIN_AUTH_UID = "rD2XXMRnLqgw3qmJEeUIQO2kA3P2";
+    const ADMIN_ID = 8356035160;
+
+    const auth = { idToken: null, refreshToken: null, uid: null, email: null, expiresAt: 0, offlineMode: false };
+    let existingProducts = {};
+    let loadedOriginalProduct = null;
+    let uploadedCoverBase64 = "";
+
+    let builderBook = {
+      title: "",
+      subtitle: "",
+      chapters: [],
+      tracker: null
+    };
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.innerText = msg; el.style.display = "block";
+      clearTimeout(window._bt); window._bt = setTimeout(() => el.style.display = "none", 2800);
+    }
+
+    // ==================== AUTH ====================
+    function saveAuth(d) {
+      auth.idToken = d.idToken || d.id_token;
+      auth.refreshToken = d.refreshToken || d.refresh_token || auth.refreshToken;
+      auth.uid = d.localId || d.user_id || auth.uid;
+      auth.email = d.email || auth.email;
+      auth.expiresAt = Date.now() + (Number(d.expiresIn || d.expires_in || 3600) - 90) * 1000;
+      auth.offlineMode = false;
+      localStorage.setItem("arifon_builder_admin_auth", JSON.stringify(auth));
+    }
+
+    async function ensureAdminToken() {
+      if (auth.offlineMode) return null;
+      if (auth.idToken && Date.now() < auth.expiresAt) return auth.idToken;
+      if (auth.refreshToken) {
+        const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+          method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(auth.refreshToken)}`
+        });
+        const d = await r.json();
+        if (r.ok && d.id_token) { saveAuth(d); return auth.idToken; }
+      }
+      throw new Error("Admin session expired. Please sign in again.");
+    }
+
+    async function handleAdminSignIn(e) {
+      e.preventDefault();
+      const err = document.getElementById("loginErr"); err.style.display = "none";
+      const btn = document.getElementById("btnLogin"); btn.disabled = true; btn.innerText = "በማረጋገጥ ላይ...";
+      try {
+        const email = document.getElementById("admEmail").value.trim().toLowerCase();
+        const password = document.getElementById("admPass").value;
+        const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d?.error?.message || "Login failed");
+        if (d.localId !== ADMIN_AUTH_UID) throw new Error("ይህ አካውንት የARIFON Admin ፈቃድ የለውም።");
+        saveAuth(d);
+        showBuilderUI();
+        await fetchExistingProducts();
+        toast("Admin Verified!");
+      } catch (ex) {
+        err.innerText = ex.message; err.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.innerText = "ግባና Builder-ኡን ክፈት";
+      }
+    }
+
+    function enterOfflineJsonMode() {
+      auth.offlineMode = true;
+      showBuilderUI();
+      toast("Offline JSON Mode — Firebase ሳይገቡ JSON ማዘጋጀት ይችላሉ");
+    }
+
+    function adminSignOut() {
+      localStorage.removeItem("arifon_builder_admin_auth");
+      location.reload();
+    }
+
+    function showBuilderUI() {
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("builderSection").style.display = "block";
+      const badge = document.getElementById("authStatusBadge");
+      const outBtn = document.getElementById("btnSignOut");
+      if (auth.offlineMode) {
+        badge.className = "badge badge-gold"; badge.innerText = "Offline JSON Mode";
+        outBtn.style.display = "inline-flex"; outBtn.innerText = "Sign In";
+        document.getElementById("btnPublishFirebase").disabled = true;
+        document.getElementById("btnPublishFirebase").innerText = "🔒 ለPublish በAdmin ይግቡ";
+      } else {
+        badge.className = "badge badge-green"; badge.innerText = "Admin Connected";
+        outBtn.style.display = "inline-flex"; outBtn.innerText = "Sign Out";
+      }
+    }
+
+    // ==================== FIREBASE HELPERS ====================
+    async function fbGet(path) {
+      const tok = await ensureAdminToken();
+      const url = `${DB_BASE}/${path}.json${tok ? '?auth=' + encodeURIComponent(tok) : ''}`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`GET ${path} HTTP ${r.status}`);
+      return (await r.json()) || {};
+    }
+    async function fbPut(path, data) {
+      const tok = await ensureAdminToken();
+      const r = await fetch(`${DB_BASE}/${path}.json?auth=${encodeURIComponent(tok)}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error(`PUT ${path} HTTP ${r.status}`);
+      return r.json();
+    }
+    async function fbPatch(path, data) {
+      const tok = await ensureAdminToken();
+      const r = await fetch(`${DB_BASE}/${path}.json?auth=${encodeURIComponent(tok)}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error(`PATCH ${path} HTTP ${r.status}`);
+      return r.json();
+    }
+
+    async function fetchExistingProducts() {
+      if (auth.offlineMode) return;
+      try {
+        existingProducts = await fbGet("products");
+        const sel = document.getElementById("existingProdSelect");
+        const list = Object.values(existingProducts).filter(p => p && !p.archived && p.type !== "PHYSICAL" && p.type !== "SERVICE")
+          .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        sel.innerHTML = `<option value="">-- ከFirebase ነባር ምርት ምረጥ (${list.length}) --</option>` +
+          list.map(p => `<option value="${esc(p.id)}">${p.readerMode === 'interactive' ? '✨ ' : ''}${esc(p.name)} (${esc(p.id)}) — ${p.price || 0} ETB</option>`).join("");
+      } catch (e) { toast("Products load error: " + e.message); }
+    }
+
+    async function loadSelectedProduct() {
+      const pid = document.getElementById("existingProdSelect").value;
+      if (!pid || !existingProducts[pid]) return toast("መጀመሪያ ከዝርዝሩ ምርት ይምረጡ");
+      const p = existingProducts[pid];
+      loadedOriginalProduct = p;
+      document.getElementById("metaPid").value = p.id;
+      document.getElementById("metaTitle").value = p.name || "";
+      document.getElementById("metaCategory").value = p.category || "E-books";
+      document.getElementById("metaPrice").value = p.price || 0;
+      document.getElementById("metaCreator").value = p.creator || "@arifon";
+      document.getElementById("metaAllowRent").value = p.allowRent ? "true" : "false";
+      document.getElementById("rentFieldsWrap").style.display = p.allowRent ? "grid" : "none";
+      document.getElementById("metaRentPrice").value = p.rentPrice || 0;
+      document.getElementById("metaRentDays").value = p.rentDays || 10;
+      document.getElementById("metaStatus").value = p.status || "PUBLISHED";
+      document.getElementById("metaDesc").value = p.description || "";
+      document.getElementById("metaCoverUrl").value = p.coverUrl || "";
+      uploadedCoverBase64 = (p.images && p.images[0]) || "";
+      const prev = document.getElementById("metaCoverPrev");
+      if (uploadedCoverBase64 || p.coverUrl) { prev.src = uploadedCoverBase64 || p.coverUrl; prev.style.display = "block"; }
+      else prev.style.display = "none";
+      updatePidBadge();
+
+      try {
+        const vault = await fbGet(`digital_vault/${pid}`);
+        document.getElementById("metaVaultUrl").value = vault.url || "";
+        if (vault.interactiveData) {
+          builderBook = JSON.parse(JSON.stringify(vault.interactiveData));
+          document.getElementById("metaSubtitle").value = builderBook.subtitle || "";
+          renderVisualEditor();
+          renderTrackerEditor();
+          toast("✅ Interactive ዳታው ከFirebase ተጭኗል!");
+        } else if (vault.bookText) {
+          document.getElementById("rawBookInput").value = vault.bookText;
+          toast("📄 ነባሩ bookText ወደ Auto-Parser ተጭኗል — «ቀይር» ይንኩ!");
+        } else {
+          toast("ምርቱ ተጭኗል — አሁን ይዘቱን ያስገቡ።");
+        }
+      } catch (e) { toast("Vault load error: " + e.message); }
+    }
+
+    function resetForNewBook() {
+      loadedOriginalProduct = null;
+      uploadedCoverBase64 = "";
+      document.getElementById("existingProdSelect").value = "";
+      document.getElementById("metaPid").value = "";
+      document.getElementById("metaTitle").value = "";
+      document.getElementById("metaSubtitle").value = "";
+      document.getElementById("metaPrice").value = 199;
+      document.getElementById("metaDesc").value = "";
+      document.getElementById("metaVaultUrl").value = "";
+      document.getElementById("metaCoverUrl").value = "";
+      document.getElementById("metaCoverPrev").style.display = "none";
+      document.getElementById("rawBookInput").value = "";
+      builderBook = { title: "", subtitle: "", chapters: [], tracker: null };
+      updatePidBadge();
+      renderVisualEditor();
+      renderTrackerEditor();
+      toast("ለአዲስ መጽሐፍ ዝግጁ ነው!");
+    }
+
+    function updatePidBadge() {
+      const v = document.getElementById("metaPid").value.trim();
+      document.getElementById("pidDisplayBadge").innerText = v || "AUTO-ID";
+    }
+    function syncTitleFromMeta() {
+      builderBook.title = document.getElementById("metaTitle").value.trim();
+    }
+
+    function handleCoverUpload(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          let w = img.width, h = img.height, max = 540;
+          if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+          else if (h > max) { w = Math.round(w * max / h); h = max; }
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          uploadedCoverBase64 = c.toDataURL("image/jpeg", 0.72);
+          const prev = document.getElementById("metaCoverPrev");
+          prev.src = uploadedCoverBase64; prev.style.display = "block";
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    // ==================== AUTO-PARSER (PLAIN TEXT -> INTERACTIVE JSON) ====================
+    function parseRawTextToChapters() {
+      const raw = document.getElementById("rawBookInput").value.trim();
+      if (!raw) return toast("መጀመሪያ የመጽሐፉን ጽሑፍ እዚህ ይለጥፉ!");
+      const freeCutoff = Math.max(0, Number(document.getElementById("freeCutoffCount").value || 0));
+      const lines = raw.split(/\r?\n/);
+
+      const chapters = [];
+      let cur = null;
+      let pendingKeys = [];
+      let pendingWb = [];
+      let pendingTable = [];
+
+      const flushPending = () => {
+        if (!cur) return;
+        if (pendingTable.length >= 2) {
+          cur.blocks.push({ type: "table", headers: pendingTable[0], rows: pendingTable.slice(1) });
+          pendingTable = [];
+        } else if (pendingTable.length === 1) {
+          cur.blocks.push({ type: "p", text: pendingTable[0].join(" — ") });
+          pendingTable = [];
+        }
+        if (pendingKeys.length) {
+          cur.blocks.push({ type: "keys", title: "🔑 የምዕራፉ ቁልፍ", items: [...pendingKeys] });
+          pendingKeys = [];
+        }
+        if (pendingWb.length) {
+          cur.blocks.push({ type: "workbook", title: "✍️ የአንተ የተግባር መልስ (ይሙሉት)", questions: [...pendingWb] });
+          pendingWb = [];
+        }
+      };
+
+      const startNewChapter = (heading) => {
+        flushPending();
+        const idx = chapters.length;
+        let label = `ምዕራፍ ${idx + 1}`;
+        if (idx === 0 && /ስለ|መግቢያ|intro/i.test(heading)) label = heading.slice(0, 18);
+        else {
+          const m = heading.match(/^(ምዕራፍ\s*\d+)/);
+          if (m) label = m[1];
+        }
+        cur = { id: `ch_${idx + 1}`, label, title: heading, free: idx < freeCutoff, blocks: [] };
+        chapters.push(cur);
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) { flushPending(); continue; }
+
+        if (line.startsWith("# ") || (!line.startsWith("##") && /^ምዕራፍ\s+\d+/.test(line))) {
+          startNewChapter(line.replace(/^#+\s*/, "").trim());
+          continue;
+        }
+        if (!cur) startNewChapter(document.getElementById("metaTitle").value.trim() || "ምዕራፍ 1");
+
+        if (line.startsWith("|")) {
+          const cells = line.split("|").map(c => c.trim()).filter(Boolean);
+          if (cells.length && !cells.every(c => /^[-:]+$/.test(c))) pendingTable.push(cells);
+          continue;
+        } else if (pendingTable.length) { flushPending(); }
+
+        if (line.startsWith("* ") || line.startsWith("• ") || line.startsWith("- ")) {
+          pendingKeys.push(line.replace(/^[*•\-]\s*/, "").trim());
+          continue;
+        } else if (pendingKeys.length) { flushPending(); }
+
+        if (line.startsWith("? ")) {
+          const parts = line.slice(2).split("|").map(s => s.trim()).filter(Boolean);
+          const qLabel = parts[0] || "ጥያቄ";
+          const chips = parts.slice(1).map(c => c.startsWith("+") ? c : `+ ${c}`);
+          pendingWb.push({ id: `${cur.id}_q${pendingWb.length + 1}`, label: qLabel, chips });
+          continue;
+        } else if (pendingWb.length) { flushPending(); }
+
+        if (line.startsWith("## ")) {
+          cur.blocks.push({ type: "subhead", text: line.replace(/^#+\s*/, "").trim() });
+        } else if (line.startsWith(">")) {
+          const parts = line.replace(/^>\s*/, "").split("|").map(s => s.trim());
+          cur.blocks.push({ type: "quote", text: parts[0], author: parts[1] || "" });
+        } else {
+          const isFirstPara = !cur.blocks.some(b => b.type === "p");
+          cur.blocks.push({ type: "p", text: line, dropcap: isFirstPara });
+        }
+      }
+      flushPending();
+
+      builderBook.title = document.getElementById("metaTitle").value.trim() || (chapters[0]?.title || "ARIFON Book");
+      builderBook.subtitle = document.getElementById("metaSubtitle").value.trim();
+      builderBook.chapters = chapters;
+
+      renderVisualEditor();
+      switchBuilderTab("tab-visual", document.querySelectorAll(".tab-btn")[1]);
+      toast(`✅ ${chapters.length} ምዕራፎች በተሳካ ሁኔታ ተቀይረዋል!`);
+    }
+
+    // ==================== VISUAL CHAPTERS EDITOR ====================
+    function renderVisualEditor() {
+      const box = document.getElementById("chaptersContainer");
+      document.getElementById("chapterCountLbl").innerText = builderBook.chapters.length;
+      if (!builderBook.chapters.length) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); padding:28px;">ገና ምንም ምዕራፍ የለም — በ«ፈጣን Text-to-JSON» ይለጥፉ ወይም «+ አዲስ ምዕራፍ» ይንኩ።</div>`;
+        return;
+      }
+      box.innerHTML = builderBook.chapters.map((ch, cIdx) => `
+        <div class="ch-card">
+          <div class="ch-card-head">
+            <div style="display:flex; gap:8px; align-items:center; flex:1; min-width:200px;">
+              <span class="badge ${ch.free ? 'badge-green' : 'badge-gold'}">${ch.free ? '🆓 ነጻ' : '🔒 የተቆለፈ'}</span>
+              <input type="text" value="${esc(ch.label)}" style="width:120px; padding:6px 8px;" placeholder="ምዕራፍ 1" oninput="builderBook.chapters[${cIdx}].label=this.value" />
+              <input type="text" value="${esc(ch.title)}" style="flex:1; padding:6px 8px;" placeholder="የምዕራፉ ሙሉ ርዕስ" oninput="builderBook.chapters[${cIdx}].title=this.value" />
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="toggleChapterFree(${cIdx})">${ch.free ? '🔒 ቆልፍ' : '🆓 ነጻ አድርግ'}</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteChapter(${cIdx})">✕</button>
+            </div>
+          </div>
+          <div class="ch-card-body">
+            ${(ch.blocks || []).map((b, bIdx) => renderBlockEditor(cIdx, bIdx, b)).join("")}
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+              <button type="button" class="btn btn-soft btn-sm" onclick="addBlock(${cIdx}, 'p')">+ አንቀጽ</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="addBlock(${cIdx}, 'subhead')">+ ንዑስ ርዕስ</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="addBlock(${cIdx}, 'quote')">+ ጥቅስ</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="addBlock(${cIdx}, 'table')">+ ሠንጠረዥ</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="addBlock(${cIdx}, 'keys')">+ ቁልፍ ነጥቦች</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="addBlock(${cIdx}, 'workbook')">+ 1-Tap ወርክቡክ</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderBlockEditor(cIdx, bIdx, b) {
+      const labels = { p: "¶ አንቀጽ (Paragraph)", subhead: "📌 ንዑስ ርዕስ (Subhead)", quote: "❝ ጥቅስ (Quote)", table: "📊 ሠንጠረዥ (Table)", keys: "🔑 ቁልፍ ነጥቦች (Key Takeaways)", workbook: "✍️ 1-Tap ወርክቡክ (Workbook)" };
+      let inner = "";
+      if (b.type === "p") {
+        inner = `
+          <textarea rows="2" oninput="builderBook.chapters[${cIdx}].blocks[${bIdx}].text=this.value">${esc(b.text || "")}</textarea>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; color:var(--muted); margin-top:5px;">
+            <input type="checkbox" ${b.dropcap ? "checked" : ""} onchange="builderBook.chapters[${cIdx}].blocks[${bIdx}].dropcap=this.checked" />
+            የመጀመሪያውን ፊደል በትልቁ አድምቅ (Drop Cap)
+          </label>`;
+      } else if (b.type === "subhead") {
+        inner = `<input type="text" value="${esc(b.text || "")}" oninput="builderBook.chapters[${cIdx}].blocks[${bIdx}].text=this.value" />`;
+      } else if (b.type === "quote") {
+        inner = `
+          <textarea rows="2" placeholder="ጥቅሱ..." oninput="builderBook.chapters[${cIdx}].blocks[${bIdx}].text=this.value">${esc(b.text || "")}</textarea>
+          <input type="text" style="margin-top:6px;" value="${esc(b.author || "")}" placeholder="ምንጭ / ደራሲ (አማራጭ)" oninput="builderBook.chapters[${cIdx}].blocks[${bIdx}].author=this.value" />`;
+      } else if (b.type === "keys") {
+        inner = `<textarea rows="3" placeholder="በየመስመሩ 1 ቁልፍ ነጥብ..." oninput="builderBook.chapters[${cIdx}].blocks[${bIdx}].items=this.value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean)">${esc((b.items || []).join("\n"))}</textarea>`;
+      } else if (b.type === "table") {
+        const lines = [(b.headers || []).join(" | "), ...(b.rows || []).map(r => r.join(" | "))].join("\n");
+        inner = `<textarea rows="3" placeholder="ዓምድ 1 | ዓምድ 2&#10;መስመር 1 | መልስ 1" oninput="updateTableBlock(${cIdx}, ${bIdx}, this.value)">${esc(lines)}</textarea>`;
+      } else if (b.type === "workbook") {
+        const lines = (b.questions || []).map(q => [q.label, ...(q.chips || [])].join(" | ")).join("\n");
+        inner = `<textarea rows="3" placeholder="ጥያቄ | + ምርጫ 1 | + ምርጫ 2" oninput="updateWbBlock(${cIdx}, ${bIdx}, this.value)">${esc(lines)}</textarea>`;
+      }
+      return `
+        <div class="block-item type-${esc(b.type)}">
+          <div class="block-head">
+            <span>${labels[b.type] || b.type}</span>
+            <button type="button" class="btn btn-danger btn-sm" style="padding:3px 8px;" onclick="deleteBlock(${cIdx}, ${bIdx})">✕</button>
+          </div>
+          ${inner}
+        </div>`;
+    }
+
+    function updateTableBlock(cIdx, bIdx, val) {
+      const rows = val.split(/\r?\n/).map(l => l.split("|").map(c => c.trim()).filter(Boolean)).filter(r => r.length);
+      builderBook.chapters[cIdx].blocks[bIdx].headers = rows[0] || [];
+      builderBook.chapters[cIdx].blocks[bIdx].rows = rows.slice(1);
+    }
+    function updateWbBlock(cIdx, bIdx, val) {
+      const chId = builderBook.chapters[cIdx].id;
+      const qs = val.split(/\r?\n/).map((l, idx) => {
+        const parts = l.split("|").map(s => s.trim()).filter(Boolean);
+        if (!parts.length) return null;
+        return { id: `${chId}_q${idx + 1}`, label: parts[0], chips: parts.slice(1).map(c => c.startsWith("+") ? c : `+ ${c}`) };
+      }).filter(Boolean);
+      builderBook.chapters[cIdx].blocks[bIdx].questions = qs;
+    }
+
+    function addChapter() {
+      const idx = builderBook.chapters.length;
+      builderBook.chapters.push({ id: `ch_${idx + 1}`, label: `ምዕራፍ ${idx + 1}`, title: `ምዕራፍ ${idx + 1}`, free: idx === 0, blocks: [{ type: "p", text: "", dropcap: true }] });
+      renderVisualEditor();
+    }
+    function toggleChapterFree(cIdx) {
+      builderBook.chapters[cIdx].free = !builderBook.chapters[cIdx].free;
+      renderVisualEditor();
+    }
+    function deleteChapter(cIdx) {
+      builderBook.chapters.splice(cIdx, 1);
+      renderVisualEditor();
+    }
+    function addBlock(cIdx, type) {
+      const defaults = {
+        p: { type: "p", text: "", dropcap: false },
+        subhead: { type: "subhead", text: "" },
+        quote: { type: "quote", text: "", author: "" },
+        table: { type: "table", headers: ["ስህተት", "መፍትሔ"], rows: [["ምሳሌ 1", "መፍትሔ 1"]] },
+        keys: { type: "keys", title: "🔑 የምዕራፉ ቁልፍ", items: ["ዋና ነጥብ 1"] },
+        workbook: { type: "workbook", title: "✍️ የአንተ የተግባር መልስ (ይሙሉት)", questions: [{ id: `q_${Date.now()}`, label: "1. ዛሬ የምትወስደው 1 እርምጃ?", chips: ["+ ምርጫ 1", "+ ምርጫ 2"] }] }
+      };
+      builderBook.chapters[cIdx].blocks.push(defaults[type]);
+      renderVisualEditor();
+    }
+    function deleteBlock(cIdx, bIdx) {
+      builderBook.chapters[cIdx].blocks.splice(bIdx, 1);
+      renderVisualEditor();
+    }
+
+    // ==================== TRACKER EDITOR ====================
+    function toggleTrackerState() {
+      const on = document.getElementById("trackerEnabled").checked;
+      if (on && !builderBook.tracker) {
+        builderBook.tracker = { title: "📋 የ7 ቀን የተግባር ዕቅድ", free: false, days: [{ id: "d1", title: "ቀን 1", desc: "የመጀመሪያ እርምጃ" }] };
+      } else if (!on) {
+        builderBook.tracker = null;
+      }
+      renderTrackerEditor();
+    }
+    function renderTrackerEditor() {
+      const on = !!(builderBook.tracker && Array.isArray(builderBook.tracker.days));
+      document.getElementById("trackerEnabled").checked = on;
+      document.getElementById("trackerEditorBody").style.display = on ? "block" : "none";
+      if (!on) return;
+      document.getElementById("trackerTitle").value = builderBook.tracker.title || "";
+      document.getElementById("trackerFree").value = builderBook.tracker.free ? "true" : "false";
+      document.getElementById("trackerDaysList").innerHTML = builderBook.tracker.days.map((d, i) => `
+        <div class="block-item" style="border-left-color:var(--accent);">
+          <div class="block-head">
+            <span>ቀን #${i + 1}</span>
+            <button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px;" onclick="builderBook.tracker.days.splice(${i},1);renderTrackerEditor()">✕</button>
+          </div>
+          <div class="grid-2">
+            <input type="text" value="${esc(d.title)}" placeholder="ቀን ${i + 1} ፡ ርዕስ" oninput="builderBook.tracker.days[${i}].title=this.value" />
+            <input type="text" value="${esc(d.desc)}" placeholder="አጭር ተግባር..." oninput="builderBook.tracker.days[${i}].desc=this.value" />
+          </div>
+        </div>`).join("");
+    }
+    function addTrackerDay() {
+      const n = builderBook.tracker.days.length + 1;
+      builderBook.tracker.days.push({ id: `d${n}`, title: `ቀን ${n} ፡ `, desc: "" });
+      renderTrackerEditor();
+    }
+
+    // ==================== BUILD SAFE PREVIEW & PUBLISH ====================
+    function buildPayloads() {
+      const fullBook = {
+        title: document.getElementById("metaTitle").value.trim() || builderBook.title || "ARIFON Edition",
+        subtitle: document.getElementById("metaSubtitle").value.trim() || builderBook.subtitle || "",
+        chapters: builderBook.chapters || [],
+        tracker: builderBook.tracker || null
+      };
+
+      // Safe Public Preview: keeps ONLY free chapters' content; strips paid chapters' blocks!
+      const safePreview = {
+        title: fullBook.title,
+        subtitle: fullBook.subtitle,
+        chapters: fullBook.chapters.map(ch => ch.free ? ch : { id: ch.id, label: ch.label, title: ch.title, free: false, blocks: [] }),
+        tracker: fullBook.tracker
+          ? (fullBook.tracker.free ? fullBook.tracker : { title: fullBook.tracker.title, free: false, days: [{ id: "locked", title: "🔒", desc: "" }] })
+          : null
+      };
+      return { fullBook, safePreview };
+    }
+
+    function refreshJsonTab() {
+      const { fullBook, safePreview } = buildPayloads();
+      document.getElementById("jsonFullPreview").textContent = JSON.stringify(fullBook, null, 2);
+      document.getElementById("jsonSafePreview").textContent = JSON.stringify(safePreview, null, 2);
+      const freeCnt = fullBook.chapters.filter(c => c.free).length;
+      const lockCnt = fullBook.chapters.length - freeCnt;
+      document.getElementById("publishSummaryBadge").innerText = `${fullBook.chapters.length} ምዕራፎች (${freeCnt} ነጻ • ${lockCnt} የተቆለፈ)`;
+    }
+
+    async function publishToFirebase() {
+      if (auth.offlineMode) return toast("ለPublish መጀመሪያ በAdmin Email ይግቡ።");
+      const title = document.getElementById("metaTitle").value.trim();
+      if (!title) return toast("እባክዎ የመጽሐፉን ርዕስ ያስገቡ!");
+      if (!builderBook.chapters.length) return toast("ቢያንስ 1 ምዕራፍ ያስገቡ!");
+
+      const btn = document.getElementById("btnPublishFirebase");
+      btn.disabled = true; btn.innerText = "⏳ ወደ Firebase በመጫን ላይ...";
+      try {
+        const pid = document.getElementById("metaPid").value.trim() || `PRD-${Date.now().toString().slice(-6)}`;
+        document.getElementById("metaPid").value = pid;
+        updatePidBadge();
+
+        const { fullBook, safePreview } = buildPayloads();
+        const price = Number(document.getElementById("metaPrice").value || 0);
+        const allowRent = document.getElementById("metaAllowRent").value === "true";
+        const orig = loadedOriginalProduct || {};
+
+        const productObj = {
+          ...orig,
+          id: pid,
+          name: title,
+          type: "DIGITAL",
+          category: document.getElementById("metaCategory").value || "E-books",
+          readerMode: "interactive",
+          readerLayout: "standard",
+          isFree: price === 0,
+          isBotPdf: false,
+          price,
+          allowRent: price > 0 && allowRent,
+          rentPrice: allowRent ? Number(document.getElementById("metaRentPrice").value || 0) : 0,
+          rentDays: allowRent ? Number(document.getElementById("metaRentDays").value || 10) : 10,
+          coverUrl: document.getElementById("metaCoverUrl").value.trim() || orig.coverUrl || "",
+          images: uploadedCoverBase64 ? [uploadedCoverBase64] : (orig.images || []),
+          pageCount: fullBook.chapters.length,
+          creator: document.getElementById("metaCreator").value.trim() || "@arifon",
+          sellerId: orig.sellerId || "ARIFON_ADMIN",
+          sellerAuthUid: orig.sellerAuthUid || ADMIN_AUTH_UID,
+          sellerTgId: orig.sellerTgId || String(ADMIN_ID),
+          verified: orig.verified !== false,
+          pinned: !!orig.pinned,
+          pinnedUntil: orig.pinnedUntil || 0,
+          status: document.getElementById("metaStatus").value || "PUBLISHED",
+          description: document.getElementById("metaDesc").value.trim() || fullBook.subtitle || title,
+          soldCount: Number(orig.soldCount || 0),
+          archived: false,
+          createdAt: orig.createdAt || new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+
+        await Promise.all([
+          fbPut(`products/${pid}`, productObj),
+          fbPatch(`digital_previews/${pid}`, { interactivePreview: safePreview }),
+          fbPatch(`digital_vault/${pid}`, {
+            interactiveData: fullBook,
+            url: document.getElementById("metaVaultUrl").value.trim(),
+            note: "ARIFON Interactive Edition"
+          })
+        ]);
+
+        existingProducts[pid] = productObj;
+        loadedOriginalProduct = productObj;
+        const box = document.getElementById("publishResultBox");
+        box.style.display = "block";
+        box.innerHTML = `✅ <b>«${esc(title)}» (${esc(pid)}) በተሳካ ሁኔታ ተጭኗል!</b><br/>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn-primary btn-sm" href="reader.html?pid=${encodeURIComponent(pid)}" target="_blank">📖 Reader ላይ ክፈት (Admin)</a>
+            <a class="btn btn-gold btn-sm" href="reader.html?pid=${encodeURIComponent(pid)}&mode=preview" target="_blank">👀 Preview (ገዢ እንደሚያየው)</a>
+          </div>`;
+        toast("🎉 ወደ Firebase ተጭኗል!");
+        fetchExistingProducts();
+      } catch (e) {
+        toast("❌ ስህተት፦ " + e.message);
+      } finally {
+        btn.disabled = false; btn.innerText = "🚀 ወደ Firebase ጫን (Publish Now)";
+      }
+    }
+
+    function copyFullJson() {
+      const { fullBook } = buildPayloads();
+      navigator.clipboard.writeText(JSON.stringify(fullBook, null, 2)).then(() => toast("Full JSON ኮፒ ተደርጓል!"));
+    }
+    function downloadJsonFile() {
+      const { fullBook, safePreview } = buildPayloads();
+      const pid = document.getElementById("metaPid").value.trim() || "arifon_book";
+      const blob = new Blob([JSON.stringify({ interactiveData: fullBook, interactivePreview: safePreview }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${pid}_interactive.json`;
+      a.click();
+      toast("JSON ፋይል ወርዷል!");
+    }
+
+    function switchBuilderTab(id, btn) {
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (btn) btn.classList.add("active");
+      if (id === "tab-visual") renderVisualEditor();
+      if (id === "tab-tracker") renderTrackerEditor();
+      if (id === "tab-publish") refreshJsonTab();
+    }
+
+    // ==================== PRE-FILLED SAMPLE («ከቻናል ወደ ዲጂታል ንግድ») ====================
+    function loadSampleBook() {
+      document.getElementById("metaTitle").value = "ከቻናል ወደ ዲጂታል ንግድ";
+      document.getElementById("metaSubtitle").value = "በTelegram ታዳሚ መገንባት፣ በስልክ ዲጂታል ምርት ማዘጋጀትና ለገበያ ማቅረብ";
+      document.getElementById("metaPrice").value = 199;
+      document.getElementById("metaDesc").value = "በTelegram ታዳሚ መገንባት፣ በስልክ ብቻ ዲጂታል ምርት ማዘጋጀት እና ከ0 sold ወጥቶ እውነተኛ ሽያጭ ለመጀመር የተዘጋጀ ተግባራዊ የARIFON Edition መመሪያ + የ7 ቀን ዕቅድ።";
+      document.getElementById("freeCutoffCount").value = 2;
+      document.getElementById("rawBookInput").value = `# ስለ መጽሐፉ
+ይህ አጭርና ተግባራዊ መመሪያ በTelegram ቻናል ታዳሚ ገንብተው፣ በስልካቸው ብቻ ዲጂታል ምርት አዘጋጅተው የመጀመሪያ እውነተኛ ሽያጫቸውን ለማየት ለሚፈልጉ ፈጣሪዎች ተዘጋጅቷል።
+
+> «ዲጂታል ንግድ የሚጀምረው ሊንክ በመለጠፍ ወይም ምርት በመጫን አይደለም፤ ሰዎች የሚፈልጉትን በመረዳትና ለዚያ ተገቢ መፍትሔ በመፍጠር ነው።» | ከቻናል ወደ ዲጂታል ንግድ — ARIFON Edition
+
+| የተለመደው ስህተት (0 Sold) | የተግባር መፍትሔ (ARIFON ዘዴ) |
+| 10 የተለያዩ ርዕሶችን አንድ ገጽ ላይ መጫን | 1 ግልጽ ታዳሚና 1 አስቸኳይ ችግር መምረጥ |
+| ሊንክ ብቻ ኮፒ አድርጎ «ግዙ» ማለት | ከመጽሐፉ 1 ጠቃሚ ነጥብ በነጻ አጋርቶ ሊንክ መስጠት |
+| ገጽ ለማብዛት ባዶ ጽሑፍ መለጠጥ | 25–40 ገጽ ጭምቅና ተግባራዊ መመሪያ ማዘጋጀት |
+
+# ምዕራፍ 1 ፡ ሊንክ መለጠፍ ለምን አይሸጥም?
+## እውነታው፦ ገዢው ሊንክህን ሳይሆን መፍትሔውን ነው የሚገዛው
+ብዙ ጀማሪ ሻጮች ምርታቸውን ጭነው ሊንኩን በ10 ግሩፖች ላይ ከለጠፉ በኋላ ሽያጭ ይጠብቃሉ። ነገር ግን ሰው «ይህ ምርት የእኔን ችግር እንዴት ይፈታዋል?» ብሎ ሳያምን አንድ ብርም አያወጣም።
+
+በየቀኑ ከምርትህ ውስጥ አንድ ትንሽ ጠቃሚ ሃሳብ በነጻ ስታጋራ፣ አንባቢው ችሎታህን በዓይኑ ያያል። ከዚያ በኋላ የምርትህን ሊንክ ስትሰጠው ሳያቅማማ ይገዛል።
+
+? 1. ዛሬ የምታተኩርበት 1 ታዳሚ ማን ነው? | + የዩኒቨርሲቲ ተማሪዎች | + ጀማሪ ዲጂታል ሻጮች | + የንግድ ባለቤቶች
+? 2. ዛሬ በነጻ የምታጋራው 1 ጠቃሚ ነጥብ ምንድነው? | + 3 ዋና ስህተቶች | + 1 የናሙና ገጽ | + አጭር Poll ጥያቄ
+
+* አንድ ታዳሚ እና አንድ ትልቅ ችግር ምረጥ።
+* «እመኑኝ ግዙኝ» ከማለት ይልቅ ዋጋህን በነጻ ናሙና አሳይ።
+* የመጀመሪያውን 1 እውነተኛ ሽያጭ ሳታመጣ ሌላ ምርት አትጀምር።
+
+# ምዕራፍ 2 ፡ በስልክ ብቻ ጥራት ያለው ዲጂታል ምርት መሥራት
+## ላፕቶፕ ሳያስፈልግህ እንዴት ትጀምራለህ?
+ጥራት ያለው ዲጂታል መጽሐፍ ለመሥራት ላፕቶፕ አያስፈልግም። በስልክህ ብቻ ግልጽ መዋቅር፣ ንጹሕ ሽፋን እና ተግባራዊ ምሳሌዎች ያሉት ምርት ማዘጋጀት ትችላለህ።
+
+* ንጹሕና የፊደል ስህተት የሌለበት ሽፋን ተጠቀም።
+* በየምዕራፉ 1 ተግባራዊ ምሳሌ አካትት።
+
+# ምዕራፍ 3 ፡ ድምፅ-አልባ TikTok እና Telegram ማርኬቲንግ
+## ፊት ሳታሳይ ገዢዎችን መሳብ
+ፊትህን ሳታሳይና ድምፅ ሳታወጣ በ3–5 ገጽ ንጹሕ Carousel ብቻ በቀን በመቶዎች የሚቆጠሩ ገዢዎችን ወደ @Arifon_bot መሳብ ትችላለህ።`;
+
+      builderBook.tracker = {
+        title: "📋 የ7 ቀን የመጀመሪያ ሽያጭ ዕቅድ",
+        free: false,
+        days: [
+          { id: "d1", title: "ቀን 1 ፡ 1 ታዳሚ እና 1 ችግር መምረጥ", desc: "በወረቀት ላይ ታዳሚህንና ዋና ችግሩን በ1 ዓረፍተ ነገር ጻፍ።" },
+          { id: "d2", title: "ቀን 2 ፡ የምርቱን ማውጫ (5 ምዕራፎች) መንደፍ", desc: "ረጅም ሳይሆን ተግባራዊ የሆኑ 5 ምዕራፎችን አውጣ።" },
+          { id: "d3", title: "ቀን 3 ፡ ነጻ ናሙና + ንጹሕ ሽፋን ማዘጋጀት", desc: "ምንም የፊደል ስህተት የሌለበት ንጹሕ ሽፋን ሥራ።" },
+          { id: "d4", title: "ቀን 4 ፡ ARIFON ላይ መጫንና Share Card ማውጣት", desc: "ዋጋ፣ ገጽ እና ግልጽ መግለጫ ጨምረህ Publish አድርግ።" },
+          { id: "d5", title: "ቀን 5 ፡ የመጀመሪያውን Value-First Poll መልቀቅ", desc: "ታዳሚህን ስለ ችግራቸው በPoll ጠይቅ።" },
+          { id: "d6", title: "ቀን 6 ፡ ድምፅ-አልባ TikTok Carousel መልቀቅ", desc: "ከመጽሐፍህ 1 ጠቃሚ ነጥብ በ5 ስላይድ አጋራ።" },
+          { id: "d7", title: "ቀን 7 ፡ የመጀመሪያ ሽያጭና አስተያየት መሰብሰብ", desc: "ከገዢዎች ግብረ-መልስ ተቀብለህ ማስታወቂያህን አሻሽል።" }
+        ]
+      };
+      parseRawTextToChapters();
+      renderTrackerEditor();
+    }
+
+    // ==================== BOOT ====================
+    (async function boot() {
+      try {
+        const cached = JSON.parse(localStorage.getItem("arifon_builder_admin_auth") || "null");
+        if (cached && cached.uid === ADMIN_AUTH_UID && cached.refreshToken) {
+          Object.assign(auth, cached);
+          await ensureAdminToken();
+          showBuilderUI();
+          await fetchExistingProducts();
+        }
+      } catch (_) {
+        localStorage.removeItem("arifon_builder_admin_auth");
+      }
+    })();
+  </script>
+</body>
+</html>
