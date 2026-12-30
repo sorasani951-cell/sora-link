@@ -1110,6 +1110,7 @@
           <div style="display:flex; gap:4px;">
             <button class="btn btn-soft btn-sm" style="padding:6px 8px;" onclick="changeReaderFont(-1)">A-</button>
             <button class="btn btn-soft btn-sm" style="padding:6px 8px;" onclick="changeReaderFont(1)">A+</button>
+            <button class="btn btn-soft btn-sm" id="readerQuoteBtn" style="padding:6px 8px;" onclick="openReaderQuotePicker()" aria-label="Quote Card" title="ጥቅስ አጋራ">🖼️</button>
             <button class="btn btn-soft btn-sm" id="readerTocBtn" style="padding:6px 8px;" onclick="openReaderTocModal()" aria-label="Table of Contents">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             </button>
@@ -1334,6 +1335,15 @@
                 <span>40+ የምርት ሃሳቦች</span>
               </div>
             </a>
+          </div>
+
+          <!-- Interactive Edition Paid Upgrade Banner -->
+          <div class="card" style="padding:12px 14px; background:linear-gradient(135deg, rgba(15,37,74,0.06), rgba(200,155,84,0.14)); border:1.5px solid color-mix(in srgb, var(--gold) 55%, var(--border)); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:0.82rem; font-weight:800; color:var(--ink);">✨ ARIFON Interactive Edition</div>
+              <div style="font-size:0.7rem; color:var(--muted); line-height:1.4; margin-top:2px;">መጽሐፍዎ 1-Tap ወርክቡክ፣ ሠንጠረዥ እና የ7/30 ቀን ዕቅድ እንዲኖረው ይፈልጋሉ?</div>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" style="white-space:nowrap; flex-shrink:0;" onclick="requestInteractiveUpgrade()">ይጠይቁ →</button>
           </div>
 
           <!-- V17.1: Seller Earnings Smooth Blue Interactive Graph Card -->
@@ -2071,6 +2081,31 @@
     </div>
   </div>
 
+  <!-- STANDARD IN-APP READER QUOTE CARD MODAL (@Arifon_bot via ImgBB) -->
+  <div id="quoteCardModal" class="modal" style="z-index:10062;">
+    <div class="modal-sheet" style="max-width:440px;">
+      <button class="close-btn" onclick="closeModal('quoteCardModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 style="font-size:1.02rem; margin-bottom:6px;">🖼️ የጥቅስ ምስል (Quote Card)</h3>
+      <p style="font-size:0.73rem; color:var(--muted); margin-bottom:10px;">የሚወዱትን ዓረፍተ ነገር ማስተካከልና ከመጽሐፉ ሊንክ ጋር ወደ @Arifon_bot መላክ ይችላሉ።</p>
+      <div class="form-group" style="margin-bottom:9px;">
+        <textarea id="stdQuoteTextInput" rows="3" placeholder="ጥቅሱን እዚህ ያስተካክሉ..." oninput="drawStdQuoteCard()"></textarea>
+      </div>
+      <div class="theme-grid" style="margin-bottom:10px;">
+        <button type="button" class="theme-chip active" id="sqc-navy" onclick="setStdQuoteTheme('navy')" style="padding:7px 4px; font-size:0.71rem;">Navy Gold</button>
+        <button type="button" class="theme-chip" id="sqc-slate" onclick="setStdQuoteTheme('slate')" style="padding:7px 4px; font-size:0.71rem;">Cobalt Dark</button>
+        <button type="button" class="theme-chip" id="sqc-cream" onclick="setStdQuoteTheme('cream')" style="padding:7px 4px; font-size:0.71rem;">Warm Cream</button>
+      </div>
+      <canvas id="stdQuoteCanvas" width="1080" height="1080" style="width:100%; border-radius:14px; border:1px solid var(--border); display:block; margin-bottom:11px;"></canvas>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button type="button" class="btn btn-primary" id="btnSendStdQuoteBot" onclick="sendStdQuoteCardToBot()">📤 ወደ @Arifon_bot ላክ (ከመጽሐፉ ሊንክ ጋር)</button>
+        <div class="grid-2">
+          <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="copyStdQuoteText()">📋 ጽሑፉን ኮፒ</button>
+          <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="downloadStdQuoteCard()">📥 አውርድ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // ARIFON V6 — 3 THEMES (NAVY / DARK / CREAM-BROWN), 100% SVG ICONS,
@@ -2081,6 +2116,8 @@
     const FIREBASE_API_KEY = "AIzaSyAYd-r2vXBgHOgymi-1cd07ljewM-IZwr0";
     const ADMIN_AUTH_UID = "rD2XXMRnLqgw3qmJEeUIQO2kA3P2";
     const DEFAULT_BOT_LINK = "https://t.me/Arifon_bot/arifon";
+    // 👇 ከ promo.html ያለውን የImgBB API Key እዚህ ያስገቡ (በመደበኛ መጻሕፍት Quote Card ወደ @Arifon_bot ለመላክ)
+    const IMGBB_API_KEY = "PASTE_YOUR_IMGBB_API_KEY_HERE";
     const ADMIN_ID = 8356035160;
     const PLATFORM_FEE_RATE = 0.10;
 
@@ -2781,7 +2818,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal","bundlePickerModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal","bundlePickerModal","quoteCardModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -3300,6 +3337,18 @@
       renderCatalog();
     }
     function isServiceProduct(p) { return !!(p && p.type === "SERVICE"); }
+    function isMySellerProduct(p) {
+      if (!p) return false;
+      const sid = state.activeSellerId ? String(state.activeSellerId) : "";
+      if (sid && String(p.sellerId || "") === sid) return true;
+      if (authState.uid && !authState.isAnon && String(p.sellerAuthUid || "") === String(authState.uid)) return true;
+      return false;
+    }
+    function requestInteractiveUpgrade() {
+      const tgUser = (state.settings.supportTg || "sorataju1").replace(/^@/, "");
+      const msg = encodeURIComponent("ሰላም! መጽሐፌን ወደ ARIFON Interactive Edition (1-Tap ወርክቡክ + ሠንጠረዥ + የ7/30 ቀን ዕቅድ) ማሳደግ እፈልጋለሁ።");
+      openExternalOrTg(`https://t.me/${tgUser}?text=${msg}`);
+    }
     function hasCompletedServiceOrder(pid) {
       const uid = String(currentUser.id);
       const aUid = authState.uid || "";
@@ -3663,6 +3712,7 @@
       const isService = isServiceProduct(p);
       const isFree = !isPhysical && !isService && (p.isFree || Number(p.price) === 0);
       const owned = !isPhysical && !isService && !isFree ? getOwnedDigitalAccess(p.id) : null;
+      const isMineSellerBook = !isPhysical && !isService && isMySellerProduct(p) && (Number(p.pageCount || 0) > 0 || p.readerMode === "interactive");
       const isFav = state.favorites.includes(p.id);
       const imgs = (p.images && p.images.length) ? p.images : (p.coverUrl ? [p.coverUrl] : ["https://via.placeholder.com/400x400/ECEAE3/0F254A?text=ARIFON"]);
       const rt = getAvgRating(pid);
@@ -3693,13 +3743,15 @@
                <button class="btn btn-accent" style="padding:12px; border-radius:14px;" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>${t("chatSellerBtn")}</span></button>`
             : (isPhysical
               ? `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>${t("chatSellerBtn")} — ${fmtETB(p.price)}</span></button>`
-              : (isFree
+              : (isMineSellerBook
+                ? `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="openBookReader('SELLER', '${esc(p.id)}', '${esc(p.name)}')">${SVG.book}<span>${state.lang === "am" ? "የራስዎን መጽሐፍ ያንብቡ / ጥቅስ ያጋሩ" : "Read Your Book / Share Quotes"}</span></button>`
+                : (isFree
                 ? (() => { const m = getDigitalOpenBtnMeta(p, null); return `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="accessFreeProduct('${esc(p.id)}')">${m.icon}<span>${t("freeBtn")} — ${m.label}</span></button>`; })()
                 : (owned
                   ? (() => { const m = getDigitalOpenBtnMeta(p, owned); return `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="openOwnedProduct('${esc(p.id)}')">${m.icon}<span>${m.label}</span></button>`; })()
                   : `<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")} — ${fmtETB(p.price)}</span></button>
                      ${hasRent ? `<button class="btn btn-gold" style="padding:12px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'RENT')">${SVG.clock}<span>${p.rentDays||10} ${t("rentDaysWord")} — ${fmtETB(p.rentPrice)}</span></button>` : ''}
-                     ${(Number(p.pageCount || 0) > 0 || p.readerMode === "interactive") ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`)))
+                     ${(Number(p.pageCount || 0) > 0 || p.readerMode === "interactive") ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`))))
           }
         </div>
 
@@ -4068,7 +4120,7 @@
       return wrote;
     }
     async function acquireReaderDeviceLock(orderId, prodId, title, prefetchedVault, forceTransfer = false) {
-      if (isUnrestrictedAdmin() || orderId === "FREE") return true;
+      if (isUnrestrictedAdmin() || orderId === "FREE" || orderId === "SELLER" || isMySellerProduct(state.products[prodId])) return true;
       const myDev = getDeviceId();
       const myLabel = getDeviceLabel();
       const now = Date.now();
@@ -4153,7 +4205,7 @@
       }
     }
     async function checkActiveReaderHeartbeat() {
-      if (state.currentView !== "reader" || state.readerIsPreview || isUnrestrictedAdmin()) return;
+      if (state.currentView !== "reader" || state.readerIsPreview || isUnrestrictedAdmin() || isMySellerProduct(state.products[state.readerBookId])) return;
       const existing = await readReaderLockRecord();
       const myDev = getDeviceId();
       if (existing && existing.boundDeviceId && existing.boundDeviceId !== myDev) {
@@ -4336,7 +4388,152 @@
       }
 
       slider.innerHTML = html;
+      attachStdReaderQuoteHandlers();
       updateReaderIndicator();
+    }
+
+    // ---------- Standard Reader Quote Card (@Arifon_bot via ImgBB) ----------
+    state.stdQuoteTheme = "navy";
+    function attachStdReaderQuoteHandlers() {
+      document.querySelectorAll("#readerSlider .sheet-content p, #readerSlider .sheet-content .sheet-callout, #readerSlider .sheet-content .sheet-verse-line").forEach(el => {
+        let lpTimer;
+        const start = () => {
+          lpTimer = setTimeout(() => {
+            const txt = (el.innerText || "").trim();
+            if (txt.length >= 8) {
+              if (navigator.vibrate) navigator.vibrate(25);
+              openStdQuoteCardModal(txt);
+            }
+          }, 520);
+        };
+        const cancel = () => clearTimeout(lpTimer);
+        el.addEventListener("touchstart", start, { passive: true });
+        el.addEventListener("touchend", cancel);
+        el.addEventListener("touchmove", cancel);
+      });
+    }
+
+    function openReaderQuotePicker() {
+      const pgText = (state.readerPages && state.readerPages[state.readerPageIdx]) || "";
+      const cleanLines = pgText.split(/\n+/).map(l => l.replace(/^[#>*•\-]+\s*/, "").trim()).filter(l => l.length >= 12);
+      const best = cleanLines[0] || pgText.trim().slice(0, 220);
+      openStdQuoteCardModal(best);
+    }
+
+    function openStdQuoteCardModal(initialText) {
+      const ta = document.getElementById("stdQuoteTextInput");
+      if (ta) ta.value = (initialText || "").trim().slice(0, 340);
+      document.getElementById("quoteCardModal").style.display = "block";
+      syncTelegramBackButton();
+      setTimeout(drawStdQuoteCard, 30);
+    }
+
+    function setStdQuoteTheme(th) {
+      state.stdQuoteTheme = th;
+      ["navy", "slate", "cream"].forEach(k => document.getElementById(`sqc-${k}`)?.classList.toggle("active", k === th));
+      drawStdQuoteCard();
+    }
+
+    function drawStdQuoteCard() {
+      const c = document.getElementById("stdQuoteCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const W = 1080, H = 1080;
+      const quoteTxt = (document.getElementById("stdQuoteTextInput")?.value || "").trim() || "ARIFON Digital Bookstore";
+      const bookTitle = state.readerTitle || "ARIFON";
+      const palettes = {
+        navy:  { bg1: "#0F254A", bg2: "#172554", border: "#D97706", ink: "#F8FAFC", sub: "#FBBF24", brand: "#94A3B8" },
+        slate: { bg1: "#0A0F1C", bg2: "#1E293B", border: "#10B981", ink: "#F8FAFC", sub: "#34D399", brand: "#94A3B8" },
+        cream: { bg1: "#FAF6EE", bg2: "#EFE6D5", border: "#9A4A1C", ink: "#2B2017", sub: "#9A4A1C", brand: "#786454" }
+      };
+      const pal = palettes[state.stdQuoteTheme] || palettes.navy;
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, pal.bg1); grad.addColorStop(1, pal.bg2);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = pal.border; ctx.lineWidth = 4;
+      ctx.strokeRect(56, 56, W - 112, H - 112);
+
+      ctx.fillStyle = pal.sub; ctx.font = "bold 120px Georgia, serif";
+      ctx.fillText("“", 110, 210);
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = "600 44px 'Noto Serif Ethiopic', Inter, sans-serif";
+      const words = quoteTxt.split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > 820 && line) { lines.push(line); line = w; }
+        else line = test;
+      }
+      if (line) lines.push(line);
+      let y = 320;
+      lines.slice(0, 9).forEach(ln => { ctx.fillText(ln, 125, y); y += 68; });
+
+      ctx.fillStyle = pal.sub; ctx.font = "700 32px 'Noto Serif Ethiopic', Inter, sans-serif";
+      ctx.fillText(`📖 ${bookTitle}`, 125, 920);
+      ctx.fillStyle = pal.brand; ctx.font = "600 28px 'JetBrains Mono', monospace";
+      ctx.fillText("✨ ARIFON • @Arifon_bot", 125, 972);
+    }
+
+    function copyStdQuoteText() {
+      const txt = (document.getElementById("stdQuoteTextInput")?.value || "").trim();
+      const pid = (state.readerBookId || "").split("__b")[0];
+      const link = pid ? buildProductLink(pid) : getBaseBotLink();
+      copyText(`«${txt}»\n\n📖 ${state.readerTitle || "ARIFON"}\n🔗 ${link}`, "ጥቅሱ ኮፒ ተደርጓል!");
+    }
+
+    function downloadStdQuoteCard() {
+      const c = document.getElementById("stdQuoteCanvas"); if (!c) return;
+      const a = document.createElement("a");
+      a.download = `arifon-quote-${Date.now()}.png`;
+      a.href = c.toDataURL("image/png");
+      a.click();
+      toast("ምስሉ ወርዷል!");
+    }
+
+    async function sendStdQuoteCardToBot() {
+      const btn = document.getElementById("btnSendStdQuoteBot");
+      if (!IMGBB_API_KEY || IMGBB_API_KEY === "PASTE_YOUR_IMGBB_API_KEY_HERE") {
+        toast("⚠️ መጀመሪያ በindex.html ውስጥ IMGBB_API_KEY ያስገቡ!");
+        return;
+      }
+      btn.disabled = true;
+      btn.innerText = "⏳ ምስሉን ወደ ቦት በመላክ ላይ...";
+      try {
+        const c = document.getElementById("stdQuoteCanvas");
+        const dataUrl = c.toDataURL("image/jpeg", 0.90);
+        const base64Only = dataUrl.split(",")[1];
+        const fd = new FormData();
+        fd.append("image", base64Only);
+        fd.append("name", "q");
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, {
+          method: "POST",
+          body: fd
+        });
+        const j = await res.json();
+        const imgUrl = j?.data?.url || j?.data?.display_url || "";
+        if (!j?.success || !imgUrl) throw new Error(j?.error?.message || "ImgBB upload failed");
+
+        const m = imgUrl.match(/i\.ibb\.co\/([^\/]+)\/([^\/?#]+)/i);
+        if (!m) throw new Error("Unexpected ImgBB URL format");
+        const hPart = m[1];
+        const fPart = m[2].replace(/\./g, "-");
+        const rawPid = (state.readerBookId || "").split("__b")[0];
+        const prodId = rawPid || "NONE";
+        const botUrl = `${getBotDmBase()}?start=${encodeURIComponent(`qc_${prodId}_${hPart}--${fPart}`)}`;
+
+        closeModal("quoteCardModal");
+        toast("✅ ወደ @Arifon_bot ተልኳል!");
+        openExternalOrTg(botUrl);
+      } catch (err) {
+        toast("❌ መላክ አልተቻለም፦ " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "📤 ወደ @Arifon_bot ላክ (ከመጽሐፉ ሊንክ ጋር)";
+      }
     }
 
     function selectEndBookStar(n) {
@@ -5024,6 +5221,9 @@
             <div style="font-size:0.71rem; color:var(--muted);"><span class="mono">${esc(p.id)}</span> • ${p.isFree || Number(p.price) === 0 ? t("freeBtn") : fmtETB(p.price)} • ${Number(p.soldCount||0)} ${p.isFree ? t("readsWord") : t("soldWord")}</div>
           </div>
           <div style="display:flex; gap:5px; flex-shrink:0;">
+            ${(Number(p.pageCount || 0) > 0 || p.readerMode === "interactive")
+              ? `<button class="btn btn-accent btn-sm" onclick="openBookReader('SELLER', '${esc(p.id)}', '${esc(p.name)}')" title="አንብብ / ጥቅስ አጋራ">📖</button>`
+              : ''}
             ${needsUpload
               ? `<button class="btn btn-gold btn-sm" onclick="openExternalOrTg(buildBotUploadLink('${esc(p.id)}'))">Upload</button>`
               : `<button class="btn btn-soft btn-sm" onclick="openExternalOrTg(buildBotCardLink('${esc(p.id)}'))" title="Share Card">Card</button>`}
