@@ -912,6 +912,47 @@
       background: var(--gold-soft); color: var(--gold);
       font-size: 0.67rem; font-weight: 800;
     }
+    /* ==================== TOP ANIMATED LOADING BAR & SKELETON SHIMMER ==================== */
+    .top-load-bar {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: rgba(255, 255, 255, 0.10); overflow: hidden;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 10;
+    }
+    .top-load-bar.active { opacity: 1; }
+    .top-load-bar i {
+      display: block; width: 42%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #FDE047 30%, #10B981 70%, transparent);
+      animation: topBarSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes topBarSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+    .cp-loading-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .cp-spin-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+      animation: cpPulse 1s ease-in-out infinite;
+    }
+    @keyframes cpPulse { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+    .skel-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
+    }
+    .skel-line {
+      height: 11px; border-radius: 7px;
+      background: linear-gradient(90deg, var(--surface-soft) 25%, color-mix(in srgb, var(--border) 65%, var(--surface)) 50%, var(--surface-soft) 75%);
+      background-size: 220% 100%;
+      animation: skelShimmer 1.25s linear infinite;
+    }
+    @keyframes skelShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
   </style>
 </head>
 <body data-theme="navy">
@@ -933,7 +974,7 @@
   <div id="toast" class="toast"></div>
 
   <!-- V17: SMART FIRST-TIME APPLE-STYLE INTRO + RANDOM TIPS LOADER -->
-  <div id="arifonSplash" class="arifon-splash" aria-hidden="true">
+  <div id="arifonSplash" class="arifon-splash open" aria-hidden="true">
     <!-- Mode A: First-Time User Showcase -->
     <div id="splashFirstIntro" class="splash-intro-card" style="display:none;">
       <div style="display:flex; flex-direction:column; align-items:center; text-align:center;">
@@ -978,6 +1019,31 @@
     </div>
   </div>
 
+  <script>
+    (function(){
+      var ov = document.getElementById("arifonSplash");
+      if (!ov) return;
+      var qs = new URLSearchParams(location.search);
+      var sp = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) || "";
+      if (qs.get("p") || qs.get("r") || sp.indexOf("p_") === 0 || sp.indexOf("r_") === 0) {
+        ov.classList.remove("open");
+        ov.style.display = "none";
+        window._skipSplashImmediate = true;
+        return;
+      }
+      var seen = localStorage.getItem("arifon_intro_seen_v1");
+      var fi = document.getElementById("splashFirstIntro");
+      var tl = document.getElementById("splashTipLoader");
+      if (!seen) {
+        if (fi) fi.style.display = "block";
+        if (tl) tl.style.display = "none";
+      } else {
+        if (fi) fi.style.display = "none";
+        if (tl) tl.style.display = "flex";
+      }
+    })();
+  </script>
+
   <!-- ==================== HEADER ==================== -->
   <header id="mainHeader">
     
@@ -1005,6 +1071,7 @@
         <button class="hdr-btn icon" id="themeBtn" onclick="cycleAppTheme()" aria-label="Switch Theme"></button>
       </div>
     </div>
+    <div id="topLoadingBar" class="top-load-bar" aria-hidden="true"><i></i></div>
   </header>
 
   <main class="container">
@@ -2483,7 +2550,7 @@
       favorites: JSON.parse(localStorage.getItem(uKey("favs")) || "[]"),
       freeLibrary: JSON.parse(localStorage.getItem(uKey("free_lib")) || "{}"),
       readProgress: JSON.parse(localStorage.getItem(uKey("read_progress")) || "{}"),
-      products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, appUsers: {}, publicFeed: {}, crossPromo: {}, cpCategory: "ALL", catalogLimit: 16, adminOrdersLimit: 15, tickerPaused: false,
+      products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, appUsers: {}, publicFeed: {}, crossPromo: {}, crossPromoLoaded: false, cpCategory: "ALL", catalogLimit: 16, adminOrdersLimit: 15, tickerPaused: false,
       wallets: {}, withdrawals: {}, sellerPages: {}, sellerAccounts: {}, conversations: {},
       notifications: {}, knownNotifs: new Set(),
       userProfile: JSON.parse(localStorage.getItem(uKey("profile")) || "{}"),
@@ -3054,6 +3121,7 @@
         renderPinnedStrip();
         renderCategoryPills();
         renderCatalog();
+        renderCrossPromoBoard();
         renderShopsDirectory();
         return true;
       } catch (_) { return false; }
@@ -3075,9 +3143,15 @@
       }
     }
 
+    function setTopLoading(on) {
+      const bar = document.getElementById("topLoadingBar");
+      if (bar) bar.classList.toggle("active", !!on);
+    }
+
     // ---------- Fast 2-Stage Load Data ----------
     async function loadAllData() {
       const hadCache = hydrateStoreCache();
+      setTopLoading(true);
       try {
         await ensureAuth();
         const uid = authState.uid;
@@ -3099,6 +3173,7 @@
         state.sellerPages = sp || state.sellerPages;
         state.publicFeed = pf || state.publicFeed;
         if (cp && typeof cp === "object") state.crossPromo = cp;
+        state.crossPromoLoaded = true;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
 
@@ -3197,9 +3272,13 @@
         renderProfile();
         if (isAdminAuth()) renderAdminAll();
       } catch (e) {
+        state.crossPromoLoaded = true;
         if (!hadCache) toast("Connection error");
         document.getElementById("catalogLoader").style.display = "none";
+        renderCrossPromoBoard();
         hideSplashLoader();
+      } finally {
+        setTopLoading(false);
       }
     }
 
@@ -3833,7 +3912,13 @@
       if (tabBtn) tabBtn.innerText = state.lang === "am" ? `🏪 ሱቆች (${shops.length})` : `🏪 Shops (${shops.length})`;
       const box = document.getElementById("shopsDirectoryList");
       if (!box) return;
-      if (!shops.length) { box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">No shops yet.</div>`; return; }
+      if (!shops.length) {
+        if (!state.crossPromoLoaded) {
+          box.innerHTML = `<div class="cp-loading-pill"><span class="cp-spin-dot"></span><span>${state.lang === "am" ? "ሱቆችን በመጫን ላይ..." : "Loading shops..."}</span></div><div class="skel-card"><div class="skel-line" style="width:55%; margin-bottom:8px;"></div><div class="skel-line" style="width:80%;"></div></div><div class="skel-card"><div class="skel-line" style="width:48%; margin-bottom:8px;"></div><div class="skel-line" style="width:72%;"></div></div>`;
+          return;
+        }
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">No shops yet.</div>`; return;
+      }
 
       const rows = shops.map(sp => {
         const count = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && isSameSellerProduct(p, sp.sellerId, sp.name || "")).length;
@@ -6762,7 +6847,7 @@
       // Skip splash immediately for direct product links
       _isFirstIntroOpen = false;
       clearInterval(_introTimer);
-      hideSplashLoader();
+      hideSplashLoader(true);
       if (state.products[dl.pid]) {
         openProductDetail(dl.pid);
         return true;
@@ -7005,6 +7090,26 @@
       const box = document.getElementById("crossPromoBoardList");
       if (!box) return;
       if (!list.length) {
+        if (!state.crossPromoLoaded) {
+          const skel = `
+            <div class="skel-card">
+              <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                <div style="flex:1;">
+                  <div class="skel-line" style="width:58%; height:13px; margin-bottom:7px;"></div>
+                  <div class="skel-line" style="width:38%; height:10px;"></div>
+                </div>
+                <div class="skel-line" style="width:74px; height:22px; border-radius:999px;"></div>
+              </div>
+              <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <div class="skel-line" style="width:72px; height:20px;"></div>
+                <div class="skel-line" style="width:86px; height:20px;"></div>
+              </div>
+              <div class="skel-line" style="width:92%; margin-bottom:6px;"></div>
+              <div class="skel-line" style="width:68%;"></div>
+            </div>`;
+          box.innerHTML = `<div class="cp-loading-pill"><span class="cp-spin-dot"></span><span>${state.lang === "am" ? "ቻናሎችን በመጫን ላይ..." : "Loading channels..."}</span></div>${skel}${skel}${skel}`;
+          return;
+        }
         box.innerHTML = `
           <div class="card" style="text-align:center; padding:26px;">
             <div style="font-size:1.7rem; margin-bottom:6px;">🤝</div>
@@ -7388,10 +7493,14 @@
       "📊 ሻጮች የገቢ ግራፋቸውን እና ሽያጮቻቸውን በDashboard በቀጥታ ይከታተላሉ።",
       "✨ ARIFON ላይ በየሳምንቱ አዳዲስ ነጻ እና ተወዳጅ መጽሐፍት ይጫናሉ!"
     ];
-    let _introTimer = null, _isFirstIntroOpen = false;
+    let _introTimer = null, _isFirstIntroOpen = false, _splashHidden = false, _splashShownAt = Date.now();
     function initSplashAndIntro() {
       const overlay = document.getElementById("arifonSplash");
-      if (!overlay) return;
+      if (!overlay || window._skipSplashImmediate || _splashHidden) {
+        _splashHidden = true;
+        return;
+      }
+      _splashShownAt = Date.now();
       const seen = localStorage.getItem("arifon_intro_seen_v1");
       overlay.classList.add("open");
       if (!seen) {
@@ -7422,13 +7531,22 @@
       clearInterval(_introTimer);
       localStorage.setItem("arifon_intro_seen_v1", "1");
       _isFirstIntroOpen = false;
+      _splashHidden = true;
       const overlay = document.getElementById("arifonSplash");
-      if (overlay) { overlay.classList.add("hide"); setTimeout(() => overlay.classList.remove("open"), 360); }
+      if (overlay) { overlay.classList.add("hide"); setTimeout(() => { overlay.classList.remove("open"); overlay.style.display = "none"; }, 360); }
     }
-    function hideSplashLoader() {
-      if (_isFirstIntroOpen) return; // Don't cut off first-time intro early
+    function hideSplashLoader(force = false) {
+      if (_isFirstIntroOpen || _splashHidden) return;
+      const elapsed = Date.now() - _splashShownAt;
+      const minShow = force ? 0 : 750;
+      if (elapsed < minShow) {
+        clearTimeout(window._splashMinTimer);
+        window._splashMinTimer = setTimeout(() => hideSplashLoader(true), minShow - elapsed);
+        return;
+      }
+      _splashHidden = true;
       const overlay = document.getElementById("arifonSplash");
-      if (overlay) { overlay.classList.add("hide"); setTimeout(() => overlay.classList.remove("open"), 360); }
+      if (overlay) { overlay.classList.add("hide"); setTimeout(() => { overlay.classList.remove("open"); overlay.style.display = "none"; }, 360); }
     }
 
     (async function init() {
