@@ -820,44 +820,58 @@
     .earn-mini-lbl { font-size: 0.67rem; font-weight: 700; color: var(--muted); }
     .earn-mini-val { font-size: 0.86rem; font-weight: 800; margin-top: 2px; }
 
-    /* ==================== LIGHTWEIGHT CHRISTMAS EFFECT ==================== */
+    /* ==================== DYNAMIC HERO BANNER & CROSS-PROMO HUB ==================== */
     header { overflow: clip; }
     .header-inner { position: relative; z-index: 2; }
-    .xmas-sparkles {
-      position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
-    }
-    .xmas-sparkles i {
-      position: absolute; top: -8px; width: 4px; height: 4px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.72);
-      animation: xmasFall linear infinite;
-    }
-    .xmas-sparkles i:nth-child(odd) { background: rgba(253, 224, 71, 0.78); width: 3px; height: 3px; }
-    .xmas-sparkles i:nth-child(1) { left: 8%;  animation-duration: 5.5s; animation-delay: 0s; }
-    .xmas-sparkles i:nth-child(2) { left: 19%; animation-duration: 7.2s; animation-delay: 1.1s; }
-    .xmas-sparkles i:nth-child(3) { left: 31%; animation-duration: 6.1s; animation-delay: 2.3s; }
-    .xmas-sparkles i:nth-child(4) { left: 46%; animation-duration: 8.0s; animation-delay: 0.6s; }
-    .xmas-sparkles i:nth-child(5) { left: 58%; animation-duration: 5.8s; animation-delay: 1.9s; }
-    .xmas-sparkles i:nth-child(6) { left: 72%; animation-duration: 6.8s; animation-delay: 0.4s; }
-    .xmas-sparkles i:nth-child(7) { left: 84%; animation-duration: 7.5s; animation-delay: 2.7s; }
-    .xmas-sparkles i:nth-child(8) { left: 93%; animation-duration: 5.2s; animation-delay: 1.4s; }
-    @keyframes xmasFall {
-      0%   { transform: translateY(0) translateX(0); opacity: 0; }
-      15%  { opacity: 0.9; }
-      85%  { opacity: 0.75; }
-      100% { transform: translateY(72px) translateX(10px); opacity: 0; }
-    }
-    .xmas-challenge-bar {
-      display: flex; align-items: center; gap: 10px;
+    .hero-banner-bar {
+      display: none; align-items: center; gap: 10px;
       background: linear-gradient(135deg, #0F254A 0%, #1D4ED8 65%, #1E3A8A 100%);
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      color: #FFFFFF; border-radius: 15px; padding: 10px 12px; margin-bottom: 11px;
-      box-shadow: 0 6px 18px rgba(15, 37, 74, 0.16); cursor: pointer;
+      border: 1px solid rgba(253, 224, 71, 0.42);
+      color: #FFFFFF; border-radius: 15px; padding: 11px 12px; margin-bottom: 11px;
+      box-shadow: 0 6px 18px rgba(15, 37, 74, 0.16); cursor: pointer; position: relative;
+      transition: transform 0.14s ease;
     }
-    .xmas-challenge-bar:active { transform: scale(0.985); }
-    .xmas-ch-cta {
+    .hero-banner-bar:active { transform: scale(0.985); }
+    .hero-banner-bar.theme-emerald {
+      background: linear-gradient(135deg, #064E3B 0%, #059669 68%, #047857 100%);
+      border-color: rgba(167, 243, 208, 0.45);
+    }
+    .hero-banner-bar.theme-gold {
+      background: linear-gradient(135deg, #78350F 0%, #B45309 65%, #D97706 100%);
+      border-color: rgba(254, 240, 138, 0.55);
+    }
+    .hero-banner-bar.theme-royal {
+      background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 65%, #312E81 100%);
+      border-color: rgba(199, 210, 254, 0.42);
+    }
+    .hero-banner-cta {
       flex-shrink: 0; background: linear-gradient(135deg, #FDE047, #F59E0B);
       color: #0F172A; font-size: 0.7rem; font-weight: 800;
       padding: 6px 11px; border-radius: 999px; border: none; white-space: nowrap;
+    }
+    .hero-banner-edit {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35);
+      color: #fff; font-size: 0.74rem; display: none; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .cp-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
+    }
+    .cp-card.creator-pinned {
+      border-color: color-mix(in srgb, var(--gold) 65%, var(--border));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--gold-soft) 35%, var(--surface)) 0%, var(--surface) 42%);
+    }
+    .cp-metrics {
+      display: flex; gap: 7px; flex-wrap: wrap; margin: 8px 0 9px;
+    }
+    .cp-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 8px; background: var(--surface-soft);
+      font-size: 0.71rem; font-weight: 700; color: var(--ink);
+    }
+    .cp-actions {
+      display: flex; gap: 7px; align-items: center; margin-top: 10px;
     }
   </style>
 </head>
@@ -927,7 +941,7 @@
 
   <!-- ==================== HEADER ==================== -->
   <header id="mainHeader">
-    <div class="xmas-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    
     <div class="header-inner">
       <div class="brand" onclick="switchView('home')">
         <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
@@ -957,14 +971,15 @@
   <main class="container">
     <!-- ==================== VIEW 1: CLEAN STOREFRONT (DIGITAL & PHYSICAL ONLY) ==================== -->
     <section id="view-home" class="view active">
-      <!-- Lightweight Christmas Challenge Banner -->
-      <div id="xmasChallengeBar" class="xmas-challenge-bar" onclick="openExternalOrTg('https://t.me/Arifon_bot?start=ref')">
-        <span style="font-size:1.25rem; flex-shrink:0;">🎄</span>
+      <!-- Dynamic Admin-Editable Hero Banner -->
+      <div id="dynamicHeroBanner" class="hero-banner-bar" onclick="handleHeroBannerClick()">
+        <span id="heroBannerIcon" style="font-size:1.3rem; flex-shrink:0;">🎁</span>
         <div style="flex:1; min-width:0;">
-          <div style="font-size:0.79rem; font-weight:800; line-height:1.25;">የገና 1,500 ብር + ነጻ መጽሐፍ ቻሌንጅ!</div>
-          <div style="font-size:0.68rem; color:rgba(255,255,255,0.82); margin-top:1px;">ጓደኞቻችሁን ጋብዛችሁ እስከ ታህሳስ 28 አሸንፉ</div>
+          <div id="heroBannerTitle" style="font-size:0.8rem; font-weight:800; line-height:1.25;">ጓደኞችዎን ይጋብዙ — የሚወዱትን መጽሐፍ በነጻ ያግኙ!</div>
+          <div id="heroBannerSub" style="font-size:0.68rem; color:rgba(255,255,255,0.84); margin-top:2px;">3 ጓደኞችን ብቻ በመጋበዝ የሚፈልጉትን ዲጂታል መጽሐፍ በነጻ ይክፈቱ</div>
         </div>
-        <span class="xmas-ch-cta">ተሳተፍ →</span>
+        <span id="heroBannerCta" class="hero-banner-cta">ሊንክ ውሰድ →</span>
+        <button type="button" id="heroBannerAdminEditBtn" class="hero-banner-edit" onclick="event.stopPropagation();openAdminHeroBannerEditor();" title="Edit Banner">✏️</button>
       </div>
 
       <!-- Announcement Board (Supports Product / Deep Link) -->
@@ -1030,16 +1045,51 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: SHOPS DIRECTORY ==================== -->
+    <!-- ==================== VIEW 2: CROSS-PROMO HUB & SHOPS ==================== -->
     <section id="view-shops" class="view">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div>
-          <h2 style="font-size:1.1rem;" data-i18n="shopsTitle">የሻጮች ገጾች</h2>
-          <p style="font-size:0.75rem; color:var(--muted);" data-i18n="shopsSub">የተመዘገቡ ደራሲዎች እና ሻጮች</p>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="openSellerDashboard()" data-i18n="openShopBtn">+ ገጽ ክፈት</button>
+      <div class="segmented" id="hubSubTabs" style="margin-bottom:12px;">
+        <button class="seg-btn active" id="hubTabPromo" onclick="switchHubTab('promo', this)">🤝 Cross-Promo</button>
+        <button class="seg-btn" id="hubTabShops" onclick="switchHubTab('shops', this)" data-i18n="shopsTitle">🏪 የሻጮች ገጾች</button>
       </div>
-      <div id="shopsDirectoryList"></div>
+
+      <!-- SUB-VIEW A: CROSS-PROMO CHANNEL BOARD (DEFAULT) -->
+      <div id="hub-pane-promo">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div style="min-width:0;">
+            <h2 style="font-size:1.06rem;">🤝 የቻናል Cross-Promo</h2>
+            <p style="font-size:0.73rem; color:var(--muted);">ተመጣጣኝ ቻናሎችን አግኝተው በጋራ ይደጉ</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openCrossPromoModal()" style="white-space:nowrap;">+ ቻናል አስመዝግብ</button>
+        </div>
+
+        <div class="pills" id="cpCatPills" style="padding-bottom:6px;"></div>
+        <div style="display:flex; gap:7px; margin-bottom:11px;">
+          <select id="cpSizeFilter" onchange="renderCrossPromoBoard()" style="padding:8px 10px; font-size:0.76rem;">
+            <option value="ALL">👥 ሁሉም መጠን (All Sizes)</option>
+            <option value="SMALL">ከ1K በታች (&lt;1K)</option>
+            <option value="MED">1K – 5K</option>
+            <option value="LARGE">5K+ ትላልቅ</option>
+          </select>
+          <select id="cpTypeFilter" onchange="renderCrossPromoBoard()" style="padding:8px 10px; font-size:0.76rem;">
+            <option value="ALL">🔄 ሁሉም ዓይነት</option>
+            <option value="FREE">🔄 ነጻ Cross-Promo</option>
+            <option value="PAID">💰 የሚከፈል Promo</option>
+          </select>
+        </div>
+        <div id="crossPromoBoardList"></div>
+      </div>
+
+      <!-- SUB-VIEW B: REGISTERED SHOPS DIRECTORY -->
+      <div id="hub-pane-shops" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:1.06rem;" data-i18n="shopsTitle">የሻጮች ገጾች</h2>
+            <p style="font-size:0.74rem; color:var(--muted);" data-i18n="shopsSub">የተመዘገቡ ደራሲዎች እና ሻጮች</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openSellerDashboard()" data-i18n="openShopBtn">+ ገጽ ክፈት</button>
+        </div>
+        <div id="shopsDirectoryList"></div>
+      </div>
     </section>
 
     <!-- ==================== VIEW 3: INBOX ==================== -->
@@ -1460,6 +1510,7 @@
         <button class="seg-btn" onclick="switchAdminTab('adm-withdrawals', this)">Withdraw</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-sellers', this)">Sellers</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-products', this)">Products</button>
+        <button class="seg-btn" onclick="switchAdminTab('adm-crosspromo', this)">🤝 Cross-Promo (<span id="admCpPendingCnt">0</span>)</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-sourcing', this)">Requests</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-settings', this)">Settings</button>
       </div>
@@ -1488,8 +1539,56 @@
         </div>
         <div id="adminProductsList"></div>
       </div>
+      <div id="adm-crosspromo" class="adm-pane" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:0.9rem;">🤝 Cross-Promo Moderation</strong>
+          <button class="btn btn-primary btn-sm" onclick="openCrossPromoModal()">+ Add Channel</button>
+        </div>
+        <div id="adminCrossPromoList"></div>
+      </div>
       <div id="adm-sourcing" class="adm-pane" style="display:none;"><div id="adminSourcingList"></div></div>
       <div id="adm-settings" class="adm-pane" style="display:none;">
+        <!-- Dynamic Top Hero Banner Editor -->
+        <div class="card" id="admHeroBannerCard" style="border-color:var(--primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="font-size:0.95rem;">🎯 ዋና ባነር አስተካክል (Top Hero Banner)</h3>
+            <span id="hbStatusBadge" class="badge badge-green">Live</span>
+          </div>
+          <p style="font-size:0.73rem; color:var(--muted); margin-bottom:10px;">ከላይ በገበያው ፊት ለፊት የሚታየውን ባነር በፈለጉት ጊዜ ጽሑፉን፣ ሊንኩን እና ቀለሙን ይቀይሩ።</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyHeroPreset('invite')">🎁 የግብዣ መጽሐፍ</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyHeroPreset('freebook')">📘 ነጻ መጽሐፍ</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyHeroPreset('crosspromo')">🤝 Cross-Promo</button>
+          </div>
+          <form onsubmit="saveHeroBannerOnly(event)">
+            <div class="form-group" style="display:flex; align-items:center; gap:8px; background:var(--surface-soft); padding:9px 11px; border-radius:11px;">
+              <input type="checkbox" id="hbEnabled" style="width:auto;" checked />
+              <label for="hbEnabled" style="margin:0; color:var(--ink);">ዋናውን ባነር አሳይ (Show Top Banner)</label>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Icon / Emoji</label><input type="text" id="hbIcon" placeholder="🎁" maxlength="6" /></div>
+              <div class="form-group">
+                <label>ቀለም (Color Theme)</label>
+                <select id="hbTheme">
+                  <option value="navy">Navy Blue (Default)</option>
+                  <option value="emerald">Emerald Green</option>
+                  <option value="gold">Warm Gold</option>
+                  <option value="royal">Royal Indigo</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label>ዋና ርዕስ (Title) *</label><input type="text" id="hbTitle" placeholder="ጓደኞችዎን ይጋብዙ — የሚወዱትን መጽሐፍ በነጻ ያግኙ!" required /></div>
+            <div class="form-group"><label>ንዑስ ጽሑፍ (Subtitle)</label><input type="text" id="hbSub" placeholder="3 ጓደኞችን ብቻ በመጋበዝ የሚፈልጉትን ዲጂታል መጽሐፍ በነጻ ይክፈቱ" /></div>
+            <div class="grid-2">
+              <div class="form-group"><label>የቁልፍ ጽሑፍ (Button)</label><input type="text" id="hbBtnText" placeholder="ሊንክ ውሰድ →" /></div>
+              <div class="form-group"><label>ሊንክ / PRD-ID / #promo</label><input type="text" id="hbBtnLink" placeholder="https://t.me/Arifon_bot?start=ref" /></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
+              <button type="submit" id="hbSaveBtn" class="btn btn-primary">💾 ባነሩን አስቀምጥ (Save Live)</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="hideHeroBannerNow()">ደብቅ</button>
+            </div>
+          </form>
+        </div>
         <!-- Broadcast Popup Publisher -->
         <div class="card" style="border-color:var(--gold);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -2106,6 +2205,48 @@
     </div>
   </div>
 
+  <!-- CROSS-PROMO CHANNEL REGISTRATION MODAL -->
+  <div id="crossPromoModal" class="modal" style="z-index:10056;">
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('crossPromoModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 style="font-size:1.05rem; margin-bottom:4px;">🤝 ቻናልዎን ለCross-Promo ያስመዝግቡ</h3>
+      <p style="font-size:0.74rem; color:var(--muted); margin-bottom:12px;">አድሚን ቻናልዎን በፍጥነት አይቶ እንዳጸደቀው ቦርዱ ላይ ለ14 ቀናት ንቁ ሆኖ ይታያል።</p>
+      <form id="crossPromoForm" onsubmit="submitCrossPromoChannel(event)">
+        <div class="form-group"><label>የቻናሉ ስም *</label><input type="text" id="cpName" placeholder="ለምሳሌ: ARIFON Digital" required /></div>
+        <div class="grid-2">
+          <div class="form-group"><label>የቻናሉ @Username *</label><input type="text" id="cpUsername" placeholder="@ArifonDigital" required /></div>
+          <div class="form-group"><label>የእርስዎ DM @Username *</label><input type="text" id="cpOwnerHandle" placeholder="@sorataju1" required /></div>
+        </div>
+        <div class="form-group">
+          <label>የቻናሉ ምድብ *</label>
+          <select id="cpCategory">
+            <option value="ትምህርት / መጽሐፍ">📚 ትምህርት / መጽሐፍ</option>
+            <option value="ቴክ / ቢዝነስ">💻 ቴክ / ቢዝነስ</option>
+            <option value="ግጥም / መዝናኛ">✍️ ግጥም / መዝናኛ</option>
+            <option value="ዜና / መረጃ">📰 ዜና / መረጃ</option>
+            <option value="ሌላ">✨ ሌላ</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>ተከታይ ብዛት (Subscribers) *</label><input type="number" id="cpSubs" min="50" placeholder="1500" required /></div>
+          <div class="form-group"><label>አማካይ ዕይታ (Avg Views/Post) *</label><input type="number" id="cpViews" min="10" placeholder="600" required /></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>የፕሮሞ ዓይነት *</label>
+            <select id="cpPromoType" onchange="document.getElementById('cpPriceWrap').style.display=this.value==='PAID'?'block':'none';">
+              <option value="FREE">🔄 ነጻ Cross-Promo</option>
+              <option value="PAID">💰 የሚከፈል ማስታወቂያ</option>
+            </select>
+          </div>
+          <div class="form-group" id="cpPriceWrap" style="display:none;"><label>ዋጋ (ETB)</label><input type="number" id="cpPrice" min="0" placeholder="150" /></div>
+        </div>
+        <div class="form-group"><label>አጭር መግለጫ (ስለ ቻናሉ) *</label><textarea id="cpDesc" rows="2" placeholder="ቻናላችን ምን ይለቃል? ምን ዓይነት ቻናል ይፈልጋሉ?" required></textarea></div>
+        <button type="submit" id="cpSubmitBtn" class="btn btn-primary">📤 ለማረጋገጫ ላክ</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // ARIFON V6 — 3 THEMES (NAVY / DARK / CREAM-BROWN), 100% SVG ICONS,
@@ -2223,7 +2364,7 @@
         myProductsTitle: "የእኔ ምርቶች", addNewBtn: "+ አዲስ", mySalesTitle: "የሽያጭ ታሪክ (90%)",
         wdHistoryTitle: "የገንዘብ ማውጫ", sellerPageSetupTitle: "የሻጭ ገጽ ማስተካከያ",
         spNameLbl: "የሱቁ ስም *", spHandleLbl: "Username *", spCategoryLbl: "ዘርፍ", spBioLbl: "መግለጫ", spAvatarLbl: "ሎጎ", savePageBtn: "ገጼን አስቀምጥ",
-        navStore: "ገበያ", navShops: "ሱቆች", navInbox: "መልእክት", navLibrary: "ቤተ-መጻሕፍት", navProfile: "ፕሮፋይል",
+        navStore: "ገበያ", navShops: "Cross-Promo", navInbox: "መልእክት", navLibrary: "ቤተ-መጻሕፍት", navProfile: "ፕሮፋይል",
         chkNotice: "ከከፈሉ በኋላ የደረሰኝ ፎቶ (Screenshot) እዚህ ይላኩ። አድሚን እንዳረጋገጠ ምርቱ ወዲያውኑ «ቤተ-መጻሕፍት» ውስጥ ይከፈትልዎታል።",
         wdModalTitle: "ገንዘብ ማውጫ", wdAmtLbl: "መጠን (ETB) *", wdMethodLbl: "ዘዴ *", wdAcctLbl: "አካውንት / ስልክ *", wdHolderLbl: "የባለቤት ስም *", wdSubmitBtn: "ጥያቄ ላክ",
         notifTitle: "ማሳወቂያዎች", peSellerNote: "ሲሸጥ 10% የአሪፎን ኮሚሽን ቀርቶ 90% ወደ ቀሪ ሂሳብዎ ይገባል።",
@@ -2273,7 +2414,7 @@
         myProductsTitle: "My Products", addNewBtn: "+ New", mySalesTitle: "Sales History (90%)",
         wdHistoryTitle: "Withdrawal History", sellerPageSetupTitle: "Edit Seller Page",
         spNameLbl: "Shop Name *", spHandleLbl: "Username *", spCategoryLbl: "Category", spBioLbl: "Description", spAvatarLbl: "Logo", savePageBtn: "Save Page",
-        navStore: "Store", navShops: "Shops", navInbox: "Inbox", navLibrary: "Library", navProfile: "Profile",
+        navStore: "Store", navShops: "Cross-Promo", navInbox: "Inbox", navLibrary: "Library", navProfile: "Profile",
         chkNotice: "After paying, upload your receipt screenshot. Once Admin approves, your item unlocks immediately in Library.",
         wdModalTitle: "Withdraw Balance", wdAmtLbl: "Amount (ETB) *", wdMethodLbl: "Method *", wdAcctLbl: "Account / Phone *", wdHolderLbl: "Holder Name *", wdSubmitBtn: "Request Payout",
         notifTitle: "Notifications", peSellerNote: "10% ARIFON fee applies per sale; 90% goes straight to your Seller Balance.",
@@ -2306,7 +2447,7 @@
       favorites: JSON.parse(localStorage.getItem(uKey("favs")) || "[]"),
       freeLibrary: JSON.parse(localStorage.getItem(uKey("free_lib")) || "{}"),
       readProgress: JSON.parse(localStorage.getItem(uKey("read_progress")) || "{}"),
-      products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, appUsers: {}, publicFeed: {}, catalogLimit: 16, adminOrdersLimit: 15, tickerPaused: false,
+      products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, appUsers: {}, publicFeed: {}, crossPromo: {}, cpCategory: "ALL", catalogLimit: 16, adminOrdersLimit: 15, tickerPaused: false,
       wallets: {}, withdrawals: {}, sellerPages: {}, sellerAccounts: {}, conversations: {},
       notifications: {}, knownNotifs: new Set(),
       userProfile: JSON.parse(localStorage.getItem(uKey("profile")) || "{}"),
@@ -2316,7 +2457,7 @@
         botLink: DEFAULT_BOT_LINK, supportTg: "sorataju1",
         banner: "", bannerProdId: "", bannerLink: "", bannerBtnText: "",
         tickerEnabled: true, tickerCustom: "", broadcast: null,
-        sponsorEnabled: false, sponsorLabel: "SPONSORED", sponsorTitle: "", sponsorLink: "", sponsorCta: "", sponsorImg: "" 
+        sponsorEnabled: false, sponsorLabel: "SPONSORED", sponsorTitle: "", sponsorLink: "", sponsorCta: "", sponsorImg: "", heroBanner: null 
       },
       chkProduct: null, chkPlan: "BUY", chkPayMethod: "Telebirr", chkReceiptBase64: "",
       // Horizontal Book Reader State
@@ -2619,6 +2760,8 @@
       const show = isTelegramAdmin || isAdminAuth() || location.hash === "#admin";
       btn.style.display = show ? "inline-flex" : "none";
       btn.innerText = isAdminAuth() ? "Admin" : "Admin Login";
+      const hbEdit = document.getElementById("heroBannerAdminEditBtn");
+      if (hbEdit) hbEdit.style.display = isAdminAuth() ? "inline-flex" : "none";
     }
 
     async function fbUrl(path, queryStr = "") {
@@ -2800,7 +2943,7 @@
       document.body.classList.toggle("reader-open", name === "reader");
       document.getElementById("mainHeader").style.display = fullScreen ? "none" : "block";
       document.getElementById("mainTabBar").style.display = fullScreen ? "none" : "flex";
-      if (name === "shops") renderShopsDirectory();
+      if (name === "shops") { renderCrossPromoBoard(); renderShopsDirectory(); }
       if (name === "inbox") renderInboxList();
       if (name === "orders") renderMyLibraryAndOrders();
       if (name === "profile") renderProfile();
@@ -2818,7 +2961,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal","bundlePickerModal","quoteCardModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal","bundlePickerModal","quoteCardModal","crossPromoModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -2864,10 +3007,12 @@
         if (c.reviews) state.reviews = c.reviews;
         if (c.sellerPages) state.sellerPages = c.sellerPages;
         if (c.publicFeed) state.publicFeed = c.publicFeed;
+        if (c.crossPromo) state.crossPromo = c.crossPromo;
         if (c.settings && Object.keys(c.settings).length) state.settings = { ...state.settings, ...c.settings };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
 
         document.getElementById("catalogLoader").style.display = "none";
+        renderHeroBanner();
         renderAnnouncementBoard();
         renderSalesTicker();
         renderPinnedStrip();
@@ -2886,6 +3031,7 @@
           reviews: state.reviews,
           sellerPages: state.sellerPages,
           publicFeed: state.publicFeed,
+          crossPromo: state.crossPromo,
           settings: state.settings
         }));
       } catch (_) {
@@ -2904,27 +3050,31 @@
         const sKey = sid ? safeKey(sid) : null;
 
         // STAGE 1: Public Storefront (Renders catalog immediately & hides splash)
-        const [p, rv, set, sp, pf] = await Promise.all([
+        const [p, rv, set, sp, pf, cp] = await Promise.all([
           fbGet("products").catch(() => ({})),
           fbGet("reviews").catch(() => ({})),
           fbGet("settings").catch(() => ({})),
           fbGet("seller_pages").catch(() => ({})),
-          fbGet("public_feed").catch(() => ({}))
+          fbGet("public_feed").catch(() => ({})),
+          fbGet("cross_promo").catch(() => ({}))
         ]);
         if (p && Object.keys(p).length) state.products = p;
         state.reviews = rv || state.reviews;
         state.sellerPages = sp || state.sellerPages;
         state.publicFeed = pf || state.publicFeed;
+        if (cp && typeof cp === "object") state.crossPromo = cp;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
 
         saveStoreCache();
         document.getElementById("catalogLoader").style.display = "none";
+        renderHeroBanner();
         renderAnnouncementBoard();
         renderSalesTicker();
         renderPinnedStrip();
         renderCategoryPills();
         renderCatalog();
+        renderCrossPromoBoard();
         renderShopsDirectory();
         hideSplashLoader();
 
@@ -3672,7 +3822,7 @@
       state.activePublicSellerId = sellerId;
       const sKey = safeKey(sellerId);
       const sp = state.sellerPages[sKey] || {};
-      const sellerProds = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && String(p.sellerId || "ARIFON_ADMIN") === String(sellerId));
+      const sellerProds = Object.values(state.products).filter(p => p && !p.archived && p.status === "PUBLISHED" && isSameSellerProduct(p, sellerId, sp.name || ""));
       const trust = getSellerTrustInfo(sellerId);
       const showSalesBadge = trust.hasPaid || trust.totalSales > 0 || !trust.hasFree;
       const showReadsBadge = trust.hasFree || trust.totalReads > 0;
@@ -5597,6 +5747,8 @@
       if (bnSel) bnSel.value = state.settings.bannerProdId || "";
       document.getElementById("setBannerLink").value = state.settings.bannerLink || "";
       document.getElementById("setBannerBtnText").value = state.settings.bannerBtnText || "";
+      populateHeroBannerForm();
+      renderAdminCrossPromo();
       document.getElementById("setTickerEnabled").checked = state.settings.tickerEnabled !== false;
       document.getElementById("setTickerCustom").value = state.settings.tickerCustom || "";
       if (document.getElementById("setSponsorEnabled")) {
@@ -6370,10 +6522,25 @@
       syncTelegramBackButton();
     }
 
+    function isSameSellerProduct(p, targetSellerId, targetSellerName) {
+      if (!p) return false;
+      const pSid = String(p.sellerId || "ARIFON_ADMIN").trim().toLowerCase();
+      const tSid = String(targetSellerId || "ARIFON_ADMIN").trim().toLowerCase();
+      if (pSid === tSid) return true;
+      const pSp = state.sellerPages[safeKey(p.sellerId || "ARIFON_ADMIN")] || {};
+      const pName = String(pSp.name || p.creator || (pSid === "arifon_admin" ? "ARIFON" : "")).trim().toLowerCase();
+      const tSp = state.sellerPages[safeKey(targetSellerId || "ARIFON_ADMIN")] || {};
+      const tName = String(targetSellerName || tSp.name || (tSid === "arifon_admin" ? "ARIFON" : "")).trim().toLowerCase();
+      if (pName && tName && pName === tName) return true;
+      const isArifonP = pSid === "arifon_admin" || pName === "arifon" || String(pSp.handle || "").toLowerCase() === "@sorataju1";
+      const isArifonT = tSid === "arifon_admin" || tName === "arifon" || String(tSp.handle || "").toLowerCase() === "@sorataju1";
+      return isArifonP && isArifonT;
+    }
+
     function renderMoreFromSellerHTML(sellerId, currentPid, sellerName) {
       const others = Object.values(state.products || {})
-        .filter(p => p && !p.archived && p.status === "PUBLISHED" && String(p.sellerId || "ARIFON_ADMIN") === String(sellerId) && p.id !== currentPid)
-        .slice(0, 8);
+        .filter(p => p && !p.archived && p.status === "PUBLISHED" && isSameSellerProduct(p, sellerId, sellerName) && p.id !== currentPid)
+        .slice(0, 12);
       if (!others.length) return "";
       const cards = others.map(p => {
         const cov = (p.images && p.images[0]) || p.coverUrl || "https://via.placeholder.com/200x160/ECEAE3/0F254A?text=ARIFON";
@@ -6461,6 +6628,7 @@
         tickerEnabled: document.getElementById("setTickerEnabled").checked,
         tickerCustom: document.getElementById("setTickerCustom").value.trim(),
         broadcast: state.settings.broadcast || null,
+        heroBanner: state.settings.heroBanner || getDefaultHeroBanner(),
         ...buildSponsorPatch()
       };
       await fbPut("settings", s); state.settings = s; toast("Saved!"); loadAllData();
@@ -6529,16 +6697,56 @@
       a.download = `arifon-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
     }
 
-    async function handleDeepLinks() {
+    function getIncomingDeepLink() {
       const qs = new URLSearchParams(location.search);
       const startParam = tg?.initDataUnsafe?.start_param || "";
+      const readerPid = qs.get("r") || (startParam.startsWith("r_") ? startParam.slice(2) : "");
       const uploadedPid = qs.get("uploaded") || (startParam.startsWith("uploaded_") ? startParam.slice(9) : "");
-      if (uploadedPid && state.products[uploadedPid]) {
-        const p = state.products[uploadedPid];
+      const pid = qs.get("p") || (startParam.startsWith("p_") ? startParam.slice(2) : "");
+      const sid = qs.get("seller") || (startParam.startsWith("s_") ? startParam.slice(2) : "");
+      const tab = qs.get("tab") || (startParam === "promo" ? "promo" : "");
+      return { readerPid, uploadedPid, pid, sid, tab };
+    }
+
+    async function fastPathProductDeepLink() {
+      const dl = getIncomingDeepLink();
+      if (dl.readerPid) {
+        window.location.replace(`reader.html?pid=${encodeURIComponent(dl.readerPid)}`);
+        return true;
+      }
+      if (!dl.pid) return false;
+      // Skip splash immediately for direct product links
+      _isFirstIntroOpen = false;
+      clearInterval(_introTimer);
+      hideSplashLoader();
+      if (state.products[dl.pid]) {
+        openProductDetail(dl.pid);
+        return true;
+      }
+      try {
+        await ensureAuth();
+        const single = await fbGet(`products/${dl.pid}`);
+        if (single && single.id) {
+          state.products[dl.pid] = single;
+          openProductDetail(dl.pid);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    async function handleDeepLinks() {
+      const dl = getIncomingDeepLink();
+      if (dl.readerPid) {
+        window.location.replace(`reader.html?pid=${encodeURIComponent(dl.readerPid)}`);
+        return true;
+      }
+      if (dl.uploadedPid && state.products[dl.uploadedPid]) {
+        const p = state.products[dl.uploadedPid];
         const isOwner = isAdminAuth() || (state.activeSellerId && String(p.sellerId) === String(state.activeSellerId));
         if (isOwner) {
           try {
-            await fbPatch(`products/${uploadedPid}`, { status: "PUBLISHED", pdfUploaded: true, pdfStatus: "ACTIVE" });
+            await fbPatch(`products/${dl.uploadedPid}`, { status: "PUBLISHED", pdfUploaded: true, pdfStatus: "ACTIVE" });
             p.status = "PUBLISHED"; p.pdfUploaded = true; p.pdfStatus = "ACTIVE";
             toast(state.lang === "am" ? "ፋይሉ ተጭኗል — ምርትዎ Active ሆኗል!" : "File uploaded — Product is now Active!");
             renderCatalog(); renderProfile();
@@ -6547,12 +6755,386 @@
         openSellerDashboard();
         return true;
       }
-      const pid = qs.get("p") || (startParam.startsWith("p_") ? startParam.slice(2) : "");
-      const sid = qs.get("seller") || (startParam.startsWith("s_") ? startParam.slice(2) : "");
-      if (qs.get("tab") === "seller") { openSellerDashboard(); return true; }
-      if (pid && state.products[pid]) { openProductDetail(pid); return true; }
-      if (sid) { openPublicSellerPage(sid); return true; }
+      if (dl.tab === "seller") { openSellerDashboard(); return true; }
+      if (dl.tab === "promo") { switchView("shops"); switchHubTab("promo", document.getElementById("hubTabPromo")); return true; }
+      if (dl.pid && state.products[dl.pid]) {
+        if (state.currentView !== "detail" || state.activeDetailId !== dl.pid) openProductDetail(dl.pid);
+        else openProductDetail(dl.pid); // Refresh detail with full seller/reviews data
+        return true;
+      }
+      if (dl.sid) { openPublicSellerPage(dl.sid); return true; }
       return false;
+    }
+
+    // ---------- DYNAMIC ADMIN-EDITABLE HERO BANNER ----------
+    function getDefaultHeroBanner() {
+      return {
+        enabled: true,
+        icon: "🎁",
+        title: "ጓደኞችዎን ይጋብዙ — የሚወዱትን መጽሐፍ በነጻ ያግኙ!",
+        subtitle: "3 ጓደኞችን ብቻ በመጋበዝ የሚፈልጉትን ዲጂታል መጽሐፍ በነጻ ይክፈቱ",
+        btnText: "ሊንክ ውሰድ →",
+        btnLink: "https://t.me/Arifon_bot?start=ref",
+        theme: "navy"
+      };
+    }
+
+    function renderHeroBanner() {
+      const bar = document.getElementById("dynamicHeroBanner");
+      if (!bar) return;
+      const hb = state.settings.heroBanner || getDefaultHeroBanner();
+      if (hb.enabled === false) {
+        bar.style.display = "none";
+        return;
+      }
+      bar.style.display = "flex";
+      bar.className = "hero-banner-bar" + (hb.theme && hb.theme !== "navy" ? ` theme-${hb.theme}` : "");
+      document.getElementById("heroBannerIcon").innerText = hb.icon || "🎁";
+      document.getElementById("heroBannerTitle").innerText = hb.title || "";
+      const subEl = document.getElementById("heroBannerSub");
+      subEl.innerText = hb.subtitle || "";
+      subEl.style.display = hb.subtitle ? "block" : "none";
+      const ctaEl = document.getElementById("heroBannerCta");
+      ctaEl.innerText = hb.btnText || "ክፈት →";
+      ctaEl.style.display = hb.btnText ? "inline-block" : "none";
+      const editBtn = document.getElementById("heroBannerAdminEditBtn");
+      if (editBtn) editBtn.style.display = isAdminAuth() ? "inline-flex" : "none";
+    }
+
+    function handleHeroBannerClick() {
+      const hb = state.settings.heroBanner || getDefaultHeroBanner();
+      const link = (hb.btnLink || "").trim();
+      if (!link) return;
+      if (link === "#promo") { switchView("shops"); switchHubTab("promo", document.getElementById("hubTabPromo")); return; }
+      if (link === "#seller") { openSellerDashboard(); return; }
+      openSmartTarget("", link);
+    }
+
+    function openAdminHeroBannerEditor() {
+      if (!isAdminAuth()) return openAdminLoginModal();
+      switchView("admin");
+      const setTabBtn = Array.from(document.querySelectorAll("#adminTabs .seg-btn")).find(b => b.innerText.includes("Settings"));
+      if (setTabBtn) switchAdminTab("adm-settings", setTabBtn);
+      populateHeroBannerForm();
+      document.getElementById("admHeroBannerCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function populateHeroBannerForm() {
+      const hb = state.settings.heroBanner || getDefaultHeroBanner();
+      const en = document.getElementById("hbEnabled");
+      if (!en) return;
+      en.checked = hb.enabled !== false;
+      document.getElementById("hbIcon").value = hb.icon || "🎁";
+      document.getElementById("hbTheme").value = hb.theme || "navy";
+      document.getElementById("hbTitle").value = hb.title || "";
+      document.getElementById("hbSub").value = hb.subtitle || "";
+      document.getElementById("hbBtnText").value = hb.btnText || "";
+      document.getElementById("hbBtnLink").value = hb.btnLink || "";
+      const badge = document.getElementById("hbStatusBadge");
+      if (badge) {
+        badge.innerText = hb.enabled !== false ? "Live" : "Hidden";
+        badge.className = `badge ${hb.enabled !== false ? "badge-green" : "badge-red"}`;
+      }
+    }
+
+    function applyHeroPreset(key) {
+      const presets = {
+        invite: getDefaultHeroBanner(),
+        freebook: {
+          enabled: true, icon: "📘", theme: "emerald",
+          title: "ነጻ መጽሐፍ፦ ከሀሳብ ወደ ዲጂታል ምርት",
+          subtitle: "የመጀመሪያ ዲጂታል ምርትዎን በ7 ቀን የሚጀምሩበት Interactive መመሪያ",
+          btnText: "በነጻ አንብብ →", btnLink: "https://t.me/Arifon_bot"
+        },
+        crosspromo: {
+          enabled: true, icon: "🤝", theme: "royal",
+          title: "የቻናል ባለቤቶች Cross-Promo Hub ተከፈተ!",
+          subtitle: "ቻናልዎን በነጻ አስመዝግበው ከተመጣጣኝ ቻናሎች ጋር በጋራ ይደጉ",
+          btnText: "አስመዝግብ →", btnLink: "#promo"
+        }
+      };
+      const p = presets[key]; if (!p) return;
+      document.getElementById("hbEnabled").checked = true;
+      document.getElementById("hbIcon").value = p.icon;
+      document.getElementById("hbTheme").value = p.theme;
+      document.getElementById("hbTitle").value = p.title;
+      document.getElementById("hbSub").value = p.subtitle;
+      document.getElementById("hbBtnText").value = p.btnText;
+      document.getElementById("hbBtnLink").value = p.btnLink;
+    }
+
+    async function saveHeroBannerOnly(e) {
+      if (e) e.preventDefault();
+      if (!isAdminAuth()) return toast("Admin only");
+      const btn = document.getElementById("hbSaveBtn");
+      if (btn) { btn.disabled = true; btn.innerText = "Saving..."; }
+      try {
+        const hb = {
+          enabled: document.getElementById("hbEnabled").checked,
+          icon: document.getElementById("hbIcon").value.trim() || "🎁",
+          theme: document.getElementById("hbTheme").value || "navy",
+          title: document.getElementById("hbTitle").value.trim(),
+          subtitle: document.getElementById("hbSub").value.trim(),
+          btnText: document.getElementById("hbBtnText").value.trim(),
+          btnLink: document.getElementById("hbBtnLink").value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+        await fbPatch("settings", { heroBanner: hb });
+        state.settings.heroBanner = hb;
+        saveStoreCache();
+        renderHeroBanner();
+        populateHeroBannerForm();
+        toast(hb.enabled ? "✅ ባነሩ በቀጥታ ተቀይሯል!" : "ባነሩ ተደብቋል።");
+      } catch (err) { toast("Error: " + err.message); }
+      finally { if (btn) { btn.disabled = false; btn.innerText = "💾 ባነሩን አስቀምጥ (Save Live)"; } }
+    }
+
+    async function hideHeroBannerNow() {
+      if (!isAdminAuth()) return toast("Admin only");
+      document.getElementById("hbEnabled").checked = false;
+      await saveHeroBannerOnly();
+    }
+
+    // ---------- CROSS-PROMOTION HUB (CHANNEL OWNERS BOARD) ----------
+    const CP_CATEGORIES = ["ALL", "ትምህርት / መጽሐፍ", "ቴክ / ቢዝነስ", "ግጥም / መዝናኛ", "ዜና / መረጃ", "ሌላ"];
+
+    function switchHubTab(tab, btn) {
+      document.querySelectorAll("#hubSubTabs .seg-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("hub-pane-promo").style.display = tab === "promo" ? "block" : "none";
+      document.getElementById("hub-pane-shops").style.display = tab === "shops" ? "block" : "none";
+      if (tab === "promo") renderCrossPromoBoard();
+      else renderShopsDirectory();
+    }
+
+    function fmtCompactNum(n) {
+      const num = Number(n || 0);
+      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+      if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(num);
+    }
+
+    function isArifonCreatorHandle(ownerHandle, ownerUid) {
+      const clean = String(ownerHandle || "").trim().toLowerCase().replace(/^@/, "");
+      const hasSellerPage = Object.values(state.sellerPages || {}).some(sp =>
+        sp && !sp.suspended && (
+          (ownerUid && sp.authUid === ownerUid) ||
+          (clean && String(sp.handle || "").toLowerCase().replace(/^@/, "") === clean)
+        )
+      );
+      return hasSellerPage;
+    }
+
+    function renderCrossPromoBoard() {
+      const pillsEl = document.getElementById("cpCatPills");
+      if (pillsEl) {
+        pillsEl.innerHTML = CP_CATEGORIES.map(c =>
+          `<button class="pill ${state.cpCategory === c ? 'active' : ''}" onclick="state.cpCategory='${esc(c)}';renderCrossPromoBoard();">${c === 'ALL' ? 'ሁሉም' : esc(c)}</button>`
+        ).join("");
+      }
+
+      const sizeF = document.getElementById("cpSizeFilter")?.value || "ALL";
+      const typeF = document.getElementById("cpTypeFilter")?.value || "ALL";
+      const now = Date.now();
+      const FOURTEEN_DAYS = 14 * 86400000;
+
+      let list = Object.values(state.crossPromo || {}).filter(c => {
+        if (!c || c.status !== "APPROVED") return false;
+        const ts = new Date(c.renewedAt || c.createdAt || 0).getTime();
+        if (ts && (now - ts) > FOURTEEN_DAYS && !c.pinned) return false;
+        return true;
+      });
+
+      if (state.cpCategory !== "ALL") list = list.filter(c => c.category === state.cpCategory);
+      if (sizeF === "SMALL") list = list.filter(c => Number(c.subs || 0) < 1000);
+      else if (sizeF === "MED") list = list.filter(c => Number(c.subs || 0) >= 1000 && Number(c.subs || 0) <= 5000);
+      else if (sizeF === "LARGE") list = list.filter(c => Number(c.subs || 0) > 5000);
+      if (typeF !== "ALL") list = list.filter(c => (c.promoType || "FREE") === typeF);
+
+      list.sort((a, b) => {
+        const aPin = (a.pinned ? 2 : 0) + (a.isArifonCreator || isArifonCreatorHandle(a.ownerHandle, a.ownerAuthUid) ? 1 : 0);
+        const bPin = (b.pinned ? 2 : 0) + (b.isArifonCreator || isArifonCreatorHandle(b.ownerHandle, b.ownerAuthUid) ? 1 : 0);
+        if (bPin !== aPin) return bPin - aPin;
+        return (b.renewedAt || b.createdAt || "").localeCompare(a.renewedAt || a.createdAt || "");
+      });
+
+      const box = document.getElementById("crossPromoBoardList");
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = `
+          <div class="card" style="text-align:center; padding:26px;">
+            <div style="font-size:1.7rem; margin-bottom:6px;">🤝</div>
+            <strong style="font-size:0.95rem; display:block; margin-bottom:4px;">እስካሁን የተመዘገበ ቻናል የለም</strong>
+            <p style="font-size:0.77rem; color:var(--muted); margin-bottom:13px;">የመጀመሪያው ሆነው ቻናልዎን በነጻ ያስመዝግቡና ከሌሎች ቻናል ባለቤቶች ጋር Cross-Promo ይጀምሩ!</p>
+            <button class="btn btn-primary btn-sm" onclick="openCrossPromoModal()">+ ቻናል አስመዝግብ</button>
+          </div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(c => {
+        const isCreator = !!(c.isArifonCreator || isArifonCreatorHandle(c.ownerHandle, c.ownerAuthUid));
+        const chHandle = String(c.username || "").replace(/^@/, "");
+        const dmHandle = String(c.ownerHandle || "").replace(/^@/, "");
+        const isMine = (authState.uid && c.ownerAuthUid === authState.uid) || String(c.ownerTgId || "") === String(currentUser.id);
+        const promoBadge = c.promoType === "PAID"
+          ? `<span class="badge badge-warn">💰 Paid • ${fmtETB(c.price || 0)}</span>`
+          : `<span class="badge badge-green">🔄 ነጻ Cross-Promo</span>`;
+        return `
+          <div class="cp-card ${isCreator || c.pinned ? 'creator-pinned' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <strong style="font-size:0.95rem;">${esc(c.name)}</strong>
+                  ${isCreator ? `<span class="trust-pill trusted">⭐ ARIFON Creator</span>` : ''}
+                  ${c.pinned ? `<span class="badge badge-blue">📌 Pinned</span>` : ''}
+                </div>
+                <div style="font-size:0.74rem; color:var(--primary); font-weight:700; margin-top:2px;">@${esc(chHandle)} • <span style="color:var(--muted); font-weight:600;">${esc(c.category || 'ሌላ')}</span></div>
+              </div>
+              ${promoBadge}
+            </div>
+            <div class="cp-metrics">
+              <span class="cp-chip">👥 ${fmtCompactNum(c.subs)} Subs</span>
+              <span class="cp-chip">👁️ ${fmtCompactNum(c.views)} Avg Views</span>
+            </div>
+            <p style="font-size:0.78rem; color:var(--muted); line-height:1.5;">${esc(c.description || '')}</p>
+            <div class="cp-actions">
+              <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="openExternalOrTg('https://t.me/${esc(chHandle)}')">👀 ቻናሉን እይ</button>
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openExternalOrTg('https://t.me/${esc(dmHandle)}')">💬 ተነጋገር</button>
+              ${isMine ? `<button type="button" class="btn btn-accent btn-sm" onclick="renewCrossPromoChannel('${esc(c.id)}')" title="ለ14 ቀን አድስ">🔄</button>` : ''}
+              <button type="button" class="btn btn-soft btn-sm" onclick="openTicketModal('CP:${esc(c.id)} (@${esc(chHandle)})')" title="Report">🚩</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function openCrossPromoModal() {
+      document.getElementById("crossPromoForm").reset();
+      document.getElementById("cpPriceWrap").style.display = "none";
+      if (currentUser.username) document.getElementById("cpOwnerHandle").value = "@" + currentUser.username;
+      document.getElementById("crossPromoModal").style.display = "block";
+      syncTelegramBackButton();
+    }
+
+    async function submitCrossPromoChannel(e) {
+      e.preventDefault();
+      const btn = document.getElementById("cpSubmitBtn");
+      btn.disabled = true; btn.innerText = "በመላክ ላይ...";
+      try {
+        await ensureAuth();
+        let chUser = document.getElementById("cpUsername").value.trim().replace(/^https?:\/\/t\.me\//i, "").replace(/^@/, "");
+        let ownerUser = document.getElementById("cpOwnerHandle").value.trim().replace(/^https?:\/\/t\.me\//i, "").replace(/^@/, "");
+        const promoType = document.getElementById("cpPromoType").value;
+        const cid = `CP-${Date.now().toString().slice(-6)}`;
+        const nowIso = new Date().toISOString();
+        const item = {
+          id: cid,
+          name: document.getElementById("cpName").value.trim(),
+          username: "@" + chUser,
+          ownerHandle: "@" + ownerUser,
+          ownerTgId: String(currentUser.id),
+          ownerAuthUid: authState.uid || "",
+          category: document.getElementById("cpCategory").value,
+          subs: Number(document.getElementById("cpSubs").value || 0),
+          views: Number(document.getElementById("cpViews").value || 0),
+          promoType,
+          price: promoType === "PAID" ? Number(document.getElementById("cpPrice").value || 0) : 0,
+          description: document.getElementById("cpDesc").value.trim(),
+          isArifonCreator: isArifonCreatorHandle(ownerUser, authState.uid),
+          status: isAdminAuth() ? "APPROVED" : "PENDING",
+          pinned: false,
+          createdAt: nowIso,
+          renewedAt: nowIso
+        };
+        await fbPut(`cross_promo/${cid}`, item);
+        state.crossPromo[cid] = item;
+        if (!isAdminAuth()) {
+          sendNotif(ADMIN_AUTH_UID, `🤝 New Cross-Promo: ${item.name}`, `${item.username} (${fmtCompactNum(item.subs)} subs, ${fmtCompactNum(item.views)} views) — Approve in Admin.`);
+          toast("✅ ተልኳል! አድሚን እንዳረጋገጠ ቦርዱ ላይ ይታያል።");
+        } else {
+          toast("✅ ቻናሉ በቀጥታ ተለቋል!");
+        }
+        closeModal("crossPromoModal");
+        renderCrossPromoBoard();
+        if (isAdminAuth()) renderAdminCrossPromo();
+      } catch (err) { toast("Error: " + err.message); }
+      finally { btn.disabled = false; btn.innerText = "📤 ለማረጋገጫ ላክ"; }
+    }
+
+    async function renewCrossPromoChannel(cid) {
+      const c = state.crossPromo[cid]; if (!c) return;
+      try {
+        const nowIso = new Date().toISOString();
+        await fbPatch(`cross_promo/${cid}`, { renewedAt: nowIso });
+        c.renewedAt = nowIso;
+        toast("🔄 ቻናልዎ ለ14 ቀን ታድሷል!");
+        renderCrossPromoBoard();
+      } catch (err) { toast("Error: " + err.message); }
+    }
+
+    function renderAdminCrossPromo() {
+      const all = Object.values(state.crossPromo || {}).filter(Boolean).sort((a, b) => {
+        const rank = (s) => s === "PENDING" ? 0 : (s === "APPROVED" ? 1 : 2);
+        return rank(a.status) - rank(b.status) || (b.createdAt || "").localeCompare(a.createdAt || "");
+      });
+      const pendingCnt = all.filter(c => c.status === "PENDING").length;
+      const cntEl = document.getElementById("admCpPendingCnt");
+      if (cntEl) cntEl.innerText = pendingCnt;
+      const box = document.getElementById("adminCrossPromoList");
+      if (!box) return;
+      box.innerHTML = all.length ? all.map(c => {
+        const chHandle = String(c.username || "").replace(/^@/, "");
+        const bCls = c.status === "APPROVED" ? "badge-green" : (c.status === "REJECTED" ? "badge-red" : "badge-warn");
+        return `
+          <div class="card" style="${c.status === 'PENDING' ? 'border-color:var(--gold);' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <strong>${esc(c.name)} (${esc(c.username)})</strong>
+              <span class="badge ${bCls}">${esc(c.status)}</span>
+            </div>
+            <div style="font-size:0.74rem; color:var(--muted); margin-bottom:7px;">
+              👥 ${fmtCompactNum(c.subs)} Subs • 👁️ ${fmtCompactNum(c.views)} Views • ${esc(c.category)} • DM: <b>${esc(c.ownerHandle)}</b>
+              ${c.promoType === 'PAID' ? ` • 💰 ${fmtETB(c.price)}` : ' • 🔄 Free'}
+            </div>
+            <div style="font-size:0.76rem; color:var(--ink); margin-bottom:9px;">${esc(c.description || '')}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-soft btn-sm" onclick="openExternalOrTg('https://t.me/${esc(chHandle)}')">👀 ቻናሉን እይ</button>
+              ${c.status !== "APPROVED" ? `<button class="btn btn-accent btn-sm" onclick="adminSetCrossPromoStatus('${esc(c.id)}', 'APPROVED')">✅ Approve</button>` : ''}
+              ${c.status === "APPROVED" ? `<button class="btn btn-gold btn-sm" onclick="adminTogglePinCrossPromo('${esc(c.id)}', ${!c.pinned})">${c.pinned ? 'Unpin' : '📌 Pin'}</button>` : ''}
+              ${c.status === "PENDING" ? `<button class="btn btn-danger btn-sm" onclick="adminSetCrossPromoStatus('${esc(c.id)}', 'REJECTED')">❌ Reject</button>` : ''}
+              <button class="btn btn-danger btn-sm" onclick="adminDeleteCrossPromo('${esc(c.id)}')">🗑️</button>
+            </div>
+          </div>`;
+      }).join("") : `<div class="card" style="text-align:center; color:var(--muted);">No channels submitted yet.</div>`;
+    }
+
+    async function adminSetCrossPromoStatus(cid, status) {
+      if (!isAdminAuth()) return toast("Admin only");
+      const c = state.crossPromo[cid]; if (!c) return;
+      try {
+        await fbPatch(`cross_promo/${cid}`, { status, renewedAt: new Date().toISOString() });
+        c.status = status;
+        if (c.ownerAuthUid) {
+          sendNotif(c.ownerAuthUid, status === "APPROVED" ? `✅ ቻናልዎ ጸድቋል (${c.name})` : `❌ Cross-Promo (${c.name})`, status === "APPROVED" ? "ቻናልዎ አሁን ARIFON Cross-Promo ቦርድ ላይ ንቁ ሆኗል!" : "ቻናልዎ መስፈርቱን ስላላሟላ አልተካተተም።");
+        }
+        toast(status === "APPROVED" ? "✅ Approved!" : "Rejected");
+        renderAdminCrossPromo(); renderCrossPromoBoard();
+      } catch (err) { toast("Error: " + err.message); }
+    }
+
+    async function adminTogglePinCrossPromo(cid, pinned) {
+      if (!isAdminAuth()) return toast("Admin only");
+      await fbPatch(`cross_promo/${cid}`, { pinned });
+      state.crossPromo[cid].pinned = pinned;
+      toast(pinned ? "📌 Pinned!" : "Unpinned");
+      renderAdminCrossPromo(); renderCrossPromoBoard();
+    }
+
+    async function adminDeleteCrossPromo(cid) {
+      if (!isAdminAuth()) return toast("Admin only");
+      if (!(await uiConfirm("Delete Channel", "Remove this channel from Cross-Promo board?", true, "Delete"))) return;
+      await fbDelete(`cross_promo/${cid}`);
+      delete state.crossPromo[cid];
+      toast("Deleted");
+      renderAdminCrossPromo(); renderCrossPromoBoard();
     }
 
     window.addEventListener("click", e => {
@@ -6736,8 +7318,8 @@
 
     // ---------- V17: SMART FIRST-TIME INTRO + RANDOM TIPS LOADER ----------
     const ARIFON_TIPS = [
-      "🎄 የገና 1,500 ብር ቻሌንጅ ተጀምሯል — ጓደኞቻችሁን ጋብዛችሁ እስከ ታህሳስ 28 አሸንፉ!",
-      "💡 5 ጓደኛ ጋብዘው 1 ሙሉ መጽሐፍ በነጻ ይውሰዱ — ቦቱ ላይ /ref ይንኩ!",
+      "🎁 3 ጓደኞችን ብቻ ጋብዘው የሚፈልጉትን ዲጂታል መጽሐፍ በነጻ ያግኙ — ቦቱ ላይ /ref ይንኩ!",
+      "🤝 የቻናል ባለቤት ነዎት? Cross-Promo ገጽ ላይ ቻናልዎን በነጻ አስመዝግበው በጋራ ይደጉ!",
       "🔒 ARIFON ላይ የተሸጠ PDF Forward አይደረግም — የጸሐፊዎች መብት የተጠበቀ ነው።",
       "💰 90% ገቢ ለጸሐፊዎችና ፈጣሪዎች — ሱቅዎን በ3 ደቂቃ በነጻ ይክፈቱ!",
       "📖 ማንኛውንም ዲጂታል መጽሐፍ ከመግዛትዎ በፊት 2 ገጽ በነጻ ማንበብ ይችላሉ።",
@@ -6823,7 +7405,16 @@
       }
       // Instant UI from cache so returning users never wait on slow networks
       const hadInstantCache = hydrateStoreCache();
-      if (hadInstantCache) {
+      renderHeroBanner();
+      const incomingDl = getIncomingDeepLink();
+      if (incomingDl.readerPid) {
+        window.location.replace(`reader.html?pid=${encodeURIComponent(incomingDl.readerPid)}`);
+        return;
+      }
+      if (incomingDl.pid) {
+        // Fast-Path: open target book immediately (from cache or single-item fetch)
+        await fastPathProductDeepLink();
+      } else if (hadInstantCache) {
         setTimeout(hideSplashLoader, 850);
       } else {
         setTimeout(hideSplashLoader, 2800);
