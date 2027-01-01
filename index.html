@@ -664,10 +664,87 @@
     }
     .tab-btn.active { color: var(--primary); background: var(--primary-soft); }
 
-    .modal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(10, 15, 28, 0.62); backdrop-filter: blur(8px); overflow-y: auto; padding: 16px 12px; }
-    .modal-sheet { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; max-width: 480px; margin: 8px auto; padding: 20px 16px; position: relative; box-shadow: var(--shadow-md); }
-    .close-btn { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; z-index: 99999; display: none; box-shadow: var(--shadow-md); max-width: 92vw; text-align: center; }
+    /* Apple iOS Glassmorphism Modal & Toast System */
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 10000;
+      background: rgba(15, 23, 42, 0.34);
+      backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+      overflow-y: auto; padding: 16px 12px;
+      animation: appleFadeIn 0.2s ease;
+    }
+    @keyframes appleFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-sheet {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 26px; max-width: 480px; margin: 10px auto; padding: 22px 18px 20px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 2px 10px rgba(15, 23, 42, 0.06);
+      animation: appleSheetIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body[data-theme="dark"] .modal-sheet {
+      background: rgba(22, 31, 52, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+    body[data-theme="cream"] .modal-sheet {
+      background: rgba(252, 249, 245, 0.95);
+      border: 1px solid rgba(111, 78, 55, 0.14);
+    }
+    @keyframes appleSheetIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .close-btn {
+      position: absolute; top: 12px; right: 12px; width: 34px; height: 34px;
+      border-radius: 50%; border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface-soft) 80%, transparent);
+      color: var(--muted); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.14s, background 0.15s;
+    }
+    .close-btn:active { transform: scale(0.88); background: var(--surface-soft); }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.90); color: #0F172A;
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(15, 37, 74, 0.12);
+      padding: 10px 18px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      z-index: 99999; display: none;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08);
+      max-width: 92vw; text-align: center;
+      animation: appleToastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body[data-theme="dark"] .toast {
+      background: rgba(30, 41, 66, 0.88); color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    body[data-theme="cream"] .toast {
+      background: rgba(252, 249, 245, 0.92); color: #2C2018;
+      border: 1px solid rgba(111, 78, 55, 0.18);
+    }
+    @keyframes appleToastIn {
+      from { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .cp-info-note {
+      background: color-mix(in srgb, var(--primary-soft) 72%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border));
+      border-radius: 13px; padding: 9px 11px; margin: -4px 0 12px;
+      font-size: 0.72rem; line-height: 1.5; color: var(--ink);
+    }
+    .cp-paid-notice {
+      display: none;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--gold-soft) 70%, var(--surface)), var(--surface));
+      border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--border));
+      border-radius: 15px; padding: 12px 13px; margin-bottom: 12px;
+      font-size: 0.75rem; line-height: 1.55; color: var(--ink);
+    }
+    .cp-coming-card {
+      background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--gold) 45%, var(--border));
+      border-radius: 22px; padding: 24px 18px; text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
     .divider { font-size: 0.71rem; font-weight: 800; color: var(--primary); text-transform: uppercase; margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--border); }
 
     /* V16: Admin 7-Tab Comfortable Scrollable Bar */
@@ -2308,13 +2385,14 @@
     </div>
   </div>
 
-  <!-- CROSS-PROMO CHANNEL REGISTRATION MODAL -->
+  <!-- CROSS-PROMO CHANNEL REGISTRATION / EDIT MODAL -->
   <div id="crossPromoModal" class="modal" style="z-index:10056;">
     <div class="modal-sheet">
       <button class="close-btn" onclick="closeModal('crossPromoModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      <h3 style="font-size:1.05rem; margin-bottom:4px;">🤝 ቻናልዎን ለCross-Promo ያስመዝግቡ</h3>
-      <p style="font-size:0.74rem; color:var(--muted); margin-bottom:12px;">አድሚን ቻናልዎን በፍጥነት አይቶ እንዳጸደቀው ቦርዱ ላይ ለ14 ቀናት ንቁ ሆኖ ይታያል።</p>
+      <h3 id="cpModalTitle" style="font-size:1.05rem; margin-bottom:4px; padding-right:34px;">🤝 ቻናልዎን ለCross-Promo ያስመዝግቡ</h3>
+      <p id="cpModalSub" style="font-size:0.74rem; color:var(--muted); margin-bottom:12px;">አድሚን ቻናልዎን በፍጥነት አይቶ እንዳጸደቀው ቦርዱ ላይ ለ14 ቀናት ንቁ ሆኖ ይታያል።</p>
       <form id="crossPromoForm" onsubmit="submitCrossPromoChannel(event)">
+        <input type="hidden" id="cpEditId" value="" />
         <div class="form-group"><label>የቻናሉ ስም *</label><input type="text" id="cpName" placeholder="ለምሳሌ: ARIFON Digital" required /></div>
         <div class="grid-2">
           <div class="form-group"><label>የቻናሉ @Username *</label><input type="text" id="cpUsername" placeholder="@ArifonDigital" required /></div>
@@ -2334,15 +2412,22 @@
           <div class="form-group"><label>ተከታይ ብዛት (Subscribers) *</label><input type="number" id="cpSubs" min="50" placeholder="1500" required /></div>
           <div class="form-group"><label>አማካይ ዕይታ (Avg Views/Post) *</label><input type="number" id="cpViews" min="10" placeholder="600" required /></div>
         </div>
+        <div class="cp-info-note">
+          ⚠️ <b>ማሳሰቢያ፦</b> <b>Average View</b> ማለት የአንድ ፖስት ከፍተኛ (Highest/Viral) ዕይታ <b>አይደለም</b> — የመጨረሻ 5–10 ፖስቶችዎ አማካይ ዕይታ ነው። የተሳሳተ ቁጥር ሲገባ በአድሚን ይስተካከላል።
+        </div>
         <div class="grid-2">
           <div class="form-group">
             <label>የፕሮሞ ዓይነት *</label>
-            <select id="cpPromoType" onchange="document.getElementById('cpPriceWrap').style.display=this.value==='PAID'?'block':'none';">
+            <select id="cpPromoType" onchange="onCpPromoTypeChange()">
               <option value="FREE">🔄 ነጻ Cross-Promo</option>
-              <option value="PAID">💰 የሚከፈል ማስታወቂያ</option>
+              <option value="PAID">💰 የሚከፈል ማስታወቂያ (በዝግጅት ላይ)</option>
             </select>
           </div>
           <div class="form-group" id="cpPriceWrap" style="display:none;"><label>ዋጋ (ETB)</label><input type="number" id="cpPrice" min="0" placeholder="150" /></div>
+        </div>
+        <div id="cpPaidNoticeBox" class="cp-paid-notice">
+          <div style="font-weight:800; margin-bottom:4px;">🛠️ የክፍያ Promo ገና በእድሳት / ዝግጅት ላይ ነው</div>
+          በቅርቡ ቦቱን ቻናልዎ ላይ Admin በማድረግ እንደ <b>Telegram Official Ad</b> («Ad» ምልክት ያለው) በራስ-ሰር ማስታወቂያ የሚለቅ ሥርዓት ይጀመራል። ለጊዜው <b>🔄 ነጻ Cross-Promo</b> መርጠው በቀጥታ ይነጋገሩ!
         </div>
         <div class="form-group"><label>አጭር መግለጫ (ስለ ቻናሉ) *</label><textarea id="cpDesc" rows="2" placeholder="ቻናላችን ምን ይለቃል? ምን ዓይነት ቻናል ይፈልጋሉ?" required></textarea></div>
         <button type="submit" id="cpSubmitBtn" class="btn btn-primary">📤 ለማረጋገጫ ላክ</button>
@@ -2706,18 +2791,6 @@
       const res = evaluatePassword(pw);
       fill.style.width = `${Math.min(100, res.score * 20)}%`;
       fill.style.background = res.score <= 2 ? "#DC2626" : (res.score === 3 ? "#D97706" : "#10B981");
-    }
-    async function hashSecret(str) {
-      const raw = "ARIFON_V5_SALT::" + String(str || "");
-      try {
-        if (window.crypto && crypto.subtle) {
-          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-        }
-      } catch (_) {}
-      let h = 2166136261;
-      for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
-      return "fb_" + (h >>> 0).toString(16);
     }
 
     function compressImg(file, maxDim = 540) {
@@ -7064,6 +7137,19 @@
 
       const sizeF = document.getElementById("cpSizeFilter")?.value || "ALL";
       const typeF = document.getElementById("cpTypeFilter")?.value || "ALL";
+      const boxPre = document.getElementById("crossPromoBoardList");
+      if (typeF === "PAID" && boxPre) {
+        boxPre.innerHTML = `
+          <div class="cp-coming-card">
+            <div style="width:52px; height:52px; border-radius:16px; background:var(--gold-soft); color:var(--gold); display:inline-flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:10px;">🛠️</div>
+            <h3 style="font-size:1rem; margin-bottom:6px;">የክፍያ Promo ገና በእድሳት ላይ ነው</h3>
+            <p style="font-size:0.78rem; color:var(--muted); line-height:1.6; max-width:340px; margin:0 auto 14px;">
+              በቅርቡ ቦቱን ቻናልዎ ላይ Admin በማድረግ እንደ <b>Telegram Official Ad</b> («Ad» ምልክት ያለው) በራስ-ሰር የሚከፈል ማስታወቂያ የሚለቅ ሥርዓት ይጀመራል። ለጊዜው በነጻ Cross-Promo ቻናልዎን ያሳድጉ!
+            </p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('cpTypeFilter').value='ALL';renderCrossPromoBoard();">🔄 ወደ ነጻ Cross-Promo ተመለስ</button>
+          </div>`;
+        return;
+      }
       const now = Date.now();
       const FOURTEEN_DAYS = 14 * 86400000;
 
@@ -7149,6 +7235,7 @@
             <div class="cp-actions">
               <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="openExternalOrTg('https://t.me/${esc(chHandle)}')">👀 ቻናሉን እይ</button>
               <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openExternalOrTg('https://t.me/${esc(dmHandle)}')">💬 ተነጋገር</button>
+              ${(isMine || isAdminAuth()) ? `<button type="button" class="btn btn-soft btn-sm" onclick="openCrossPromoModal('${esc(c.id)}')" title="አስተካክል (Edit)">✏️</button>` : ''}
               ${isMine ? `<button type="button" class="btn btn-accent btn-sm" onclick="renewCrossPromoChannel('${esc(c.id)}')" title="ለ14 ቀን አድስ">🔄</button>` : ''}
               <button type="button" class="btn btn-soft btn-sm" onclick="openTicketModal('CP:${esc(c.id)} (@${esc(chHandle)})')" title="Report">🚩</button>
             </div>
@@ -7156,57 +7243,121 @@
       }).join("");
     }
 
-    function openCrossPromoModal() {
+    function onCpPromoTypeChange() {
+      const val = document.getElementById("cpPromoType")?.value || "FREE";
+      const isPaid = val === "PAID";
+      const notice = document.getElementById("cpPaidNoticeBox");
+      const priceWrap = document.getElementById("cpPriceWrap");
+      if (notice) notice.style.display = isPaid ? "block" : "none";
+      if (priceWrap) priceWrap.style.display = (isPaid && isAdminAuth()) ? "block" : "none";
+    }
+
+    function openCrossPromoModal(editCid = null) {
       document.getElementById("crossPromoForm").reset();
-      document.getElementById("cpPriceWrap").style.display = "none";
-      if (currentUser.username) document.getElementById("cpOwnerHandle").value = "@" + currentUser.username;
+      document.getElementById("cpEditId").value = "";
+      const titleEl = document.getElementById("cpModalTitle");
+      const subEl = document.getElementById("cpModalSub");
+      const btnEl = document.getElementById("cpSubmitBtn");
+
+      if (editCid && state.crossPromo[editCid]) {
+        const c = state.crossPromo[editCid];
+        const isMine = (authState.uid && c.ownerAuthUid === authState.uid) || String(c.ownerTgId || "") === String(currentUser.id);
+        if (!isAdminAuth() && !isMine) return toast("ይህን ቻናል ማስተካከል የሚችለው ባለቤቱ ወይም አድሚን ብቻ ነው።");
+        document.getElementById("cpEditId").value = editCid;
+        document.getElementById("cpName").value = c.name || "";
+        document.getElementById("cpUsername").value = c.username || "";
+        document.getElementById("cpOwnerHandle").value = c.ownerHandle || "";
+        document.getElementById("cpCategory").value = c.category || "ሌላ";
+        document.getElementById("cpSubs").value = c.subs || "";
+        document.getElementById("cpViews").value = c.views || "";
+        document.getElementById("cpPromoType").value = c.promoType || "FREE";
+        document.getElementById("cpPrice").value = c.price || "";
+        document.getElementById("cpDesc").value = c.description || "";
+        if (titleEl) titleEl.innerText = "✏️ የቻናል መረጃ አስተካክል";
+        if (subEl) subEl.innerText = "የተከታይ ብዛት (Subs)፣ አማካይ ዕይታ (Avg Views) ወይም መግለጫ ሲቀየር እዚህ ያዘምኑ።";
+        if (btnEl) btnEl.innerText = "💾 ለውጡን አስቀምጥ";
+      } else {
+        if (currentUser.username) document.getElementById("cpOwnerHandle").value = "@" + currentUser.username;
+        if (titleEl) titleEl.innerText = "🤝 ቻናልዎን ለCross-Promo ያስመዝግቡ";
+        if (subEl) subEl.innerText = "አድሚን ቻናልዎን በፍጥነት አይቶ እንዳጸደቀው ቦርዱ ላይ ለ14 ቀናት ንቁ ሆኖ ይታያል።";
+        if (btnEl) btnEl.innerText = "📤 ለማረጋገጫ ላክ";
+      }
+      onCpPromoTypeChange();
       document.getElementById("crossPromoModal").style.display = "block";
       syncTelegramBackButton();
     }
 
     async function submitCrossPromoChannel(e) {
       e.preventDefault();
+      const editId = (document.getElementById("cpEditId")?.value || "").trim();
+      const promoType = document.getElementById("cpPromoType").value;
+      if (promoType === "PAID" && !isAdminAuth()) {
+        toast("🛠️ የክፍያ Promo ገና በእድሳት ላይ ነው — ለጊዜው ነጻ Cross-Promo ይምረጡ!");
+        return;
+      }
       const btn = document.getElementById("cpSubmitBtn");
-      btn.disabled = true; btn.innerText = "በመላክ ላይ...";
+      btn.disabled = true; btn.innerText = editId ? "በማስቀመጥ ላይ..." : "በመላክ ላይ...";
       try {
         await ensureAuth();
         let chUser = document.getElementById("cpUsername").value.trim().replace(/^https?:\/\/t\.me\//i, "").replace(/^@/, "");
         let ownerUser = document.getElementById("cpOwnerHandle").value.trim().replace(/^https?:\/\/t\.me\//i, "").replace(/^@/, "");
-        const promoType = document.getElementById("cpPromoType").value;
-        const cid = `CP-${Date.now().toString().slice(-6)}`;
         const nowIso = new Date().toISOString();
-        const item = {
-          id: cid,
-          name: document.getElementById("cpName").value.trim(),
-          username: "@" + chUser,
-          ownerHandle: "@" + ownerUser,
-          ownerTgId: String(currentUser.id),
-          ownerAuthUid: authState.uid || "",
-          category: document.getElementById("cpCategory").value,
-          subs: Number(document.getElementById("cpSubs").value || 0),
-          views: Number(document.getElementById("cpViews").value || 0),
-          promoType,
-          price: promoType === "PAID" ? Number(document.getElementById("cpPrice").value || 0) : 0,
-          description: document.getElementById("cpDesc").value.trim(),
-          isArifonCreator: isArifonCreatorHandle(ownerUser, authState.uid),
-          status: isAdminAuth() ? "APPROVED" : "PENDING",
-          pinned: false,
-          createdAt: nowIso,
-          renewedAt: nowIso
-        };
-        await fbPut(`cross_promo/${cid}`, item);
-        state.crossPromo[cid] = item;
-        if (!isAdminAuth()) {
-          sendNotif(ADMIN_AUTH_UID, `🤝 New Cross-Promo: ${item.name}`, `${item.username} (${fmtCompactNum(item.subs)} subs, ${fmtCompactNum(item.views)} views) — Approve in Admin.`);
-          toast("✅ ተልኳል! አድሚን እንዳረጋገጠ ቦርዱ ላይ ይታያል።");
+
+        if (editId && state.crossPromo[editId]) {
+          // Patch only editable fields (never touches status/pinned so Firebase rules pass for owners too)
+          const patch = {
+            name: document.getElementById("cpName").value.trim(),
+            username: "@" + chUser,
+            ownerHandle: "@" + ownerUser,
+            category: document.getElementById("cpCategory").value,
+            subs: Number(document.getElementById("cpSubs").value || 0),
+            views: Number(document.getElementById("cpViews").value || 0),
+            promoType,
+            price: promoType === "PAID" ? Number(document.getElementById("cpPrice").value || 0) : 0,
+            description: document.getElementById("cpDesc").value.trim(),
+            updatedAt: nowIso,
+            renewedAt: nowIso
+          };
+          await fbPatch(`cross_promo/${editId}`, patch);
+          Object.assign(state.crossPromo[editId], patch);
+          saveStoreCache();
+          toast("✅ የቻናሉ መረጃ ተስተካክሏል!");
         } else {
-          toast("✅ ቻናሉ በቀጥታ ተለቋል!");
+          const cid = `CP-${Date.now().toString().slice(-6)}`;
+          const item = {
+            id: cid,
+            name: document.getElementById("cpName").value.trim(),
+            username: "@" + chUser,
+            ownerHandle: "@" + ownerUser,
+            ownerTgId: String(currentUser.id),
+            ownerAuthUid: authState.uid || "",
+            category: document.getElementById("cpCategory").value,
+            subs: Number(document.getElementById("cpSubs").value || 0),
+            views: Number(document.getElementById("cpViews").value || 0),
+            promoType,
+            price: promoType === "PAID" ? Number(document.getElementById("cpPrice").value || 0) : 0,
+            description: document.getElementById("cpDesc").value.trim(),
+            isArifonCreator: isArifonCreatorHandle(ownerUser, authState.uid),
+            status: isAdminAuth() ? "APPROVED" : "PENDING",
+            pinned: false,
+            createdAt: nowIso,
+            renewedAt: nowIso
+          };
+          await fbPut(`cross_promo/${cid}`, item);
+          state.crossPromo[cid] = item;
+          saveStoreCache();
+          if (!isAdminAuth()) {
+            sendNotif(ADMIN_AUTH_UID, `🤝 New Cross-Promo: ${item.name}`, `${item.username} (${fmtCompactNum(item.subs)} subs, ${fmtCompactNum(item.views)} views) — Approve in Admin.`);
+            toast("✅ ተልኳል! አድሚን እንዳረጋገጠ ቦርዱ ላይ ይታያል።");
+          } else {
+            toast("✅ ቻናሉ በቀጥታ ተለቋል!");
+          }
         }
         closeModal("crossPromoModal");
         renderCrossPromoBoard();
         if (isAdminAuth()) renderAdminCrossPromo();
       } catch (err) { toast("Error: " + err.message); }
-      finally { btn.disabled = false; btn.innerText = "📤 ለማረጋገጫ ላክ"; }
+      finally { btn.disabled = false; btn.innerText = editId ? "💾 ለውጡን አስቀምጥ" : "📤 ለማረጋገጫ ላክ"; }
     }
 
     async function renewCrossPromoChannel(cid) {
@@ -7246,6 +7397,7 @@
             <div style="font-size:0.76rem; color:var(--ink); margin-bottom:9px;">${esc(c.description || '')}</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-soft btn-sm" onclick="openExternalOrTg('https://t.me/${esc(chHandle)}')">👀 ቻናሉን እይ</button>
+              <button class="btn btn-soft btn-sm" onclick="openCrossPromoModal('${esc(c.id)}')">✏️ Edit</button>
               ${c.status !== "APPROVED" ? `<button class="btn btn-accent btn-sm" onclick="adminSetCrossPromoStatus('${esc(c.id)}', 'APPROVED')">✅ Approve</button>` : ''}
               ${c.status === "APPROVED" ? `<button class="btn btn-gold btn-sm" onclick="adminTogglePinCrossPromo('${esc(c.id)}', ${!c.pinned})">${c.pinned ? 'Unpin' : '📌 Pin'}</button>` : ''}
               ${c.status === "PENDING" ? `<button class="btn btn-danger btn-sm" onclick="adminSetCrossPromoStatus('${esc(c.id)}', 'REJECTED')">❌ Reject</button>` : ''}
