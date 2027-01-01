@@ -815,15 +815,24 @@
     }
     body.admin-unrestricted .reader-watermark { display: none !important; }
     @media print { body:not(.admin-unrestricted) { display: none !important; } }
-    /* V17: Smart First-Time Intro & Random Tips Loader */
+    /* V18: Kinetic Theme-Aware Loading Splash + First-Time Intro */
     .arifon-splash {
       position: fixed; inset: 0; z-index: 99990;
-      background: radial-gradient(circle at 50% 25%, #163366 0%, #0A162C 55%, #050A14 100%);
+      background: linear-gradient(155deg, #1D4ED8 0%, #1638B8 55%, #0F254A 100%);
       color: #F8FAFC; display: none; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px 18px; transition: opacity 0.35s ease, visibility 0.35s ease;
+      padding: 24px 18px; transition: opacity 0.35s ease, visibility 0.35s ease; overflow: hidden;
+    }
+    .arifon-splash[data-splash-theme="dark"] {
+      background: linear-gradient(155deg, #13254D 0%, #0E1B38 55%, #070D1C 100%);
+    }
+    .arifon-splash[data-splash-theme="cream"] {
+      background: #F6F3EC; color: #0F172A;
     }
     .arifon-splash.open { display: flex; }
     .arifon-splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    #splashKineticCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: none;
+    }
     .splash-logo-ring {
       width: 68px; height: 68px; border-radius: 22px;
       background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
@@ -833,15 +842,16 @@
     }
     @keyframes splashFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     .splash-intro-card {
+      position: relative; z-index: 2;
       width: 100%; max-width: 390px;
-      background: rgba(255,255,255,0.06); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255,255,255,0.14); border-radius: 24px; padding: 20px 18px;
-      box-shadow: 0 20px 48px rgba(0,0,0,0.45);
+      background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 24px; padding: 20px 18px;
+      color: #F8FAFC; box-shadow: 0 20px 48px rgba(0,0,0,0.38);
     }
     .splash-feat-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 18px; }
     .splash-feat {
       display: flex; align-items: center; gap: 11px; padding: 10px 12px;
-      border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.10);
       opacity: 0; transform: translateY(10px); animation: splashSlideUp 0.45s ease forwards;
     }
     .splash-feat:nth-child(2) { animation-delay: 0.14s; }
@@ -849,20 +859,9 @@
     @keyframes splashSlideUp { to { opacity: 1; transform: translateY(0); } }
     .splash-feat-ico {
       width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
-      background: rgba(16, 185, 129, 0.16); color: #34D399;
+      background: rgba(16, 185, 129, 0.18); color: #34D399;
       display: flex; align-items: center; justify-content: center; font-size: 16px;
     }
-    .splash-tip-box {
-      max-width: 340px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;
-    }
-    .splash-tip-pill {
-      padding: 10px 15px; border-radius: 15px;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
-      font-size: 0.8rem; line-height: 1.48; color: rgba(248,250,252,0.92);
-    }
-    .splash-bar { width: 130px; height: 3px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
-    .splash-bar i { display: block; width: 45%; height: 100%; background: linear-gradient(90deg, #10B981, #F4B844); animation: splashLoad 1.1s ease-in-out infinite; }
-    @keyframes splashLoad { 0% { transform: translateX(-110%); } 100% { transform: translateX(250%); } }
 
     /* V17.1: Prominent Seller Tool Cards & Interactive Blue Smooth Earnings Graph */
     .seller-tools-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
@@ -1116,24 +1115,17 @@
       <div id="splashCountdownNote" style="text-align:center; font-size:0.68rem; color:#94A3B8; margin-top:8px;">በ 7 ሰከንድ ውስጥ በራሱ ይከፈታል...</div>
     </div>
 
-    <!-- Mode B: Returning User Fast Random Tip Loader -->
-    <div id="splashTipLoader" class="splash-tip-box" style="display:none;">
-      <div class="splash-logo-ring" style="margin-bottom:4px;">
-        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
-          <path d="M32 10L11 50H21.5L26 41L32 29.5L38 41L42.5 50H53L32 10Z" fill="#FFFFFF"/>
-          <circle cx="32" cy="43" r="5.4" fill="#10B981"/>
-        </svg>
-      </div>
-      <strong style="font-size:1.05rem; letter-spacing:0.06em;">ARIFON</strong>
-      <div class="splash-bar"><i></i></div>
-      <div id="splashRandomTip" class="splash-tip-pill"></div>
-    </div>
+    <!-- Mode B: Theme-Aware Kinetic Canvas Splash (Zero Random Tip) -->
+    <canvas id="splashKineticCanvas"></canvas>
   </div>
 
   <script>
     (function(){
       var ov = document.getElementById("arifonSplash");
       if (!ov) return;
+      var tgScheme = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.colorScheme) || "";
+      var th = localStorage.getItem("arifon_theme") || (tgScheme === "dark" ? "dark" : "navy");
+      ov.setAttribute("data-splash-theme", th);
       var qs = new URLSearchParams(location.search);
       var sp = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) || "";
       if (qs.get("p") || qs.get("r") || sp.indexOf("p_") === 0 || sp.indexOf("r_") === 0) {
@@ -1144,13 +1136,13 @@
       }
       var seen = localStorage.getItem("arifon_intro_seen_v1");
       var fi = document.getElementById("splashFirstIntro");
-      var tl = document.getElementById("splashTipLoader");
+      var cv = document.getElementById("splashKineticCanvas");
       if (!seen) {
         if (fi) fi.style.display = "block";
-        if (tl) tl.style.display = "none";
+        if (cv) cv.style.display = "none";
       } else {
         if (fi) fi.style.display = "none";
-        if (tl) tl.style.display = "flex";
+        if (cv) cv.style.display = "block";
       }
     })();
   </script>
@@ -7682,34 +7674,213 @@
     }
 
     // ---------- V17: SMART FIRST-TIME INTRO + RANDOM TIPS LOADER ----------
-    const ARIFON_TIPS = [
-      "🎁 3 ጓደኞችን ብቻ ጋብዘው የሚፈልጉትን ዲጂታል መጽሐፍ በነጻ ያግኙ — ቦቱ ላይ /ref ይንኩ!",
-      "🤝 የቻናል ባለቤት ነዎት? Cross-Promo ገጽ ላይ ቻናልዎን በነጻ አስመዝግበው በጋራ ይደጉ!",
-      "🔒 ARIFON ላይ የተሸጠ PDF Forward አይደረግም — የጸሐፊዎች መብት የተጠበቀ ነው።",
-      "💰 90% ገቢ ለጸሐፊዎችና ፈጣሪዎች — ሱቅዎን በ3 ደቂቃ በነጻ ይክፈቱ!",
-      "📖 ማንኛውንም ዲጂታል መጽሐፍ ከመግዛትዎ በፊት 2 ገጽ በነጻ ማንበብ ይችላሉ።",
-      "🎨 ሻጮች በPromo Kit በ1 ንክኪ ፖስተር እና Share Card መሥራት ይችላሉ!",
-      "⏱️ መጽሐፍትን በቅናሽ ለ10 ቀን ተከራይተው ቀጥታ Telegram ውስጥ ያንብቡ።",
-      "📥 «ቤተ-መጻሕፍት» ውስጥ Offline አንብብ በመንካት መጽሐፍትዎን ያለ ኢንተርኔት ያንብቡ!",
-      "🛡️ አገልግሎት (Service) ሲያዙ ክፍያዎ ሥራውን እስኪረከቡ በEscrow አደራ ይያዛል።",
-      "📦 ብዙ መጽሐፍት ወይም ኖቶች ካሉዎት በአንድ ፓኬጅ (Bundle) አድርገው መሸጥ ይችላሉ!",
-      "🔍 ከመነሻው ገጽ «ነጻ» ወይም «ተወዳጅ» Filter በመንካት ቶሎ የሚፈልጉትን ያግኙ።",
-      "🌙 ፕሮፋይል ውስጥ Navy Blue፣ Dark እና Cream Brown የቀለም ምርጫዎች አሉ!",
-      "⭐ መጽሐፍ አንብበው ሲጨርሱ ደረጃ መስጠት ሌሎች አንባቢዎችን ይረዳል!",
-      "🔖 የወደዱትን መጽሐፍ ልብ ቅርፁን ነክተው በኋላ ለመግዛት «የተወደዱ» ውስጥ ያስቀምጡ።",
-      "📌 ምርትዎ ከላይ በPinned Strip ለ24/48/72 ሰዓት እንዲታይ Admin-ን ያግኙ።",
-      "📘 አዲስ ሻጭ ከሆኑ «የሻጭ መመሪያ» ላይ 40+ የዲጂታል ምርት ሃሳቦችን ያገኛሉ።",
-      "💬 ስለ አገልግሎት ወይም ዲዛይን ጥያቄ ካለዎት ቀጥታ «ሻጩን አውራ» ይንኩ።",
-      "📖 በIn-App Reader ሲያነቡ የጽሑፍ መጠን (A-/A+) እና የወረቀት ቀለም መቀየር ይችላሉ።",
-      "🚀 ገዢዎች ሲከፍሉ በTelebirr እና CBE ደረሰኝ ብቻ ቶሎ ይጸድቃል።",
-      "🏆 10+ ሽያጭ ያገኙ ታማኝ ሻጮች ወርቃማው Trusted Badge ይሰጣቸዋል።",
-      "🔗 የራስዎን የምርት ወይም የሱቅ ሊንክ Copy አድርገው በTikTok እና Telegram ያጋሩ!",
-      "📚 ካቆሙበት ገጽ በራሱ ይቀጥላል — በስልክዎ ላይ Progress ይመዘገባል።",
-      "🧾 ያላገኙት መጽሐፍ ወይም ኖት ካለ «ልዩ ጥያቄ» ላይ ይጠይቁን!",
-      "📊 ሻጮች የገቢ ግራፋቸውን እና ሽያጮቻቸውን በDashboard በቀጥታ ይከታተላሉ።",
-      "✨ ARIFON ላይ በየሳምንቱ አዳዲስ ነጻ እና ተወዳጅ መጽሐፍት ይጫናሉ!"
-    ];
-    let _introTimer = null, _isFirstIntroOpen = false, _splashHidden = false, _splashShownAt = Date.now();
+    let _introTimer = null, _isFirstIntroOpen = false, _splashHidden = false, _splashShownAt = Date.now(), _splashRafId = null;
+
+    function startKineticSplashCanvas() {
+      const canvas = document.getElementById("splashKineticCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = window.innerWidth || 390;
+      const ch = window.innerHeight || 844;
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = cw, H = ch;
+      const s = Math.min(W / 1080, H / 1600) * 1.15;
+      const fnt = "'Space Grotesk', 'Inter', 'Noto Sans Ethiopic', -apple-system, sans-serif";
+      const clamp = (x) => Math.max(0, Math.min(1, x));
+      const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+      const easeInOut = (x) => { const c = clamp(x); return c < 0.5 ? 4*c*c*c : 1 - Math.pow(-2*c + 2, 3)/2; };
+      const easeOutBack = (x) => { const c = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2); };
+      const rr = (x, y, w, h, r) => {
+        const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      };
+
+      const theme = state.theme || "navy";
+      const isLight = theme === "cream";
+      const isDark = theme === "dark";
+      const isAm = state.lang === "am";
+
+      const bgCol = isLight ? "#F6F3EC" : (isDark ? "#0E1B38" : "#1638B8");
+      const logoCol = isLight ? "#1A43D8" : "#FFFFFF";
+      const dotCol = isLight ? "#00B37E" : "#10B981";
+      const inkCol = isLight ? "#0F172A" : "#FFFFFF";
+      const subCol = isLight ? "#64748B" : "rgba(255, 255, 255, 0.78)";
+      const barTrack = isLight ? "rgba(15, 23, 42, 0.10)" : "rgba(255, 255, 255, 0.16)";
+      const barFill = isLight ? "#1A43D8" : dotCol;
+      const ringRgba = isLight ? "rgba(0, 179, 126, " : "rgba(16, 185, 129, ";
+      const tagline = isAm ? "የኢትዮጵያ ዲጂታል ገበያ" : "Digital-First Commerce";
+
+      const animDur = 1850;
+      const t0 = performance.now();
+
+      function renderFrame(now) {
+        if (_splashHidden) return;
+        const elapsed = now - t0;
+        const p = clamp(elapsed / animDur);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+
+        if (isLight) {
+          ctx.fillStyle = bgCol;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          const bgG = ctx.createLinearGradient(0, 0, W * 0.4, H);
+          if (isDark) {
+            bgG.addColorStop(0, "#13254D");
+            bgG.addColorStop(0.55, "#0E1B38");
+            bgG.addColorStop(1, "#070D1C");
+          } else {
+            bgG.addColorStop(0, "#1D4ED8");
+            bgG.addColorStop(0.55, "#1638B8");
+            bgG.addColorStop(1, "#0F254A");
+          }
+          ctx.fillStyle = bgG;
+          ctx.fillRect(0, 0, W, H);
+
+          const rg = ctx.createRadialGradient(W / 2, H * 0.47, 20 * s, W / 2, H * 0.47, 560 * s);
+          rg.addColorStop(0, "rgba(255, 255, 255, 0.09)");
+          rg.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        const dotIn = easeOutBack(p / 0.22);
+        const ringT = clamp((p - 0.10) / 0.26);
+        const logoIn = easeOut((p - 0.18) / 0.26);
+        const slideT = easeInOut((p - 0.48) / 0.22);
+        const textIn = easeOut((p - 0.56) / 0.20);
+        const subIn = easeOut((p - 0.68) / 0.18);
+        const loadP = easeInOut((p - 0.30) / 0.66);
+
+        const cy = H * 0.47;
+        const iconX = W / 2 - slideT * (175 * s);
+        const k = (1.12 - slideT * 0.18) * s;
+
+        if (ringT > 0 && ringT < 1) {
+          ctx.beginPath();
+          ctx.arc(iconX, cy + 28 * k, (22 + ringT * 110) * k, 0, Math.PI * 2);
+          ctx.strokeStyle = ringRgba + ((isLight ? 0.35 : 0.45) * (1 - ringT)) + ")";
+          ctx.lineWidth = (5 * (1 - ringT) + 1) * s;
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.translate(iconX, cy);
+
+        if (logoIn > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = logoIn;
+          const lScale = 0.82 + 0.18 * logoIn;
+          ctx.scale(lScale, lScale);
+          ctx.translate(0, (1 - logoIn) * 26 * s);
+
+          ctx.fillStyle = logoCol;
+          ctx.beginPath();
+          ctx.moveTo(0, -92 * k);
+          ctx.lineTo(-92 * k, 74 * k);
+          ctx.lineTo(-54 * k, 74 * k);
+          ctx.lineTo(0, 44 * k);
+          ctx.lineTo(54 * k, 74 * k);
+          ctx.lineTo(92 * k, 74 * k);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = bgCol;
+          ctx.beginPath();
+          ctx.moveTo(0, -34 * k);
+          ctx.lineTo(-42 * k, 38 * k);
+          ctx.lineTo(42 * k, 38 * k);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(0, 28 * k, 28 * k, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(2 * k, -69 * k);
+          ctx.lineTo(-7 * k, -52 * k);
+          ctx.lineTo(60 * k, 64 * k);
+          ctx.lineTo(75 * k, 64 * k);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (dotIn > 0.01) {
+          ctx.save();
+          const dy = 28 * k + (1 - Math.min(1, dotIn)) * 55 * s;
+          const dr = Math.max(0.1, 17 * k * Math.max(0, dotIn));
+          ctx.beginPath();
+          ctx.arc(0, dy, dr, 0, Math.PI * 2);
+          ctx.fillStyle = dotCol;
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        if (textIn > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(W / 2 - 74 * s, cy - 110 * s, 480 * s, 220 * s);
+          ctx.clip();
+          ctx.globalAlpha = textIn;
+          const tx = W / 2 - 60 * s - (1 - textIn) * 90 * s;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = inkCol;
+          ctx.font = "800 " + Math.round(112 * s) + "px " + fnt;
+          ctx.fillText("Arifon", tx, cy + 4 * s);
+          ctx.restore();
+        }
+
+        if (subIn > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = subIn;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = subCol;
+          ctx.font = "600 " + Math.round(30 * s) + "px " + fnt;
+          ctx.fillText(tagline, W / 2, cy + 150 * s + (1 - subIn) * 16 * s);
+          ctx.restore();
+        }
+
+        const barW = 280 * s, barH = 10 * s, barX = (W - barW) / 2, barY = H - Math.max(96, 220 * s);
+        rr(barX, barY, barW, barH, 5 * s);
+        ctx.fillStyle = barTrack;
+        ctx.fill();
+        if (loadP > 0.01) {
+          rr(barX, barY, Math.max(barH, barW * loadP), barH, 5 * s);
+          ctx.fillStyle = barFill;
+          ctx.fill();
+        }
+        ctx.fillStyle = isLight ? "#64748B" : "rgba(255, 255, 255, 0.55)";
+        ctx.font = "700 " + Math.round(24 * s) + "px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("@Arifon_bot", W / 2, barY + 42 * s);
+
+        if (p < 1 && !_splashHidden) {
+          _splashRafId = requestAnimationFrame(renderFrame);
+        }
+      }
+
+      if (_splashRafId) cancelAnimationFrame(_splashRafId);
+      _splashRafId = requestAnimationFrame(renderFrame);
+    }
+
     function initSplashAndIntro() {
       const overlay = document.getElementById("arifonSplash");
       if (!overlay || window._skipSplashImmediate || _splashHidden) {
@@ -7717,12 +7888,14 @@
         return;
       }
       _splashShownAt = Date.now();
+      overlay.setAttribute("data-splash-theme", state.theme || "navy");
       const seen = localStorage.getItem("arifon_intro_seen_v1");
       overlay.classList.add("open");
       if (!seen) {
         _isFirstIntroOpen = true;
         document.getElementById("splashFirstIntro").style.display = "block";
-        document.getElementById("splashTipLoader").style.display = "none";
+        const cv = document.getElementById("splashKineticCanvas");
+        if (cv) cv.style.display = "none";
         let sec = 7;
         const noteEl = document.getElementById("splashCountdownNote");
         _introTimer = setInterval(() => {
@@ -7733,14 +7906,9 @@
       } else {
         _isFirstIntroOpen = false;
         document.getElementById("splashFirstIntro").style.display = "none";
-        document.getElementById("splashTipLoader").style.display = "flex";
-        const lastIdx = Number(localStorage.getItem("arifon_last_tip_idx") ?? -1);
-        let tipIdx = Math.floor(Math.random() * ARIFON_TIPS.length);
-        if (ARIFON_TIPS.length > 1 && tipIdx === lastIdx) tipIdx = (tipIdx + 1 + Math.floor(Math.random() * (ARIFON_TIPS.length - 1))) % ARIFON_TIPS.length;
-        localStorage.setItem("arifon_last_tip_idx", String(tipIdx));
-        const tip = ARIFON_TIPS[tipIdx];
-        const tipEl = document.getElementById("splashRandomTip");
-        if (tipEl) tipEl.innerText = tip;
+        const cv = document.getElementById("splashKineticCanvas");
+        if (cv) cv.style.display = "block";
+        startKineticSplashCanvas();
       }
     }
     function dismissFirstIntro() {
@@ -7748,19 +7916,21 @@
       localStorage.setItem("arifon_intro_seen_v1", "1");
       _isFirstIntroOpen = false;
       _splashHidden = true;
+      if (_splashRafId) { cancelAnimationFrame(_splashRafId); _splashRafId = null; }
       const overlay = document.getElementById("arifonSplash");
       if (overlay) { overlay.classList.add("hide"); setTimeout(() => { overlay.classList.remove("open"); overlay.style.display = "none"; }, 360); }
     }
     function hideSplashLoader(force = false) {
       if (_isFirstIntroOpen || _splashHidden) return;
       const elapsed = Date.now() - _splashShownAt;
-      const minShow = force ? 0 : 750;
+      const minShow = force ? 0 : 1700;
       if (elapsed < minShow) {
         clearTimeout(window._splashMinTimer);
         window._splashMinTimer = setTimeout(() => hideSplashLoader(true), minShow - elapsed);
         return;
       }
       _splashHidden = true;
+      if (_splashRafId) { cancelAnimationFrame(_splashRafId); _splashRafId = null; }
       const overlay = document.getElementById("arifonSplash");
       if (overlay) { overlay.classList.add("hide"); setTimeout(() => { overlay.classList.remove("open"); overlay.style.display = "none"; }, 360); }
     }
@@ -7794,7 +7964,7 @@
         // Fast-Path: open target book immediately (from cache or single-item fetch)
         await fastPathProductDeepLink();
       } else if (hadInstantCache) {
-        setTimeout(hideSplashLoader, 850);
+        setTimeout(hideSplashLoader, 1750);
       } else {
         setTimeout(hideSplashLoader, 2800);
       }
