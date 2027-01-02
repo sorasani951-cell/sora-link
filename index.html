@@ -272,6 +272,39 @@
     .card-float-badge.owned { background: #0F254A; color: #fff; }
     .card-float-badge.bundle { background: #1D4ED8; color: #fff; }
     .card-float-badge.svc { background: #0F172A; color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .card-float-badge.sale { background: linear-gradient(135deg, #DC2626, #EF4444); color: #fff; box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35); }
+    .price-old { font-size: 0.68rem; color: var(--muted); text-decoration: line-through; font-weight: 600; margin-left: 4px; }
+    .disc-detail-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.10), rgba(200, 155, 84, 0.14));
+      border: 1.5px solid rgba(220, 38, 38, 0.30); border-radius: 13px;
+      padding: 9px 12px; margin-bottom: 10px; font-size: 0.76rem; font-weight: 800; color: var(--ink);
+    }
+    .hidden-code-card {
+      margin: 18px 0 10px; padding: 14px 14px; border-radius: 16px;
+      background: linear-gradient(135deg, #141924 0%, #0B0E16 100%);
+      border: 1.5px solid rgba(229, 185, 104, 0.68); color: #FFF7D6;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25); text-align: center;
+    }
+    .hidden-code-pill {
+      display: inline-block; margin: 8px 0 10px; padding: 7px 16px; border-radius: 999px;
+      background: rgba(229, 185, 104, 0.16); border: 1.5px dashed #FDE68A;
+      color: #FDE68A; font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 800; letter-spacing: 0.08em;
+    }
+    .loyalty-card-wrap {
+      background: linear-gradient(180deg, #090C14 0%, #101522 100%);
+      border: 1px solid rgba(229, 185, 104, 0.38); border-radius: 20px;
+      padding: 12px 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow-md);
+      color: #F8FAFC;
+    }
+    .loyalty-canvas-box {
+      width: 100%; aspect-ratio: 900 / 550; border-radius: 16px; overflow: hidden;
+      cursor: pointer; position: relative; touch-action: manipulation;
+    }
+    #loyaltyCardCanvas { width: 100%; height: 100%; display: block; }
+    .loyalty-actions-row {
+      display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; align-items: center;
+    }
     .book-card .book-info {
       padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0;
     }
@@ -1449,6 +1482,24 @@
 
       <!-- TAB A: General Profile + Theme Selector -->
       <div id="prof-general">
+        <!-- ARIFON Luxury Black-Gold 3D Flip Loyalty Card -->
+        <div class="loyalty-card-wrap" id="loyaltyCardSection">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding:0 2px;">
+            <span style="font-size:0.7rem; font-weight:800; letter-spacing:0.06em; color:#FDE68A;">✦ ARIFON VIP LOYALTY</span>
+            <span id="loyaltyTapHint" style="font-size:0.67rem; color:#94A3B8;">ለመገልበጥ ካርዱን ይንኩ (Tap to Flip)</span>
+          </div>
+          <div class="loyalty-canvas-box" onclick="toggleLoyaltyCardFlip()">
+            <canvas id="loyaltyCardCanvas"></canvas>
+          </div>
+          <div class="loyalty-actions-row">
+            <button type="button" id="btnDailyCheckin" class="btn btn-gold btn-sm" style="flex:1;" onclick="claimDailyLoyaltyStamp()">✨ የዕለቱን Check-in ውሰድ</button>
+            <button type="button" class="btn btn-soft btn-sm" style="background:rgba(255,255,255,0.10); color:#FFF7D6; border-color:rgba(229,185,104,0.38);" onclick="openRedeemCodeModal()">🎁 ኮድ አስገባ</button>
+          </div>
+          <div id="loyaltyRewardBar" style="display:none; margin-top:9px; padding:9px 11px; border-radius:12px; background:rgba(16,185,129,0.16); border:1px solid rgba(52,211,153,0.45); display:none; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:0.74rem; font-weight:800; color:#6EE7B7;">🏆 5/5 ሞልቷል! ነጻ የARIFON መጽሐፍ ይውሰዱ</span>
+            <button type="button" class="btn btn-accent btn-sm" onclick="openClaimLoyaltyRewardModal()">🎁 ውሰድ</button>
+          </div>
+        </div>
         <div class="stats-grid">
           <div class="stat-box"><div class="stat-val" id="profOwnedCount">0</div><div class="stat-lbl" data-i18n="profOwnedLbl">ዲጂታል</div></div>
           <div class="stat-box" style="cursor:pointer; border-color:var(--primary-soft);" onclick="openFavoritesView()"><div class="stat-val" id="profFavCount">0</div><div class="stat-lbl" data-i18n="profFavLbl">የተወደዱ</div></div>
@@ -1721,6 +1772,7 @@
         <button class="seg-btn" onclick="switchAdminTab('adm-sellers', this)">Sellers</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-products', this)">Products</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-crosspromo', this)">🤝 Cross-Promo (<span id="admCpPendingCnt">0</span>)</button>
+        <button class="seg-btn" onclick="switchAdminTab('adm-codes', this)">🎁 Codes (<span id="admCodesCnt">0</span>)</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-sourcing', this)">Requests</button>
         <button class="seg-btn" onclick="switchAdminTab('adm-settings', this)">Settings</button>
       </div>
@@ -1755,6 +1807,57 @@
           <button class="btn btn-primary btn-sm" onclick="openCrossPromoModal()">+ Add Channel</button>
         </div>
         <div id="adminCrossPromoList"></div>
+      </div>
+      <div id="adm-codes" class="adm-pane" style="display:none;">
+        <div class="card" style="border-color:var(--gold);">
+          <h3 style="font-size:0.95rem; margin-bottom:4px;">🎁 1-Click Book &amp; Channel Promo Code</h3>
+          <p style="font-size:0.73rem; color:var(--muted); margin-bottom:11px;">በነጻ ልቦለድ ውስጥ (&gt;60% ገጽ ላይ) በራሱ የሚገባ የሚስጥር ኮድ ወይም ለቻናል ባለቤቶች የሚሰጥ Promo Code ይፍጠሩ።</p>
+          <form id="adminCodeForm" onsubmit="adminCreatePromoCode(event)">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>የዘመቻ ዓይነት *</label>
+                <select id="acType" onchange="onAdminCodeTypeChange()">
+                  <option value="HIDDEN">📖 Hidden Book Code (በነጻ መጽሐፍ ውስጥ)</option>
+                  <option value="CHANNEL">📢 Channel Promo Code (ለቻናል ባለቤት)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ኮድ (Code) *</label>
+                <div style="display:flex; gap:5px;">
+                  <input type="text" id="acCode" placeholder="NANI50" style="text-transform:uppercase; font-family:'JetBrains Mono',monospace;" required />
+                  <button type="button" class="btn btn-soft btn-sm" onclick="generateRandomPromoCode()" title="Auto-Generate">🎲</button>
+                </div>
+              </div>
+            </div>
+            <div id="acHiddenSourceWrap" class="form-group">
+              <label>ኮዱ የሚደበቅበት ነጻ መጽሐፍ (Free Source Book) *</label>
+              <select id="acSourceBook"></select>
+            </div>
+            <div id="acChannelWrap" class="form-group" style="display:none;">
+              <label>የቻናሉ ስም / @Handle (ለROI ክትትል)</label>
+              <input type="text" id="acChannelName" placeholder="ለምሳሌ: @ArifonDigital" />
+            </div>
+            <div class="form-group">
+              <label>የሚከፈተው የARIFON መጽሐፍ (Target Book) *</label>
+              <select id="acTargetBook" required></select>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>የተጠቃሚ ገደብ (Max Uses — 0=∞)</label><input type="number" id="acMaxUses" value="30" min="0" /></div>
+              <div class="form-group">
+                <label>የሚቆይበት ጊዜ (Expiry)</label>
+                <select id="acExpiryDays">
+                  <option value="3">3 ቀን</option>
+                  <option value="7" selected>7 ቀን (1 ሳምንት)</option>
+                  <option value="14">14 ቀን</option>
+                  <option value="30">30 ቀን</option>
+                  <option value="0">ያለ ገደብ</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="acCreateBtn" class="btn btn-gold">✨ ኮዱን ፍጠር &amp; Activate</button>
+          </form>
+        </div>
+        <div id="adminCodesList"></div>
       </div>
       <div id="adm-sourcing" class="adm-pane" style="display:none;"><div id="adminSourcingList"></div></div>
       <div id="adm-settings" class="adm-pane" style="display:none;">
@@ -2111,6 +2214,25 @@
           <div class="form-group"><label data-i18n="peRentDaysLbl">ቀናት</label><input type="number" id="peRentDays" value="10" min="1" /></div>
         </div>
 
+        <div id="peDiscountToggleWrap" class="form-group" style="display:flex; align-items:center; gap:8px; background:rgba(220,38,38,0.09); padding:9px 11px; border-radius:11px;">
+          <input type="checkbox" id="peHasDiscount" style="width:auto;" onchange="toggleDiscountFields()" />
+          <label for="peHasDiscount" style="margin:0; color:var(--ink);">🏷️ ቀነ ገደብ ያለው ቅናሽ (Time-Limited Discount)</label>
+        </div>
+        <div id="peDiscountBox" class="grid-2" style="display:none;">
+          <div class="form-group"><label>የቅናሽ ዋጋ (Discount Price ETB)</label><input type="number" id="peDiscountPrice" min="1" placeholder="ለምሳሌ: 199" /></div>
+          <div class="form-group">
+            <label>የቅናሽ ቆይታ (Duration)</label>
+            <select id="peDiscountHours">
+              <option value="24">24 ሰዓት (1 ቀን)</option>
+              <option value="48">48 ሰዓት (2 ቀን)</option>
+              <option value="72" selected>72 ሰዓት (3 ቀን)</option>
+              <option value="168">7 ቀን (1 ሳምንት)</option>
+              <option value="336">14 ቀን</option>
+              <option value="0">ያለ ገደብ</option>
+            </select>
+          </div>
+        </div>
+
         <div class="divider">Cover Page</div>
         <div class="form-group">
           <label data-i18n="peImgLbl">Cover ፎቶ (እስከ 3)</label>
@@ -2415,6 +2537,35 @@
     </div>
   </div>
 
+  <!-- REDEEM PROMO / HIDDEN BOOK CODE MODAL -->
+  <div id="redeemCodeModal" class="modal" style="z-index:10063;">
+    <div class="modal-sheet" style="max-width:410px; margin-top:12vh;">
+      <button class="close-btn" onclick="closeModal('redeemCodeModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div style="text-align:center; margin-bottom:12px;">
+        <div style="width:50px; height:50px; border-radius:16px; background:var(--gold-soft); color:var(--gold); display:inline-flex; align-items:center; justify-content:center; font-size:1.45rem; margin-bottom:8px;">🎁</div>
+        <h3 style="font-size:1.06rem; margin-bottom:4px;">የመጽሐፍ መክፈቻ ኮድ አስገባ</h3>
+        <p style="font-size:0.75rem; color:var(--muted);">በነጻ ልቦለድ ውስጥ ያገኙትን የሚስጥር ኮድ ወይም የቻናል Promo Code እዚህ ያስገቡ።</p>
+      </div>
+      <form onsubmit="submitRedeemCode(event)">
+        <div class="form-group">
+          <input type="text" id="redeemCodeInput" placeholder="ለምሳሌ: NANI50 ወይም ARF-7K2M" style="text-align:center; text-transform:uppercase; font-family:'JetBrains Mono',monospace; font-size:1rem; font-weight:800; letter-spacing:0.06em;" required />
+        </div>
+        <div id="redeemCodeErr" class="err-box"></div>
+        <button type="submit" id="redeemCodeBtn" class="btn btn-primary" style="padding:12px;">🔓 ኮዱን አረጋግጥ &amp; ክፈት</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOYALTY 5/5 FREE BOOK CLAIM MODAL -->
+  <div id="loyaltyRewardModal" class="modal" style="z-index:10064;">
+    <div class="modal-sheet" style="max-width:420px; margin-top:12vh;">
+      <button class="close-btn" onclick="closeModal('loyaltyRewardModal')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 style="font-size:1.05rem; margin-bottom:4px;">🏆 6ኛው መጽሐፍዎ በነጻ!</h3>
+      <p style="font-size:0.75rem; color:var(--muted); margin-bottom:12px;">5/5 ወርቃማ ማኅተም ስለሞሉ ከARIFON መጻሕፍት አንዱን በነጻ ይምረጡ።</p>
+      <div id="loyaltyRewardBookList" style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <!-- CROSS-PROMO CHANNEL REGISTRATION / EDIT MODAL -->
   <div id="crossPromoModal" class="modal" style="z-index:10056;">
     <div class="modal-sheet">
@@ -2670,7 +2821,7 @@
       favorites: JSON.parse(localStorage.getItem(uKey("favs")) || "[]"),
       freeLibrary: JSON.parse(localStorage.getItem(uKey("free_lib")) || "{}"),
       readProgress: JSON.parse(localStorage.getItem(uKey("read_progress")) || "{}"),
-      products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, appUsers: {}, publicFeed: {}, crossPromo: {}, crossPromoLoaded: false, cpCategory: "ALL", catalogLimit: 16, adminOrdersLimit: 15, tickerPaused: false,
+      products: {}, adminProductMeta: {}, digitalVault: {}, orders: {}, sourcing: {}, reviews: {}, tickets: {}, appUsers: {}, publicFeed: {}, crossPromo: {}, crossPromoLoaded: false, cpCategory: "ALL", promoCodes: {}, codeUnlocks: JSON.parse(localStorage.getItem(uKey("code_unlocks")) || "{}"), loyaltyData: JSON.parse(localStorage.getItem(uKey("loyalty")) || '{"bonusStamps":0,"lastCheckinDay":"","claimedRewards":0}'), catalogLimit: 16, adminOrdersLimit: 15, tickerPaused: false,
       wallets: {}, withdrawals: {}, sellerPages: {}, sellerAccounts: {}, conversations: {},
       notifications: {}, knownNotifs: new Set(),
       userProfile: JSON.parse(localStorage.getItem(uKey("profile")) || "{}"),
@@ -3034,6 +3185,8 @@
           favorites: state.favorites,
           freeLibrary: state.freeLibrary,
           readProgress: state.readProgress,
+          codeUnlocks: state.codeUnlocks,
+          loyaltyData: state.loyaltyData,
           updatedAt: new Date().toISOString()
         }).catch(() => {});
       }, 750);
@@ -3185,7 +3338,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal","bundlePickerModal","quoteCardModal","crossPromoModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal","bundlePickerModal","quoteCardModal","crossPromoModal","redeemCodeModal","loyaltyRewardModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -3232,6 +3385,7 @@
         if (c.sellerPages) state.sellerPages = c.sellerPages;
         if (c.publicFeed) state.publicFeed = c.publicFeed;
         if (c.crossPromo) state.crossPromo = c.crossPromo;
+        if (c.promoCodes) state.promoCodes = c.promoCodes;
         if (c.settings && Object.keys(c.settings).length) state.settings = { ...state.settings, ...c.settings };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
 
@@ -3257,6 +3411,7 @@
           sellerPages: state.sellerPages,
           publicFeed: state.publicFeed,
           crossPromo: state.crossPromo,
+          promoCodes: state.promoCodes,
           settings: state.settings
         }));
       } catch (_) {
@@ -3281,19 +3436,21 @@
         const sKey = sid ? safeKey(sid) : null;
 
         // STAGE 1: Public Storefront (Renders catalog immediately & hides splash)
-        const [p, rv, set, sp, pf, cp] = await Promise.all([
+        const [p, rv, set, sp, pf, cp, pc] = await Promise.all([
           fbGet("products").catch(() => ({})),
           fbGet("reviews").catch(() => ({})),
           fbGet("settings").catch(() => ({})),
           fbGet("seller_pages").catch(() => ({})),
           fbGet("public_feed").catch(() => ({})),
-          fbGet("cross_promo").catch(() => ({}))
+          fbGet("cross_promo").catch(() => ({})),
+          fbGet("promo_codes").catch(() => ({}))
         ]);
         if (p && Object.keys(p).length) state.products = p;
         state.reviews = rv || state.reviews;
         state.sellerPages = sp || state.sellerPages;
         state.publicFeed = pf || state.publicFeed;
         if (cp && typeof cp === "object") state.crossPromo = cp;
+        if (pc && typeof pc === "object") state.promoCodes = pc;
         state.crossPromoLoaded = true;
         if (set && Object.keys(set).length) state.settings = { ...state.settings, ...set };
         if (!state.settings.botLink) state.settings.botLink = DEFAULT_BOT_LINK;
@@ -3375,6 +3532,18 @@
           if (uData.freeLibrary && typeof uData.freeLibrary === "object") {
             state.freeLibrary = { ...uData.freeLibrary, ...state.freeLibrary };
             localStorage.setItem(uKey("free_lib"), JSON.stringify(state.freeLibrary));
+          }
+          if (uData.codeUnlocks && typeof uData.codeUnlocks === "object") {
+            state.codeUnlocks = { ...uData.codeUnlocks, ...state.codeUnlocks };
+            localStorage.setItem(uKey("code_unlocks"), JSON.stringify(state.codeUnlocks));
+          }
+          if (uData.loyaltyData && typeof uData.loyaltyData === "object") {
+            state.loyaltyData = {
+              bonusStamps: Math.max(Number(state.loyaltyData?.bonusStamps || 0), Number(uData.loyaltyData?.bonusStamps || 0)),
+              lastCheckinDay: (state.loyaltyData?.lastCheckinDay || "") > (uData.loyaltyData?.lastCheckinDay || "") ? state.loyaltyData.lastCheckinDay : (uData.loyaltyData.lastCheckinDay || ""),
+              claimedRewards: Math.max(Number(state.loyaltyData?.claimedRewards || 0), Number(uData.loyaltyData?.claimedRewards || 0))
+            };
+            localStorage.setItem(uKey("loyalty"), JSON.stringify(state.loyaltyData));
           }
           if (uData.readProgress && typeof uData.readProgress === "object") {
             const mergedProg = { ...uData.readProgress };
@@ -3723,6 +3892,35 @@
       renderCatalog();
     }
     function isServiceProduct(p) { return !!(p && p.type === "SERVICE"); }
+    function isProductDiscountActive(p) {
+      if (!p || p.isFree) return false;
+      const orig = Number(p.price || 0);
+      const disc = Number(p.discountPrice || 0);
+      if (orig <= 0 || disc <= 0 || disc >= orig) return false;
+      const until = Number(p.discountUntil || 0);
+      if (until > 0 && Date.now() > until) return false;
+      return true;
+    }
+    function getEffectivePrice(p) {
+      return isProductDiscountActive(p) ? Number(p.discountPrice) : Number(p?.price || 0);
+    }
+    function getDiscountPercent(p) {
+      if (!isProductDiscountActive(p)) return 0;
+      return Math.max(1, Math.round((1 - Number(p.discountPrice) / Number(p.price)) * 100));
+    }
+    function formatDiscountRemaining(p) {
+      if (!isProductDiscountActive(p)) return "";
+      const until = Number(p.discountUntil || 0);
+      if (!until) return state.lang === "am" ? "ልዩ ቅናሽ" : "Special Sale";
+      const ms = until - Date.now();
+      if (ms <= 0) return "";
+      const days = Math.floor(ms / 86400000);
+      const hrs = Math.floor((ms % 86400000) / 3600000);
+      const mins = Math.floor((ms % 3600000) / 60000);
+      if (days >= 1) return state.lang === "am" ? `${days}ቀ ${hrs}ሰ` : `${days}d ${hrs}h`;
+      if (hrs >= 1) return state.lang === "am" ? `${hrs}ሰ ${mins}ደ` : `${hrs}h ${mins}m`;
+      return state.lang === "am" ? `${Math.max(1, mins)}ደ` : `${Math.max(1, mins)}m`;
+    }
     function isMySellerProduct(p) {
       if (!p) return false;
       const sid = state.activeSellerId ? String(state.activeSellerId) : "";
@@ -3851,7 +4049,21 @@
         if (o.planType === "RENT" && o.expiresAt && new Date() > new Date(o.expiresAt)) return false;
         return true;
       });
-      if (!ord) return null;
+      if (!ord) {
+        const cu = state.codeUnlocks && state.codeUnlocks[pid];
+        if (cu && cu.unlocked) {
+          const pRef = state.products[pid] || {};
+          const prog = state.readProgress[pid];
+          return {
+            orderId: "CODE:" + (cu.code || "VIP"),
+            hasInAppBook: !!(cu.hasInAppBook || Number(pRef.pageCount || 0) > 0 || pRef.readerMode === "interactive"),
+            digitalUrl: cu.digitalUrl || "",
+            isResuming: !!(prog && prog.pageIdx > 0),
+            viaCode: true
+          };
+        }
+        return null;
+      }
       const prog = state.readProgress[pid];
       return {
         orderId: ord.id,
@@ -3950,7 +4162,13 @@
 
       const isBundle = Number(p.bundleCount || 0) > 1;
       let floatBadge = "";
-      if (isService) {
+      const hasDisc = !isFree && !owned && isProductDiscountActive(p);
+      const effPrice = getEffectivePrice(p);
+      if (hasDisc) {
+        const pct = getDiscountPercent(p);
+        const rem = formatDiscountRemaining(p);
+        floatBadge = `<span class="card-float-badge sale">-${pct}%${rem ? ' • ' + esc(rem) : ''}</span>`;
+      } else if (isService) {
         const dt = (p.deliveryTime || "").trim() || "Escrow";
         floatBadge = `<span class="card-float-badge svc">⏱ ${esc(dt)}</span>`;
       } else if (isBundle) {
@@ -3990,7 +4208,7 @@
               ${rateHtml}
             </div>
             <div class="book-price-row">
-              <div class="price-main mono" style="${isFree ? 'color:var(--accent);' : ''}">${isFree ? t("freeBtn") : fmtETB(p.price)}</div>
+              <div class="price-main mono" style="${isFree ? 'color:var(--accent);' : (hasDisc ? 'color:var(--danger);' : '')}">${isFree ? t("freeBtn") : fmtETB(effPrice)}${hasDisc ? `<span class="price-old">${Number(p.price).toLocaleString()}</span>` : ''}</div>
               ${statHtml}
             </div>
           </div>
@@ -4147,7 +4365,7 @@
 
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
           ${isService
-            ? `<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')"><span>🛠️ ${t("orderServiceBtn")} — ${fmtETB(p.price)}</span></button>
+            ? `${isProductDiscountActive(p) ? `<div class="disc-detail-bar"><span>🏷️ -${getDiscountPercent(p)}% ቅናሽ • <span class="mono">${fmtETB(getEffectivePrice(p))}</span> <span class="price-old">${fmtETB(p.price)}</span></span><span class="badge badge-red">⏱ ${esc(formatDiscountRemaining(p))}</span></div>` : ''}<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')"><span>🛠️ ${t("orderServiceBtn")} — ${fmtETB(getEffectivePrice(p))}</span></button>
                <button class="btn btn-accent" style="padding:12px; border-radius:14px;" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>${t("chatSellerBtn")}</span></button>`
             : (isPhysical
               ? `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="startProductChat('${esc(p.id)}')">${SVG.chat}<span>${t("chatSellerBtn")} — ${fmtETB(p.price)}</span></button>`
@@ -4157,8 +4375,10 @@
                 ? (() => { const m = getDigitalOpenBtnMeta(p, null); return `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="accessFreeProduct('${esc(p.id)}')">${m.icon}<span>${t("freeBtn")} — ${m.label}</span></button>`; })()
                 : (owned
                   ? (() => { const m = getDigitalOpenBtnMeta(p, owned); return `<button class="btn btn-accent" style="padding:13px; border-radius:14px;" onclick="openOwnedProduct('${esc(p.id)}')">${m.icon}<span>${m.label}</span></button>`; })()
-                  : `<button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")} — ${fmtETB(p.price)}</span></button>
+                  : `${isProductDiscountActive(p) ? `<div class="disc-detail-bar"><span>🏷️ -${getDiscountPercent(p)}% ቅናሽ • <span class="mono">${fmtETB(getEffectivePrice(p))}</span> <span class="price-old">${fmtETB(p.price)}</span></span><span class="badge badge-red">⏱ ${esc(formatDiscountRemaining(p))}</span></div>` : ''}
+                     <button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")} — ${fmtETB(getEffectivePrice(p))}</span></button>
                      ${hasRent ? `<button class="btn btn-gold" style="padding:12px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'RENT')">${SVG.clock}<span>${p.rentDays||10} ${t("rentDaysWord")} — ${fmtETB(p.rentPrice)}</span></button>` : ''}
+                     ${sellerId === "ARIFON_ADMIN" ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px; border-color:color-mix(in srgb, var(--gold) 55%, var(--border));" onclick="openRedeemCodeModal('', '${esc(p.id)}')">🎁 <span>ኮድ አለኝ (Redeem Code)</span></button>` : ''}
                      ${(Number(p.pageCount || 0) > 0 || p.readerMode === "interactive") ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`))))
           }
         </div>
@@ -4721,7 +4941,25 @@
       const paperCls = state.readerPaper === "cream" ? "paper-cream" : (state.readerPaper === "dark" ? "paper-dark" : "");
       const layoutCls = state.readerLayout === "poetry" ? "layout-poetry" : "";
       const wmOverlay = buildTraceableWatermarkHTML(state.readerBookId);
-      let html = state.readerPages.map((pg, idx) => `
+      const hiddenPromo = !state.readerIsPreview ? getActiveHiddenCodeForBook(state.readerBookId) : null;
+      const injectPageIdx = hiddenPromo ? Math.min(state.readerPages.length - 1, Math.max(0, Math.floor(state.readerPages.length * 0.65))) : -1;
+      let html = state.readerPages.map((pg, idx) => {
+        let secretBox = "";
+        if (hiddenPromo && idx === injectPageIdx) {
+          const tBook = state.products[hiddenPromo.targetBookId];
+          const tName = tBook?.name || hiddenPromo.targetBookId;
+          secretBox = `
+            <div class="hidden-code-card">
+              <div style="font-size:0.7rem; font-weight:800; color:#E5B968; letter-spacing:0.06em;">✦ ARIFON SECRET CODE ✦</div>
+              <div style="font-size:0.84rem; font-weight:800; margin-top:4px;">🎁 የሚስጥር ኮድ አግኝተዋል!</div>
+              <div style="font-size:0.74rem; color:#CBD5E1; margin-top:3px;">የ«<b style="color:#FFF7D6;">${esc(tName)}</b>» ነጻ መክፈቻ ኮድ፦</div>
+              <div class="hidden-code-pill">${esc(hiddenPromo.code)}</div>
+              <div>
+                <button type="button" class="btn btn-gold btn-sm" onclick="claimFoundHiddenCode('${esc(hiddenPromo.code)}', '${esc(hiddenPromo.targetBookId)}')">📋 ኮፒ &amp; አሁኑኑ ክፈት</button>
+              </div>
+            </div>`;
+        }
+        return `
         <article class="book-sheet ${paperCls} ${layoutCls}">
           ${wmOverlay}
           <div class="sheet-header">
@@ -4730,13 +4968,15 @@
           </div>
           <div class="sheet-content" style="font-size:${state.readerFontSize}px;">
             ${formatBookPageHTML(pg, state.readerLayout)}
+            ${secretBox}
           </div>
           <div class="sheet-footer">
             ${SVG.miniLogo}
             <div class="sheet-footer-line"></div>
             <div class="sheet-page-num">${idx + 1}</div>
           </div>
-        </article>`).join("");
+        </article>`;
+      }).join("");
 
       if (state.readerIsPreview && state.readerPreviewProdId) {
         const p = state.products[state.readerPreviewProdId] || {};
@@ -5161,7 +5401,7 @@
       const noticeBox = document.getElementById("chkNoticeBox");
       if (noticeBox) noticeBox.innerText = isSvc ? t("chkNoticeService") : t("chkNotice");
       if (hasRent) {
-        document.getElementById("chkPlanBuy").innerText = `${t("fullBuy")} (${p.price})`;
+        document.getElementById("chkPlanBuy").innerText = `${t("fullBuy")} (${getEffectivePrice(p)})`;
         document.getElementById("chkPlanRent").innerText = `${p.rentDays||10}${t("rentDaysWord")} (${p.rentPrice})`;
       }
       selectCheckoutPlan(state.chkPlan); selectPayMethod("Telebirr");
@@ -5198,7 +5438,7 @@
       state.chkPlan = plan;
       document.getElementById("chkPlanBuy").classList.toggle("active", plan === "BUY");
       document.getElementById("chkPlanRent").classList.toggle("active", plan === "RENT");
-      const price = plan === "RENT" ? Number(state.chkProduct.rentPrice) : Number(state.chkProduct.price);
+      const price = plan === "RENT" ? Number(state.chkProduct.rentPrice) : getEffectivePrice(state.chkProduct);
       const amtText = `${price.toLocaleString()}.00 ETB`;
       document.getElementById("chkTotalAmount").innerText = amtText;
       const amt2 = document.getElementById("chkTotalAmount2");
@@ -5235,7 +5475,7 @@
       const p = state.chkProduct;
       const isSvc = isServiceProduct(p);
       const isRent = !isSvc && state.chkPlan === "RENT";
-      const total = isRent ? Number(p.rentPrice) : Number(p.price);
+      const total = isRent ? Number(p.rentPrice) : getEffectivePrice(p);
       const commission = Math.round(total * PLATFORM_FEE_RATE);
       const sellerNet = total - commission;
       const oid = `ARF-${Date.now().toString().slice(-6)}`;
@@ -5307,6 +5547,22 @@
           digitalUrl: f.digitalUrl || "",
           digitalNote: f.digitalNote || "",
           addedAt: f.claimedAt || ""
+        };
+      });
+      Object.values(state.codeUnlocks || {}).filter(c => c && c.unlocked && c.productId).forEach(c => {
+        const prod = state.products[c.productId];
+        if (!prod) return;
+        libMap[c.productId] = {
+          id: "CODE:" + (c.code || "VIP"),
+          productId: c.productId,
+          productName: prod.name || c.productName || c.productId,
+          isFree: false,
+          planType: "CODE",
+          expiresAt: "",
+          hasInAppBook: !!(c.hasInAppBook || Number(prod.pageCount || 0) > 0 || prod.readerMode === "interactive"),
+          digitalUrl: c.digitalUrl || "",
+          digitalNote: c.code ? `🎁 Unlocked with code ${c.code}` : "🏆 Loyalty VIP Reward",
+          addedAt: c.unlockedAt || ""
         };
       });
       myOrders.filter(o => o.productType !== "PHYSICAL" && o.productType !== "SERVICE" && o.accessGranted).forEach(o => {
@@ -5612,7 +5868,7 @@
     function renderProfile() {
       const uid = String(currentUser.id);
       const myOrders = Object.values(state.orders).filter(o => o && String(o.customerId) === uid);
-      const ownedIds = new Set([...myOrders.filter(o => o.accessGranted).map(o => o.productId), ...Object.keys(state.freeLibrary || {})]); const owned = ownedIds.size;
+      const ownedIds = new Set([...myOrders.filter(o => o.accessGranted).map(o => o.productId), ...Object.keys(state.freeLibrary || {}), ...Object.keys(state.codeUnlocks || {})]); const owned = ownedIds.size;
       const name = state.userProfile.name || currentUser.first_name || "Customer";
 
       document.getElementById("profAvatar").innerText = name.charAt(0).toUpperCase();
@@ -5624,6 +5880,7 @@
       document.getElementById("profEditPhone").value = state.userProfile.phone || "";
       document.getElementById("profEditCity").value = state.userProfile.city || "";
       document.getElementById("supportTgLink").href = `https://t.me/${esc(state.settings.supportTg || 'sorataju1')}`;
+      renderLoyaltyCardUI();
 
       let sid = state.activeSellerId;
       if (sid && Object.keys(state.sellerAccounts).length) {
@@ -5897,8 +6154,8 @@
         const comm = Number(o.platformCommission ?? Math.round((o.total||0)*PLATFORM_FEE_RATE));
         const net = Number(o.sellerNet ?? ((o.total||0) - comm));
         const prod = state.products[o.productId];
-        const expected = prod ? Number(o.planType === "RENT" ? prod.rentPrice : prod.price) : null;
-        const mismatch = expected !== null && Number(o.total || 0) !== expected;
+        const expected = prod ? Number(o.planType === "RENT" ? prod.rentPrice : getEffectivePrice(prod)) : null;
+        const mismatch = expected !== null && Number(o.total || 0) !== expected && Number(o.total || 0) !== Number(prod?.price || 0);
         return `<div class="card" style="${mismatch ? 'border-color:var(--danger);' : ''}">
           <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong class="mono">${esc(o.id)}</strong><div style="display:flex; gap:4px;">${mismatch ? `<span class="badge badge-red">Price Mismatch (${fmtETB(expected)})</span>` : ''}<span class="badge ${o.paymentStatus==='Approved'?'badge-green':(o.paymentStatus==='Rejected'?'badge-red':'badge-warn')}">${esc(o.paymentStatus)}</span></div></div>
           <div style="font-size:0.82rem; font-weight:700;">${esc(o.productName)}</div>
@@ -6007,6 +6264,7 @@
       document.getElementById("setBannerBtnText").value = state.settings.bannerBtnText || "";
       populateHeroBannerForm();
       renderAdminCrossPromo();
+      renderAdminCodes();
       document.getElementById("setTickerEnabled").checked = state.settings.tickerEnabled !== false;
       document.getElementById("setTickerCustom").value = state.settings.tickerCustom || "";
       if (document.getElementById("setSponsorEnabled")) {
@@ -6468,7 +6726,9 @@
       if (lockBar) lockBar.style.display = "none";
       document.getElementById("peType").value = state.typeFilter === "SERVICE" ? "SERVICE" : "DIGITAL";
       document.getElementById("pePinHoursWrap").style.display = "none";
-      toggleProductTypeFields(); toggleRentFields(); toggleBotPdfFields(); updateCommissionPreview();
+      if (document.getElementById("peHasDiscount")) document.getElementById("peHasDiscount").checked = false;
+      if (document.getElementById("peDiscountPrice")) document.getElementById("peDiscountPrice").value = "";
+      toggleProductTypeFields(); toggleRentFields(); toggleDiscountFields(); toggleBotPdfFields(); updateCommissionPreview();
 
       if (id && state.products[id]) {
         const p = state.products[id];
@@ -6488,6 +6748,12 @@
         toggleFreeFields(); toggleRentFields();
         document.getElementById("peRentPrice").value = p.rentPrice || "";
         document.getElementById("peRentDays").value = p.rentDays || 10;
+        if (document.getElementById("peHasDiscount")) {
+          const hasD = isProductDiscountActive(p);
+          document.getElementById("peHasDiscount").checked = hasD;
+          document.getElementById("peDiscountPrice").value = hasD ? p.discountPrice : "";
+          toggleDiscountFields();
+        }
         document.getElementById("peCoverUrl").value = p.coverUrl || "";
         const isBotPdfItem = !!(p.isBotPdf || (v.url && v.url.includes("?start=pdf_")));
         if (document.getElementById("peIsBotPdf")) document.getElementById("peIsBotPdf").checked = isBotPdfItem;
@@ -6550,6 +6816,12 @@
           isFree: isFreeProd,
           isBotPdf: !isNonDig && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked),
           price: isFreeProd ? 0 : (Number(document.getElementById("pePrice").value) || 0),
+          discountPrice: (!isFreeProd && document.getElementById("peHasDiscount")?.checked) ? (Number(document.getElementById("peDiscountPrice")?.value) || 0) : 0,
+          discountUntil: (!isFreeProd && document.getElementById("peHasDiscount")?.checked)
+            ? (Number(document.getElementById("peDiscountHours")?.value || 0) > 0
+                ? (Date.now() + Number(document.getElementById("peDiscountHours").value) * 3600000)
+                : 0)
+            : 0,
           allowRent: !isFreeProd && !isNonDig && document.getElementById("peAllowRent").checked,
           rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
           rentDays: Number(document.getElementById("peRentDays").value) || 10,
@@ -7151,6 +7423,694 @@
       if (!isAdminAuth()) return toast("Admin only");
       document.getElementById("hbEnabled").checked = false;
       await saveHeroBannerOnly();
+    }
+
+    // ---------- DISCOUNT FIELDS TOGGLE ----------
+    function toggleDiscountFields() {
+      const cb = document.getElementById("peHasDiscount");
+      const box = document.getElementById("peDiscountBox");
+      if (box) box.style.display = (cb && cb.checked) ? "grid" : "none";
+    }
+
+    // ---------- ARIFON LUXURY BLACK-GOLD 3D FLIP LOYALTY CARD ENGINE ----------
+    const _loyaltyAnim = {
+      isBack: false,
+      flipVal: 0,      // 0 = front, 1 = back
+      targetFlip: 0,
+      slamActive: false,
+      slamStart: 0,
+      slamSlotIdx: 0,
+      shimmerStart: 0,
+      rafId: null
+    };
+
+    function getLoyaltyStampCount() {
+      const uid = String(currentUser.id);
+      const aUid = authState.uid || "";
+      const approvedBuys = Object.values(state.orders || {}).filter(o =>
+        o && o.paymentStatus === "Approved" &&
+        (String(o.customerId) === uid || (aUid && o.buyerAuthUid === aUid))
+      ).length;
+      const bonus = Number(state.loyaltyData?.bonusStamps || 0);
+      const claimed = Number(state.loyaltyData?.claimedRewards || 0);
+      const totalEarned = approvedBuys + bonus;
+      const available = Math.max(0, totalEarned - claimed * 5);
+      return { totalEarned, available, stamps: Math.min(5, available), canClaim: available >= 5 };
+    }
+
+    function renderLoyaltyCardUI() {
+      const info = getLoyaltyStampCount();
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const checkedToday = (state.loyaltyData?.lastCheckinDay || "") === todayStr;
+      const btn = document.getElementById("btnDailyCheckin");
+      if (btn) {
+        if (checkedToday) {
+          btn.disabled = true;
+          btn.innerText = "✓ የዛሬ Check-in ተወስዷል";
+        } else {
+          btn.disabled = false;
+          btn.innerText = "✨ የዕለቱን Check-in (+1 ማኅተም)";
+        }
+      }
+      const rBar = document.getElementById("loyaltyRewardBar");
+      if (rBar) rBar.style.display = info.canClaim ? "flex" : "none";
+      drawLoyaltyCardFrame();
+    }
+
+    function toggleLoyaltyCardFlip() {
+      _loyaltyAnim.isBack = !_loyaltyAnim.isBack;
+      _loyaltyAnim.targetFlip = _loyaltyAnim.isBack ? 1 : 0;
+      if (_loyaltyAnim.isBack) _loyaltyAnim.shimmerStart = performance.now();
+      startLoyaltyCardLoop();
+    }
+
+    function triggerLoyaltyStampSlam(slotIdx) {
+      _loyaltyAnim.isBack = true;
+      _loyaltyAnim.targetFlip = 1;
+      _loyaltyAnim.slamActive = true;
+      _loyaltyAnim.slamStart = performance.now() + 260;
+      _loyaltyAnim.slamSlotIdx = Math.max(0, Math.min(4, slotIdx));
+      _loyaltyAnim.shimmerStart = performance.now() + 650;
+      startLoyaltyCardLoop();
+    }
+
+    function startLoyaltyCardLoop() {
+      if (_loyaltyAnim.rafId) cancelAnimationFrame(_loyaltyAnim.rafId);
+      const tick = () => {
+        const diff = _loyaltyAnim.targetFlip - _loyaltyAnim.flipVal;
+        if (Math.abs(diff) > 0.008) _loyaltyAnim.flipVal += diff * 0.16;
+        else _loyaltyAnim.flipVal = _loyaltyAnim.targetFlip;
+        const stillAnim = drawLoyaltyCardFrame();
+        if (Math.abs(_loyaltyAnim.targetFlip - _loyaltyAnim.flipVal) > 0.008 || stillAnim) {
+          _loyaltyAnim.rafId = requestAnimationFrame(tick);
+        } else {
+          _loyaltyAnim.rafId = null;
+        }
+      };
+      _loyaltyAnim.rafId = requestAnimationFrame(tick);
+    }
+
+    function drawLoyaltyCardFrame() {
+      const canvas = document.getElementById("loyaltyCardCanvas");
+      if (!canvas) return false;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const tw = Math.round(rect.width * dpr);
+      const th = Math.round(rect.height * dpr);
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw; canvas.height = th;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = rect.width, H = rect.height;
+      const s = W / 960;
+      const fnt = "'Inter', 'Noto Serif Ethiopic', sans-serif";
+      const clamp = (x) => Math.max(0, Math.min(1, x));
+      const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+      const easeOutBack = (x) => { const c = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2); };
+      const rr = (x, y, w, h, r) => {
+        const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath(); ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+      };
+
+      const drawArifonLogo = (cx, cy, k, mainCol, cutCol, dotCol) => {
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.fillStyle = mainCol;
+        ctx.beginPath();
+        ctx.moveTo(0, -92*k); ctx.lineTo(-92*k, 74*k); ctx.lineTo(-54*k, 74*k);
+        ctx.lineTo(0, 44*k); ctx.lineTo(54*k, 74*k); ctx.lineTo(92*k, 74*k);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = cutCol;
+        ctx.beginPath();
+        ctx.moveTo(0, -34*k); ctx.lineTo(-42*k, 38*k); ctx.lineTo(42*k, 38*k);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 28*k, 28*k, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(2*k, -69*k); ctx.lineTo(-7*k, -52*k); ctx.lineTo(60*k, 64*k); ctx.lineTo(75*k, 64*k);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 28*k, 17*k, 0, Math.PI*2); ctx.fillStyle = dotCol; ctx.fill();
+        ctx.restore();
+      };
+
+      const drawGoldSeal = (cx, cy, r, rot) => {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+        const sh = ctx.createRadialGradient(2*s, 4*s, r*0.55, 2*s, 4*s, r*1.16);
+        sh.addColorStop(0, "rgba(0,0,0,0.48)"); sh.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(2*s, 4*s, r*1.16, 0, Math.PI*2); ctx.fill();
+        const pts = 48;
+        ctx.beginPath();
+        for (let i = 0; i <= pts; i++) {
+          const a = (i / pts) * Math.PI * 2;
+          const rad = i % 2 === 0 ? r : r * 0.92;
+          const vx = Math.cos(a) * rad, vy = Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        const rimG = ctx.createLinearGradient(-r, -r, r, r);
+        rimG.addColorStop(0, "#FFF7D6"); rimG.addColorStop(0.32, "#E5B968");
+        rimG.addColorStop(0.62, "#966924"); rimG.addColorStop(0.85, "#FDE68A"); rimG.addColorStop(1, "#6E4914");
+        ctx.fillStyle = rimG; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, Math.PI*2);
+        const faceG = ctx.createRadialGradient(-r*0.25, -r*0.25, r*0.08, 0, 0, r*0.82);
+        faceG.addColorStop(0, "#FEF3C7"); faceG.addColorStop(0.5, "#C89B54"); faceG.addColorStop(1, "#784E14");
+        ctx.fillStyle = faceG; ctx.fill();
+        ctx.strokeStyle = "rgba(255, 247, 214, 0.78)"; ctx.lineWidth = Math.max(1.2, r*0.032); ctx.stroke();
+        drawArifonLogo(0, r * 0.05, r * 0.0054, "#FFFBEB", "#8A5D1B", "#10B981");
+        ctx.restore();
+      };
+
+      const now = performance.now();
+      const info = getLoyaltyStampCount();
+      const stamps = info.stamps;
+      const done5 = stamps >= 5;
+      const memberHandle = currentUser.username ? ("@" + currentUser.username) : (state.userProfile.name || currentUser.first_name || "@arifon_reader");
+
+      let stillAnim = false;
+      let shake = 0;
+      let slamElapsed = -1;
+      if (_loyaltyAnim.slamActive) {
+        slamElapsed = now - _loyaltyAnim.slamStart;
+        if (slamElapsed < 950) stillAnim = true;
+        else _loyaltyAnim.slamActive = false;
+        if (slamElapsed >= 240 && slamElapsed < 480) {
+          const impP = (slamElapsed - 240) / 240;
+          shake = Math.sin(impP * Math.PI * 6) * (1 - impP) * 7 * s;
+        }
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2 + shake * 0.5, H / 2 + shake);
+
+      const flipA = _loyaltyAnim.flipVal * Math.PI;
+      const cosA = Math.cos(flipA), sinA = Math.sin(flipA);
+      const isBack = flipA > Math.PI / 2;
+      const scaleX = Math.max(0.025, Math.abs(cosA));
+      const skewY = sinA * (isBack ? -0.04 : 0.04);
+      const cw = 900 * s, ch = 520 * s;
+
+      // 3D Brushed-Gold Card Thickness Edge
+      const edgeShift = Math.abs(sinA) * 16 * s * (isBack ? -1 : 1);
+      if (Math.abs(edgeShift) > 0.8 * s) {
+        ctx.save();
+        ctx.translate(edgeShift, 0);
+        ctx.transform(scaleX, skewY, 0, 1, 0, 0);
+        rr(-cw/2, -ch/2, cw, ch, 34*s);
+        const eg = ctx.createLinearGradient(0, -ch/2, 0, ch/2);
+        eg.addColorStop(0, "#FFF7D6"); eg.addColorStop(0.35, "#DFB468"); eg.addColorStop(0.7, "#966924"); eg.addColorStop(1, "#5C3D0F");
+        ctx.fillStyle = eg; ctx.fill();
+        ctx.restore();
+      }
+
+      const slotStartX = -355 * s, slotStepX = 142 * s, slotY = 26 * s, slotR = 54 * s;
+
+      ctx.save();
+      ctx.transform(scaleX, skewY, 0, 1, 0, 0);
+
+      if (!isBack) {
+        // === FRONT FACE: MATTE OBSIDIAN & CHAMPAGNE-GOLD METAL CARD ===
+        rr(-cw/2, -ch/2, cw, ch, 34*s);
+        const fg = ctx.createLinearGradient(-cw/2, -ch/2, cw/2, ch/2);
+        fg.addColorStop(0, "#161B26"); fg.addColorStop(0.5, "#0C0F17"); fg.addColorStop(1, "#141923");
+        ctx.fillStyle = fg; ctx.fill();
+
+        ctx.strokeStyle = "rgba(229, 185, 104, 0.16)"; ctx.lineWidth = 2*s;
+        ctx.beginPath(); ctx.moveTo(-cw/2 + 26*s, -ch/2 + 125*s); ctx.lineTo(-cw/2 + 190*s, -ch/2 + 22*s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-cw/2 + 26*s, -ch/2 + 158*s); ctx.lineTo(-cw/2 + 240*s, -ch/2 + 22*s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cw/2 - 26*s, ch/2 - 125*s); ctx.lineTo(cw/2 - 190*s, ch/2 - 22*s); ctx.stroke();
+
+        rr(-cw/2, -ch/2, cw, ch, 34*s);
+        const brdG = ctx.createLinearGradient(-cw/2, -ch/2, cw/2, ch/2);
+        brdG.addColorStop(0, "#FFF7D6"); brdG.addColorStop(0.35, "#C89B54"); brdG.addColorStop(0.7, "#FDE68A"); brdG.addColorStop(1, "#855A1D");
+        ctx.strokeStyle = brdG; ctx.lineWidth = 4.2*s; ctx.stroke();
+
+        rr(-cw/2 + 20*s, -ch/2 + 20*s, cw - 40*s, ch - 40*s, 22*s);
+        ctx.strokeStyle = "rgba(229, 185, 104, 0.30)"; ctx.lineWidth = 1.6*s; ctx.stroke();
+
+        const logoGold = ctx.createLinearGradient(-60*s, -170*s, 60*s, -45*s);
+        logoGold.addColorStop(0, "#FFF7D6"); logoGold.addColorStop(0.5, "#E5B968"); logoGold.addColorStop(1, "#A67830");
+        drawArifonLogo(0, -108*s, 0.74*s, logoGold, "#0E121B", "#10B981");
+
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "800 " + Math.round(42 * s) + "px Inter, sans-serif";
+        ctx.fillText("A R I F O N", 0, -16*s);
+        const ulG = ctx.createLinearGradient(-150*s, 0, 150*s, 0);
+        ulG.addColorStop(0, "rgba(229,185,104,0)"); ulG.addColorStop(0.5, "#E5B968"); ulG.addColorStop(1, "rgba(229,185,104,0)");
+        ctx.fillStyle = ulG; ctx.fillRect(-155*s, 15*s, 310*s, 2.5*s);
+
+        ctx.fillStyle = "#E5B968"; ctx.font = "700 " + Math.round(24 * s) + "px Georgia, serif";
+        ctx.fillText("LOYALTY CARD  •  የታማኝነት ካርድ", 0, 48*s);
+
+        rr(-195*s, 82*s, 390*s, 42*s, 8*s);
+        ctx.strokeStyle = "rgba(229, 185, 104, 0.45)"; ctx.lineWidth = 1.6*s; ctx.stroke();
+        ctx.fillStyle = "#CBD5E1"; ctx.font = "700 " + Math.round(18 * s) + "px monospace";
+        ctx.fillText(`STAMPS: ${stamps} / 5  •  VIP MEMBER`, 0, 104*s);
+
+        rr(-265*s, 146*s, 530*s, 60*s, 30*s);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.06)"; ctx.fill();
+        ctx.strokeStyle = "rgba(229, 185, 104, 0.50)"; ctx.lineWidth = 2*s; ctx.stroke();
+        ctx.fillStyle = "#FFF7D6"; ctx.font = "800 " + Math.round(29 * s) + "px monospace";
+        ctx.fillText(memberHandle.slice(0, 22), 0, 177*s);
+      } else {
+        // === BACK FACE: LUXURY 5-STAMP + 6TH FREE BOOK REWARD ===
+        rr(-cw/2, -ch/2, cw, ch, 34*s);
+        const bgB = ctx.createLinearGradient(-cw/2, -ch/2, cw/2, ch/2);
+        bgB.addColorStop(0, "#141924"); bgB.addColorStop(0.5, "#0B0E16"); bgB.addColorStop(1, "#161C29");
+        ctx.fillStyle = bgB; ctx.fill();
+
+        rr(-cw/2 + 22*s, -ch/2 + 22*s, cw - 44*s, 84*s, 20*s);
+        const topBarG = ctx.createLinearGradient(-cw/2, -ch/2 + 22*s, cw/2, -ch/2 + 106*s);
+        topBarG.addColorStop(0, "rgba(229, 185, 104, 0.22)"); topBarG.addColorStop(0.5, "rgba(255, 247, 214, 0.10)"); topBarG.addColorStop(1, "rgba(150, 105, 36, 0.20)");
+        ctx.fillStyle = topBarG; ctx.fill();
+        ctx.strokeStyle = "rgba(229, 185, 104, 0.35)"; ctx.lineWidth = 1.6*s; ctx.stroke();
+
+        rr(-cw/2, -ch/2, cw, ch, 34*s);
+        const brdG = ctx.createLinearGradient(-cw/2, -ch/2, cw/2, ch/2);
+        brdG.addColorStop(0, "#FFF7D6"); brdG.addColorStop(0.35, "#C89B54"); brdG.addColorStop(0.7, "#FDE68A"); brdG.addColorStop(1, "#855A1D");
+        ctx.strokeStyle = brdG; ctx.lineWidth = 4.2*s; ctx.stroke();
+
+        drawArifonLogo(-cw/2 + 78*s, -ch/2 + 65*s, 0.28*s, "#FDE68A", "#171C28", "#10B981");
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "800 " + Math.round(28 * s) + "px Inter, sans-serif";
+        ctx.fillText("A R I F O N", -cw/2 + 116*s, -ch/2 + 54*s);
+        ctx.fillStyle = "#E5B968"; ctx.font = "700 " + Math.round(17 * s) + "px monospace";
+        ctx.fillText("VIP LOYALTY CARD", -cw/2 + 116*s, -ch/2 + 80*s);
+
+        rr(cw/2 - 208*s, -ch/2 + 39*s, 162*s, 48*s, 24*s);
+        ctx.fillStyle = done5 ? "rgba(16, 185, 129, 0.24)" : "rgba(11, 14, 22, 0.65)"; ctx.fill();
+        ctx.strokeStyle = done5 ? "#34D399" : "#E5B968"; ctx.lineWidth = 2*s; ctx.stroke();
+        ctx.textAlign = "center"; ctx.fillStyle = done5 ? "#6EE7B7" : "#FFF7D6"; ctx.font = "900 " + Math.round(24 * s) + "px monospace";
+        ctx.fillText(`${stamps} / 5`, cw/2 - 127*s, -ch/2 + 64*s);
+
+        ctx.textAlign = "center"; ctx.fillStyle = "#E5B968"; ctx.font = "700 " + Math.round(24 * s) + "px " + fnt;
+        ctx.fillText("5 ማኅተም ሲሞሉ 6ኛው መጽሐፍ በነጻ ይከፈትልዎታል!", 0, -88*s);
+
+        for (let i = 0; i < 6; i++) {
+          const sx = slotStartX + i * slotStepX;
+          const sy = slotY;
+          if (i < 5) {
+            ctx.beginPath(); ctx.arc(sx, sy, slotR, 0, Math.PI*2);
+            ctx.fillStyle = "#192030"; ctx.fill();
+            ctx.strokeStyle = i < stamps ? "rgba(229, 185, 104, 0.72)" : "rgba(229, 185, 104, 0.38)"; ctx.lineWidth = 2.4*s; ctx.stroke();
+            const isSlamTarget = _loyaltyAnim.slamActive && i === _loyaltyAnim.slamSlotIdx && slamElapsed < 240;
+            if (i < stamps && !isSlamTarget) {
+              drawGoldSeal(sx, sy, slotR * 0.92, -0.14 + i * 0.07);
+            } else {
+              for (let d = 0; d < 16; d++) {
+                const da = (d / 16) * Math.PI * 2;
+                ctx.fillStyle = "rgba(253, 230, 138, 0.42)";
+                ctx.beginPath(); ctx.arc(sx + Math.cos(da)*slotR*0.76, sy + Math.sin(da)*slotR*0.76, 2.2*s, 0, Math.PI*2); ctx.fill();
+              }
+              ctx.fillStyle = "rgba(253, 230, 138, 0.55)"; ctx.font = "800 " + Math.round(28 * s) + "px monospace";
+              ctx.fillText(String(i + 1), sx, sy + 2*s);
+            }
+          } else {
+            if (done5) {
+              const rGl = ctx.createRadialGradient(sx, sy, slotR*0.6, sx, sy, slotR*1.45);
+              rGl.addColorStop(0, "rgba(253, 230, 138, 0.55)"); rGl.addColorStop(1, "rgba(253, 230, 138, 0)");
+              ctx.fillStyle = rGl; ctx.beginPath(); ctx.arc(sx, sy, slotR*1.45, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.beginPath(); ctx.arc(sx, sy, slotR, 0, Math.PI*2);
+            const rwG = ctx.createRadialGradient(sx - 14*s, sy - 16*s, 8*s, sx, sy, slotR);
+            rwG.addColorStop(0, "#FFF7D6"); rwG.addColorStop(0.55, "#DFB468"); rwG.addColorStop(1, "#8C5F1C");
+            ctx.fillStyle = rwG; ctx.fill();
+            ctx.strokeStyle = done5 ? "#FFFFFF" : "rgba(255, 247, 214, 0.75)"; ctx.lineWidth = 2.8*s; ctx.stroke();
+            ctx.fillStyle = "#0B0E16"; ctx.font = "900 " + Math.round(20 * s) + "px " + fnt;
+            ctx.fillText("🎁 ነጻ", sx, sy - 12*s);
+            ctx.fillText("መጽሐፍ", sx, sy + 15*s);
+          }
+        }
+
+        rr(-245*s, 134*s, 490*s, 44*s, 10*s);
+        ctx.strokeStyle = "rgba(229, 185, 104, 0.38)"; ctx.lineWidth = 1.6*s; ctx.stroke();
+        ctx.fillStyle = "#CBD5E1"; ctx.font = "700 " + Math.round(18 * s) + "px monospace";
+        ctx.fillText("DIGITAL REWARD  •  @ARIFON_BOT", 0, 157*s);
+
+        ctx.fillStyle = "#94A3B8"; ctx.font = "600 " + Math.round(18 * s) + "px " + fnt;
+        ctx.fillText("በግዢ • በዕለታዊ Check-in • በሚስጥር ኮድ ይሞላል", 0, 210*s);
+
+        if (_loyaltyAnim.shimmerStart > 0) {
+          const swP = (now - _loyaltyAnim.shimmerStart) / 750;
+          if (swP >= 0 && swP < 1) {
+            stillAnim = true;
+            const swX = -cw/2 + 24*s + swP * (cw - 168*s);
+            const swG = ctx.createLinearGradient(swX, 0, swX + 120*s, 0);
+            swG.addColorStop(0, "rgba(255, 247, 214, 0)"); swG.addColorStop(0.5, "rgba(255, 247, 214, 0.20)"); swG.addColorStop(1, "rgba(255, 247, 214, 0)");
+            ctx.fillStyle = swG; rr(swX, -ch/2 + 20*s, 120*s, ch - 40*s, 16*s); ctx.fill();
+          }
+        }
+      }
+
+      const flipDark = (1 - scaleX) * 0.42;
+      if (flipDark > 0.02) {
+        rr(-cw/2, -ch/2, cw, ch, 34*s);
+        ctx.fillStyle = "rgba(0, 0, 0, " + flipDark + ")"; ctx.fill();
+      }
+      ctx.restore();
+
+      // Golden Seal Slam Animation on Newly Earned Stamp
+      if (_loyaltyAnim.slamActive && isBack && slamElapsed >= 0) {
+        const tx = slotStartX + _loyaltyAnim.slamSlotIdx * slotStepX;
+        const ty = slotY;
+        const dropT = clamp(slamElapsed / 240);
+        const dropEase = dropT * dropT * dropT;
+        const bncT = clamp((slamElapsed - 240) / 260);
+        const stSc = slamElapsed < 240 ? (2.6 - dropEase * 1.68) : (0.92 + easeOutBack(bncT) * 0.08);
+        const stA = clamp(slamElapsed / 80);
+
+        if (slamElapsed >= 240 && slamElapsed < 860) {
+          const rP = (slamElapsed - 240) / 620;
+          ctx.save();
+          ctx.strokeStyle = "rgba(253, 230, 138, " + (0.9 * (1 - rP)) + ")"; ctx.lineWidth = (5 - rP * 3.5) * s;
+          ctx.beginPath(); ctx.arc(tx, ty, slotR + rP * 95*s, 0, Math.PI*2); ctx.stroke();
+          for (let k = 0; k < 12; k++) {
+            const ka = (k / 12) * Math.PI * 2;
+            const dist = slotR + easeOut(rP) * (55 + (k % 3) * 24) * s;
+            const sr = (3.8 - rP * 3.0) * s;
+            if (sr > 0.4) {
+              ctx.fillStyle = k % 2 === 0 ? "#FFF7D6" : "#10B981";
+              ctx.beginPath(); ctx.arc(tx + Math.cos(ka)*dist, ty + Math.sin(ka)*dist, sr, 0, Math.PI*2); ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.translate(tx, ty); ctx.scale(stSc, stSc); ctx.globalAlpha = stA;
+        drawGoldSeal(0, 0, slotR * 0.94, -0.08);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      return stillAnim;
+    }
+
+    function claimDailyLoyaltyStamp() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if ((state.loyaltyData?.lastCheckinDay || "") === todayStr) {
+        return toast("የዛሬውን Check-in ቀድሞውኑ ወስደዋል — ነገ ይመለሱ!");
+      }
+      const prev = getLoyaltyStampCount();
+      state.loyaltyData = {
+        bonusStamps: Number(state.loyaltyData?.bonusStamps || 0) + 1,
+        lastCheckinDay: todayStr,
+        claimedRewards: Number(state.loyaltyData?.claimedRewards || 0)
+      };
+      localStorage.setItem(uKey("loyalty"), JSON.stringify(state.loyaltyData));
+      scheduleCloudUserSync();
+      const next = getLoyaltyStampCount();
+      renderLoyaltyCardUI();
+      triggerLoyaltyStampSlam(Math.max(0, next.stamps - 1));
+      toast(next.canClaim ? "🏆 5/5 ሞልቷል! ነጻ መጽሐፍዎን አሁኑኑ ይውሰዱ!" : `✨ +1 ወርቃማ ማኅተም ተመታ! (${next.stamps}/5)`);
+    }
+
+    function openClaimLoyaltyRewardModal() {
+      const info = getLoyaltyStampCount();
+      if (!info.canClaim) return toast("5/5 ማኅተም ሲሞሉ ነጻ መጽሐፍ መውሰድ ይችላሉ።");
+      const arifonBooks = Object.values(state.products || {}).filter(p =>
+        p && !p.archived && p.status === "PUBLISHED" && p.type !== "PHYSICAL" && p.type !== "SERVICE" &&
+        !p.isFree && Number(p.price) > 0 && (p.sellerId || "ARIFON_ADMIN") === "ARIFON_ADMIN" && !getOwnedDigitalAccess(p.id)
+      );
+      const box = document.getElementById("loyaltyRewardBookList");
+      box.innerHTML = arifonBooks.length ? arifonBooks.map(p => `
+        <div class="bundle-item-row" onclick="claimLoyaltyFreeBook('${esc(p.id)}')">
+          <div style="min-width:0; flex:1;">
+            <strong style="font-size:0.86rem; display:block;">${esc(p.name)}</strong>
+            <span style="font-size:0.71rem; color:var(--muted);">${esc(p.category || '')} • ${fmtETB(p.price)}</span>
+          </div>
+          <span class="badge badge-green">🎁 በነጻ ውሰድ</span>
+        </div>`).join("") : `<div class="card" style="text-align:center; font-size:0.8rem; color:var(--muted);">ሁሉንም የARIFON መጻሕፍት ቀድሞውኑ ከፍተዋል!</div>`;
+      document.getElementById("loyaltyRewardModal").style.display = "block";
+      syncTelegramBackButton();
+    }
+
+    async function claimLoyaltyFreeBook(pid) {
+      const info = getLoyaltyStampCount();
+      if (!info.canClaim) return;
+      const p = state.products[pid]; if (!p) return;
+      try {
+        await ensureAuth();
+        let vault = {};
+        try { vault = await fbGet(`digital_vault/${pid}`); } catch (_) {}
+        state.codeUnlocks[pid] = {
+          productId: pid, productName: p.name, code: "VIP-5OF5", unlocked: true,
+          hasInAppBook: !!(Number(p.pageCount || 0) > 0 || p.readerMode === "interactive" || vault?.bookText),
+          digitalUrl: vault?.url || "", unlockedAt: new Date().toISOString()
+        };
+        state.loyaltyData.claimedRewards = Number(state.loyaltyData?.claimedRewards || 0) + 1;
+        localStorage.setItem(uKey("code_unlocks"), JSON.stringify(state.codeUnlocks));
+        localStorage.setItem(uKey("loyalty"), JSON.stringify(state.loyaltyData));
+        scheduleCloudUserSync();
+        closeModal("loyaltyRewardModal");
+        toast(`🏆 «${p.name}» በነጻ ተከፍቶልዎታል!`);
+        renderMyLibraryAndOrders(); renderCatalog(); renderProfile();
+        switchView("orders");
+      } catch (err) { toast("Error: " + err.message); }
+    }
+
+    // ---------- SHARED HIDDEN BOOK CODES & CHANNEL PROMO CODES ENGINE ----------
+    function isPromoCodeValidNow(pc) {
+      if (!pc || !pc.active) return false;
+      const exp = Number(pc.expiresAt || 0);
+      if (exp > 0 && Date.now() > exp) return false;
+      const maxU = Number(pc.maxUses || 0);
+      const used = Number(pc.usedCount || 0);
+      if (maxU > 0 && used >= maxU) return false;
+      return true;
+    }
+
+    function getActiveHiddenCodeForBook(freeBookId) {
+      if (!freeBookId) return null;
+      return Object.values(state.promoCodes || {}).find(pc =>
+        pc && pc.campaignType === "HIDDEN" && pc.sourceBookId === freeBookId && isPromoCodeValidNow(pc)
+      ) || null;
+    }
+
+    function claimFoundHiddenCode(code, targetBookId) {
+      copyText(code, `📋 ኮዱ (${code}) ኮፒ ተደርጓል!`);
+      exitReader();
+      setTimeout(() => openRedeemCodeModal(code, targetBookId), 120);
+    }
+
+    function openRedeemCodeModal(prefillCode = "", targetPid = "") {
+      document.getElementById("redeemCodeInput").value = (prefillCode || "").toUpperCase();
+      document.getElementById("redeemCodeErr").style.display = "none";
+      window._redeemTargetHint = targetPid || "";
+      document.getElementById("redeemCodeModal").style.display = "block";
+      syncTelegramBackButton();
+      setTimeout(() => document.getElementById("redeemCodeInput")?.focus(), 80);
+    }
+
+    async function submitRedeemCode(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("redeemCodeErr"); errBox.style.display = "none";
+      const btn = document.getElementById("redeemCodeBtn");
+      const rawCode = (document.getElementById("redeemCodeInput").value || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      if (!rawCode) { errBox.innerText = "እባክዎ ትክክለኛ ኮድ ያስገቡ።"; errBox.style.display = "block"; return; }
+
+      btn.disabled = true; btn.innerText = "በማረጋገጥ ላይ...";
+      try {
+        await ensureAuth();
+        let pc = null;
+        try { pc = await fbGet(`promo_codes/${rawCode}`); } catch (_) {}
+        if (!pc || !pc.code) pc = state.promoCodes[rawCode];
+        if (!pc || !pc.code) {
+          throw new Error("ይህ ኮድ አልተገኘም — እባክዎ ፊደላቱን አረጋግጠው እንደገና ይሞክሩ።");
+        }
+        if (!pc.active) {
+          throw new Error("ይህ ኮድ ተዘግቷል (Revoked) — ግን በቅናሽ ኪራይ ማንበብ ወይም ሌላ ነጻ ልቦለድ ውስጥ አዲስ ኮድ መፈለግ ይችላሉ!");
+        }
+        if (Number(pc.expiresAt || 0) > 0 && Date.now() > Number(pc.expiresAt)) {
+          throw new Error("የዚህ ኮድ ጊዜ አልፏል — ሌላ ነጻ ልቦለድ ውስጥ አዲስ ኮድ ይፈልጉ!");
+        }
+        const maxU = Number(pc.maxUses || 0);
+        const used = Number(pc.usedCount || 0);
+        if (maxU > 0 && used >= maxU) {
+          throw new Error("ይህ ኮድ ሞልቷል (Max Uses Reached) — ግን በቅናሽ ኪራይ ማንበብ ወይም ሌላ ነጻ ልቦለድ ውስጥ አዲስ ኮድ መፈለግ ይችላሉ!");
+        }
+
+        const pid = pc.targetBookId;
+        const p = state.products[pid];
+        if (!p) throw new Error("የተያያዘው መጽሐፍ አልተገኘም።");
+        if (state.codeUnlocks[pid]?.unlocked) {
+          closeModal("redeemCodeModal");
+          toast("ይህን መጽሐፍ ቀድሞውኑ ከፍተውታል!");
+          openOwnedProduct(pid);
+          return;
+        }
+
+        // Write redemption record + increment usedCount (works with Firebase Rules)
+        await fbPut(`promo_redemptions/${rawCode}/${authState.uid}`, {
+          uid: authState.uid,
+          tgId: String(currentUser.id),
+          targetBookId: pid,
+          code: rawCode,
+          redeemedAt: new Date().toISOString()
+        }).catch(() => {});
+        const newUsed = used + 1;
+        await fbPatch(`promo_codes/${rawCode}`, { usedCount: newUsed }).catch(() => {});
+        if (state.promoCodes[rawCode]) state.promoCodes[rawCode].usedCount = newUsed;
+
+        let vault = {};
+        try { vault = await fbGet(`digital_vault/${pid}`); } catch (_) {}
+        state.codeUnlocks[pid] = {
+          productId: pid,
+          productName: p.name,
+          code: rawCode,
+          unlocked: true,
+          hasInAppBook: !!(Number(p.pageCount || 0) > 0 || p.readerMode === "interactive" || vault?.bookText),
+          digitalUrl: vault?.url || "",
+          unlockedAt: new Date().toISOString()
+        };
+        localStorage.setItem(uKey("code_unlocks"), JSON.stringify(state.codeUnlocks));
+
+        // Award +1 Loyalty Stamp for redeeming a Hidden Book Code!
+        if (pc.campaignType === "HIDDEN") {
+          state.loyaltyData.bonusStamps = Number(state.loyaltyData?.bonusStamps || 0) + 1;
+          localStorage.setItem(uKey("loyalty"), JSON.stringify(state.loyaltyData));
+        }
+        scheduleCloudUserSync();
+        closeModal("redeemCodeModal");
+        toast(`🎉 እንኳን ደስ አለዎት! «${p.name}» በነጻ ተከፍቷል!`);
+        renderCatalog(); renderMyLibraryAndOrders(); renderProfile();
+        openOwnedProduct(pid);
+      } catch (err) {
+        errBox.innerText = err.message; errBox.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.innerText = "🔓 ኮዱን አረጋግጥ & ክፈት";
+      }
+    }
+
+    function onAdminCodeTypeChange() {
+      const tp = document.getElementById("acType")?.value || "HIDDEN";
+      const sw = document.getElementById("acHiddenSourceWrap");
+      const cw = document.getElementById("acChannelWrap");
+      if (sw) sw.style.display = tp === "HIDDEN" ? "block" : "none";
+      if (cw) cw.style.display = tp === "CHANNEL" ? "block" : "none";
+    }
+
+    function generateRandomPromoCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "ARF-";
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      const inp = document.getElementById("acCode");
+      if (inp) inp.value = out;
+    }
+
+    async function adminCreatePromoCode(e) {
+      e.preventDefault();
+      if (!isAdminAuth()) return toast("Admin only");
+      const btn = document.getElementById("acCreateBtn"); btn.disabled = true; btn.innerText = "Saving...";
+      try {
+        const campaignType = document.getElementById("acType").value;
+        const code = document.getElementById("acCode").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        if (!code || code.length < 3) throw new Error("ኮዱ ቢያንስ 3 ፊደል/ቁጥር ይሁን።");
+        const sourceBookId = campaignType === "HIDDEN" ? (document.getElementById("acSourceBook").value || "") : "";
+        if (campaignType === "HIDDEN" && !sourceBookId) throw new Error("ነጻውን መጽሐፍ ይምረጡ።");
+        const targetBookId = document.getElementById("acTargetBook").value || "";
+        if (!targetBookId) throw new Error("የሚከፈተውን የARIFON መጽሐፍ ይምረጡ።");
+        const maxUses = Math.max(0, Number(document.getElementById("acMaxUses").value || 0));
+        const expDays = Number(document.getElementById("acExpiryDays").value || 0);
+        const expiresAt = expDays > 0 ? (Date.now() + expDays * 86400000) : 0;
+
+        const item = {
+          code,
+          campaignType,
+          sourceBookId,
+          targetBookId,
+          channelName: campaignType === "CHANNEL" ? document.getElementById("acChannelName").value.trim() : "",
+          maxUses,
+          usedCount: 0,
+          expiresAt,
+          active: true,
+          createdAt: new Date().toISOString()
+        };
+        await fbPut(`promo_codes/${code}`, item);
+        state.promoCodes[code] = item;
+        saveStoreCache();
+        document.getElementById("adminCodeForm").reset();
+        onAdminCodeTypeChange();
+        toast(`✅ ኮድ ${code} ተፈጥሮ ሥራ ጀምሯል!`);
+        renderAdminCodes();
+      } catch (err) { toast("Error: " + err.message); }
+      finally { btn.disabled = false; btn.innerText = "✨ ኮዱን ፍጠር & Activate"; }
+    }
+
+    async function adminTogglePromoCode(code, active) {
+      if (!isAdminAuth()) return toast("Admin only");
+      await fbPatch(`promo_codes/${code}`, { active });
+      if (state.promoCodes[code]) state.promoCodes[code].active = active;
+      saveStoreCache();
+      toast(active ? `✅ ${code} Reactivated!` : `⛔ ${code} Revoked!`);
+      renderAdminCodes();
+    }
+
+    async function adminDeletePromoCode(code) {
+      if (!isAdminAuth()) return toast("Admin only");
+      if (!(await uiConfirm("Delete Code", `Delete promo code ${code}?`, true, "Delete"))) return;
+      await fbDelete(`promo_codes/${code}`);
+      delete state.promoCodes[code];
+      saveStoreCache();
+      toast("Deleted!");
+      renderAdminCodes();
+    }
+
+    function renderAdminCodes() {
+      const prods = Object.values(state.products || {}).filter(p => p && !p.archived && p.type !== "PHYSICAL" && p.type !== "SERVICE");
+      const freeBooks = prods.filter(p => p.isFree || Number(p.price) === 0);
+      const arifonPaidBooks = prods.filter(p => !p.isFree && Number(p.price) > 0 && (p.sellerId || "ARIFON_ADMIN") === "ARIFON_ADMIN");
+
+      const srcSel = document.getElementById("acSourceBook");
+      const tgtSel = document.getElementById("acTargetBook");
+      if (srcSel) {
+        const cur = srcSel.value;
+        srcSel.innerHTML = `<option value="">-- ነጻ መጽሐፍ ምረጥ --</option>` + freeBooks.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.id)})</option>`).join("");
+        if (cur) srcSel.value = cur;
+      }
+      if (tgtSel) {
+        const cur = tgtSel.value;
+        tgtSel.innerHTML = `<option value="">-- የARIFON መጽሐፍ ምረጥ --</option>` + arifonPaidBooks.map(p => `<option value="${esc(p.id)}">${esc(p.name)} — ${fmtETB(p.price)}</option>`).join("");
+        if (cur) tgtSel.value = cur;
+      }
+
+      const all = Object.values(state.promoCodes || {}).filter(Boolean).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      const cntEl = document.getElementById("admCodesCnt");
+      if (cntEl) cntEl.innerText = all.filter(isPromoCodeValidNow).length;
+      const box = document.getElementById("adminCodesList");
+      if (!box) return;
+      box.innerHTML = all.length ? all.map(pc => {
+        const valid = isPromoCodeValidNow(pc);
+        const expired = Number(pc.expiresAt || 0) > 0 && Date.now() > Number(pc.expiresAt);
+        const full = Number(pc.maxUses || 0) > 0 && Number(pc.usedCount || 0) >= Number(pc.maxUses);
+        const statusBadge = !pc.active
+          ? `<span class="badge badge-red">Revoked</span>`
+          : (full ? `<span class="badge badge-warn">Full</span>` : (expired ? `<span class="badge badge-red">Expired</span>` : `<span class="badge badge-green">Active</span>`));
+        const tBook = state.products[pc.targetBookId]?.name || pc.targetBookId;
+        const sBook = pc.sourceBookId ? (state.products[pc.sourceBookId]?.name || pc.sourceBookId) : "";
+        return `
+          <div class="card" style="${valid ? 'border-color:var(--accent);' : 'opacity:0.8;'}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+              <strong class="mono" style="font-size:0.95rem; color:var(--primary);">${esc(pc.code)}</strong>
+              <div style="display:flex; gap:5px;">
+                <span class="badge ${pc.campaignType === 'HIDDEN' ? 'badge-blue' : 'badge-warn'}">${pc.campaignType === 'HIDDEN' ? '📖 Hidden' : '📢 Channel'}</span>
+                ${statusBadge}
+              </div>
+            </div>
+            <div style="font-size:0.75rem; color:var(--muted); line-height:1.55; margin-bottom:9px;">
+              🔓 Target: <b style="color:var(--ink);">${esc(tBook)}</b><br/>
+              ${pc.campaignType === "HIDDEN" ? `📖 Inside Free Book: <b>${esc(sBook)}</b> (&gt;60% page)<br/>` : (pc.channelName ? `📢 Channel: <b>${esc(pc.channelName)}</b><br/>` : '')}
+              📊 Redeemed: <b class="mono" style="color:var(--accent);">${Number(pc.usedCount || 0)} / ${Number(pc.maxUses || 0) || '∞'}</b>
+              ${Number(pc.expiresAt || 0) > 0 ? ` • ⏱ Ends: ${new Date(pc.expiresAt).toISOString().slice(0, 10)}` : ''}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-soft btn-sm" onclick="copyText('${esc(pc.code)}', 'Code copied!')">📋 Copy</button>
+              <button class="btn ${pc.active ? 'btn-danger' : 'btn-accent'} btn-sm" onclick="adminTogglePromoCode('${esc(pc.code)}', ${!pc.active})">${pc.active ? '⛔ Revoke' : '✅ Reactivate'}</button>
+              <button class="btn btn-soft btn-sm" onclick="adminDeletePromoCode('${esc(pc.code)}')">🗑️</button>
+            </div>
+          </div>`;
+      }).join("") : `<div class="card" style="text-align:center; color:var(--muted); font-size:0.8rem;">ገና ምንም ኮድ አልተፈጠረም።</div>`;
     }
 
     // ---------- CROSS-PROMOTION HUB (CHANNEL OWNERS BOARD) ----------
