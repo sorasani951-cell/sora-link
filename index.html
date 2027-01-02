@@ -6789,13 +6789,17 @@
       try {
         const id = document.getElementById("peId").value || `PRD-${Date.now().toString().slice(-6)}`;
         const existing = state.products[id];
+        const existingVault = state.digitalVault[id] || {};
         const type = document.getElementById("peType").value;
         const isSvc = type === "SERVICE";
         const isNonDig = isSvc || type === "PHYSICAL";
+        const isInteractive = !isNonDig && (existing?.readerMode === "interactive" || !!existingVault.interactiveData);
         const bookText = document.getElementById("peBookText").value.trim();
         const bundleBooks = !isNonDig ? collectPeBundleRows() : [];
-        const hasAnyText = !!bookText || bundleBooks.length > 0;
-        const pageCount = (!isNonDig && bookText) ? splitTextToPages(bookText).length : (bundleBooks.length ? splitTextToPages(bundleBooks[0].bookText).length : 0);
+        const hasAnyText = !!bookText || bundleBooks.length > 0 || isInteractive;
+        const pageCount = isInteractive
+          ? (Number(existing?.pageCount || 0) || (Array.isArray(existingVault.interactiveData?.chapters) ? existingVault.interactiveData.chapters.length : 1))
+          : ((!isNonDig && bookText) ? splitTextToPages(bookText).length : (bundleBooks.length ? splitTextToPages(bundleBooks[0].bookText).length : 0));
         const ownerSellerId = existing?.sellerId || (state.editingAsSeller ? state.activeSellerId : "ARIFON_ADMIN");
 
         const isFreeProd = !isNonDig && (document.getElementById("peIsFree").checked || Number(document.getElementById("pePrice").value) === 0);
@@ -6808,13 +6812,15 @@
         const pinUntilVal = (!state.editingAsSeller && isAdminAuth())
           ? (pinChecked ? (pinHrs > 0 ? Date.now() + pinHrs * 3600000 : 0) : 0)
           : (existing?.pinnedUntil || 0);
+        const computedIsBotPdf = !isNonDig && !isInteractive && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked);
         const prod = {
           id, sellerId: ownerSellerId, sellerAuthUid: ownerAuthUid, sellerTgId: ownerTgId, name: document.getElementById("peName").value.trim(),
           type, category: document.getElementById("peCat").value, readerLayout: chosenLayout,
+          ...(isInteractive ? { readerMode: "interactive" } : {}),
           deliveryTime: isSvc ? (document.getElementById("peDeliveryTime").value.trim() || "በ2 ቀን ውስጥ") : "",
           serviceBrief: isSvc ? document.getElementById("peServiceBrief").value.trim() : "",
           isFree: isFreeProd,
-          isBotPdf: !isNonDig && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked),
+          isBotPdf: computedIsBotPdf,
           price: isFreeProd ? 0 : (Number(document.getElementById("pePrice").value) || 0),
           discountPrice: (!isFreeProd && document.getElementById("peHasDiscount")?.checked) ? (Number(document.getElementById("peDiscountPrice")?.value) || 0) : 0,
           discountUntil: (!isFreeProd && document.getElementById("peHasDiscount")?.checked)
@@ -6832,8 +6838,8 @@
           pinned: pinChecked,
           pinnedUntil: pinUntilVal,
           pdfUploaded: existing?.pdfUploaded || (!state.editingAsSeller && isAdminAuth()),
-          pdfStatus: (!isNonDig && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked) && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PENDING_UPLOAD" : (existing?.pdfStatus || "ACTIVE"),
-          status: (!isNonDig && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked) && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PAUSED" : document.getElementById("peStatus").value,
+          pdfStatus: (computedIsBotPdf && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PENDING_UPLOAD" : (existing?.pdfStatus || "ACTIVE"),
+          status: (computedIsBotPdf && !bookText && state.editingAsSeller && !existing?.pdfUploaded) ? "PAUSED" : document.getElementById("peStatus").value,
           description: document.getElementById("peDesc").value.trim(),
           soldCount: existing?.soldCount || 0, archived: false,
           createdAt: existing?.createdAt || new Date().toISOString()
@@ -6844,11 +6850,18 @@
           state.adminProductMeta[id] = { cost: internalCost };
         }
         if (!isNonDig) {
-          const existingVaultUrl = (state.digitalVault[id] && state.digitalVault[id].url) || "";
+          const existingVaultUrl = existingVault.url || "";
           const rawUrlVal = (state.editingAsSeller && existingVaultUrl && !prod.isBotPdf) ? existingVaultUrl : document.getElementById("peDigitalUrl").value;
-          const finalDigitalUrl = prod.isBotPdf ? buildBotPdfLink(id) : normalizeUrl(rawUrlVal);
-          const vault = { url: finalDigitalUrl, note: document.getElementById("peDigitalNote").value.trim(), bookText, books: bundleBooks };
-          await fbPut(`digital_vault/${id}`, vault); state.digitalVault[id] = vault;
+          const finalDigitalUrl = prod.isBotPdf ? buildBotPdfLink(id) : (isInteractive ? "" : normalizeUrl(rawUrlVal));
+          const vaultPatch = { url: finalDigitalUrl, note: document.getElementById("peDigitalNote").value.trim(), bookText, books: bundleBooks };
+          if (isInteractive && existingVault.interactiveData) {
+            vaultPatch.interactiveData = existingVault.interactiveData;
+            await fbPatch(`digital_vault/${id}`, vaultPatch);
+            state.digitalVault[id] = { ...existingVault, ...vaultPatch };
+          } else {
+            await fbPut(`digital_vault/${id}`, vaultPatch);
+            state.digitalVault[id] = vaultPatch;
+          }
           const prevSrc = bookText || (bundleBooks[0] && bundleBooks[0].bookText) || "";
           if (prevSrc) {
             await fbPut(`digital_previews/${id}`, { previewPages: splitTextToPages(prevSrc, BASE_PAGE_WEIGHT).slice(0, 2) }).catch(() => {});
