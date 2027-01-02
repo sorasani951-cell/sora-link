@@ -134,6 +134,7 @@
     .hdr-btn:active { transform: scale(0.94); }
     .hdr-btn.icon { width: 38px; padding: 0; }
     .hdr-btn.admin { display: none; background: var(--gold); color: #0F172A; border: none; }
+    .hdr-btn.seller { display: none; background: var(--accent); color: #FFFFFF; border: none; }
     .dot-badge {
       position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
       border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.6rem; font-weight: 800;
@@ -1198,7 +1199,12 @@
       </div>
 
       <div class="header-actions">
+        <button class="hdr-btn seller" id="headerSellerBtn" onclick="openSellerDashboard()">Seller</button>
         <button class="hdr-btn admin" id="headerAdminBtn" onclick="switchView('admin')">Admin</button>
+        <button class="hdr-btn icon" onclick="switchView('inbox')" aria-label="Inbox">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span class="dot-badge" id="inboxUnreadBadge">0</span>
+        </button>
         <button class="hdr-btn icon" onclick="openNotificationsModal()" aria-label="Notifications">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="dot-badge" id="notifCount">0</span>
@@ -1475,9 +1481,16 @@
         </div>
       </div>
 
-      <div class="segmented" id="profileTabs">
-        <button class="seg-btn active" onclick="switchProfileTab('prof-general', this)" data-i18n="profGeneralTab">ፕሮፋይል</button>
-        <button class="seg-btn" onclick="switchProfileTab('prof-seller', this)" data-i18n="profSellerTab">የሻጭ Dashboard</button>
+      <!-- Seller Portal Quick Access Card -->
+      <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); cursor:pointer;" onclick="openSellerDashboard()">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <div style="width:40px; height:40px; border-radius:12px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;">🏪</div>
+          <div style="min-width:0;">
+            <strong id="profSellerCardTitle" style="font-size:0.88rem; display:block;">የሻጭ Dashboard / ሻጭ ሁን</strong>
+            <span id="profSellerCardSub" style="font-size:0.71rem; color:var(--muted);">መጻሕፍትና አገልግሎቶችን ሽጠው 90% ገቢ ያግኙ</span>
+          </div>
+        </div>
+        <span class="badge badge-green" style="white-space:nowrap;">ግባ →</span>
       </div>
 
       <!-- TAB A: General Profile + Theme Selector -->
@@ -1546,8 +1559,19 @@
         </div>
       </div>
 
-      <!-- TAB B: PERSISTENT SELLER PORTAL (ONE-TIME LOGIN, GOES DIRECTLY ON FUTURE VISITS) -->
-      <div id="prof-seller" style="display:none;">
+    </section>
+
+    <!-- ==================== VIEW 9A: DEDICATED SELLER PORTAL ==================== -->
+    <section id="view-seller" class="view">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <button class="btn btn-soft btn-sm" onclick="switchView('home')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          <span data-i18n="backStore">ተመለስ</span>
+        </button>
+        <h2 style="font-size:1.04rem;" data-i18n="profSellerTab">የሻጭ Dashboard</h2>
+        <div style="width:64px;"></div>
+      </div>
+      <div id="prof-seller">
         <!-- B1. First-Time Register / Sign In -->
         <div id="sellerAuthGate" class="card">
           <div style="text-align:center; margin-bottom:14px;">
@@ -1572,28 +1596,63 @@
           </form>
 
           <form id="sellerRegisterForm" style="display:none;" onsubmit="handleSellerRegister(event)">
-            <div class="form-group"><label data-i18n="emailLbl">Email አድራሻ *</label><input type="email" id="srSellerEmail" placeholder="name@gmail.com" required /></div>
-            <div class="form-group">
-              <label data-i18n="strongPassLbl">ጠንካራ የይለፍ ቃል (Strong Password) *</label>
-              <input type="password" id="srSellerPass" placeholder="ቢያንስ 8 ፊደል (A-Z, a-z, 0-9)" oninput="checkPasswordStrength(this.value)" required />
-              <div class="pw-meter"><div id="pwMeterFill" class="pw-meter-fill"></div></div>
-              <div class="pw-hint" data-i18n="pwRuleHint">ቢያንስ 8 ፊደል፣ 1 ትልቅ ፊደል (A-Z) እና 1 ቁጥር (0-9) ይኑረው።</div>
+            <div class="chk-steps" style="margin-bottom:13px;">
+              <div id="srStepInd1" class="chk-step-pill active">1. አካውንት</div>
+              <div id="srStepInd2" class="chk-step-pill">2. ሱቅዎ</div>
+              <div id="srStepInd3" class="chk-step-pill">3. ክፍያ</div>
             </div>
-            <div class="divider" data-i18n="shopSetupDiv">የሱቅዎ / የገጽዎ መረጃ</div>
-            <div class="form-group"><label data-i18n="spNameLbl">የሱቁ / የሻጭ ስም *</label><input type="text" id="srShopName" required /></div>
-            <div class="grid-2">
-              <div class="form-group"><label data-i18n="spHandleLbl">Username (@handle) *</label><input type="text" id="srHandle" placeholder="@store" required /></div>
-              <div class="form-group"><label data-i18n="phoneLbl">ስልክ (ለአድሚን ብቻ) *</label><input type="tel" id="srSellerPhone" required /></div>
+
+            <!-- STEP 1: Email & Strong Password -->
+            <div id="srStep1">
+              <div class="form-group"><label data-i18n="emailLbl">Email አድራሻ *</label><input type="email" id="srSellerEmail" placeholder="name@gmail.com" required /></div>
+              <div class="form-group">
+                <label data-i18n="strongPassLbl">ጠንካራ የይለፍ ቃል (Strong Password) *</label>
+                <input type="password" id="srSellerPass" placeholder="ቢያንስ 8 ፊደል (A-Z, a-z, 0-9)" oninput="checkPasswordStrength(this.value)" required />
+                <div class="pw-meter"><div id="pwMeterFill" class="pw-meter-fill"></div></div>
+                <div class="pw-hint" data-i18n="pwRuleHint">ቢያንስ 8 ፊደል፣ 1 ትልቅ ፊደል (A-Z) እና 1 ቁጥር (0-9) ይኑረው።</div>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="goSellerRegStep(2)">ቀጥል (Next) →</button>
             </div>
-            <div class="form-group"><label data-i18n="spCategoryLbl">ዋና ዘርፍ</label><input type="text" id="srSellerCat" placeholder="Books, Electronics..." /></div>
-            <div class="form-group"><label data-i18n="spBioLbl">መግለጫ (Description) *</label><textarea id="srSellerBio" rows="2" required></textarea></div>
-            <div class="form-group">
-              <label data-i18n="spAvatarLbl">ሎጎ (Logo — አማራጭ)</label>
-              <input type="file" id="srLogoFile" accept="image/*" onchange="handleRegLogo(event)" />
-              <img id="srLogoPreview" style="display:none; width:56px; height:56px; object-fit:cover; border-radius:14px; margin-top:7px;" />
+
+            <!-- STEP 2: Shop Name, Handle, Phone, Category, Bio, Logo -->
+            <div id="srStep2" style="display:none;">
+              <div class="form-group"><label data-i18n="spNameLbl">የሱቁ / የሻጭ ስም *</label><input type="text" id="srShopName" required /></div>
+              <div class="grid-2">
+                <div class="form-group"><label data-i18n="spHandleLbl">Username (@handle) *</label><input type="text" id="srHandle" placeholder="@store" required /></div>
+                <div class="form-group"><label data-i18n="phoneLbl">ስልክ (ለአድሚን ብቻ) *</label><input type="tel" id="srSellerPhone" required /></div>
+              </div>
+              <div class="form-group"><label data-i18n="spCategoryLbl">ዋና ዘርፍ</label><input type="text" id="srSellerCat" placeholder="Books, Notes, Design..." /></div>
+              <div class="form-group"><label data-i18n="spBioLbl">መግለጫ (Description) *</label><textarea id="srSellerBio" rows="2" required></textarea></div>
+              <div class="form-group">
+                <label data-i18n="spAvatarLbl">ሎጎ (Logo — አማራጭ)</label>
+                <input type="file" id="srLogoFile" accept="image/*" onchange="handleRegLogo(event)" />
+                <img id="srLogoPreview" style="display:none; width:56px; height:56px; object-fit:cover; border-radius:14px; margin-top:7px;" />
+              </div>
+              <div style="display:grid; grid-template-columns:auto 1fr; gap:8px;">
+                <button type="button" class="btn btn-soft" onclick="goSellerRegStep(1)">← ተመለስ</button>
+                <button type="button" class="btn btn-primary" onclick="goSellerRegStep(3)">ቀጥል (Payment) →</button>
+              </div>
             </div>
-            <div id="slRegErr" class="err-box"></div>
-            <button type="submit" id="slRegBtn" class="btn btn-accent" data-i18n="createSellerBtn">የሻጭ አካውንት ክፈት</button>
+
+            <!-- STEP 3: Payment Methods (Telebirr + CBE) -->
+            <div id="srStep3" style="display:none;">
+              <div style="background:var(--accent-soft); color:var(--ink); border-radius:12px; padding:9px 11px; font-size:0.74rem; line-height:1.5; margin-bottom:12px;">
+                💳 <b>የገንዘብ መቀበያ (Payout Method)፦</b> ሽያጭ ሲያገኙ 90% ገቢዎን የሚቀበሉበትን <b>Telebirr</b> እና/ወይም <b>CBE</b> አካውንት ያስገቡ (ቢያንስ አንዱን ይሙሉ)።
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Telebirr ቁጥር</label><input type="tel" id="srPayTelebirrNum" placeholder="09 / 07..." /></div>
+                <div class="form-group"><label>የTelebirr ስም</label><input type="text" id="srPayTelebirrName" placeholder="ሙሉ ስም" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>CBE ሂሳብ ቁጥር</label><input type="text" id="srPayCbeNum" placeholder="1000..." /></div>
+                <div class="form-group"><label>የCBE ባለቤት ስም</label><input type="text" id="srPayCbeName" placeholder="ሙሉ ስም" /></div>
+              </div>
+              <div id="slRegErr" class="err-box"></div>
+              <div style="display:grid; grid-template-columns:auto 1fr; gap:8px;">
+                <button type="button" class="btn btn-soft" onclick="goSellerRegStep(2)">← ተመለስ</button>
+                <button type="submit" id="slRegBtn" class="btn btn-accent" data-i18n="createSellerBtn">የሻጭ አካውንት ክፈት</button>
+              </div>
+            </div>
           </form>
           <div style="margin-top:14px; padding-top:11px; border-top:1px solid var(--border); text-align:center;">
             <a href="guide.html" style="font-size:0.78rem; font-weight:800; color:var(--primary); text-decoration:none;">📘 አዲስ ነዎት? የARIFON የሻጭ መመሪያ ያንብቡ →</a>
@@ -2045,11 +2104,7 @@
       <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
       <span data-i18n="navShops">ሱቆች</span>
     </button>
-    <button class="tab-btn" id="nav-inbox" onclick="switchView('inbox')">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-      <span data-i18n="navInbox">መልእክት</span>
-      <span class="dot-badge" id="inboxUnreadBadge" style="top:3px; right:10px; border-color:var(--surface);">0</span>
-    </button>
+
     <button class="tab-btn" id="nav-orders" onclick="switchView('orders')">
       <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <span data-i18n="navLibrary">ቤተ-መጻሕፍት</span>
@@ -2147,7 +2202,7 @@
       </div>
       <form id="withdrawForm" onsubmit="submitWithdrawal(event)">
         <div class="form-group"><label data-i18n="wdAmtLbl">መጠን (ETB) *</label><input type="number" id="wdAmount" min="1" required /></div>
-        <div class="form-group"><label data-i18n="wdMethodLbl">ዘዴ *</label><select id="wdMethod"><option value="Telebirr">Telebirr</option><option value="CBE">CBE Bank</option></select></div>
+        <div class="form-group"><label data-i18n="wdMethodLbl">ዘዴ *</label><select id="wdMethod" onchange="prefillWithdrawPayout()"><option value="Telebirr">Telebirr</option><option value="CBE">CBE Bank</option></select></div>
         <div class="form-group"><label data-i18n="wdAcctLbl">አካውንት / ስልክ *</label><input type="text" id="wdAccount" required /></div>
         <div class="form-group"><label data-i18n="wdHolderLbl">የባለቤት ስም *</label><input type="text" id="wdHolder" required /></div>
         <div id="wdErrBox" class="err-box"></div>
@@ -2265,9 +2320,17 @@
               <button type="button" class="btn btn-gold btn-sm" onclick="requestSellerLinkChange()">ጠይቅ</button>
             </div>
           </div>
+          <div class="form-group" id="peSampleTextWrap" style="display:none;">
+            <label>📖 ግዴታ የ2 ገጽ ነጻ ናሙና (Mandatory 2-Page PDF Sample) *</label>
+            <textarea id="peSampleText" rows="4" placeholder="ለPDF መጽሐፍት ገዢዎች ቀድመው እንዲያዩት ቢያንስ 800 ፊደል (~2 ገጽ) ከመጽሐፉ እዚህ ይለጥፉ..." oninput="updatePdfSampleCounter()"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; font-size:0.7rem;">
+              <span id="peSampleCounter" class="mono" style="color:var(--muted); font-weight:700;">0 / 800 ፊደል</span>
+              <span style="color:var(--muted);">በIn-App Reader 2 ገጽ ሆኖ ይታያል</span>
+            </div>
+          </div>
           <div class="form-group">
-            <label data-i18n="peBookTxtLbl">በአፑ ውስጥ የሚነበብ ጽሑፍ (ራሱ በገጽ እና Template ይሠራዋል)</label>
-            <textarea id="peBookText" rows="5" placeholder="ርዕስ በ # ወይም 1.1 ፣ ነጥብ በ • ፣ ሳጥን በ > መጀመር ይችላሉ..."></textarea>
+            <label data-i18n="peBookTxtLbl">በአፑ ውስጥ የሚነበብ ሙሉ ጽሑፍ (ራሱ በገጽ እና Template ይሠራዋል)</label>
+            <textarea id="peBookText" rows="5" placeholder="ርዕስ በ # ወይም 1.1 ፣ ነጥብ በ • ፣ ሳጥን በ > መጀመር ይችላሉ..." oninput="updatePdfSampleVisibility()"></textarea>
           </div>
           <div class="form-group"><label data-i18n="peNoteLbl">Access Note</label><input type="text" id="peDigitalNote" /></div>
           <div class="divider">📦 ፓኬጅ / ጥቅል መጽሐፍት (Bundle — አማራጭ)</div>
@@ -2553,6 +2616,25 @@
         <div id="redeemCodeErr" class="err-box"></div>
         <button type="submit" id="redeemCodeBtn" class="btn btn-primary" style="padding:12px;">🔓 ኮዱን አረጋግጥ &amp; ክፈት</button>
       </form>
+    </div>
+  </div>
+
+  <!-- AUTO-POPUP 3D FLIP LOYALTY STAMP CELEBRATION MODAL -->
+  <div id="loyaltyCelebrateModal" class="modal" style="z-index:10066;">
+    <div class="modal-sheet" style="max-width:440px; margin-top:10vh; background:#090C14; border:1.5px solid rgba(229,185,104,0.55); color:#F8FAFC;">
+      <button class="close-btn" onclick="closeModal('loyaltyCelebrateModal')" style="background:rgba(255,255,255,0.10); color:#FFF7D6; border-color:rgba(229,185,104,0.35);"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div style="text-align:center; margin-bottom:10px;">
+        <span style="display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(229,185,104,0.16); border:1px solid rgba(229,185,104,0.5); color:#FDE68A; font-size:0.7rem; font-weight:800; letter-spacing:0.06em;">✦ ARIFON VIP LOYALTY ✦</span>
+        <h3 id="loyaltyPopTitle" style="font-size:1.1rem; color:#FFFFFF; margin-top:8px;">🎉 እንኳን ደስ አለዎት! +1 ወርቃማ ማኅተም</h3>
+        <p id="loyaltyPopSub" style="font-size:0.76rem; color:#CBD5E1; margin-top:3px;">ግዢዎ ስለጸደቀ በARIFON ካርድዎ ላይ አዲስ ወርቃማ ማኅተም ተመትቷል!</p>
+      </div>
+      <div class="loyalty-canvas-box" onclick="toggleLoyaltyCardFlip()" style="margin-bottom:12px;">
+        <canvas id="loyaltyPopupCanvas"></canvas>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="loyaltyPopClaimBtn" class="btn btn-gold" style="display:none; flex:1;" onclick="closeModal('loyaltyCelebrateModal');openClaimLoyaltyRewardModal();">🏆 6ኛውን ነጻ መጽሐፍ ውሰድ</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeModal('loyaltyCelebrateModal');switchView('orders');">📖 ወደ ቤተ-መጻሕፍት</button>
+      </div>
     </div>
   </div>
 
@@ -3124,6 +3206,8 @@
       btn.innerText = isAdminAuth() ? "Admin" : "Admin Login";
       const hbEdit = document.getElementById("heroBannerAdminEditBtn");
       if (hbEdit) hbEdit.style.display = isAdminAuth() ? "inline-flex" : "none";
+      const sBtn = document.getElementById("headerSellerBtn");
+      if (sBtn) sBtn.style.display = state.activeSellerId ? "inline-flex" : "none";
     }
     let _brandTapCount = 0, _brandTapTimer = null;
     function handleBrandTap() {
@@ -3323,7 +3407,7 @@
       if (name === "shops") { renderCrossPromoBoard(); renderShopsDirectory(); }
       if (name === "inbox") renderInboxList();
       if (name === "orders") renderMyLibraryAndOrders();
-      if (name === "profile") renderProfile();
+      if (name === "profile" || name === "seller") renderProfile();
       if (name === "favorites") renderFavoritesView();
       if (name === "admin" && isAdminAuth()) renderAdminAll();
       syncTelegramBackButton();
@@ -3338,7 +3422,7 @@
     }
 
     // ---------- Telegram Native BackButton Support ----------
-    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal","bundlePickerModal","quoteCardModal","crossPromoModal","redeemCodeModal","loyaltyRewardModal"];
+    const ALL_MODAL_IDS = ["checkoutModal","withdrawModal","notifModal","ticketModal","productEditorModal","adminSourcingModal","readerTocModal","sellerRecoveryModal","adminSellerModal","adminLoginModal","dialogModal","broadcastModal","deviceLockModal","categoryPickerModal","analyticsModal","thankYouModal","pinDurationModal","bundlePickerModal","quoteCardModal","crossPromoModal","redeemCodeModal","loyaltyRewardModal","loyaltyCelebrateModal"];
     function getOpenModalId() {
       return ALL_MODAL_IDS.find(id => {
         const el = document.getElementById(id);
@@ -3347,7 +3431,7 @@
     }
     function syncTelegramBackButton() {
       if (!tg || !tg.BackButton) return;
-      const topTabs = ["home", "shops", "inbox", "orders", "profile"];
+      const topTabs = ["home", "shops", "orders", "profile"];
       const needBack = !topTabs.includes(state.currentView) || !!getOpenModalId();
       if (needBack) tg.BackButton.show();
       else tg.BackButton.hide();
@@ -3357,14 +3441,15 @@
       if (openMod) { closeModal(openMod); return; }
       if (state.currentView === "reader") { exitReader(); return; }
       if (state.currentView === "chat") { closeChatRoom(); return; }
+      if (state.currentView === "inbox") { switchView("home"); return; }
       if (state.currentView === "detail") { switchView("home"); return; }
       if (state.currentView === "seller-page") { switchView("shops"); return; }
       if (state.currentView === "favorites") { switchView("profile"); return; }
+      if (state.currentView === "seller") { switchView("home"); return; }
       if (state.currentView === "admin") { switchView("home"); return; }
     }
     function openSellerDashboard() {
-      switchView("profile");
-      switchProfileTab("prof-seller", document.querySelectorAll("#profileTabs .seg-btn")[1]);
+      switchView("seller");
     }
     function openCustomRequestFromStore() {
       switchView("orders");
@@ -3560,6 +3645,7 @@
         renderInboxList();
         renderMyLibraryAndOrders();
         renderProfile();
+        checkNewPurchaseLoyaltyStamp();
         if (isAdminAuth()) renderAdminAll();
       } catch (e) {
         state.crossPromoLoaded = true;
@@ -4379,7 +4465,7 @@
                      <button class="btn btn-primary" style="padding:13px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'BUY')">${SVG.bag}<span>${t("fullBuy")} — ${fmtETB(getEffectivePrice(p))}</span></button>
                      ${hasRent ? `<button class="btn btn-gold" style="padding:12px; border-radius:14px;" onclick="openCheckout('${esc(p.id)}', 'RENT')">${SVG.clock}<span>${p.rentDays||10} ${t("rentDaysWord")} — ${fmtETB(p.rentPrice)}</span></button>` : ''}
                      ${sellerId === "ARIFON_ADMIN" ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px; border-color:color-mix(in srgb, var(--gold) 55%, var(--border));" onclick="openRedeemCodeModal('', '${esc(p.id)}')">🎁 <span>ኮድ አለኝ (Redeem Code)</span></button>` : ''}
-                     ${(Number(p.pageCount || 0) > 0 || p.readerMode === "interactive") ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`))))
+                     ${(Number(p.pageCount || 0) > 0 || p.readerMode === "interactive" || p.hasPreviewSample) ? `<button class="btn btn-soft" style="padding:11px; border-radius:14px;" onclick="openFreePreview('${esc(p.id)}')">${SVG.book}<span>${t("freeSampleBtn")}</span></button>` : ''}`))))
           }
         </div>
 
@@ -5711,6 +5797,33 @@
       document.getElementById("sellerRegisterForm").style.display = mode === "register" ? "block" : "none";
       document.getElementById("slLoginErr").style.display = "none";
       document.getElementById("slRegErr").style.display = "none";
+      if (mode === "register") goSellerRegStep(1, true);
+    }
+    function goSellerRegStep(step, silent = false) {
+      const errBox = document.getElementById("slRegErr");
+      if (errBox) errBox.style.display = "none";
+      if (!silent && step === 2) {
+        const em = (document.getElementById("srSellerEmail")?.value || "").trim();
+        const pw = document.getElementById("srSellerPass")?.value || "";
+        if (!em || !em.includes("@")) return toast("እባክዎ ትክክለኛ Email ያስገቡ!");
+        if (!evaluatePassword(pw).valid) return toast(t("pwRuleHint"));
+      }
+      if (!silent && step === 3) {
+        const sn = (document.getElementById("srShopName")?.value || "").trim();
+        const hd = (document.getElementById("srHandle")?.value || "").trim();
+        const ph = (document.getElementById("srSellerPhone")?.value || "").trim();
+        const bio = (document.getElementById("srSellerBio")?.value || "").trim();
+        if (!sn) return toast("እባክዎ የሱቅዎን ስም ያስገቡ!");
+        if (!hd) return toast("እባክዎ @Username ያስገቡ!");
+        if (!ph) return toast("እባክዎ ስልክ ቁጥርዎን ያስገቡ!");
+        if (!bio) return toast("እባክዎ አጭር መግለጫ ያስገቡ!");
+      }
+      [1, 2, 3].forEach(i => {
+        const pane = document.getElementById(`srStep${i}`);
+        const ind = document.getElementById(`srStepInd${i}`);
+        if (pane) pane.style.display = i === step ? "block" : "none";
+        if (ind) ind.className = "chk-step-pill " + (i === step ? "active" : (i < step ? "done" : ""));
+      });
     }
     async function handleRegLogo(e) {
       const f = e.target.files[0]; if (!f) return;
@@ -5745,9 +5858,16 @@
         saveAuthSession(authRes, false);
         const authUid = authRes.localId;
 
+        const payTelebirrNum = (document.getElementById("srPayTelebirrNum")?.value || "").trim();
+        const payTelebirrName = (document.getElementById("srPayTelebirrName")?.value || "").trim();
+        const payCbeNum = (document.getElementById("srPayCbeNum")?.value || "").trim();
+        const payCbeName = (document.getElementById("srPayCbeName")?.value || "").trim();
+        if (!payTelebirrNum && !payCbeNum) throw new Error("እባክዎ ቢያንስ አንድ የክፍያ አካውንት (Telebirr ወይም CBE) ያስገቡ!");
+
         const sellerId = `SLR-${Date.now().toString().slice(-6)}`;
         const sellerTg = getNumericTgId();
-        const account = { sellerId, authUid, tgId: sellerTg, email, shopName, handle, phone, createdAt: new Date().toISOString() };
+        const payoutInfo = { telebirrNum: payTelebirrNum, telebirrName: payTelebirrName, cbeNum: payCbeNum, cbeName: payCbeName };
+        const account = { sellerId, authUid, tgId: sellerTg, email, shopName, handle, phone, payoutInfo, createdAt: new Date().toISOString() };
         const page = { sellerId, authUid, tgId: sellerTg, name: shopName, handle, category, bio, avatar: state.tempRegLogo || "", verified: isAdminAuth(), updatedAt: new Date().toISOString() };
 
         await Promise.all([
@@ -5761,6 +5881,8 @@
         state.activeSellerId = sellerId;
         localStorage.setItem(uKey("seller_id"), sellerId);
         document.getElementById("sellerRegisterForm").reset(); document.getElementById("srLogoPreview").style.display = "none";
+        goSellerRegStep(1, true);
+        updateAdminHeaderVisibility();
         toast("Seller account created!");
         renderProfile(); renderShopsDirectory(); renderInboxList(); fetchNotifs(false);
       } catch (err) { errBox.innerText = err.message; errBox.style.display = "block"; }
@@ -5889,6 +6011,19 @@
           state.activeSellerId = null;
           localStorage.removeItem(uKey("seller_id"));
           sid = null;
+        }
+      }
+      updateAdminHeaderVisibility();
+      const sCardTitle = document.getElementById("profSellerCardTitle");
+      const sCardSub = document.getElementById("profSellerCardSub");
+      if (sCardTitle && sCardSub) {
+        if (sid) {
+          const spInfo = state.sellerPages[safeKey(sid)] || {};
+          sCardTitle.innerText = `🏪 ${spInfo.name || "የሻጭ Dashboard"}`;
+          sCardSub.innerText = `ቀሪ ሂሳብ፦ ${fmtETB(getSellerAvailableBalance(sid))} • ምርቶችዎን ያስተዳድሩ`;
+        } else {
+          sCardTitle.innerText = "🏪 ሻጭ ሁን (Seller Dashboard)";
+          sCardSub.innerText = "መጻሕፍትና አገልግሎቶችን ሽጠው 90% ገቢ ያግኙ";
         }
       }
       document.getElementById("sellerAuthGate").style.display = sid ? "none" : "block";
@@ -6023,11 +6158,28 @@
         .reduce((s, w) => s + Number(w.amount || 0), 0);
       return Math.max(0, bal - pendingSum);
     }
+    function prefillWithdrawPayout() {
+      if (!state.activeSellerId) return;
+      const acc = state.sellerAccounts[safeKey(state.activeSellerId)] || {};
+      const pi = acc.payoutInfo || {};
+      const m = document.getElementById("wdMethod")?.value || "Telebirr";
+      if (m === "Telebirr" && pi.telebirrNum) {
+        document.getElementById("wdAccount").value = pi.telebirrNum;
+        if (pi.telebirrName) document.getElementById("wdHolder").value = pi.telebirrName;
+      } else if (m === "CBE" && pi.cbeNum) {
+        document.getElementById("wdAccount").value = pi.cbeNum;
+        if (pi.cbeName) document.getElementById("wdHolder").value = pi.cbeName;
+      }
+    }
     function openWithdrawModal() {
       if (!state.activeSellerId) return;
       const avail = getSellerAvailableBalance(state.activeSellerId);
       document.getElementById("withdrawForm").reset(); document.getElementById("wdErrBox").style.display = "none";
       document.getElementById("wdAvailBalance").innerText = fmtETB(avail); document.getElementById("wdAmount").max = avail;
+      const acc = state.sellerAccounts[safeKey(state.activeSellerId)] || {};
+      const pi = acc.payoutInfo || {};
+      if (!pi.telebirrNum && pi.cbeNum) document.getElementById("wdMethod").value = "CBE";
+      prefillWithdrawPayout();
       document.getElementById("withdrawModal").style.display = "block"; syncTelegramBackButton();
     }
     async function submitWithdrawal(e) {
@@ -6692,6 +6844,26 @@
         inp.readOnly = false;
         if (inp.value.includes("?start=pdf_")) inp.value = "";
       }
+      updatePdfSampleVisibility();
+    }
+    function updatePdfSampleVisibility() {
+      const wrap = document.getElementById("peSampleTextWrap");
+      if (!wrap) return;
+      const tVal = document.getElementById("peType")?.value || "DIGITAL";
+      const cat = document.getElementById("peCat")?.value || "";
+      const cb = document.getElementById("peIsBotPdf");
+      const fullTxt = (document.getElementById("peBookText")?.value || "").trim();
+      const isPdfMode = tVal === "DIGITAL" && ((BOOK_FILE_CATS.includes(cat) && !fullTxt) || (cb && cb.checked && !fullTxt));
+      wrap.style.display = isPdfMode ? "block" : "none";
+      updatePdfSampleCounter();
+    }
+    function updatePdfSampleCounter() {
+      const ta = document.getElementById("peSampleText");
+      const cnt = document.getElementById("peSampleCounter");
+      if (!ta || !cnt) return;
+      const len = ta.value.trim().length;
+      cnt.innerText = `${len} / 800 ፊደል`;
+      cnt.style.color = len >= 800 ? "var(--accent)" : (len > 0 ? "var(--gold)" : "var(--muted)");
     }
     function updateCommissionPreview() {
       const price = Number(document.getElementById("pePrice").value || 0);
@@ -6764,6 +6936,10 @@
           if (document.getElementById("peUrlLockBar")) document.getElementById("peUrlLockBar").style.display = "flex";
         }
         document.getElementById("peBookText").value = v.bookText || "";
+        if (document.getElementById("peSampleText")) {
+          document.getElementById("peSampleText").value = v.sampleText || "";
+          updatePdfSampleVisibility();
+        }
         document.getElementById("peDigitalNote").value = v.note || "";
         renderPeBundleRows(Array.isArray(v.books) ? v.books : []);
         document.getElementById("peCreator").value = p.creator || "@arifon";
@@ -6813,6 +6989,12 @@
           ? (pinChecked ? (pinHrs > 0 ? Date.now() + pinHrs * 3600000 : 0) : 0)
           : (existing?.pinnedUntil || 0);
         const computedIsBotPdf = !isNonDig && !isInteractive && (BOOK_FILE_CATS.includes(document.getElementById("peCat").value) ? !bookText : !!document.getElementById("peIsBotPdf")?.checked);
+        const sampleText = (document.getElementById("peSampleText")?.value || "").trim();
+        if (computedIsBotPdf && !bookText && !isInteractive && !bundleBooks.length) {
+          if (sampleText.length < 800) {
+            throw new Error(`ለPDF መጽሐፍ ቢያንስ 800 ፊደል (~2 ገጽ) ነጻ ናሙና ማስገባት ግዴታ ነው (አሁን ያለው፦ ${sampleText.length} ፊደል)።`);
+          }
+        }
         const prod = {
           id, sellerId: ownerSellerId, sellerAuthUid: ownerAuthUid, sellerTgId: ownerTgId, name: document.getElementById("peName").value.trim(),
           type, category: document.getElementById("peCat").value, readerLayout: chosenLayout,
@@ -6832,7 +7014,7 @@
           rentPrice: Number(document.getElementById("peRentPrice").value) || 0,
           rentDays: Number(document.getElementById("peRentDays").value) || 10,
           coverUrl: normalizeUrl(document.getElementById("peCoverUrl").value),
-          images: state.tempProdImgs, pageCount, isBundle: bundleBooks.length > 1, bundleCount: bundleBooks.length,
+          images: state.tempProdImgs, pageCount, hasPreviewSample: !!(sampleText || bookText || isInteractive || existing?.hasPreviewSample), isBundle: bundleBooks.length > 1, bundleCount: bundleBooks.length,
           creator: document.getElementById("peCreator").value.trim() || "@arifon",
           verified: (!state.editingAsSeller && isAdminAuth()) ? document.getElementById("peVerified").checked : (existing?.verified || !!state.sellerPages[safeKey(ownerSellerId)]?.verified),
           pinned: pinChecked,
@@ -6853,7 +7035,7 @@
           const existingVaultUrl = existingVault.url || "";
           const rawUrlVal = (state.editingAsSeller && existingVaultUrl && !prod.isBotPdf) ? existingVaultUrl : document.getElementById("peDigitalUrl").value;
           const finalDigitalUrl = prod.isBotPdf ? buildBotPdfLink(id) : (isInteractive ? "" : normalizeUrl(rawUrlVal));
-          const vaultPatch = { url: finalDigitalUrl, note: document.getElementById("peDigitalNote").value.trim(), bookText, books: bundleBooks };
+          const vaultPatch = { url: finalDigitalUrl, note: document.getElementById("peDigitalNote").value.trim(), bookText, sampleText, books: bundleBooks };
           if (isInteractive && existingVault.interactiveData) {
             vaultPatch.interactiveData = existingVault.interactiveData;
             await fbPatch(`digital_vault/${id}`, vaultPatch);
@@ -6862,7 +7044,7 @@
             await fbPut(`digital_vault/${id}`, vaultPatch);
             state.digitalVault[id] = vaultPatch;
           }
-          const prevSrc = bookText || (bundleBooks[0] && bundleBooks[0].bookText) || "";
+          const prevSrc = sampleText || bookText || (bundleBooks[0] && bundleBooks[0].bookText) || "";
           if (prevSrc) {
             await fbPut(`digital_previews/${id}`, { previewPages: splitTextToPages(prevSrc, BASE_PAGE_WEIGHT).slice(0, 2) }).catch(() => {});
           }
@@ -7523,8 +7705,10 @@
       _loyaltyAnim.rafId = requestAnimationFrame(tick);
     }
 
-    function drawLoyaltyCardFrame() {
-      const canvas = document.getElementById("loyaltyCardCanvas");
+    function drawLoyaltyCardFrame(targetCanvasId = null) {
+      const popOpen = document.getElementById("loyaltyCelebrateModal")?.style.display === "block";
+      const cid = targetCanvasId || (popOpen ? "loyaltyPopupCanvas" : "loyaltyCardCanvas");
+      const canvas = document.getElementById(cid);
       if (!canvas) return false;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return false;
@@ -7818,6 +8002,43 @@
 
       ctx.restore();
       return stillAnim;
+    }
+
+    function checkNewPurchaseLoyaltyStamp() {
+      const uid = String(currentUser.id);
+      const aUid = authState.uid || "";
+      const approvedBuys = Object.values(state.orders || {}).filter(o =>
+        o && o.paymentStatus === "Approved" &&
+        (String(o.customerId) === uid || (aUid && o.buyerAuthUid === aUid))
+      ).length;
+      const seenKey = uKey("seen_approved_buys");
+      const prevRaw = localStorage.getItem(seenKey);
+      if (prevRaw === null) {
+        localStorage.setItem(seenKey, String(approvedBuys));
+        return;
+      }
+      const prevSeen = Number(prevRaw || 0);
+      if (approvedBuys > prevSeen) {
+        localStorage.setItem(seenKey, String(approvedBuys));
+        const info = getLoyaltyStampCount();
+        const titleEl = document.getElementById("loyaltyPopTitle");
+        const subEl = document.getElementById("loyaltyPopSub");
+        const claimBtn = document.getElementById("loyaltyPopClaimBtn");
+        if (titleEl) titleEl.innerText = info.canClaim ? "🏆 5/5 ሞልቷል — 6ኛው መጽሐፍ ነጻ!" : `🎉 +1 ወርቃማ ማኅተም (${info.stamps}/5)`;
+        if (subEl) subEl.innerText = info.canClaim
+          ? "እንኳን ደስ አለዎት! 5 ማኅተም ስለሞሉ አሁኑኑ ነጻ የARIFON መጽሐፍ መውሰድ ይችላሉ።"
+          : "ግዢዎ ጸድቋል! በARIFON ካርድዎ ላይ አዲስ ወርቃማ ማኅተም ተመትቷል።";
+        if (claimBtn) claimBtn.style.display = info.canClaim ? "inline-flex" : "none";
+        const mod = document.getElementById("loyaltyCelebrateModal");
+        if (mod) {
+          mod.style.display = "block";
+          syncTelegramBackButton();
+          _loyaltyAnim.isBack = false;
+          _loyaltyAnim.flipVal = 0;
+          _loyaltyAnim.targetFlip = 0;
+          setTimeout(() => triggerLoyaltyStampSlam(Math.max(0, info.stamps - 1)), 220);
+        }
+      }
     }
 
     function claimDailyLoyaltyStamp() {
